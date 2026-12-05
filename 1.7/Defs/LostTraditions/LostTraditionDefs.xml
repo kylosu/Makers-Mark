@@ -174,4 +174,16 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_StormwatchVisor</defName>
+    <label>Stormwatch Visor</label>
+    <description>The visor of the weather-station sentries, who kept watch through dust, rain and smoke. Its glass was ground to clear a line of sight when no one else could see one. The stations went dark, and the grinding patterns went with them.</description>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>ClearSight</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

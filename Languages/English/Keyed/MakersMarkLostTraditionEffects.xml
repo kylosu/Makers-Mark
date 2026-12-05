@@ -39,6 +39,10 @@
   <MakersMark_LostEffect_IgnoresCover_Value>Cover doesn't spoil the aim</MakersMark_LostEffect_IgnoresCover_Value>
   <MakersMark_LostEffect_IgnoresCover_Desc>Shots from this weapon are never thrown off by the target's cover, so a target behind sandbags or a low wall is as easy to hit as one in the open. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft.</MakersMark_LostEffect_IgnoresCover_Desc>
 
+  <MakersMark_LostEffect_ClearSight_Label>Clear sight</MakersMark_LostEffect_ClearSight_Label>
+  <MakersMark_LostEffect_ClearSight_Value>Weather and smoke don't spoil the aim</MakersMark_LostEffect_ClearSight_Value>
+  <MakersMark_LostEffect_ClearSight_Desc>Whoever wears this shoots with no accuracy penalty from weather or smoke, and none from darkness, which only some ideoligions and genes make a penalty. A bonus for shooting in the dark is kept. A lost tradition's craft.</MakersMark_LostEffect_ClearSight_Desc>
+
   <MakersMark_LostEffect_NoFriendlyFire_Label>Shots spare allies</MakersMark_LostEffect_NoFriendlyFire_Label>
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
   <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>

@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Sight = P + "clear-sight";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -41,6 +41,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
+        new PlannedCase(Sight, Levels.Mechanical, "in foggy rain a wearer of clear sight has a shot report with a weather factor of 1 and the same pawn without it has the weather's penalty; blind smoke on the line of fire costs the wearer nothing; a negative darkness offset becomes 0 for the wearer and a positive one is unchanged"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
@@ -63,7 +64,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.ClearSight }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -314,6 +315,61 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Sight);
+            var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var hat = DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat");
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Muffalo") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.Animal);
+            var target = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
+            GenSpawn.Spawn(target, area.CenterCell + new IntVec3(-4, 0, 0), map);
+            var weather = DefDatabase<WeatherDef>.GetNamed("FoggyRain");
+            var wm = map.weatherManager;
+            var oldWeather = wm.curWeather;
+            wm.curWeather = weather;
+            var weatherOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromWeather");
+            var gasOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromCoveringGas");
+            var darkOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
+            var visor = (Apparel)Make(hat, "MakersMark_Lost_StormwatchVisor");
+            var plainHat = (Apparel)Make(hat);
+            colonist.apparel.Wear(plainHat, false);
+            var bare = ShotReportFor(colonist, Make(rifleDef), target);
+            colonist.apparel.Remove(plainHat);
+            colonist.apparel.Wear(visor, false);
+            var seen = ShotReportFor(colonist, Make(rifleDef), target);
+            colonist.apparel.Remove(visor);
+            wm.curWeather = oldWeather;
+            float bareW = weatherOf(ref bare), seenW = weatherOf(ref seen);
+            c.Observe("weather factor without / with the visor", $"{bareW} / {seenW}")
+             .Observe("hit chance without / with the visor", $"{bare.TotalEstimatedHitChance} / {seen.TotalEstimatedHitChance}");
+            c.Step(bareW < 1f, "without the visor the weather has an accuracy penalty");
+            c.Step(seenW >= 1f, "with the visor the weather factor is 1");
+            c.Step(seen.TotalEstimatedHitChance > bare.TotalEstimatedHitChance, "the visor's hit chance beats the bare one in the weather");
+
+            // Smoke and darkness: a report built by hand, since the line of fire and the lighting stats are not worth staging.
+            colonist.apparel.Wear(visor, false);
+            ShotReport Hand(float gas, float dark) { var r = default(ShotReport); weatherOf(ref r) = 0.5f; gasOf(ref r) = gas; darkOf(ref r) = dark; return r; }
+            var rifle = Make(rifleDef);
+            var smoke = Hand(0.7f, 0f);
+            var negDark = Hand(1f, -0.2f);
+            var posDark = Hand(1f, 0.15f);
+            Patch_ShotReport_HitReportFor.Adjust(rifle, ref smoke, colonist);
+            Patch_ShotReport_HitReportFor.Adjust(rifle, ref negDark, colonist);
+            Patch_ShotReport_HitReportFor.Adjust(rifle, ref posDark, colonist);
+            colonist.apparel.Remove(visor);
+            var plainSmoke = Hand(0.7f, 0f);
+            var plainDark = Hand(1f, -0.2f);
+            Patch_ShotReport_HitReportFor.Adjust(rifle, ref plainSmoke, colonist);
+            Patch_ShotReport_HitReportFor.Adjust(rifle, ref plainDark, colonist);
+            c.Observe("gas factor / negative offset / positive offset with the visor", $"{gasOf(ref smoke)} / {darkOf(ref negDark)} / {darkOf(ref posDark)}");
+            c.Step(gasOf(ref smoke) == 1f && weatherOf(ref smoke) == 1f, "blind smoke gives the wearer no gas penalty");
+            c.Step(darkOf(ref negDark) == 0f, "a negative darkness offset becomes 0 for the wearer");
+            c.Step(System.Math.Abs(darkOf(ref posDark) - 0.15f) < 0.0001f, "a positive darkness offset is unchanged");
+            c.Step(gasOf(ref plainSmoke) == 0.7f && darkOf(ref plainDark) == -0.2f, "without the visor the smoke and darkness penalties stay");
+            target.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Carry);
             float stat = CarryOf(colonist), caravan = MassUtility.Capacity(colonist);
             var plainVest = (Apparel)Make(vest);
@@ -443,6 +499,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
+                ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {
