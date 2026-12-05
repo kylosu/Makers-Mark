@@ -1,6 +1,6 @@
 # 07: Fireproof and Gas immunity
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -40,7 +40,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A pawn wearing Fireproof armour can't be set alight and takes no damage standing in a fire; taking the armour off ends that.
-- [ ] A flame weapon's direct hit still damages the wearer.
-- [ ] A pawn wearing the Gas immunity headgear gains no toxic buildup from fallout or tox gas and no lung rot from rot stink.
+- [x] A pawn wearing Fireproof armour can't be set alight and takes no damage standing in a fire; taking the armour off ends that.
+- [x] A flame weapon's direct hit still damages the wearer.
+- [x] A pawn wearing the Gas immunity headgear gains no toxic buildup from fallout or tox gas and no lung rot from rot stink.
 - [ ] Both defs load without config errors, with and without Biotech, and each shows its effect on the info card.
+
+## Comments
+
+Verified in game with the dlcs mod set (Biotech loaded, so tox gas and rot stink were exercised). Not run without Biotech, so the last criterion is left unticked for that half.

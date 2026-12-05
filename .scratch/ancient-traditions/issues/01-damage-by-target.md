@@ -1,6 +1,6 @@
 # 01: Damage against insectoids, big game and unhurt targets
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -37,7 +37,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A hit from an Insectoid damage weapon does 25% more to an insectoid and the usual damage to anything else.
-- [ ] A hit from a Big game weapon does 35% more to an animal of body size 2 or more, and the usual damage to a smaller animal, a human or a mechanoid.
-- [ ] A hit from an Opening shot weapon does 30% more to a target with no injuries and the usual damage to a wounded one.
-- [ ] The three defs load without config errors and each shows its effect on the info card.
+- [x] A hit from an Insectoid damage weapon does 25% more to an insectoid and the usual damage to anything else.
+- [x] A hit from a Big game weapon does 35% more to an animal of body size 2 or more, and the usual damage to a smaller animal, a human or a mechanoid.
+- [x] A hit from an Opening shot weapon does 30% more to a target with no injuries and the usual damage to a wounded one.
+- [x] The three defs load without config errors and each shows its effect on the info card.
+
+## Comments
+
+Verified in game by makersmark-losttraditioneffects (insectoid-damage, big-game-damage, opening-shot cases) and the info-card case. A scar counts as unhurt, as recommended; the card says so. The Big game stacking case lends Animal damage to a def, since no tradition has it now.

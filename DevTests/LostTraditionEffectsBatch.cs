@@ -16,7 +16,14 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover", Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight";
+        Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
+        Heal = P + "faster-healing", Trade = P + "better-trade",
+        Fire = P + "fireproof", Gas = P + "gas-immunity",
+        Agony = P + "agony", Unease = P + "unease-toll",
+        Pain = P + "wounds-hurt-more",
+        Deflect = P + "deflects-shots",
+        Medic = P + "field-medic",
+        Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -36,19 +43,31 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
+        new PlannedCase(Insect, Levels.Mechanical, "a wielded weapon with insectoid damage does 25% more to an insectoid, and no more to a person, a deer or a mechanoid"),
+        new PlannedCase(BigGame, Levels.Mechanical, "a wielded weapon with big game damage does 35% more to a muffalo and a thrumbo (body size 2 and over), and no more to a deer, a person or a mechanoid; with animal damage as well, a muffalo takes both"),
+        new PlannedCase(Opening, Levels.Mechanical, "a wielded weapon with opening shot does 30% more to a target with no injuries, the same hit after a wound does the usual damage, an old scar does not count as a wound, and an untagged weapon gets no bonus"),
         new PlannedCase(Calm, Levels.Mechanical, "a colonist holding a weapon with hunted-animals-stay-calm has 100% hunting stealth and the stat's explanation names the tradition; with a wild animal's revenge chance forced to 1, a hit from that colonist does not turn it manhunter and a hit from an untagged pawn does"),
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
         new PlannedCase(Merciful, Levels.Mechanical, "with the death-on-downed chance forced to 1, a hostile person downed by a wielded Merciful weapon stays alive and downed, the same hit from an untagged weapon kills it, the pawn's override chance is what it was before, and a hit that kills outright still kills"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
+        new PlannedCase(Pain, Levels.Mechanical, "a wound from a wielded pistol with wounds-hurt-more has 1.5 times the pain of the same wound unmarked and a wound from an untagged pistol is not marked; a marked hit merging into an unmarked wound leaves the survivor marked for pain, and a bleeding hit does the same for bleed; both marks survive a save and load"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
+        new PlannedCase(Deflect, Levels.Mechanical, "with the chance forced to 1, a bullet on a wearer with deflects shots is absorbed and a cut, a blast and a burn are not, and an unworn or untagged wearer is hit; at the shipped chance about 15% of bullets are absorbed, two pieces still give one chance, a deflected shot throws a mote once per 3 seconds, and the info card shows the effect"),
         new PlannedCase(Sight, Levels.Mechanical, "in foggy rain a wearer of clear sight has a shot report with a weather factor of 1 and the same pawn without it has the weather's penalty; blind smoke on the line of fire costs the wearer nothing; a negative darkness offset becomes 0 for the wearer and a positive one is unchanged"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
         new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
+        new PlannedCase(Heal, Levels.Mechanical, "a colonist wearing clothing with faster healing has 1.5 times the InjuryHealingFactor and 1.1 times the ImmunityGainSpeed, each explanation names the tradition, an untagged shirt changes neither, and taking it off removes both"),
+        new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
+        new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
+        new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
+        new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
+        new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
+        new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -186,6 +205,103 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(onPerson - without) < 0.01f, "a hit on a person is not boosted");
             colonist.equipment.DestroyAllEquipment();
             animal.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Insect);
+            var scarab = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Megascarab"), null));
+            var deer = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Deer"), null));
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, Insect, (kind != null, "the game has a mechanoid kind"), (scarab.RaceProps.Insect, "a megascarab is an insect"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            var tagged = Make(sword, "MakersMark_Lost_HivecleanerCharge");
+            var plain = Make(sword);
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float insect = HitAmount(scarab, colonist, tagged), onDeer = HitAmount(deer, colonist, tagged), onMech = HitAmount(mech, colonist, tagged), onPerson = HitAmount(colonist, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float without = HitAmount(scarab, colonist, plain);
+            c.Observe("on an insect", insect).Observe("untagged on an insect", without).Observe("on a deer", onDeer).Observe("on a mechanoid", onMech).Observe("on a person", onPerson);
+            c.Step(without > 0f && System.Math.Abs(insect / without - 1.25f) < 0.01f, "a hit from the weapon with insectoid damage does 1.25 times the damage of the untagged one to an insectoid");
+            c.Step(System.Math.Abs(onDeer - without) < 0.01f && System.Math.Abs(onMech - without) < 0.01f && System.Math.Abs(onPerson - without) < 0.01f, "a hit on a deer, a mechanoid or a person is not boosted");
+            colonist.equipment.DestroyAllEquipment();
+            scarab.Destroy();
+            deer.Destroy();
+            mech.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(BigGame);
+            var rifle = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var muffalo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Muffalo"), null));
+            var thrumbo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Thrumbo"), null));
+            var deer = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Deer"), null));
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, BigGame, (kind != null, "the game has a mechanoid kind"), (muffalo.BodySize >= 2f && deer.BodySize < 2f, "an adult muffalo is size 2 or more and a deer is under 2"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            var tagged = Make(rifle, "MakersMark_Lost_MegafaunaBore");
+            // No tradition gives animal damage now, so lend it to Windwright for the stacked hit and put the def back.
+            var windwright = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Lost_WindwrightDraw");
+            var lentEffect = windwright.lostEffect;
+            windwright.lostEffect = LostEffect.AnimalDamage;
+            var both = Make(rifle, "MakersMark_Lost_MegafaunaBore", "MakersMark_Lost_WindwrightDraw");
+            var plain = Make(rifle);
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float usualMuffalo = HitAmount(muffalo, colonist, plain), usualThrumbo = HitAmount(thrumbo, colonist, plain), usualDeer = HitAmount(deer, colonist, plain);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float onMuffalo = HitAmount(muffalo, colonist, tagged), onThrumbo = HitAmount(thrumbo, colonist, tagged), onDeer = HitAmount(deer, colonist, tagged),
+                onMech = HitAmount(mech, colonist, tagged), onPerson = HitAmount(colonist, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)both);
+            float stacked = HitAmount(muffalo, colonist, both);
+            windwright.lostEffect = lentEffect;
+            colonist.equipment.DestroyAllEquipment();
+            c.Observe("muffalo size", muffalo.BodySize).Observe("deer size", deer.BodySize).Observe("on a muffalo (usual / with)", $"{usualMuffalo} / {onMuffalo}")
+             .Observe("on a thrumbo (usual / with)", $"{usualThrumbo} / {onThrumbo}").Observe("on a deer (usual / with)", $"{usualDeer} / {onDeer}").Observe("stacked on a muffalo", stacked);
+            c.Step(usualMuffalo > 0f && System.Math.Abs(onMuffalo / usualMuffalo - 1.35f) < 0.01f, "a hit on a muffalo does 1.35 times the usual damage");
+            c.Step(usualThrumbo > 0f && System.Math.Abs(onThrumbo / usualThrumbo - 1.35f) < 0.01f, "a hit on a thrumbo does 1.35 times the usual damage");
+            c.Step(System.Math.Abs(onDeer - usualDeer) < 0.01f, "a hit on a deer is not boosted");
+            c.Step(System.Math.Abs(onMech - usualMuffalo) < 0.01f && System.Math.Abs(onPerson - usualMuffalo) < 0.01f, "a hit on a mechanoid or a person is not boosted");
+            c.Step(usualMuffalo > 0f && System.Math.Abs(stacked / usualMuffalo - 1.35f * 1.25f) < 0.01f, "with animal damage too, a muffalo takes both bonuses: 1.35 times 1.25");
+            muffalo.Destroy();
+            thrumbo.Destroy();
+            deer.Destroy();
+            mech.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Opening);
+            var bow = DefDatabase<ThingDef>.GetNamed("Bow_Short");
+            var tagged = Make(bow, "MakersMark_Lost_MarksmansFirstDraw");
+            var plain = Make(bow);
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, -2));
+            foreach (var old in target.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) target.health.RemoveHediff(old);
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float usual = HitAmount(target, colonist, plain);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float unhurt = HitAmount(target, colonist, tagged);
+            // A scar is a permanent injury: it is not a wound the target still has.
+            var scar = HediffMaker.MakeHediff(HediffDefOf.Cut, target, target.RaceProps.body.corePart);
+            scar.TryGetComp<HediffComp_GetsPermanent>().IsPermanent = true;
+            scar.Severity = 1f;
+            target.health.AddHediff(scar);
+            float scarred = HitAmount(target, colonist, tagged);
+            c.Observe("scar permanent", ((Hediff_Injury)scar).IsPermanent());
+            target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, bow));
+            float wounded = HitAmount(target, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            c.Observe("usual", usual).Observe("unhurt with the effect", unhurt).Observe("scarred", scarred).Observe("wounded", wounded);
+            c.Step(usual > 0f && System.Math.Abs(unhurt / usual - 1.3f) < 0.01f, "a hit on an unhurt target does 1.3 times the usual damage");
+            c.Step(System.Math.Abs(scarred / usual - 1.3f) < 0.01f, "a target with only an old scar still counts as unhurt");
+            c.Step(System.Math.Abs(wounded - usual) < 0.01f, "a hit on a wounded target does the usual damage");
+            target.Destroy();
             c.Conclude();
         }
 
@@ -391,6 +507,79 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Pain);
+            var pistolDef = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var plainWound = Wound(ctx, colonist, Make(pistolDef), area.CenterCell + new IntVec3(-2, 0, 3));
+            var wound = Wound(ctx, colonist, Make(pistolDef, "MakersMark_Lost_InterrogatorsLoad"), area.CenterCell + new IntVec3(-3, 0, 3));
+            var plainMark = plainWound?.TryGetComp<HediffComp_LostBleed>();
+            var mark = wound?.TryGetComp<HediffComp_LostBleed>();
+            c.Step(plainMark != null && !plainMark.painful, "a wound from the untagged pistol is not marked for pain");
+            c.Step(mark != null && mark.painful && !mark.boosted, "a wound from the pistol with wounds-hurt-more is marked for pain and not for bleed");
+            if (mark != null)
+            {
+                float pain = wound.PainOffset;
+                mark.painful = false;
+                float unmarked = wound.PainOffset;
+                mark.painful = true;
+                wound.pawn.health.hediffSet.DirtyCache();
+                c.Observe("pain", pain).Observe("same wound unmarked", unmarked);
+                c.Step(unmarked > 0f && System.Math.Abs(pain / unmarked - LostEffects.WoundPainFactor) < 0.01f, "the marked wound gives 1.5 times the pain of the same wound unmarked");
+                float injuryPain = wound.pawn.health.hediffSet.hediffs.Sum(h => h.PainOffset);
+                c.Step(System.Math.Abs(wound.pawn.health.hediffSet.PainTotal - UnityEngine.Mathf.Clamp01(injuryPain)) < 0.001f, "the pawn's total pain is the sum of its wounds' pain, so it reads the marked wound");
+            }
+
+            // A marked hit folded into an unmarked wound on the same part (a burn's wound can merge; a cut's cannot): the survivor takes the marks, for pain and for bleed.
+            foreach (var (label, weapon) in new[] { ("pain", Make(pistolDef, "MakersMark_Lost_InterrogatorsLoad")), ("bleed", Make(sword, "MakersMark_Lost_LastFoundryEdge")) })
+            {
+                var victim = Target(ctx, area.CenterCell + new IntVec3(-4, 0, 3));
+                foreach (var old in victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) victim.health.RemoveHediff(old);
+                var body = victim.RaceProps.body.corePart;
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Burn, 4f, 999f, -1f, colonist, body, sword));
+                int before = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Count(h => h.Part == body);
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)weapon);
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Burn, 4f, 999f, -1f, colonist, body, weapon.def));
+                colonist.equipment.DestroyAllEquipment();
+                var onBody = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h => h.Part == body).ToList();
+                var marks = onBody.Select(h => h.TryGetComp<HediffComp_LostBleed>()).Where(m => m != null).ToList();
+                c.Observe("merge " + label, $"wounds on the torso {before} then {onBody.Count}: " + string.Join(", ", onBody.Select(h => h.def.defName + " " + h.Severity + (h.IsTended() ? " tended" : "") + (h.IsPermanent() ? " permanent" : ""))));
+                c.Step(onBody.Count == 1 && before == 1, label + ": the second hit merged into the first wound, leaving one");
+                c.Step(marks.Count == 1 && (label == "pain" ? marks[0].painful : marks[0].boosted), label + ": the surviving wound is marked");
+                if (label == "pain" && onBody.Count == 1)
+                {
+                    float rate = onBody[0].PainOffset;
+                    marks[0].painful = false;
+                    c.Step(rate > 0f && System.Math.Abs(rate / onBody[0].PainOffset - LostEffects.WoundPainFactor) < 0.01f, "the merged wound gives 1.5 times its unmarked pain");
+                    marks[0].painful = true;
+                }
+
+                // Save and load the wound: both marks come back.
+                if (onBody.Count == 1)
+                {
+                    marks[0].painful = true;
+                    marks[0].boosted = true;
+                    string path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "MakersMarkTest-wound.xml");
+                    Scribe.saver.InitSaving(path, "savegame");
+                    Hediff toSave = onBody[0];
+                    Scribe_Deep.Look(ref toSave, "wound");
+                    Scribe.saver.FinalizeSaving();
+                    Hediff loaded = null;
+                    Scribe.loader.InitLoading(path);
+                    Scribe_Deep.Look(ref loaded, "wound");
+                    Scribe.loader.FinalizeLoading();
+                    System.IO.File.Delete(path);
+                    var loadedMark = loaded?.TryGetComp<HediffComp_LostBleed>();
+                    c.Step(loadedMark != null && loadedMark.painful && loadedMark.boosted, label + ": a saved and loaded wound keeps both marks");
+                }
+                victim.Destroy();
+            }
+            wound?.pawn.Destroy();
+            plainWound?.pawn.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Cover);
             var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
             var sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
@@ -411,6 +600,68 @@ public sealed class LostTraditionEffectsBatch : Batch
             wall.Destroy();
             target.Destroy();
             colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Deflect);
+            var facet = (Apparel)Make(vest, "MakersMark_Lost_GlancingFacetStandard");
+            var facet2 = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "MakersMark_Lost_GlancingFacetStandard");
+            c.Step(LostEffects.Has(facet, LostEffect.DeflectsShots), "the tradition's apparel has the effect");
+            bool Absorbs(DamageDef def, float pen = 0f)
+            {
+                var d = new DamageInfo(def, 10f, pen, -1f, null);
+                colonist.PreApplyDamage(ref d, out bool absorbed);
+                return absorbed;
+            }
+            float chance = LostEffects.DeflectChance;
+            try
+            {
+                LostEffects.DeflectChance = 1f;
+                c.Step(!Absorbs(DamageDefOf.Bullet), "a bare colonist is hit by a bullet");
+                colonist.apparel.Wear(Make(vest) as Apparel, false);
+                c.Step(!Absorbs(DamageDefOf.Bullet), "a colonist in untagged armour is hit by a bullet");
+                colonist.apparel.DestroyAll();
+                colonist.apparel.Wear(facet, false);
+                c.Step(Absorbs(DamageDefOf.Bullet), "with the chance at 1, a bullet is absorbed");
+                c.Step(!Absorbs(DamageDefOf.Cut), "a melee cut is not absorbed");
+                c.Step(!Absorbs(DamageDefOf.Bomb), "a blast is not absorbed");
+                c.Step(!Absorbs(DamageDefOf.Flame), "fire damage is not absorbed");
+                // One roll per hit: with the chance at 0.5, two pieces absorb as often as one.
+                LostEffects.DeflectChance = 0.5f;
+                int one = 0, two = 0;
+                for (int i = 0; i < 2000; i++) if (Absorbs(DamageDefOf.Bullet)) one++;
+                colonist.apparel.Wear(facet2, false);
+                for (int i = 0; i < 2000; i++) if (Absorbs(DamageDefOf.Bullet)) two++;
+                c.Observe("absorbed of 2000 at 50%, one piece / two pieces", one + " / " + two);
+                c.Step(one > 900 && one < 1100 && two > 900 && two < 1100, "two deflecting pieces still give one 50% chance, not 75%");
+                colonist.apparel.Remove(facet2);
+            }
+            finally
+            {
+                LostEffects.DeflectChance = chance;
+            }
+            int hits = 0;
+            for (int i = 0; i < 4000; i++) if (Absorbs(DamageDefOf.Bullet)) hits++;
+            c.Observe("shipped chance", chance).Observe("absorbed of 4000 bullets", hits);
+            c.Step(chance == 0.15f && hits > 4000 * 0.12f && hits < 4000 * 0.18f, "at the shipped chance about 15% of bullets do nothing");
+
+            // The mote: thrown once, then held back for 3 seconds, and not for a pawn that is not spawned.
+            // The mote needs the viewed map and the camera on the pawn.
+            if (Find.CurrentMap != map) Current.Game.CurrentMap = map;
+            Find.CameraDriver.JumpToCurrentMapLoc(colonist.Position);
+            // The absorbed bullets above already threw this mote and started its cooldown; move the clock past it.
+            Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + LostEffects.MoteCooldownTicks + 1);
+            int tick = Find.TickManager.TicksGame;
+            bool first = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
+            bool again = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
+            c.Observe("mote first / immediately again", first + " / " + again);
+            c.Step(first && !again, "a deflected shot throws one mote and the next within the cooldown none");
+            c.Step(LostEffectsSweep.TryStartMote(colonist.thingIDNumber, LostEffect.DeflectsShots, tick + LostEffects.MoteCooldownTicks), "after the cooldown another mote is allowed");
+            var stranger = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            c.Step(!LostEffects.ShowLanded(stranger, LostEffect.DeflectsShots), "a pawn that is not spawned shows no mote");
+            c.Step(Fixtures.Line(Fixtures.Card(facet), "Deflects shots") == "15% of shots do nothing", "the info card shows \"Deflects shots: 15% of shots do nothing\"");
+            colonist.apparel.DestroyAll();
             c.Conclude();
         }
 
@@ -533,29 +784,154 @@ public sealed class LostTraditionEffectsBatch : Batch
 
         {
             var c = ctx.Begin(Dodge);
+            // A fighter who is capable of violence: the random colonist may be unable to fight, and then its Melee level is fixed at 0.
+            var fighter = Kit.Worker(ctx, area.CenterCell + new IntVec3(2, 0, -2), WorkTypeDefOf.Hunting, SkillDefOf.Melee);
             var stat = StatDefOf.MeleeDodgeChance;
-            // The colonist's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
-            var meleeSkill = colonist.skills.GetSkill(SkillDefOf.Melee);
+            // The fighter's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
+            var meleeSkill = fighter.skills.GetSkill(SkillDefOf.Melee);
             int oldMelee = meleeSkill.Level;
             meleeSkill.Level = 11;
-            float bare = colonist.GetStatValue(stat, true, 0);
-            colonist.equipment.AddEquipment((ThingWithComps)Make(sword));
-            float plainBlade = colonist.GetStatValue(stat, true, 0);
-            colonist.equipment.DestroyAllEquipment();
-            colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
-            float withEffect = colonist.GetStatValue(stat, true, 0);
-            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, withEffect);
-            colonist.equipment.DestroyAllEquipment();
-            float removed = colonist.GetStatValue(stat, true, 0);
+            float rawBare = stat.Worker.GetValueUnfinalized(StatRequest.For(fighter), true);
+            float bare = fighter.GetStatValue(stat, true, 0);
+            fighter.equipment.AddEquipment((ThingWithComps)Make(sword));
+            float plainBlade = fighter.GetStatValue(stat, true, 0);
+            fighter.equipment.DestroyAllEquipment();
+            fighter.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
+            float withEffect = fighter.GetStatValue(stat, true, 0);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(fighter), stat.toStringNumberSense, withEffect);
+            fighter.equipment.DestroyAllEquipment();
+            float removed = fighter.GetStatValue(stat, true, 0);
             meleeSkill.Level = oldMelee;
             c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
-            c.Observe("colonist", $"downed {colonist.Downed} dead {colonist.Dead} moving {colonist.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {colonist.skills.GetSkill(SkillDefOf.Melee).Level} awake {colonist.Awake()} hp {colonist.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(colonist)}");
+            c.Observe("fighter", $"downed {fighter.Downed} dead {fighter.Dead} moving {fighter.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {fighter.skills.GetSkill(SkillDefOf.Melee).Level} awake {fighter.Awake()} hp {fighter.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(fighter)}");
             c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
             c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
-            // The stat's curve runs (5, 0) to (20, 0.30): a raw 11 gives 0.12 and 6 more raw points give 0.24, so about +12 points for this mid-skill fighter.
-            c.Step(System.Math.Abs(withEffect - bare - 0.12f) < 0.01f, "the effect adds about 12 points of dodge to a mid-skill fighter (six raw points, before the curve)");
+            // The raw value also takes 18 per point of Moving and 8 per point of Sight, so where the fighter sits on the curve varies with its health;
+            // the effect must add exactly what six more raw points are worth there.
+            float expected = stat.postProcessCurve.Evaluate(rawBare + LostEffects.MeleeDodgeBonus) - stat.postProcessCurve.Evaluate(rawBare);
+            c.Observe("raw bare / expected gain", $"{rawBare} / {expected}");
+            c.Step(expected > 0f && System.Math.Abs(withEffect - bare - expected) < 0.001f, "the effect adds six raw points before the stat's curve");
             c.Step(explanation.Contains("Duellist's Measure"), "the explanation names the tradition");
-            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(colonist, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
+            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(fighter, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Fire);
+            var stat = StatDefOf.Flammability;
+            colonist.apparel.DestroyAll();
+            float bare = colonist.GetStatValue(stat);
+            var plate = (Apparel)Make(vest, "MakersMark_Lost_SlagwalkerPlate");
+            colonist.apparel.Wear(plate, false);
+            float worn = colonist.GetStatValue(stat);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, worn);
+            colonist.TryAttachFire(0.5f, null);
+            bool attached = colonist.HasAttachment(ThingDefOf.Fire);
+            colonist.apparel.Remove(plate);
+            float removed = colonist.GetStatValue(stat);
+            colonist.TryAttachFire(0.5f, null);
+            var fire = (Fire)colonist.GetAttachment(ThingDefOf.Fire);
+            bool burnsWithout = fire != null;
+            colonist.apparel.Wear(plate, false);
+            yield return Wait.Ticks(200);
+            bool fireOut = fire == null || fire.Destroyed;
+            int before = colonist.health.hediffSet.hediffs.Count;
+            colonist.TakeDamage(new DamageInfo(DamageDefOf.Flame, 5f, 0f, -1f, null, null, null));
+            int after = colonist.health.hediffSet.hediffs.Count;
+            colonist.apparel.Remove(plate);
+            c.Observe("flammability bare / worn / removed", $"{bare} / {worn} / {removed}");
+            c.Step(bare > 0.01f && worn == 0f && System.Math.Abs(removed - bare) < 0.0001f, "the plate sets Flammability to 0 and taking it off restores " + bare);
+            c.Step(!attached, "no fire attaches to a colonist wearing the plate");
+            c.Step(burnsWithout, "a fire attaches to the same colonist without it");
+            c.Step(fireOut, "a fire already on the colonist goes out once they put the plate on");
+            c.Step(after > before, "a direct flame hit still wounds a colonist wearing the plate");
+            c.Step(explanation.Contains("Slagwalker Plate"), "the explanation names the tradition");
+            colonist.health.RemoveAllHediffs();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Gas);
+            var stat = StatDefOf.ToxicEnvironmentResistance;
+            colonist.apparel.DestroyAll();
+            var helmetDef = DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet");
+            var hood = (Apparel)Make(helmetDef, "MakersMark_Lost_FalloutWardensHood");
+            var plain = GenerateOther(map, area.CenterCell + new IntVec3(3, 0, 0));
+            float bare = colonist.GetStatValue(stat);
+            bool bareAffected = GasUtility.IsAffectedByExposure(colonist);
+            colonist.apparel.Wear(hood, false);
+            float worn = colonist.GetStatValue(stat);
+            bool wornAffected = GasUtility.IsAffectedByExposure(colonist);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, worn);
+            GasUtility.AddGas(area.CenterCell, map, GasType.RotStink, 255);
+            GasUtility.AddGas(plain.Position, map, GasType.RotStink, 255);
+            colonist.health.AddHediff(HediffDefOf.LungRotExposure);
+            plain.health.AddHediff(HediffDefOf.LungRotExposure);
+            yield return Wait.Ticks(600);
+            float protectedSeverity = colonist.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.LungRotExposure)?.Severity ?? 0f;
+            float plainSeverity = plain.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.LungRotExposure)?.Severity ?? 0f;
+            colonist.apparel.Remove(hood);
+            float removed = colonist.GetStatValue(stat);
+            c.Observe("resistance bare / worn / removed", $"{bare} / {worn} / {removed}");
+            c.Observe("rot stink severity protected / unprotected", $"{protectedSeverity} / {plainSeverity}");
+            c.Step(worn == 1f && removed == bare, "the hood sets toxic environment resistance to 1 and taking it off restores " + bare);
+            c.Step(bareAffected && !wornAffected, "the colonist is affected by gas exposure bare and not with the hood");
+            c.Step(plainSeverity > 0.001f && protectedSeverity <= 0.001f, "rot stink raises an unprotected colonist's exposure and leaves the protected one's at its start");
+            c.Step(explanation.Contains("Fallout Warden's Hood"), "the explanation names the tradition");
+            plain.Destroy();
+            colonist.health.RemoveAllHediffs();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Medic);
+            var patient = Kit.Worker(ctx, area.CenterCell + new IntVec3(1, 0, 1), WorkTypeDefOf.Doctor);
+            float Quality(Pawn doctor, Pawn p, float max) => TendUtility.CalculateBaseTendQuality(doctor, p, 1f, max);
+            float plain = Quality(colonist, patient, 2f), nullPatient = Quality(colonist, null, 2f);
+            var rig = (Apparel)Make(vest, "MakersMark_Lost_StretcherBearersRig");
+            colonist.apparel.Wear(rig, false);
+            float ground = Quality(colonist, patient, 2f), self = Quality(colonist, colonist, 2f), selfPlain;
+            float capped = Quality(colonist, patient, plain + 0.04f), nullWith = Quality(colonist, null, 2f);
+            colonist.apparel.Remove(rig);
+            selfPlain = Quality(colonist, colonist, 2f);
+            c.Observe("untagged / null patient / on the ground / capped / self", $"{plain} / {nullPatient} / {ground} / {capped} / {self}");
+            c.Step(plain > 0f && System.Math.Abs(ground - (plain + 0.10f)) < 0.0001f, "a patient on the ground is tended 0.10 better with the effect");
+            c.Step(System.Math.Abs(capped - (plain + 0.04f)) < 0.0001f, "the quality never goes above the medicine's maximum");
+            c.Step(System.Math.Abs(self - (selfPlain + 0.10f)) < 0.0001f, "self-tending out of bed gets the bonus");
+            c.Step(System.Math.Abs(nullWith - nullPatient) < 0.0001f, "a null patient (the debug tables) is left alone");
+
+            // Earlier cases leave wandering pawns about; clear the bed's footprint of any that stand there.
+            var bedCell = area.CenterCell + new IntVec3(-3, 0, 2);
+            foreach (var cell in new[] { bedCell, bedCell + new IntVec3(0, 0, 1) })
+                foreach (var stray in map.thingGrid.ThingsListAt(cell).OfType<Pawn>().ToList())
+                {
+                    if (stray == colonist || stray == patient) { stray.Position = area.CenterCell + new IntVec3(4, 0, -4); stray.Notify_Teleported(false, true); }
+                    else stray.Destroy();
+                }
+            var bed = Kit.Place(ctx, "HospitalBed", area.CenterCell + new IntVec3(-3, 0, 2), Rot4.North);
+            // Stand the patient on the bed so the lay-down job starts at once instead of walking there.
+            // A tired patient stays lying; a rested one gets up at once and would not count as in the bed.
+            if (patient.needs?.rest != null) patient.needs.rest.CurLevel = 0.05f;
+            patient.Position = bed.Position;
+            patient.Notify_Teleported(false, true);
+            // A real lay-down job ends at once in the test map, so hold the patient with a long wait and mark the posture the game reads for a bed.
+            var layJob = JobMaker.MakeJob(JobDefOf.Wait, 5000);
+            patient.jobs.StartJob(layJob, Verse.AI.JobCondition.InterruptForced);
+            yield return Wait.Ticks(2);
+            patient.jobs.posture = PawnPosture.LayingInBed;
+            yield return Wait.Ticks(2);
+            bool inBed = patient.CurrentBed() == bed;
+            float bedPlain = Quality(colonist, patient, 2f);
+            colonist.apparel.Wear(rig, false);
+            float bedWith = Quality(colonist, patient, 2f);
+            colonist.apparel.Remove(rig);
+            c.Observe("in a hospital bed untagged / with the effect", $"{bedPlain} / {bedWith}");
+            c.Observe("patient job / bed / position / bed position", $"{patient.CurJobDef?.defName} / {patient.CurrentBed()?.def.defName} / {patient.Position} / {bed.Position}");
+            c.Step(inBed, "the patient is lying in the hospital bed");
+            c.Step(bedPlain > plain && System.Math.Abs(bedWith - bedPlain) < 0.0001f, "a patient in a bed is tended exactly as before, with no bonus from the effect");
+            patient.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
+            bed.Destroy();
+            patient.Destroy();
             c.Conclude();
         }
 
@@ -615,6 +991,153 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Heal);
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            var healing = DefDatabase<StatDef>.GetNamed("InjuryHealingFactor");
+            var immunity = DefDatabase<StatDef>.GetNamed("ImmunityGainSpeed");
+            float bareHeal = colonist.GetStatValue(healing), bareImmune = colonist.GetStatValue(immunity);
+            var plainShirt = (Apparel)Make(shirt);
+            colonist.apparel.Wear(plainShirt, false);
+            float plainHeal = colonist.GetStatValue(healing), plainImmune = colonist.GetStatValue(immunity);
+            colonist.apparel.Remove(plainShirt);
+            var linen = (Apparel)Make(shirt, "MakersMark_Lost_DesertHospitalLinen");
+            colonist.apparel.Wear(linen, false);
+            float linenHeal = colonist.GetStatValue(healing), linenImmune = colonist.GetStatValue(immunity);
+            string healText = healing.Worker.GetExplanationFull(StatRequest.For(colonist), healing.toStringNumberSense, linenHeal);
+            string immuneText = immunity.Worker.GetExplanationFull(StatRequest.For(colonist), immunity.toStringNumberSense, linenImmune);
+            colonist.apparel.Remove(linen);
+            float offHeal = colonist.GetStatValue(healing), offImmune = colonist.GetStatValue(immunity);
+            c.Observe("healing factor bare / plain / linen / off", $"{bareHeal} / {plainHeal} / {linenHeal} / {offHeal}")
+             .Observe("immunity gain speed bare / plain / linen / off", $"{bareImmune} / {plainImmune} / {linenImmune} / {offImmune}");
+            c.Step(bareHeal > 0f && bareImmune > 0f, "the colonist has healing and immunity stats to scale");
+            c.Step(System.Math.Abs(plainHeal - bareHeal) < 0.0001f && System.Math.Abs(plainImmune - bareImmune) < 0.0001f, "an untagged shirt changes neither stat");
+            c.Step(System.Math.Abs(linenHeal / bareHeal - 1.5f) < 0.01f, "the linen multiplies the injury healing factor by 1.5");
+            c.Step(System.Math.Abs(linenImmune / bareImmune - 1.1f) < 0.01f, "the linen multiplies the immunity gain speed by 1.1");
+            c.Step(healText.Contains("Desert Hospital Linen") && immuneText.Contains("Desert Hospital Linen"), "both explanations name the tradition");
+            c.Step(System.Math.Abs(offHeal - bareHeal) < 0.0001f && System.Math.Abs(offImmune - bareImmune) < 0.0001f, "taking the linen off removes both bonuses");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Agony);
+            var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var agonyGun = Make(gun, "MakersMark_Void_WhisperingSidearm");
+            var plainGun = Make(gun);
+            var agonyDef = LostVoidDefOf.MakersMark_LostAgony;
+            if (!Kit.Require(ctx, Agony, (agonyDef != null, "the agony hediff loads with Anomaly"))) yield break;
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, null, gun);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plainGun);
+            target.TakeDamage(Shot());
+            c.Step(target.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "an untagged weapon adds no agony");
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)agonyGun);
+            target.TakeDamage(Shot());
+            var pain = target.health.hediffSet.GetFirstHediffOfDef(agonyDef);
+            float one = pain?.PainOffset ?? 0f;
+            c.Observe("pain after one hit", one);
+            c.Step(pain != null && one > 0.04f && one < 0.06f, "one hit adds about +0.05 pain");
+            target.TakeDamage(Shot());
+            float two = pain.PainOffset;
+            c.Step(two > one, "a second hit adds more pain: " + two);
+            for (int i = 0; i < 10; i++) target.TakeDamage(Shot());
+            float capped = pain.PainOffset;
+            c.Observe("pain after twelve hits", capped);
+            c.Step(System.Math.Abs(capped - 0.3f) < 0.001f, "pain stops at +0.30 however many hits");
+            // About an hour of ticks at one stack fades it to nothing: 24 severity a day is a full stack an hour.
+            pain.Severity = 0.1667f;
+            // The game ticks hediffs in intervals; 13 intervals of 200 ticks is 2600 ticks.
+            for (int i = 0; i < 13; i++) { pain.TickInterval(200); pain.PostTickInterval(200); }
+            c.Step(pain.Severity <= 0.001f, "the pain fades to nothing in about an hour: severity " + pain.Severity);
+            target.Destroy();
+
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, Agony, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+            mech.TakeDamage(Shot());
+            c.Step(mech.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "a mechanoid takes no agony");
+            mech.Destroy();
+
+            var numb = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
+            HealthUtility.AdjustSeverity(numb, DefDatabase<HediffDef>.GetNamed("Anesthetic"), 0.9f);
+            numb.TakeDamage(Shot());
+            c.Step(numb.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "a sedated pawn who feels no pain takes no agony");
+            numb.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Trade);
+            // A pawn who can do social work: the random colonist may have Social disabled, which zeroes the trade price stat.
+            var trader = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, -2), WorkTypeDefOf.Warden, SkillDefOf.Social);
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            var negotiation = DefDatabase<StatDef>.GetNamed("NegotiationAbility");
+            var price = DefDatabase<StatDef>.GetNamed("TradePriceImprovement");
+            var social = trader.skills.GetSkill(SkillDefOf.Social);
+            int savedLevel = social.Level;
+            social.Level = 14;
+            float bareNegotiation = trader.GetStatValue(negotiation, true, 0), barePrice = trader.GetStatValue(price, true, 0);
+            var mantle = (Apparel)Make(shirt, "MakersMark_Lost_EnvoysMantle");
+            trader.apparel.Wear(mantle, false);
+            float mantleNegotiation = trader.GetStatValue(negotiation, true, 0), mantlePrice = trader.GetStatValue(price, true, 0);
+            string negotiationText = negotiation.Worker.GetExplanationFull(StatRequest.For(trader), negotiation.toStringNumberSense, mantleNegotiation);
+            string priceText = price.Worker.GetExplanationFull(StatRequest.For(trader), price.toStringNumberSense, mantlePrice);
+            trader.apparel.Remove(mantle);
+            float offNegotiation = trader.GetStatValue(negotiation, true, 0), offPrice = trader.GetStatValue(price, true, 0);
+            social.Level = savedLevel;
+            c.Observe("negotiation bare / mantle / off", $"{bareNegotiation} / {mantleNegotiation} / {offNegotiation}")
+             .Observe("trade price improvement bare / mantle / off (cap " + price.maxValue + ")", $"{barePrice} / {mantlePrice} / {offPrice}");
+            c.Step(bareNegotiation > 0f && barePrice > 0f, "the trader has negotiation and trade price stats to scale");
+            c.Step(System.Math.Abs(mantleNegotiation / bareNegotiation - 1.25f) < 0.01f, "the mantle multiplies negotiation ability by 1.25");
+            c.Step(System.Math.Abs(mantlePrice - System.Math.Min(barePrice * 1.25f, price.maxValue)) < 0.001f, "the mantle multiplies trade price improvement by 1.25, up to the game's cap");
+            c.Step(mantlePrice <= price.maxValue + 0.0001f, "trade price improvement stays under the game's cap");
+            c.Step(negotiationText.Contains("Envoy's Mantle") && priceText.Contains("Envoy's Mantle"), "both explanations name the tradition");
+            c.Step(System.Math.Abs(offNegotiation - bareNegotiation) < 0.0001f && System.Math.Abs(offPrice - barePrice) < 0.0001f, "taking the mantle off removes both bonuses");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Unease);
+            var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var thought = LostVoidDefOf.MakersMark_LostUnease;
+            if (!Kit.Require(ctx, Unease, (thought != null, "the unease thought loads with Anomaly"))) yield break;
+            var agonyGun = Make(gun, "MakersMark_Void_WhisperingSidearm");
+            var agonyVest = Make(vest, "MakersMark_Void_WhisperingSidearm");
+            colonist.equipment.DestroyAllEquipment();
+            colonist.apparel.DestroyAll();
+            (int count, float mood, string label) Unease_() 
+            {
+                var list = new List<Thought>();
+                colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+                var mine = list.Where(t => t.def == thought).ToList();
+                return (mine.Count, mine.Sum(t => t.MoodOffset()), mine.Select(t => t.LabelCap.ToString()).FirstOrDefault());
+            }
+            c.Step(Unease_().count == 0, "no unease before anything is equipped");
+            c.Step(LostTolls.Holder(agonyGun) == null && agonyGun.GetInspectString().Contains("until equipped"), "the idle weapon's inspect line says the toll waits for it to be equipped: " + agonyGun.GetInspectString());
+            int letters = Find.LetterStack.LettersListForReading.Count;
+            colonist.equipment.AddEquipment((ThingWithComps)agonyGun);
+            var one = Unease_();
+            c.Observe("unease", one.count + " thought, " + one.mood + ", " + one.label);
+            c.Step(one.count == 1 && System.Math.Abs(one.mood + 3f) < 0.001f, "wielding an Agony weapon gives one -3 thought");
+            c.Step(one.label != null && one.label.Contains(agonyGun.LabelShort), "the thought names the weapon");
+            c.Step(agonyGun.GetInspectString().Contains("Unease: -3 mood while equipped"), "the equipped weapon's inspect line shows the toll active: " + agonyGun.GetInspectString());
+            colonist.apparel.Wear((Apparel)agonyVest, false);
+            var two = Unease_();
+            c.Step(two.count == 1 && System.Math.Abs(two.mood + 3f) < 0.001f, "a second item with the toll adds no second thought");
+            c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
+            colonist.equipment.DestroyAllEquipment();
+            c.Step(Unease_().count == 1, "wearing the toll item alone still gives the thought");
+            colonist.apparel.DestroyAll();
+            c.Step(Unease_().count == 0, "the thought ends when the last item is unequipped");
+            c.Step(System.Math.Abs(LostTolls.MaxMoodCost - 5f) < 0.001f && thought.stages.All(s => s.baseMoodEffect >= -LostTolls.MaxMoodCost), "no toll thought costs more than -5");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -623,6 +1146,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_QuietSidearmPattern", sword, "Stagger", "3 s stagger on hit"),
                 ("MakersMark_Lost_BreachersSpread", sword, "Shots spare allies", "never hits allies"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
+                ("MakersMark_Lost_InterrogatorsLoad", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Wounds hurt more", "+50% pain from wounds"),
                 ("MakersMark_Lost_WindwrightDraw", sword, "Hunted animals stay calm", "no revenge on a hit"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "EMP on hit", "2 s stun on hit"),
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
@@ -630,6 +1154,15 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_GaolersMercy", mace, "Merciful", "never kills when it downs"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
                 ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "Dodges like 6 Melee levels better"),
+                ("MakersMark_Lost_HivecleanerCharge", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Insectoid damage", "+25% damage to insectoids"),
+                ("MakersMark_Lost_MegafaunaBore", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Big game damage", "+35% damage to big animals"),
+                ("MakersMark_Lost_MarksmansFirstDraw", DefDatabase<ThingDef>.GetNamed("Bow_Short"), "Opening shot", "+30% damage to an unhurt target"),
+                ("MakersMark_Lost_DesertHospitalLinen", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Faster healing", "wounds heal +50% faster, immunity +10%"),
+                ("MakersMark_Lost_EnvoysMantle", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Better trade and recruiting", "+25% negotiation and trade prices"),
+                ("MakersMark_Lost_SlagwalkerPlate", vest, "Fireproof", "Can't be set alight"),
+                ("MakersMark_Lost_FalloutWardensHood", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Gas immunity", "Immune to toxic gas and fallout"),
+                ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Agony", "up to +30% pain on hit"),
+                ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Toll: Unease", "-3 mood while equipped"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
             };
             foreach (var (tradition, def, label, value) in expected)
@@ -712,6 +1245,15 @@ public sealed class LostTraditionEffectsBatch : Batch
     }
 
     // A Legendary item (four slots) carrying the lost traditions, at full hit points.
+    // An unprotected colonist standing on the cell, to compare against.
+    private static Pawn GenerateOther(Map map, IntVec3 cell)
+    {
+        var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        pawn.apparel.DestroyAll();
+        GenSpawn.Spawn(pawn, cell, map);
+        return pawn;
+    }
+
     private static Thing Make(ThingDef def, params string[] traditions)
     {
         var item = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);

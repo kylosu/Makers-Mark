@@ -1,6 +1,6 @@
 # 08: Faster healing, and Better trade and recruiting
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -31,7 +31,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A pawn wearing the healing clothing has 1.5 times the `InjuryHealingFactor` and 1.1 times the `ImmunityGainSpeed`, and each stat's explanation names the tradition.
-- [ ] A pawn wearing the envoy clothing has 1.25 times the `NegotiationAbility` and `TradePriceImprovement`, the latter no higher than the game's cap.
-- [ ] Taking the clothing off removes the bonuses.
-- [ ] Both defs load without config errors and each shows its effect on the info card.
+- [x] A pawn wearing the healing clothing has 1.5 times the `InjuryHealingFactor` and 1.1 times the `ImmunityGainSpeed`, and each stat's explanation names the tradition.
+- [x] A pawn wearing the envoy clothing has 1.25 times the `NegotiationAbility` and `TradePriceImprovement`, the latter no higher than the game's cap.
+- [x] Taking the clothing off removes the bonuses.
+- [x] Both defs load without config errors and each shows its effect on the info card.
+
+## Comments
+
+Verified in game by cases faster-healing and better-trade. The trade case uses a pawn who can do Warden work, since a random colonist can have Social disabled, which zeroes TradePriceImprovement.

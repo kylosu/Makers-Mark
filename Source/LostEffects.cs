@@ -42,6 +42,26 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>The weapon does more damage to insectoids.</summary>
+    InsectoidDamage,
+    /// <summary>The weapon does more damage to a big animal, one at or above the def's body size threshold.</summary>
+    BigGameDamage,
+    /// <summary>The weapon's hit does more damage to a target with no injuries, which is the first hit of a burst.</summary>
+    OpeningShot,
+    /// <summary>The wearer's wounds heal faster and the body fights disease a little faster.</summary>
+    FasterHealing,
+    /// <summary>The wearer negotiates better: trade prices, recruiting, enslaving and peace talks.</summary>
+    BetterTrade,
+    /// <summary>The wearer's Flammability is 0: no fire attaches to them and standing in a fire does nothing. A weapon's own flame hit still damages.</summary>
+    Fireproof,
+    /// <summary>The wearer's ToxicEnvironmentResistance is 1: no buildup from toxic fallout or tox gas, no lung rot from rot stink.</summary>
+    GasImmunity,
+    /// <summary>The wounds the weapon makes give more pain for as long as they last.</summary>
+    WoundPain,
+    /// <summary>A shot that hits the wearer has a small chance to do nothing.</summary>
+    DeflectsShots,
+    /// <summary>A doctor wearing the item tends a patient who is not in a bed as if they were in a good one.</summary>
+    FieldMedic,
     /// <summary>Archotech. A hit may daze the target for a few seconds. Behaviour comes with its own ticket.</summary>
     PsychicDaze,
     /// <summary>Archotech. A hit may send the target fleeing. Behaviour comes with its own ticket.</summary>
@@ -75,6 +95,12 @@ public static class LostEffects
     public const float MechanoidDamageFactor = 1.25f;
 
     /// <summary>
+    /// The tend quality <see cref="LostEffect.FieldMedic"/> adds for a patient not in a bed: 0.10, the same as Core's hospital bed
+    /// (its MedicalTendQualityOffset), so the doctor tends on the ground as if in a good bed.
+    /// </summary>
+    public const float FieldMedicBonus = 0.10f;
+
+    /// <summary>
     /// The wearer's carrying with <see cref="LostEffect.MoreCarry"/>: 50% more. It raises both of the game's separate numbers, the
     /// CarryingCapacity stat (how much one hauling trip moves) and MassUtility.Capacity (35 kg a body size, for inventory and caravans).
     /// </summary>
@@ -102,8 +128,17 @@ public static class LostEffects
     /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
     public const int EmpStunTicks = 120;
 
+    /// <summary>
+    /// The chance a shot that hits a pawn with <see cref="LostEffect.DeflectsShots"/> does nothing: 15%. A field so a test can force
+    /// it; it is never changed in play. Lower it first if the effect proves too strong.
+    /// </summary>
+    public static float DeflectChance = 0.15f;
+
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
+
+    /// <summary>The pain of a wound made by a weapon with <see cref="LostEffect.WoundPain"/>: 50% more.</summary>
+    public const float WoundPainFactor = 1.5f;
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
@@ -123,6 +158,35 @@ public static class LostEffects
     /// for a master near its cap.
     /// </summary>
     public const float MeleeDodgeBonus = 6f;
+    /// <summary>Weapon damage to an insectoid with <see cref="LostEffect.InsectoidDamage"/>: 25% more.</summary>
+    public const float InsectoidDamageFactor = 1.25f;
+
+    /// <summary>
+    /// Weapon damage to a big animal with <see cref="LostEffect.BigGameDamage"/>: 35% more. It stacks with Animal damage. The body
+    /// size that counts as big is <see cref="LostTraditionDef.minTargetBodySize"/>, set in XML.
+    /// </summary>
+    public const float BigGameDamageFactor = 1.35f;
+
+    /// <summary>Weapon damage to an unhurt target with <see cref="LostEffect.OpeningShot"/>: 30% more.</summary>
+    public const float OpeningShotFactor = 1.3f;
+
+    /// <summary>Ticks before the same effect shows another text mote over the same pawn: 3 seconds at normal speed.</summary>
+    public const int MoteCooldownTicks = 180;
+
+    /// <summary>The wearer's InjuryHealingFactor with <see cref="LostEffect.FasterHealing"/>: 50% faster. Void's Regrowth heals three times as fast, with a toll.</summary>
+    public const float HealingFactor = 1.5f;
+
+    /// <summary>
+    /// The wearer's ImmunityGainSpeed with <see cref="LostEffect.FasterHealing"/>: 10% faster. Kept small because it decides whether
+    /// a pawn survives a disease.
+    /// </summary>
+    public const float ImmunityFactor = 1.1f;
+
+    /// <summary>
+    /// The wearer's NegotiationAbility and TradePriceImprovement with <see cref="LostEffect.BetterTrade"/>: 25% more. The game caps
+    /// TradePriceImprovement at 0.395 after the stat parts, so a top negotiator gains nothing from that half.
+    /// </summary>
+    public const float TradeFactor = 1.25f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -218,6 +282,12 @@ public static class LostEffects
             case LostEffect.SelfRepair:
             case LostEffect.MoreCarry:
                 return category.IsApparel();
+            case LostEffect.FasterHealing:
+                return category == GearCategory.Clothing;
+            case LostEffect.BetterTrade:
+                return category == GearCategory.Headgear || category == GearCategory.Clothing;
+            case LostEffect.FieldMedic:
+                return category == GearCategory.Utility;
             case LostEffect.MechanoidDamage:
             case LostEffect.AnimalDamage:
             case LostEffect.Stagger:
@@ -226,10 +296,18 @@ public static class LostEffects
             // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
             case LostEffect.MeleeDodge:
                 return category == GearCategory.Blade || category == GearCategory.Blunt;
-            case LostEffect.ClearSight:
-                return category == GearCategory.Headgear;
+            case LostEffect.InsectoidDamage:
+                return category == GearCategory.Blade || category == GearCategory.Blunt || category == GearCategory.Shotgun || category == GearCategory.Heavy;
+            case LostEffect.BigGameDamage:
+                return category == GearCategory.Rifle;
+            case LostEffect.OpeningShot:
+                return category == GearCategory.Bow || category == GearCategory.Rifle;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.WoundPain:
+                return category == GearCategory.Pistol || category == GearCategory.Bow;
+            case LostEffect.ClearSight:
+                return category == GearCategory.Headgear;
             case LostEffect.NoRevenge:
                 return category == GearCategory.Bow;
             case LostEffect.EmpOnHit:
@@ -244,6 +322,12 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Fireproof:
+                return category == GearCategory.Armour;
+            case LostEffect.GasImmunity:
+                return category == GearCategory.Headgear;
+            case LostEffect.DeflectsShots:
+                return category == GearCategory.Armour;
             case LostEffect.PsychicDaze:
                 return category.IsWeapon();
             case LostEffect.PsychicPanic:
@@ -273,12 +357,21 @@ public static class LostEffects
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
+            case LostEffect.WoundPain: share = WoundPainFactor - 1f; break;
+            case LostEffect.FieldMedic: share = FieldMedicBonus; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.MeleeDodge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
+            case LostEffect.FasterHealing:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((HealingFactor - 1f) * 100f).ToString("0"), Math.Round((ImmunityFactor - 1f) * 100f).ToString("0")).Resolve();
+            case LostEffect.BetterTrade: share = TradeFactor - 1f; break;
             case LostEffect.Lifedrain: share = LifedrainShare; break;
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
+            case LostEffect.InsectoidDamage: share = InsectoidDamageFactor - 1f; break;
+            case LostEffect.BigGameDamage: share = BigGameDamageFactor - 1f; break;
+            case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
+            case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.PsychicDaze:
             case LostEffect.PsychicPanic:
             case LostEffect.PsychicAttunement:
@@ -288,6 +381,8 @@ public static class LostEffects
                 // Archotech effects: no numbers on the card until their behaviour is built, so the value is a fixed line.
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.NoFriendlyFire:
+            case LostEffect.Fireproof:
+            case LostEffect.GasImmunity:
             case LostEffect.Merciful:
             case LostEffect.NoRevenge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
@@ -332,22 +427,65 @@ public static class LostEffects
         return weapon != null && weapon.def == dinfo.Weapon ? weapon : null;
     }
 
-    /// <summary>Ticks before the same effect shows another mote over the same pawn: 3 seconds at normal speed.</summary>
-    public const int LandedCooldownTicks = 180;
+    /// <summary>The body size from which an animal counts as big game for this weapon: the def's XML threshold.</summary>
+    public static float BigGameSize(Thing weapon)
+    {
+        foreach (var tag in LostTags(weapon))
+            if (tag.Lost.lostEffect == LostEffect.BigGameDamage) return tag.Lost.minTargetBodySize;
+        return float.MaxValue;
+    }
 
     /// <summary>
-    /// Shows the effect's text mote over the pawn it landed on, so the player sees what the tradition did. Does nothing for a
-    /// pawn that is not spawned, is in fog or is on a map the player isn't viewing, and shows one mote per pawn and effect
-    /// within <see cref="LandedCooldownTicks"/>; a mote that was not thrown does not start the cooldown.
+    /// True when the pawn has no injury that is still a wound. A permanent injury (an old scar, a missing part's stump) does not
+    /// count against it, so a scarred veteran is still unhurt; a tended wound does count.
     /// </summary>
-    public static void ShowLanded(Pawn target, LostEffect effect)
+    public static bool Unhurt(Pawn pawn)
     {
-        if (target == null || !target.Spawned) return;
+        var hediffs = pawn.health?.hediffSet?.hediffs;
+        if (hediffs == null) return true;
+        for (int i = 0; i < hediffs.Count; i++)
+            if (hediffs[i] is Hediff_Injury injury && !injury.IsPermanent()) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Adds one stack of <see cref="LostEffect.Agony"/> pain to the target: a hit that wounded it, from the wielder's own weapon.
+    /// The hediff def holds the numbers (pain per stack, the cap, the fade). Mechanoids and pawns that feel no pain get nothing.
+    /// The mote shows on the first stack only.
+    /// </summary>
+    public static void Agonise(Pawn target)
+    {
+        var def = LostVoidDefOf.MakersMark_LostAgony;
+        if (def == null || target?.health == null || !FeelsPain(target)) return;
+        bool first = target.health.hediffSet.GetFirstHediffOfDef(def) == null;
+        HealthUtility.AdjustSeverity(target, def, def.initialSeverity);
+        if (first) ShowLanded(target, LostEffect.Agony);
+    }
+
+    /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
+    public static bool FeelsPain(Pawn pawn)
+    {
+        if (pawn.RaceProps.IsMechanoid || !pawn.RaceProps.IsFlesh) return false;
+        if (pawn.genes != null && pawn.genes.PainFactor <= 0f) return false;
+        var hediffs = pawn.health.hediffSet.hediffs;
+        for (int i = 0; i < hediffs.Count; i++)
+            if (hediffs[i].PainFactor <= 0f) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Shows the effect's short text over the pawn it landed on, at most once per pawn and effect every
+    /// <see cref="MoteCooldownTicks"/>. Does nothing, and starts no cooldown, for a pawn that is not spawned, not on the map the
+    /// player is viewing or in a fogged cell. Returns true when a mote was thrown. Call it only after the effect did something.
+    /// </summary>
+    public static bool ShowLanded(Pawn target, LostEffect effect)
+    {
+        if (target == null || !target.Spawned) return false;
         var map = target.Map;
-        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
-        var sweep = Current.Game?.GetComponent<LostEffectsSweep>();
-        if (sweep != null && !sweep.TryStartLanded(target, effect)) return;
+        if (map != Find.CurrentMap || !target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return false;
+        if (!LostEffectsSweep.TryStartMote(target.thingIDNumber, effect, Find.TickManager.TicksGame)) return false;
         MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+        return true;
     }
 
     public static void Repair(Thing thing, int ticks)
@@ -372,16 +510,17 @@ public sealed class LostEffectsSweep : GameComponent
 
     public LostEffectsSweep(Game game) { }
 
-    // When each pawn last showed each effect's mote. Not saved: a loaded game starts empty, which only allows one extra mote.
-    private readonly Dictionary<(int pawn, LostEffect effect), int> lastLanded = new Dictionary<(int, LostEffect), int>();
+    // The tick each pawn last showed each effect's mote. Not saved: a loaded game starts empty.
+    private readonly Dictionary<(int pawn, LostEffect effect), int> lastMote = new Dictionary<(int, LostEffect), int>();
 
-    /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote in the last cooldown.</summary>
-    public bool TryStartLanded(Pawn pawn, LostEffect effect)
+    /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote within the cooldown.</summary>
+    public static bool TryStartMote(int pawnId, LostEffect effect, int now)
     {
-        int now = Find.TickManager.TicksGame;
-        var key = (pawn.thingIDNumber, effect);
-        if (lastLanded.TryGetValue(key, out int last) && now - last < LostEffects.LandedCooldownTicks) return false;
-        lastLanded[key] = now;
+        var self = Current.Game?.GetComponent<LostEffectsSweep>();
+        if (self == null) return true;
+        var key = (pawnId, effect);
+        if (self.lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks && now >= last) return false;
+        self.lastMote[key] = now;
         return true;
     }
 
@@ -453,7 +592,24 @@ public class CompLostEffects : ThingComp
             string description = ("MakersMark_LostEffect_" + effect + "_Desc").Translate().Resolve()
                 + "\n\n" + "MakersMark_LostEffect_From".Translate(LostEffects.Sources(parent, effect)).Resolve();
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect), description, order--);
+            // The effect's toll goes right under it.
+            var toll = LostTolls.For(effect);
+            if (toll == LostToll.None) continue;
+            string tollDescription = ("MakersMark_LostToll_" + toll + "_Desc").Translate().Resolve();
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostTolls.Label(toll), LostTolls.Value(toll), tollDescription, order--);
         }
+    }
+
+    /// <summary>The state of each toll the item carries, one line each. Tolls send no letters or alerts: this line is where they show.</summary>
+    public override string CompInspectStringExtra()
+    {
+        var lines = new List<string>();
+        foreach (var toll in LostTolls.Of(parent))
+        {
+            var state = LostTolls.State(parent, toll);
+            if (state != null) lines.Add(state);
+        }
+        return lines.Count == 0 ? null : string.Join("\n", lines);
     }
 }
 
@@ -464,6 +620,14 @@ public class CompLostEffects : ThingComp
 [StaticConstructorOnStartup]
 public static class LostEffectComps
 {
+    private static void AddFactor(string statName, LostEffect effect, float factor)
+    {
+        var stat = DefDatabase<StatDef>.GetNamed(statName);
+        stat.parts ??= new List<StatPart>();
+        if (!stat.parts.Any(p => p is StatPart_LostFactor f && f.effect == effect))
+            stat.parts.Add(new StatPart_LostFactor { parentStat = stat, effect = effect, factor = factor });
+    }
+
     static LostEffectComps()
     {
         var carry = StatDefOf.CarryingCapacity;
@@ -472,6 +636,16 @@ public static class LostEffectComps
         var dodge = StatDefOf.MeleeDodgeChance;
         dodge.parts ??= new List<StatPart>();
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
+        AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
+        AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
+        AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
+        var flammability = StatDefOf.Flammability;
+        flammability.parts ??= new List<StatPart>();
+        if (!flammability.parts.Any(p => p is StatPart_LostFireproof)) flammability.parts.Add(new StatPart_LostFireproof { parentStat = flammability });
+        var toxic = StatDefOf.ToxicEnvironmentResistance;
+        toxic.parts ??= new List<StatPart>();
+        if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
         var stealth = StatDefOf.HuntingStealth;
         stealth.parts ??= new List<StatPart>();
         if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
@@ -509,6 +683,77 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Multiplies a pawn stat by <see cref="factor"/> for a pawn with <see cref="effect"/>. Added to the stats of the wearer effects
+/// that scale a stat, by <see cref="LostEffectComps"/>; the stat's own cap, if any, applies after it.
+/// </summary>
+public class StatPart_LostFactor : StatPart
+{
+    public LostEffect effect;
+    public float factor = 1f;
+
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, effect)) val *= factor;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, effect)) return null;
+        return "MakersMark_LostEffect_FactorPart".Translate(factor.ToString("0.###"), LostEffects.SourcesOnPawn(pawn, effect)).Resolve();
+    }
+}
+
+/// <summary>
+/// Flammability 0 for a pawn with <see cref="LostEffect.Fireproof"/>. The game then refuses to attach fire (it needs 0.01), skips the
+/// pawn when a burning cell picks what to damage, and puts out a fire already on them. A weapon's own flame damage is a plain hit and
+/// still lands.
+/// </summary>
+public class StatPart_LostFireproof : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.Fireproof)) val = 0f;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.Fireproof)) return null;
+        return "MakersMark_LostEffect_FireproofPart".Translate(LostEffects.SourcesOnPawn(pawn, LostEffect.Fireproof)).Resolve();
+    }
+}
+
+/// <summary>
+/// Toxic environment resistance 1 for a pawn with <see cref="LostEffect.GasImmunity"/>: toxic fallout, tox gas damage and the
+/// rot stink exposure hediff, which scales its growth by one minus this stat, all stop. See also <see cref="Patch_GasUtility_IsAffectedByExposure"/>.
+/// </summary>
+public class StatPart_LostGasImmunity : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.GasImmunity)) val = 1f;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.GasImmunity)) return null;
+        return "MakersMark_LostEffect_GasImmunityPart".Translate(LostEffects.SourcesOnPawn(pawn, LostEffect.GasImmunity)).Resolve();
+    }
+}
+
+/// <summary>
+/// Biotech's tox gas also gives a ToxGasExposure hediff to anyone this method says is affected, whatever their resistance, so a
+/// pawn with <see cref="LostEffect.GasImmunity"/> is not. The method is in the base assembly and only Biotech's gas calls it.
+/// </summary>
+[HarmonyPatch(typeof(GasUtility), nameof(GasUtility.IsAffectedByExposure))]
+public static class Patch_GasUtility_IsAffectedByExposure
+{
+    public static void Postfix(Pawn pawn, ref bool __result)
+    {
+        if (__result && LostEffects.OnPawn(pawn, LostEffect.GasImmunity)) __result = false;
+    }
 }
 
 /// <summary>
@@ -612,6 +857,8 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
 {
     public static void Prefix(Pawn __instance, ref DamageInfo dinfo)
     {
+        // Every effect here needs the wielder's own weapon; skip the rest of the work for any other hit.
+        if (dinfo.Weapon == null || !(dinfo.Instigator is Pawn)) return;
         var race = __instance.RaceProps;
         if (race.IsMechanoid)
         {
@@ -620,6 +867,15 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
         else if (race.Animal)
         {
             if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
+            if (race.Insect && LostEffects.WeaponWith(dinfo, LostEffect.InsectoidDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.InsectoidDamageFactor);
+            var bigGame = LostEffects.WeaponWith(dinfo, LostEffect.BigGameDamage);
+            if (bigGame != null && __instance.BodySize >= LostEffects.BigGameSize(bigGame)) dinfo.SetAmount(dinfo.Amount * LostEffects.BigGameDamageFactor);
+        }
+        // Read before the hit lands, so only the first hit of a burst finds the target unhurt.
+        if (LostEffects.WeaponWith(dinfo, LostEffect.OpeningShot) != null && LostEffects.Unhurt(__instance))
+        {
+            dinfo.SetAmount(dinfo.Amount * LostEffects.OpeningShotFactor);
+            LostEffects.ShowLanded(__instance, LostEffect.OpeningShot);
         }
     }
 }
@@ -718,6 +974,25 @@ public static class Patch_Pawn_PreApplyDamage_NoFriendlyFire
     }
 }
 
+/// <summary>
+/// Deflects shots: a ranged hit on a wearer with the effect has a chance to do nothing, absorbed like a shield belt's. One roll per
+/// hit and no state, so several deflecting pieces on one pawn give one chance. Melee, explosions and damage that ignores armour
+/// are left alone.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
+public static class Patch_Pawn_PreApplyDamage_DeflectsShots
+{
+    public static bool Prefix(Pawn __instance, DamageInfo dinfo, ref bool absorbed)
+    {
+        var def = dinfo.Def;
+        if (def == null || !def.isRanged || def.armorCategory == null) return true;
+        if (!LostEffects.Worn(__instance, LostEffect.DeflectsShots) || Rand.Value >= LostEffects.DeflectChance) return true;
+        absorbed = true;
+        LostEffects.ShowLanded(__instance, LostEffect.DeflectsShots);
+        return false;
+    }
+}
+
 /// <summary>Stagger: a hit that wounds the target, from the wielder's own weapon with the effect, staggers it.</summary>
 [HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
 public static class Patch_Pawn_PostApplyDamage_Stagger
@@ -726,6 +1001,17 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>Agony: a wounding hit from the wielder's own weapon with the effect adds a stack of psychic pain to the target.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_Agony
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Agony) != null) LostEffects.Agonise(__instance);
     }
 }
 
@@ -754,9 +1040,12 @@ public static class Patch_Pawn_HealthTracker_AddHediff_Bleed
     public static void Prefix(Hediff hediff, DamageInfo? dinfo)
     {
         if (!dinfo.HasValue || !(hediff is Hediff_Injury injury)) return;
-        if (LostEffects.WeaponWith(dinfo.Value, LostEffect.Bleed) == null) return;
+        var weapon = LostEffects.WieldedWeapon(dinfo.Value);
+        if (weapon == null) return;
         var mark = injury.TryGetComp<HediffComp_LostBleed>();
-        if (mark != null) mark.boosted = true;
+        if (mark == null) return;
+        if (LostEffects.Has(weapon, LostEffect.Bleed)) mark.boosted = true;
+        if (LostEffects.Has(weapon, LostEffect.WoundPain)) mark.painful = true;
     }
 }
 
@@ -771,17 +1060,65 @@ public static class Patch_Hediff_Injury_BleedRate
     }
 }
 
+/// <summary>
+/// Wounds hurt more: the pain of a wound marked by <see cref="LostEffect.WoundPain"/>. HediffSet caches total pain and dirties
+/// the cache when a hediff is added, after the mark is set in the AddHediff prefix, so no cache call is needed here.
+/// </summary>
+[HarmonyPatch(typeof(Hediff_Injury), nameof(Hediff_Injury.PainOffset), MethodType.Getter)]
+public static class Patch_Hediff_Injury_PainOffset
+{
+    public static void Postfix(Hediff_Injury __instance, ref float __result)
+    {
+        if (__result <= 0f) return;
+        var mark = __instance.TryGetComp<HediffComp_LostBleed>();
+        if (mark != null && mark.painful) __result *= LostEffects.WoundPainFactor;
+    }
+}
+
 public class HediffCompProperties_LostBleed : HediffCompProperties
 {
     public HediffCompProperties_LostBleed() { compClass = typeof(HediffComp_LostBleed); }
 }
 
-/// <summary>Marks a wound made by a weapon with <see cref="LostEffect.Bleed"/>. Added to every injury def at startup.</summary>
+/// <summary>
+/// Marks a wound made by a weapon with <see cref="LostEffect.Bleed"/> or <see cref="LostEffect.WoundPain"/>. Added to every injury def at startup.</summary>
 public class HediffComp_LostBleed : HediffComp
 {
     public bool boosted;
+    public bool painful;
 
-    public override void CompExposeData() => Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
+    public override void CompExposeData()
+    {
+        Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
+        Scribe_Values.Look(ref painful, "makersMarkLostPain", false);
+    }
+
+    /// <summary>
+    /// The game folds a new untended wound into an existing one of the same kind and part, then throws the new one away. The
+    /// survivor takes both marks, so the effect is not lost with the discarded wound.
+    /// </summary>
+    public override void CompPostMerged(Hediff other)
+    {
+        var mark = other.TryGetComp<HediffComp_LostBleed>();
+        if (mark == null) return;
+        boosted |= mark.boosted;
+        painful |= mark.painful;
+    }
+}
+
+/// <summary>
+/// Tends a patient who is not in a bed as if they were in a good one, for a doctor with <see cref="LostEffect.FieldMedic"/>. A stat
+/// part on MedicalTendQuality would not do, since it cannot see the patient. The game works the quality out in this one method, for
+/// every real tend; the debug tables pass no patient, which is skipped.
+/// </summary>
+[HarmonyPatch(typeof(TendUtility), nameof(TendUtility.CalculateBaseTendQuality), typeof(Pawn), typeof(Pawn), typeof(float), typeof(float))]
+public static class Patch_TendUtility_CalculateBaseTendQuality_FieldMedic
+{
+    public static void Postfix(Pawn doctor, Pawn patient, float medicineQualityMax, ref float __result)
+    {
+        if (patient == null || patient.CurrentBed() != null || !LostEffects.OnPawn(doctor, LostEffect.FieldMedic)) return;
+        __result = Math.Min(__result + LostEffects.FieldMedicBonus, medicineQualityMax);
+    }
 }
 
 /// <summary>

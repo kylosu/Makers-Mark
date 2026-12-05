@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace MakersMark;
+
+/// <summary>
+/// The ongoing drawback that comes with a Void effect, borne by whoever uses the item. Each Void effect has one fixed toll
+/// (<see cref="LostTolls.For"/>). The rule for every toll: it never escalates, it costs at most <see cref="LostTolls.MaxMoodCost"/>
+/// mood, and it sends no letter or alert.
+/// </summary>
+public enum LostToll
+{
+    None,
+    /// <summary>Agony's toll: a flat mood thought on whoever wields or wears the item.</summary>
+    Unease,
+    /// <summary>Lifedrain's toll. Behaviour comes with its own ticket.</summary>
+    OtherworldlyHunger,
+    /// <summary>Regrowth's toll. Behaviour comes with its own ticket.</summary>
+    Pull,
+}
+
+/// <summary>The Void defs the code reaches for. Anomaly only: each is null without it.</summary>
+[DefOf]
+public static class LostVoidDefOf
+{
+    [MayRequire("Ludeon.RimWorld.Anomaly")] public static HediffDef MakersMark_LostAgony;
+    [MayRequire("Ludeon.RimWorld.Anomaly")] public static ThoughtDef MakersMark_LostUnease;
+
+    static LostVoidDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(LostVoidDefOf)); }
+}
+
+public static class LostTolls
+{
+    /// <summary>The most mood a toll may cost. The toll rule; a test checks every toll thought against it.</summary>
+    public const float MaxMoodCost = 5f;
+
+    /// <summary>The one place an effect is mapped to its toll.</summary>
+    public static LostToll For(LostEffect effect)
+    {
+        switch (effect)
+        {
+            case LostEffect.Agony: return LostToll.Unease;
+            case LostEffect.Lifedrain: return LostToll.OtherworldlyHunger;
+            case LostEffect.Regrowth: return LostToll.Pull;
+            default: return LostToll.None;
+        }
+    }
+
+    /// <summary>True when the item carries an effect that has the toll.</summary>
+    public static bool Has(Thing item, LostToll toll)
+    {
+        if (item == null || toll == LostToll.None) return false;
+        foreach (var effect in LostEffects.Of(item))
+            if (For(effect) == toll) return true;
+        return false;
+    }
+
+    /// <summary>The distinct tolls the item carries, in the order of its effects.</summary>
+    public static List<LostToll> Of(Thing item)
+    {
+        var result = new List<LostToll>();
+        foreach (var effect in LostEffects.Of(item))
+        {
+            var toll = For(effect);
+            if (toll != LostToll.None && !result.Contains(toll)) result.Add(toll);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The first item the pawn wields or wears that carries the toll, or null. A toll counts once per pawn however many items
+    /// carry it, so callers ask yes or no and never sum; different tolls on one pawn are each paid.
+    /// </summary>
+    public static Thing SourceOnPawn(Pawn pawn, LostToll toll)
+    {
+        var weapon = pawn?.equipment?.Primary;
+        if (Has(weapon, toll)) return weapon;
+        var worn = pawn?.apparel?.WornApparel;
+        if (worn != null)
+            for (int i = 0; i < worn.Count; i++)
+                if (Has(worn[i], toll)) return worn[i];
+        return null;
+    }
+
+    public static bool OnPawn(Pawn pawn, LostToll toll) => SourceOnPawn(pawn, toll) != null;
+
+    /// <summary>The pawn who has the item equipped, or null when it is lying or carried elsewhere.</summary>
+    public static Pawn Holder(Thing item) =>
+        (item?.ParentHolder as Pawn_EquipmentTracker)?.pawn ?? (item?.ParentHolder as Pawn_ApparelTracker)?.pawn;
+
+    public static string Label(LostToll toll) => ("MakersMark_LostToll_" + toll + "_Label").Translate();
+
+    /// <summary>The mood thought the toll gives, or null for a toll that has none or when its def is not loaded.</summary>
+    public static ThoughtDef Thought(LostToll toll) =>
+        toll == LostToll.Unease ? LostVoidDefOf.MakersMark_LostUnease : null;
+
+    /// <summary>The toll as the info card shows it, such as "-3 mood while equipped".</summary>
+    public static string Value(LostToll toll)
+    {
+        var thought = Thought(toll);
+        var mood = thought?.stages?.FirstOrDefault()?.baseMoodEffect;
+        return ("MakersMark_LostToll_" + toll + "_Value").Translate(mood.HasValue ? Math.Abs(mood.Value).ToString("0") : "?").Resolve();
+    }
+
+    /// <summary>The toll's state on this item, for its inspect line. A toll with no state to show yet returns null.</summary>
+    public static string State(Thing item, LostToll toll)
+    {
+        switch (toll)
+        {
+            case LostToll.Unease:
+                bool active = Holder(item) != null;
+                return ("MakersMark_LostToll_" + toll + (active ? "_StateActive" : "_StateIdle")).Translate(Value(toll)).Resolve();
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>Asks the pawn's situational thoughts to look again, so a toll starts or ends when the gear changes.</summary>
+    public static void Refresh(Pawn pawn) => pawn?.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
+}
+
+/// <summary>
+/// The base of a toll's situational mood thought: active while the pawn wields or wears an item with the toll, once however many
+/// items carry it. The label and description name the item.
+/// </summary>
+public abstract class ThoughtWorker_LostToll : ThoughtWorker
+{
+    protected abstract LostToll Toll { get; }
+
+    protected override ThoughtState CurrentStateInternal(Pawn p) =>
+        LostTolls.OnPawn(p, Toll) ? ThoughtState.ActiveAtStage(0) : ThoughtState.Inactive;
+
+    public override string PostProcessLabel(Pawn p, string label) => Name(p, label);
+
+    public override string PostProcessDescription(Pawn p, string description) => Name(p, description);
+
+    private string Name(Pawn p, string text)
+    {
+        var item = LostTolls.SourceOnPawn(p, Toll);
+        return text.Formatted(p.Named("PAWN"), (item?.LabelShort ?? "").Named("ITEM"));
+    }
+}
+
+public sealed class ThoughtWorker_LostUnease : ThoughtWorker_LostToll
+{
+    protected override LostToll Toll => LostToll.Unease;
+}
+
+/// <summary>Equipping or unequipping gear updates the toll thoughts at once, not at the next 100-tick recheck.</summary>
+[HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_EquipmentAdded))]
+public static class Patch_EquipmentAdded_Tolls
+{
+    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.Refresh(__instance.pawn);
+}
+
+[HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_EquipmentRemoved))]
+public static class Patch_EquipmentRemoved_Tolls
+{
+    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.Refresh(__instance.pawn);
+}
+
+[HarmonyPatch(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged))]
+public static class Patch_ApparelChanged_Tolls
+{
+    public static void Postfix(Pawn_ApparelTracker __instance) => LostTolls.Refresh(__instance.pawn);
+}

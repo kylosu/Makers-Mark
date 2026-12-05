@@ -208,4 +208,122 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_StretcherBearersRig</defName>
+    <label>Stretcher-Bearer's Rig</label>
+    <description>The shoulder rig of the stretcher-bearers, who tended the wounded where they fell, because there was no time to carry them anywhere. A rig built to it held the satchel, the lamp and the splints where a hand could reach them, so a bearer worked on the bare ground as steadily as in a ward.</description>
+    <category>Utility</category>
+    <bonus>MakersMark_Utility_CarryingCapacity</bonus>
+    <lostEffect>FieldMedic</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_HivecleanerCharge</defName>
+    <label>Hivecleaner Charge</label>
+    <description>A shell load for the crews who burned out the chitin hives that spread over the old farmlands. The shot was packed to open at the muzzle in a wide, fast spray that tore through a carapace and the soft body under it. The hives were cleared, and the crews' loading tables with them.</description>
+    <category>Shotgun</category>
+    <bonus>MakersMark_Ranged_FireRate</bonus>
+    <lostEffect>InsectoidDamage</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_MegafaunaBore</defName>
+    <label>Megafauna Bore</label>
+    <description>A rifle bore cut for the herd-wardens, who kept the great beasts of the plains from the grain stores. The long, heavy round was made to stop an animal the size of a hut, and the wardens trained to settle the sight in an instant. The herds thinned, and the wardens went with them.</description>
+    <category>Rifle</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>BigGameDamage</lostEffect>
+    <minTargetBodySize>2</minTargetBodySize>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_MarksmansFirstDraw</defName>
+    <label>Marksman's First Draw</label>
+    <description>A discipline of the old range-masters, who held that the first arrow loosed at an unwary target was the only one that mattered. They drilled a still, patient draw and a clean release. Those who learned it have died, and the range-masters left no school.</description>
+    <category>Bow</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>OpeningShot</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_DesertHospitalLinen</defName>
+    <label>Desert Hospital Linen</label>
+    <description>A pale linen woven for the field hospitals of the dry country, where a patient was laid in the same shirt from the first dressing to the last. It breathed in the heat and drew a wound closed faster than a bandage alone. The mills went to dust, and the weave with them.</description>
+    <category>Clothing</category>
+    <bonus>MakersMark_Clothing_HeatInsulation</bonus>
+    <lostEffect>FasterHealing</lostEffect>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_SlagwalkerPlate</defName>
+    <label>Slagwalker Plate</label>
+    <description>The plate of the slag crews, who walked the channels of the foundry floor between the pouring ladles. It was glazed with a skin that would not take a flame, so a crewman could cross burning ground without a scorch. The foundries that needed it are cold now.</description>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Heat</bonus>
+    <lostEffect>Fireproof</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_EnvoysMantle</defName>
+    <label>Envoy's Mantle</label>
+    <description>A heavy mantle issued to the envoys who crossed the cold borders to treat with strangers. Its cut made a plain speaker look weighty and trustworthy, and its wearer was heard out. The envoys are forgotten, and few mantles outlived them.</description>
+    <category>Clothing</category>
+    <bonus>MakersMark_Clothing_ColdInsulation</bonus>
+    <lostEffect>BetterTrade</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_FalloutWardensHood</defName>
+    <label>Fallout Warden's Hood</label>
+    <description>The hood of the fallout wardens, who walked out into the poisoned rain to count what was left. Its lining drank the bad air and gave back clean breath, so a warden could stand in a cloud that killed his guard. The wardens stopped coming back from the hills, and the lining went unmade.</description>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Blunt</bonus>
+    <lostEffect>GasImmunity</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_InterrogatorsLoad</defName>
+    <label>Interrogator's Load</label>
+    <description>A cartridge and sidearm pairing from the questioning rooms of a vanished security service. The round was loaded to wound and not to kill, and every hit hurt far past its size. The service kept its prisoners talking, and its records burned with the building.</description>
+    <category>Pistol</category>
+    <bonus>MakersMark_Ranged_FireRate</bonus>
+    <lostEffect>WoundPain</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_GlancingFacetStandard</defName>
+    <label>Glancing Facet Standard</label>
+    <description>A standard for cutting plate in shallow facets, drawn up by armourers who studied how a round skips off a slanted face. A coat cut to it turned an unlucky share of shots away without a mark. The armourers' tables were lost with their yards.</description>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>DeflectsShots</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

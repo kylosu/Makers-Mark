@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Agony and its toll (Anomaly). The numbers are starting values. -->
+
+  <!-- The pain a hit with an Agony weapon adds. Severity is the stack: each hit adds initialSeverity, it fades by severityPerDay,
+       and the stage under the current severity gives the pain, so six hits reach the 0.30 cap (about +30% pain) and more add
+       nothing. It deals no damage. Pain is read by the stage change, so the stages sit just under each multiple of a stack. -->
+  <HediffDef>
+    <defName>MakersMark_LostAgony</defName>
+    <label>void agony</label>
+    <description>Pain from nowhere, put into the body by a weapon from the dark. It fades after about an hour.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.5, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <tendable>false</tendable>
+    <makesSickThought>false</makesSickThought>
+    <initialSeverity>0.1667</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="HediffCompProperties_SeverityPerDay">
+        <severityPerDay>-24</severityPerDay>
+      </li>
+    </comps>
+    <stages>
+      <li><minSeverity>0</minSeverity><painOffset>0</painOffset></li>
+      <li><minSeverity>0.16</minSeverity><painOffset>0.05</painOffset></li>
+      <li><minSeverity>0.33</minSeverity><painOffset>0.10</painOffset></li>
+      <li><minSeverity>0.49</minSeverity><painOffset>0.15</painOffset></li>
+      <li><minSeverity>0.66</minSeverity><painOffset>0.20</painOffset></li>
+      <li><minSeverity>0.82</minSeverity><painOffset>0.25</painOffset></li>
+      <li><minSeverity>0.99</minSeverity><painOffset>0.30</painOffset></li>
+    </stages>
+  </HediffDef>
+
+  <!-- Unease, Agony's toll: a flat mood penalty on whoever wields or wears the item. {ITEM} is the item's name. -->
+  <ThoughtDef>
+    <defName>MakersMark_LostUnease</defName>
+    <workerClass>MakersMark.ThoughtWorker_LostUnease</workerClass>
+    <stages>
+      <li>
+        <label>uneasy with {ITEM}</label>
+        <description>Something about {ITEM} sets my teeth on edge. I can't say what.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>
