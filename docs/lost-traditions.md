@@ -112,7 +112,7 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Agony | Unease | Pistol, Rifle | a psychic pain hediff (`MakersMark_LostAgony`, stacks by severity) added in `PostApplyDamage` | Built |
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
-| Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
+| Unblinking | Unease | Headgear | on the gear sweep (`LostEffects.Unblink`), `BecomeVisible` on hostile pawns within 12 cells of the wearer that are `IsPsychologicallyInvisible`; a hidden colonist is left alone | Built |
 | Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
 
@@ -192,6 +192,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
@@ -211,7 +212,7 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 
 ### Void (Anomaly only)
 
-Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Seven defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
 Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
 
 A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
@@ -227,6 +228,7 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 | Weeping Sight | Rifle | Range | Agony |
 | Veinwork Plate | Armour | Heat armour | Regrowth |
 | Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
 
 ### Archotech (no DLC)
 
@@ -282,7 +284,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Flavour | Category | Effect |
 |---|---|---|
-| Void | Headgear | Unblinking |
 | Void | Shotgun | Marked |
 | Void | Utility | Shroud |
 | Archotech | Pistol | Psychic panic |

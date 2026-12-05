@@ -132,6 +132,11 @@
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>
   <MakersMark_LostEffect_Regrowth_Desc>Whoever wears this item heals much faster, and old scars slowly fade. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Regrowth_Desc>
 
+  <MakersMark_LostEffect_Unblinking_Label>Unblinking</MakersMark_LostEffect_Unblinking_Label>
+  <!-- {0} is the radius in cells, such as 12. -->
+  <MakersMark_LostEffect_Unblinking_Value>unmasks hostile unseen within {0} cells</MakersMark_LostEffect_Unblinking_Value>
+  <MakersMark_LostEffect_Unblinking_Desc>Whoever wears this sees what hides from sight. Enemies that have made themselves invisible, such as sightstealers and revenants, are unmasked within a few paces and can be targeted. They hide again on their own and are unmasked again while they stay close. It does not reveal your own people. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Unblinking_Desc>
+
   <MakersMark_LostEffect_EmpOnHit_Label>EMP on hit</MakersMark_LostEffect_EmpOnHit_Label>
   <!-- {0} is the stun's length in seconds, such as 2. -->
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>

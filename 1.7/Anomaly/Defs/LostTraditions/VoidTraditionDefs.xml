@@ -2,7 +2,7 @@
 <Defs>
   <!-- Void lost traditions: crafts learned from the dark. Loaded only with Anomaly (this folder is a load folder gated on it, see
        LoadFolders.xml), and drawn only when the Anomaly playstyle enables Anomaly content. Each has a bespoke effect no other flavour
-       has (Lifedrain, Agony, Regrowth: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
+       has (Lifedrain, Agony, Regrowth, Unblinking: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
        Ancient ones. A world draws one or two of them, apart from its other flavours. Their first fragment never comes from loot or a
        terminal. Same rules as the Ancient set otherwise: read docs/lost-traditions.md first. -->
 
@@ -79,6 +79,19 @@
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_HeatInsulation</bonus>
     <lostEffect>Regrowth</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_UnlidCowl</defName>
+    <label>Unlidded Cowl</label>
+    <description>A hood stitched by scholars who studied the things that hide in plain sight, and who cut the eyelids from their own cowls so they could never look away. Wearers saw what stood unseen beside them, and did not sleep well after. The scholars' notes ended in the middle of a sentence.</description>
+    <flavour>Void</flavour>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>Unblinking</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
