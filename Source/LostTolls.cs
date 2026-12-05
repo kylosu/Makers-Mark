@@ -30,6 +30,7 @@ public static class LostVoidDefOf
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static HediffDef MakersMark_LostAgony;
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static ThoughtDef MakersMark_LostUnease;
 
+    [MayRequire("Ludeon.RimWorld.Anomaly")] public static HediffDef MakersMark_LostMarked;
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static ThoughtDef MakersMark_LostHunger;
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static LostVoidSettingsDef MakersMark_LostVoidSettings;
 
@@ -47,7 +48,8 @@ public static class LostTolls
         switch (effect)
         {
             case LostEffect.Agony: return LostToll.Unease;
-            case LostEffect.Lifedrain: return LostToll.OtherworldlyHunger;
+            case LostEffect.Lifedrain:
+            case LostEffect.Marked: return LostToll.OtherworldlyHunger;
             case LostEffect.Regrowth: return LostToll.Pull;
             default: return LostToll.None;
         }

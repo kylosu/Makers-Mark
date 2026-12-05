@@ -118,6 +118,12 @@
 
   <MakersMark_LostEffect_Agony_Mote>Agony</MakersMark_LostEffect_Agony_Mote>
 
+  <MakersMark_LostEffect_Marked_Label>Marked</MakersMark_LostEffect_Marked_Label>
+  <!-- {0} is the whole percent of extra damage taken, such as 15; {1} is how many seconds the mark lasts, such as 5. -->
+  <MakersMark_LostEffect_Marked_Value>target takes +{0}% damage for {1} s</MakersMark_LostEffect_Marked_Value>
+  <MakersMark_LostEffect_Marked_Desc>A target this weapon hits is marked, and takes extra damage from every attacker, not only the wielder, until the mark fades. A second hit renews the mark and does not stack it. It does not change fire or bleeding. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Marked_Desc>
+  <MakersMark_LostEffect_Marked_Mote>Marked</MakersMark_LostEffect_Marked_Mote>
+
   <!-- Tolls: the drawback that comes with a Void effect. {0} is the whole mood cost, such as 3. -->
   <MakersMark_LostToll_OtherworldlyHunger_Label>Toll: Otherworldly hunger</MakersMark_LostToll_OtherworldlyHunger_Label>
   <MakersMark_LostToll_OtherworldlyHunger_Value>must be fed a kill; -{0} mood while hungry</MakersMark_LostToll_OtherworldlyHunger_Value>

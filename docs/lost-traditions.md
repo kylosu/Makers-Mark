@@ -113,7 +113,7 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
-| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
+| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff (`MakersMark_LostMarked`) whose stage sets `IncomingDamageFactor` 1.15, added in `PostApplyDamage`; a second hit restarts its `HediffComp_Disappears` timer and never stacks it; a hungry weapon marks nothing | Built |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
 
 ### Archotech
@@ -194,6 +194,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
+| Augur's Scattergun (Void) | Shotgun | Accuracy | Marked, toll Otherworldly hunger | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
 
 ### Runic (Ideology only)
 
@@ -211,7 +212,7 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 
 ### Void (Anomaly only)
 
-Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Seven defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
 Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
 
 A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
@@ -225,6 +226,7 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 | Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
 | Whispering Sidearm | Pistol | Damage | Agony |
 | Weeping Sight | Rifle | Range | Agony |
+| Augur's Scattergun | Shotgun | Accuracy | Marked |
 | Veinwork Plate | Armour | Heat armour | Regrowth |
 | Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
 
@@ -283,7 +285,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Flavour | Category | Effect |
 |---|---|---|
 | Void | Headgear | Unblinking |
-| Void | Shotgun | Marked |
 | Void | Utility | Shroud |
 | Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

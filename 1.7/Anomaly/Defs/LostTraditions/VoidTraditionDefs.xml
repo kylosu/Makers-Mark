@@ -72,6 +72,19 @@
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_AugurScattergun</defName>
+    <label>Augur's Scattergun</label>
+    <description>A scattergun pattern from a cult of augurs who read the dark in the spread of the shot. A man struck by its pellets seemed to wear a sign that the eye slid off, and everything that struck him afterward struck harder. The augurs burned their workings, and the one who kept a copy was found sitting up in a locked room.</description>
+    <flavour>Void</flavour>
+    <category>Shotgun</category>
+    <bonus>MakersMark_Pistol_Accuracy</bonus>
+    <lostEffect>Marked</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
     <defName>MakersMark_Void_ClosingHandRobe</defName>
     <label>Robe of the Closing Hand</label>
     <description>The robe of a cult that prayed over its wounded and sewed the prayers into the cloth. A wound under one of these robes closed like a fist, and old scars faded out of the skin. The cult kept to cellars and caves, and its rites were never copied down.</description>

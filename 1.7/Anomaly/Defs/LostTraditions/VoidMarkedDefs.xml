@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Marked (Anomaly), toll: Otherworldly hunger. The numbers are starting values. -->
+
+  <!-- The mark a hit with a fed Marked weapon leaves. One hediff, refreshed by each further hit and never stacked. The stage's
+       IncomingDamageFactor is the 15% extra damage; the game applies it itself, after armour, to damage from external violence
+       (bullets, blades, blasts), not to burning or bleeding. disappearsAfterTicks is the duration: 300 ticks, 5 seconds. -->
+  <HediffDef>
+    <defName>MakersMark_LostMarked</defName>
+    <label>void mark</label>
+    <description>A sign laid on the body by a weapon from the dark. Whatever strikes the marked takes more of them, until it fades.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.5, 0.8)</defaultLabelColor>
+    <isBad>true</isBad>
+    <tendable>false</tendable>
+    <makesSickThought>false</makesSickThought>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300~300</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statFactors>
+          <IncomingDamageFactor>1.15</IncomingDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

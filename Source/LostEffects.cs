@@ -40,6 +40,8 @@ public enum LostEffect
     Agony,
     /// <summary>Void. The wearer's wounds heal much faster and old scars fade. Behaviour comes with its own ticket.</summary>
     Regrowth,
+    /// <summary>Void. A target the weapon hits takes more damage from every attacker for a few seconds. Toll: Otherworldly hunger.</summary>
+    Marked,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
     /// <summary>The weapon does more damage to insectoids.</summary>
@@ -322,6 +324,8 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Marked:
+                return category == GearCategory.Shotgun || category == GearCategory.Bow;
             case LostEffect.Fireproof:
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
@@ -386,6 +390,8 @@ public static class LostEffects
             case LostEffect.Merciful:
             case LostEffect.NoRevenge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
+            case LostEffect.Marked:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((MarkedFactor - 1f) * 100f).ToString("0"), MarkedTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
@@ -460,6 +466,33 @@ public static class LostEffects
         bool first = target.health.hediffSet.GetFirstHediffOfDef(def) == null;
         HealthUtility.AdjustSeverity(target, def, def.initialSeverity);
         if (first) ShowLanded(target, LostEffect.Agony);
+    }
+
+    /// <summary>The damage factor of the mark, read from its hediff's stage so the number lives in XML only. 1.15 without Anomaly.</summary>
+    public static float MarkedFactor =>
+        LostVoidDefOf.MakersMark_LostMarked?.stages?.FirstOrDefault()?.statFactors?.FirstOrDefault(m => m.stat == StatDefOf.IncomingDamageFactor)?.value ?? 1.15f;
+
+    /// <summary>How long the mark lasts, read from the hediff's disappear comp. 300 ticks without Anomaly.</summary>
+    public static int MarkedTicks =>
+        LostVoidDefOf.MakersMark_LostMarked?.CompProps<HediffCompProperties_Disappears>()?.disappearsAfterTicks.min ?? 300;
+
+    /// <summary>
+    /// Marks the target: one hediff that raises its incoming damage, refreshed and never stacked by a second hit. Adding the same
+    /// hediff again merges without restarting the comp's timer, so an existing mark has its timer restarted instead. The mote shows
+    /// on the first mark only.
+    /// </summary>
+    public static void Mark(Pawn target)
+    {
+        var def = LostVoidDefOf.MakersMark_LostMarked;
+        if (def == null || target?.health == null) return;
+        var existing = target.health.hediffSet.GetFirstHediffOfDef(def);
+        if (existing != null)
+        {
+            existing.TryGetComp<HediffComp_Disappears>()?.ResetElapsedTicks();
+            return;
+        }
+        target.health.AddHediff(def);
+        ShowLanded(target, LostEffect.Marked);
     }
 
     /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
@@ -1001,6 +1034,18 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>Marked: a wounding hit from the wielder's own fed weapon with the effect marks the target. A hungry weapon marks nothing.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_Marked
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.Marked);
+        if (weapon != null && LostHunger.Fed(weapon, LostEffect.Marked)) LostEffects.Mark(__instance);
     }
 }
 
