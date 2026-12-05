@@ -47,8 +47,7 @@ public partial class MakersMarkSettings
             "MakersMark_Settings_SealFrequencyTip");
         SettingsUi.NumericRow(listing, "MakersMark_Settings_LicenseFrequency", ref licenseFrequencyPercent, 0, MaxFrequencyPercent,
             "MakersMark_Settings_LicenseFrequencyTip");
-        listing.CheckboxLabeled("MakersMark_Settings_ReforgeUsesSeal".Translate(), ref reforgeUsesSeal,
-            "MakersMark_Settings_ReforgeUsesSealTip".Translate());
+        SettingsUi.CheckboxRow(listing, "MakersMark_Settings_ReforgeUsesSeal", ref reforgeUsesSeal, "MakersMark_Settings_ReforgeUsesSealTip");
     }
 }
 

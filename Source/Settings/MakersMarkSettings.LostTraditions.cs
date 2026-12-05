@@ -7,6 +7,7 @@ namespace MakersMark;
 public partial class MakersMarkSettings
 {
     public const int DefaultFragmentStudyHours = 60;
+    public const int MinFragmentStudyHours = 1, MaxFragmentStudyHours = 600;
 
     /// <summary>
     /// Whether new lost tradition chains may start. Off stops new first fragments only (<see cref="LostChains.MayStartChain"/>);
@@ -17,6 +18,9 @@ public partial class MakersMarkSettings
     /// <summary>Hours of work to study a tradition's fragments at a bench with no time of its own; a bench's own time is scaled by this ÷ 60.</summary>
     public int fragmentStudyHours = DefaultFragmentStudyHours;
 
+    /// <summary>Whether Void effects carry their tolls. Off: the effects keep working and the tolls stop.</summary>
+    public bool voidTollsEnabled = true;
+
     private void ExposeLostTraditions()
     {
         Scribe_Values.Look(ref lostTraditionsEnabled, "lostTraditionsEnabled", true, true);
@@ -26,7 +30,7 @@ public partial class MakersMarkSettings
 
     private void ClampLostTraditions()
     {
-        fragmentStudyHours = Mathf.Clamp(fragmentStudyHours, 1, 600);
+        fragmentStudyHours = Mathf.Clamp(fragmentStudyHours, MinFragmentStudyHours, MaxFragmentStudyHours);
     }
 
     private void ResetLostTraditions()
@@ -40,13 +44,10 @@ public partial class MakersMarkSettings
     {
         SettingsUi.Header(listing, "MakersMark_Settings_SectionLostTraditions");
         SettingsUi.CheckboxRow(listing, "MakersMark_Settings_LostTraditions", ref lostTraditionsEnabled, "MakersMark_Settings_LostTraditionsTip");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_FragmentStudyHours", ref fragmentStudyHours, 1, 600,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_FragmentStudyHours", ref fragmentStudyHours, MinFragmentStudyHours, MaxFragmentStudyHours,
             "MakersMark_Settings_FragmentStudyHoursTip");
         // Void tolls come with Anomaly's Void effects, so the row is hidden without it.
         if (ModsConfig.AnomalyActive)
             SettingsUi.CheckboxRow(listing, "MakersMark_Settings_VoidTolls", ref voidTollsEnabled, "MakersMark_Settings_VoidTollsTip");
     }
-
-    /// <summary>Whether Void effects carry their tolls. Off: the effects keep working and the tolls stop.</summary>
-    public bool voidTollsEnabled = true;
 }

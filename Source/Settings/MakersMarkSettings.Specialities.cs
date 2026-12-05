@@ -3,10 +3,13 @@ using Verse;
 
 namespace MakersMark;
 
+/// <summary>Settings page section: Specialities.</summary>
 public partial class MakersMarkSettings
 {
     public const int DefaultSpecialistChancePercent = 60;
     public const int DefaultTraitStrengthPercent = 100;
+    public const int MinSpecialistChancePercent = 0, MaxSpecialistChancePercent = 100;
+    public const int MinTraitStrengthPercent = 0, MaxTraitStrengthPercent = 300;
 
     /// <summary>The chance a faction specialises, in whole percent.</summary>
     public int specialistChancePercent = DefaultSpecialistChancePercent;
@@ -25,8 +28,8 @@ public partial class MakersMarkSettings
 
     private void ClampSpecialities()
     {
-        specialistChancePercent = Mathf.Clamp(specialistChancePercent, 0, 100);
-        traitStrengthPercent = Mathf.Clamp(traitStrengthPercent, 0, 300);
+        specialistChancePercent = Mathf.Clamp(specialistChancePercent, MinSpecialistChancePercent, MaxSpecialistChancePercent);
+        traitStrengthPercent = Mathf.Clamp(traitStrengthPercent, MinTraitStrengthPercent, MaxTraitStrengthPercent);
     }
 
     private void ResetSpecialities()
@@ -38,9 +41,9 @@ public partial class MakersMarkSettings
     private void DrawSpecialities(Listing_Standard listing)
     {
         SettingsUi.Header(listing, "MakersMark_Settings_SectionSpecialities");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_SpecialistChance", ref specialistChancePercent, 0, 100,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_SpecialistChance", ref specialistChancePercent, MinSpecialistChancePercent, MaxSpecialistChancePercent,
             "MakersMark_Settings_SpecialistChanceTip", "MakersMark_Settings_AppliesToNewWorlds");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_TraitStrength", ref traitStrengthPercent, 0, 300,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_TraitStrength", ref traitStrengthPercent, MinTraitStrengthPercent, MaxTraitStrengthPercent,
             "MakersMark_Settings_TraitStrengthTip", "MakersMark_Settings_TraitStrengthNote");
     }
 }

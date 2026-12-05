@@ -8,6 +8,8 @@ public partial class MakersMarkSettings
 {
     public const int DefaultReforgeMaterialPercent = 25;
     public const int DefaultReforgeWorkPercent = 100;
+    public const int MinReforgeMaterialPercent = 0, MaxReforgeMaterialPercent = 200;
+    public const int MinReforgeWorkPercent = 10, MaxReforgeWorkPercent = 1000;
 
     /// <summary>The share of the gear's market value a reforge spends on materials, in whole percent. 0 means none.</summary>
     public int reforgeMaterialPercent = DefaultReforgeMaterialPercent;
@@ -23,8 +25,8 @@ public partial class MakersMarkSettings
 
     private void ClampReforging()
     {
-        reforgeMaterialPercent = Mathf.Clamp(reforgeMaterialPercent, 0, 200);
-        reforgeWorkPercent = Mathf.Clamp(reforgeWorkPercent, 10, 1000);
+        reforgeMaterialPercent = Mathf.Clamp(reforgeMaterialPercent, MinReforgeMaterialPercent, MaxReforgeMaterialPercent);
+        reforgeWorkPercent = Mathf.Clamp(reforgeWorkPercent, MinReforgeWorkPercent, MaxReforgeWorkPercent);
     }
 
     private void ResetReforging()
@@ -36,9 +38,9 @@ public partial class MakersMarkSettings
     private void DrawReforging(Listing_Standard listing)
     {
         SettingsUi.Header(listing, "MakersMark_Settings_SectionReforging");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_ReforgeMaterial", ref reforgeMaterialPercent, 0, 200,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_ReforgeMaterial", ref reforgeMaterialPercent, MinReforgeMaterialPercent, MaxReforgeMaterialPercent,
             "MakersMark_Settings_ReforgeMaterialTip", "MakersMark_Settings_AppliesToNewOrders");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_ReforgeWork", ref reforgeWorkPercent, 10, 1000,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_ReforgeWork", ref reforgeWorkPercent, MinReforgeWorkPercent, MaxReforgeWorkPercent,
             "MakersMark_Settings_ReforgeWorkTip", "MakersMark_Settings_AppliesToNewOrders");
     }
 }

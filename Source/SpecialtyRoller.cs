@@ -37,9 +37,6 @@ public class SpecialtyAffinityExtension : DefModExtension
 /// <summary>Rolls whether a faction is a specialist, in what, and with which trait. Pure: the same inputs give the same roll.</summary>
 public static class SpecialtyRoller
 {
-    /// <summary>The share of factions that become specialists.</summary>
-    public const float SpecialistChance = 0.6f;
-
     /// <summary>
     /// A category with this many items or more at a tech level is at full odds; one with fewer is likelier in proportion, so a
     /// medieval faction rarely specialises in the two or three guns a mod files at its era.

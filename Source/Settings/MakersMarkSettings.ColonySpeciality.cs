@@ -9,6 +9,8 @@ public partial class MakersMarkSettings
     public const int DefaultColonyItemsNeeded = 12;
     public const int DefaultSelfMadeItemsNeeded = 8;
     public const int DefaultCraftingNeeded = 14;
+    public const int MinItemsNeeded = 1, MaxItemsNeeded = 100;
+    public const int MinCraftingNeeded = 0, MaxCraftingNeeded = 20;
 
     /// <summary>Excellent-or-better items a candidate must craft.</summary>
     public int colonyItemsNeeded = DefaultColonyItemsNeeded;
@@ -28,9 +30,9 @@ public partial class MakersMarkSettings
 
     private void ClampColonySpeciality()
     {
-        colonyItemsNeeded = Mathf.Clamp(colonyItemsNeeded, 1, 100);
-        selfMadeItemsNeeded = Mathf.Clamp(selfMadeItemsNeeded, 1, 100);
-        craftingNeeded = Mathf.Clamp(craftingNeeded, 0, 20);
+        colonyItemsNeeded = Mathf.Clamp(colonyItemsNeeded, MinItemsNeeded, MaxItemsNeeded);
+        selfMadeItemsNeeded = Mathf.Clamp(selfMadeItemsNeeded, MinItemsNeeded, MaxItemsNeeded);
+        craftingNeeded = Mathf.Clamp(craftingNeeded, MinCraftingNeeded, MaxCraftingNeeded);
     }
 
     private void ResetColonySpeciality()
@@ -43,12 +45,12 @@ public partial class MakersMarkSettings
     private void DrawColonySpeciality(Listing_Standard listing)
     {
         SettingsUi.Header(listing, "MakersMark_Settings_SectionColonySpeciality");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_ColonyItemsNeeded", ref colonyItemsNeeded, 1, 100,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_ColonyItemsNeeded", ref colonyItemsNeeded, MinItemsNeeded, MaxItemsNeeded,
             "MakersMark_Settings_ColonyItemsNeededTip");
         if (MasteryRules.SelfMadeAvailable)
-            SettingsUi.NumericRow(listing, "MakersMark_Settings_SelfMadeItemsNeeded", ref selfMadeItemsNeeded, 1, 100,
+            SettingsUi.NumericRow(listing, "MakersMark_Settings_SelfMadeItemsNeeded", ref selfMadeItemsNeeded, MinItemsNeeded, MaxItemsNeeded,
                 "MakersMark_Settings_SelfMadeItemsNeededTip");
-        SettingsUi.NumericRow(listing, "MakersMark_Settings_CraftingNeeded", ref craftingNeeded, 0, 20,
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_CraftingNeeded", ref craftingNeeded, MinCraftingNeeded, MaxCraftingNeeded,
             "MakersMark_Settings_CraftingNeededTip");
     }
 }
