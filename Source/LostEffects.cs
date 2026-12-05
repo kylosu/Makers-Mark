@@ -775,6 +775,7 @@ public static class LostEffectComps
     {
         stat.parts ??= new List<StatPart>();
         if (!stat.parts.Any(p => p is T)) stat.parts.Add(new T { parentStat = stat });
+        Uncache(stat);
     }
 
     private static void AddFactor(StatDef stat, LostEffect effect, float factor)
@@ -782,6 +783,18 @@ public static class LostEffectComps
         stat.parts ??= new List<StatPart>();
         if (!stat.parts.Any(p => p is StatPart_LostFactor f && f.effect == effect))
             stat.parts.Add(new StatPart_LostFactor { parentStat = stat, effect = effect, factor = factor });
+        Uncache(stat);
+    }
+
+    /// <summary>
+    /// The game caches a stat with no parts per thing for good. Without a DLC that gives such a stat a modifier (Biotech's genes
+    /// do for InjuryHealingFactor), a part added here would never be read for a pawn that already had its value looked up.
+    /// </summary>
+    private static void Uncache(StatDef stat)
+    {
+        if (!stat.immutable) return;
+        stat.immutable = false;
+        stat.Worker.SetCacheability(false);
     }
 
     static LostEffectComps()
