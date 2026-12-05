@@ -127,7 +127,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic attunement | apparel | `PsychicSensitivity` | Defined and on the card; behaviour ticketed |
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
 | Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
-| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
+| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee`; the chance is the def's `panicChance` (8% on the Dread Monoedge). Not rolled on a pawn already in a mental state | Built |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |
 | Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Defined and on the card, behaviour ticketed; Archotech only, so no Ancient tradition repeats it |
 

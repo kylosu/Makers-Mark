@@ -20,7 +20,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
         Agony = P + "agony", Unease = P + "unease-toll",
-        Pain = P + "wounds-hurt-more",
+        Pain = P + "wounds-hurt-more", Panic = P + "psychic-panic",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic",
         Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight";
@@ -67,6 +67,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
         new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
+        new PlannedCase(Panic, Levels.Mechanical, "the Dread Monoedge's chance is set in XML; with it forced to 1, a wounding hit from a wielded weapon with Psychic panic sends a hostile humanlike fleeing, who then leaves the map or recovers, and sends no mechanoid, psychically deaf pawn or pawn already in a mental state fleeing (that pawn keeps its own state); an untagged weapon sends none"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
@@ -1071,6 +1072,82 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Panic);
+            var monoedge = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Archotech_DreadMonoedge");
+            float shipped = monoedge.panicChance;
+            c.Observe("shipped chance", shipped);
+            c.Step(shipped > 0f && shipped <= 0.2f, "the def's chance is set in XML and small");
+            var pirates = Find.FactionManager.FirstFactionOfDef(FactionDefOf.Pirate);
+            var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
+            colonist.equipment.DestroyAllEquipment();
+            DamageInfo Cut(Pawn t, ThingDef weapon) => new DamageInfo(DamageDefOf.Cut, 6f, 999f, -1f, colonist, t.RaceProps.body.corePart, weapon);
+            Pawn Raider(IntVec3 cell)
+            {
+                var raider = PawnGenerator.GeneratePawn(PawnKindDefOf.Pirate, pirates);
+                raider.apparel?.DestroyAll();
+                GenSpawn.Spawn(raider, cell, map);
+                return raider;
+            }
+            if (!Kit.Require(ctx, Panic, (pirates != null, "the pirate faction exists"))) yield break;
+            monoedge.panicChance = 1f;
+            Pawn pirate = null, bystander = null;
+            try
+            {
+                colonist.equipment.AddEquipment((ThingWithComps)Make(sword));
+                var untagged = Raider(area.CenterCell + new IntVec3(2, 0, 2));
+                untagged.TakeDamage(Cut(untagged, sword));
+                c.Step(!untagged.InMentalState, "an untagged weapon sends nobody fleeing");
+                untagged.Destroy();
+
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Archotech_DreadMonoedge"));
+                pirate = Raider(area.CenterCell + new IntVec3(2, 0, 2));
+                pirate.TakeDamage(Cut(pirate, sword));
+                c.Step(pirate.MentalStateDef == MentalStateDefOf.PanicFlee, "a wounding hit from the Dread Monoedge sends a hostile raider fleeing: " + pirate.MentalStateDef?.defName);
+
+                bystander = Raider(area.CenterCell + new IntVec3(-2, 0, 2));
+                bystander.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.Wander_Sad, null, true);
+                var before = bystander.MentalStateDef;
+                bystander.TakeDamage(Cut(bystander, sword));
+                c.Step(before == MentalStateDefOf.Wander_Sad && bystander.MentalStateDef == before, "a pawn already in a mental state keeps it and is given no second one: " + bystander.MentalStateDef?.defName);
+                bystander.Destroy();
+                bystander = null;
+
+                var deaf = Raider(area.CenterCell + new IntVec3(-2, 0, -2));
+                deaf.story.traits.GainTrait(new Trait(deafTrait, -2));
+                float deafSensitivity = deaf.GetStatValue(StatDefOf.PsychicSensitivity);
+                c.Observe("psychically deaf sensitivity", deafSensitivity);
+                if (!Kit.Require(ctx, Panic, (deafSensitivity <= 0f, "the deaf trait gives zero psychic sensitivity"))) yield break;
+                deaf.TakeDamage(Cut(deaf, sword));
+                c.Step(!deaf.InMentalState, "a psychically deaf pawn is not sent fleeing");
+                deaf.Destroy();
+
+                var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                    ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+                if (!Kit.Require(ctx, Panic, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+                var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+                GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+                mech.TakeDamage(Cut(mech, sword));
+                c.Step(!mech.InMentalState, "a mechanoid is not sent fleeing");
+                mech.Destroy();
+            }
+            finally
+            {
+                monoedge.panicChance = shipped;
+                colonist.equipment.DestroyAllEquipment();
+                if (bystander != null && !bystander.Destroyed) bystander.Destroy();
+            }
+
+            // The fleeing raider heads for the map edge: it either leaves or recovers, with no errors logged.
+            yield return Wait.Ticks(1500);
+            bool gone = pirate.Destroyed || !pirate.Spawned || pirate.MapHeld != map;
+            c.Observe("raider after 1500 ticks", gone ? "left the map" : "on the map, state " + (pirate.MentalStateDef?.defName ?? "none"));
+            c.Step(gone || pirate.MentalStateDef != MentalStateDefOf.PanicFlee, "the fleeing raider has left the map or recovered");
+            if (!pirate.Destroyed && pirate.Spawned) pirate.Destroy();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Trade);
             // A pawn who can do social work: the random colonist may have Social disabled, which zeroes the trade price stat.
             var trader = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, -2), WorkTypeDefOf.Warden, SkillDefOf.Social);
@@ -1163,6 +1240,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_FalloutWardensHood", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Gas immunity", "Immune to toxic gas and fallout"),
                 ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Agony", "up to +30% pain on hit"),
                 ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Toll: Unease", "-3 mood while equipped"),
+                ("MakersMark_Archotech_DreadMonoedge", sword, "Psychic panic", "8% chance to panic on hit"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
             };
             foreach (var (tradition, def, label, value) in expected)

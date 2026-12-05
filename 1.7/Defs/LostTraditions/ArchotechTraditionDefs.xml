@@ -28,6 +28,7 @@
     <category>Blade</category>
     <bonus>MakersMark_Blade_AttackSpeed</bonus>
     <lostEffect>PsychicPanic</lostEffect>
+    <panicChance>0.08</panicChance>
     <fragments>4</fragments>
     <minPercent>25</minPercent>
     <maxPercent>30</maxPercent>
