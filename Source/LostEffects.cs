@@ -103,6 +103,21 @@ public static class LostEffects
         return false;
     }
 
+    /// <summary>True when the pawn's primary weapon has the effect. A weapon in the inventory does not count.</summary>
+    public static bool Wielded(Pawn pawn, LostEffect effect)
+    {
+        var weapon = pawn?.equipment?.Primary;
+        return weapon != null && Has(weapon, effect);
+    }
+
+    /// <summary>
+    /// True when the pawn has the effect from the weapon it wields or the apparel it wears, as a yes or no. This is the one place
+    /// an effect on the pawn's own stats or state is looked up: a wearer or wielder effect counts once per pawn, so two items
+    /// with the same effect never add up (docs/lost-traditions.md, "Rules for new effects"). Use <see cref="Worn"/> or
+    /// <see cref="Wielded"/> only for an effect that must come from one place.
+    /// </summary>
+    public static bool OnPawn(Pawn pawn, LostEffect effect) => Wielded(pawn, effect) || Worn(pawn, effect);
+
     /// <summary>The distinct effects the item carries, in the order its tags hold them.</summary>
     public static List<LostEffect> Of(Thing thing)
     {
@@ -292,11 +307,11 @@ public class StatPart_LostCarry : StatPart
 {
     public override void TransformValue(StatRequest req, ref float val)
     {
-        if (req.HasThing && LostEffects.Worn(req.Thing as Pawn, LostEffect.MoreCarry)) val *= LostEffects.CarryFactor;
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)) val *= LostEffects.CarryFactor;
     }
 
     public override string ExplanationPart(StatRequest req) =>
-        req.HasThing && LostEffects.Worn(req.Thing as Pawn, LostEffect.MoreCarry)
+        req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
 }
 
@@ -309,7 +324,7 @@ public static class Patch_MassUtility_Capacity_MoreCarry
 {
     public static void Postfix(Pawn p, System.Text.StringBuilder explanation, ref float __result)
     {
-        if (__result <= 0f || !LostEffects.Worn(p, LostEffect.MoreCarry)) return;
+        if (__result <= 0f || !LostEffects.OnPawn(p, LostEffect.MoreCarry)) return;
         __result *= LostEffects.CarryFactor;
         explanation?.Append("\n  - " + "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve());
     }

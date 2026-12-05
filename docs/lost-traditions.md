@@ -134,7 +134,11 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 ### Rules for new effects
 
 - **A wearer or wielder effect counts once per pawn.** Dodge, pain threshold and the like don't add up across several items
-  carrying the same effect.
+  carrying the same effect. Code reads `LostEffects.OnPawn` (the primary weapon or worn apparel, yes or no), never its own loop
+  over gear.
+- **A wielder and a wearer variant of one stat are one `LostEffect` value,** named for the stat and not the slot (`MeleeDodge`,
+  `PainThreshold`), with `Fits` accepting it on both the weapon and the apparel categories. The effect pool keeps a row per
+  side, since the rows record which categories fit.
 - **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did.
 
 ### Not yet shaped
