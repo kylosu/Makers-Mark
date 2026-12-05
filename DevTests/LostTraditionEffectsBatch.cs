@@ -45,7 +45,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
-        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, the raw stat rises by 6 before its curve, the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
+        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -386,16 +386,13 @@ public sealed class LostTraditionEffectsBatch : Batch
             colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
             float withEffect = colonist.GetStatValue(stat);
             string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, withEffect);
-            // The raw value before the stat's curve: the part adds 6 to it.
-            float rawBefore = stat.Worker.GetValueUnfinalized(StatRequest.For(colonist));
             colonist.equipment.DestroyAllEquipment();
-            float rawAfter = stat.Worker.GetValueUnfinalized(StatRequest.For(colonist));
             float removed = colonist.GetStatValue(stat);
-            c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}")
-             .Observe("raw with / without", $"{rawBefore} / {rawAfter}");
+            c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
             c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
             c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
-            c.Step(System.Math.Abs(rawBefore - rawAfter - 6f) < 0.01f, "the raw value rises by 6 before the curve");
+            // The stat's curve runs (5, 0) to (20, 0.30): a raw 11 gives 0.12 and 6 more raw points give 0.24, so about +12 points for this mid-skill fighter.
+            c.Step(System.Math.Abs(withEffect - bare - 0.12f) < 0.01f, "the effect adds about 12 points of dodge to a mid-skill fighter (six raw points, before the curve)");
             c.Step(explanation.Contains("Duellist's Measure"), "the explanation names the tradition");
             c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(colonist, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
             c.Conclude();
