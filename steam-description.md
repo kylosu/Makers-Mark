@@ -58,6 +58,12 @@ Your masters can then reforge it onto any gear in its category, whatever its era
 
 Each tradition's effect shows on the item's info card. The first Void shard turns up while you study an anomaly. The first Archotech fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
 
+[h2]Settings[/h2]
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/settings.png[/img]
+
+Open them from Options > Mod settings > Maker's Mark. Lower on the page you can turn off legendary traditions or their Void tolls.
+
 [h2]Requirements and compatibility[/h2]
 
 [list]

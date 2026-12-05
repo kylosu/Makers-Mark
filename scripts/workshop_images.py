@@ -3,6 +3,7 @@ world map, where each faction holds a territory in its own colour.
 
   python scripts/workshop_images.py            # the description panels
   python scripts/workshop_images.py preview    # About/Preview.png
+  python scripts/workshop_images.py settings <png> <rect>   # settings.png, from the makersmark-settings-screen batch
 
 Writes docs/images/workshop/*.png, or the Workshop preview. Needs Pillow, NumPy and Windows' Segoe UI.
 
@@ -699,6 +700,15 @@ def lost_kinds():
     save(im, "lost-traditions-kinds.png")
 
 
+def settings(png, rect):
+    """docs/images/workshop/settings.png: the settings window cropped out of the makersmark-settings-screen batch's
+    screenshot, using the window rectangle the batch wrote beside it."""
+    x, y, w, h = (int(v) for v in Path(rect).read_text().split())
+    path = OUT / "settings.png"
+    Image.open(png).convert("RGB").crop((x, y, x + w, y + h)).save(path, optimize=True)
+    print(path)
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -725,6 +735,8 @@ if __name__ == "__main__":
     PANELS = {"lost-kinds": lost_kinds}
     if sys.argv[1:] == ["preview"]:
         preview()
+    elif sys.argv[1:2] == ["settings"] and len(sys.argv) == 4:
+        settings(sys.argv[2], sys.argv[3])
     elif sys.argv[1:] and sys.argv[1] in PANELS:
         PANELS[sys.argv[1]]()  # one panel, by name, to re-render only it
     else:
