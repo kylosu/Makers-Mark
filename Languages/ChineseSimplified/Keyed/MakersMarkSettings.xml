@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_Settings_Category>Maker's Mark</MakersMark_Settings_Category>
+	<MakersMark_Settings_Reset>恢复默认</MakersMark_Settings_Reset>
+	<MakersMark_Settings_AppliesToNewWorlds>对新世界生效。</MakersMark_Settings_AppliesToNewWorlds>
+	<MakersMark_Settings_SectionSpecialities>专长</MakersMark_Settings_SectionSpecialities>
+	<MakersMark_Settings_SpecialistChance>派系拥有专长的几率（%）</MakersMark_Settings_SpecialistChance>
+	<MakersMark_Settings_SpecialistChanceTip>生成世界时选择专长的派系所占比例，范围 0 到 100。已存在的世界保持不变。</MakersMark_Settings_SpecialistChanceTip>
+	<MakersMark_Settings_TraitStrength>特质强度（%）</MakersMark_Settings_TraitStrength>
+	<MakersMark_Settings_TraitStrengthTip>缩放装备上所有特质的属性加成，范围 0 到 300。200 时，+15% 的特质变为 +30%；0 时特质仍留在物品上，但不再产生任何效果。失传技艺的效果不受缩放。</MakersMark_Settings_TraitStrengthTip>
+	<MakersMark_Settings_TraitStrengthNote>立即生效，对你已有的装备同样有效。</MakersMark_Settings_TraitStrengthNote>
+	<MakersMark_Settings_SectionMasters>大师</MakersMark_Settings_SectionMasters>
+	<MakersMark_Settings_FewestMasters>每个派系的最少大师数</MakersMark_Settings_FewestMasters>
+	<MakersMark_Settings_FewestMastersTip>拥有专长的派系至少保留的大师数，范围 0 到 5。若将此项与最多项都设为 0，则派系没有大师；许可证仍可传授其专长。若此项高于最多项，最多项会被提高到与之相同。</MakersMark_Settings_FewestMastersTip>
+	<MakersMark_Settings_MostMasters>每个派系的最多大师数</MakersMark_Settings_MostMasters>
+	<MakersMark_Settings_MostMastersTip>拥有专长的派系最多保留的大师数，范围 0 到 5。生成世界时，每个派系会在最少与最多之间各自随机取一个数。</MakersMark_Settings_MostMastersTip>
+	<MakersMark_Settings_ReplacementDays>培养继任者所需天数</MakersMark_Settings_ReplacementDays>
+	<MakersMark_Settings_ReplacementDaysTip>派系补充一名死亡、被俘或加入其他派系的大师所需的天数，范围 1 到 600。已在倒计时的空缺保持原日期。</MakersMark_Settings_ReplacementDaysTip>
+	<MakersMark_Settings_WanderingMasterPercent>流浪大师出现频率（%）</MakersMark_Settings_WanderingMasterPercent>
+	<MakersMark_Settings_WanderingMasterPercentTip>流浪大师提出加入的频率，以正常频率的百分比计，范围 0 到 1000。100 为正常频率，0 为关闭。</MakersMark_Settings_WanderingMasterPercentTip>
+	<MakersMark_Settings_SectionSealsAndLicenses>印章与许可证</MakersMark_Settings_SectionSealsAndLicenses>
+	<MakersMark_Settings_SealFrequency>印章出现频率（%）</MakersMark_Settings_SealFrequency>
+	<MakersMark_Settings_SealFrequencyTip>倍增所有印章来源的几率：商人、任务奖励、盟友赠礼、敌对大师与首领，以及遭到攻击的定居点。100 为正常频率，0 为关闭印章，任何几率都不会超过 100%。范围 0 到 1000。</MakersMark_Settings_SealFrequencyTip>
+	<MakersMark_Settings_LicenseFrequency>许可证出现频率（%）</MakersMark_Settings_LicenseFrequency>
+	<MakersMark_Settings_LicenseFrequencyTip>倍增商人进货许可证以及任务奖励包含许可证的几率。100 为正常频率，0 为关闭许可证，任何几率都不会超过 100%。范围 0 到 1000。</MakersMark_Settings_LicenseFrequencyTip>
+	<MakersMark_Settings_ReforgeUsesSeal>重铸需要印章</MakersMark_Settings_ReforgeUsesSeal>
+	<MakersMark_Settings_ReforgeUsesSealTip>关闭后，使用派系技艺重铸只需要材料和工时。失传技艺仍然需要其遗物零件、碎片或人格核心。</MakersMark_Settings_ReforgeUsesSealTip>
+	<MakersMark_Settings_SectionReforging>重铸</MakersMark_Settings_SectionReforging>
+	<MakersMark_Settings_AppliesToNewOrders>对新订单生效。已下的订单保持原有的花费和工时。</MakersMark_Settings_AppliesToNewOrders>
+	<MakersMark_Settings_ReforgeMaterial>材料花费（占物品价值的%）</MakersMark_Settings_ReforgeMaterial>
+	<MakersMark_Settings_ReforgeMaterialTip>重铸花在材料上的费用占装备市场价值的比例，范围 0 到 200。为 0 时重铸不需要材料。</MakersMark_Settings_ReforgeMaterialTip>
+	<MakersMark_Settings_ReforgeWork>工时（%）</MakersMark_Settings_ReforgeWork>
+	<MakersMark_Settings_ReforgeWorkTip>重铸所需时间相对于标准时间的比例，范围 10 到 1000。</MakersMark_Settings_ReforgeWorkTip>
+	<MakersMark_Settings_SectionLostTraditions>失传技艺</MakersMark_Settings_SectionLostTraditions>
+	<MakersMark_Settings_LostTraditions>失传技艺</MakersMark_Settings_LostTraditions>
+	<MakersMark_Settings_LostTraditionsTip>关闭后：不再出现新的第一块残片，也不会开启新的链条。殖民地已掌握的技艺、带有这些技艺的装备、已找到的残片以及进行中的链条都照常有效。重新开启后会从原来的进度继续。</MakersMark_Settings_LostTraditionsTip>
+	<MakersMark_Settings_FragmentStudyHours>研究一块残片所需小时数</MakersMark_Settings_FragmentStudyHours>
+	<MakersMark_Settings_FragmentStudyHoursTip>研究速度为 100% 时，研究失传技艺残片所需的研究小时数，范围 1 到 600。自带研究时间的工作台按相同比例缩放：高级工作台依然更快。</MakersMark_Settings_FragmentStudyHoursTip>
+	<MakersMark_Settings_VoidTolls>虚空代价</MakersMark_Settings_VoidTolls>
+	<MakersMark_Settings_VoidTollsTip>虚空效果会给使用者带来负面影响：不安、牵引和异界饥饿。关闭后效果照常生效，负面影响不再出现。已给予的想法会在片刻内消失，重新开启则会重新开始计算牵引和饥饿的计时。</MakersMark_Settings_VoidTollsTip>
+	<MakersMark_Settings_SectionColonySpeciality>殖民地专长</MakersMark_Settings_SectionColonySpeciality>
+	<MakersMark_Settings_ColonyItemsNeeded>候选人需要制作的物品数</MakersMark_Settings_ColonyItemsNeeded>
+	<MakersMark_Settings_ColonyItemsNeededTip>候选人必须在该专长类别中制作的极佳或更高品质物品数，范围 1 到 100。适用于创立、学徒工匠和更换任务，包括进行中的任务。</MakersMark_Settings_ColonyItemsNeededTip>
+	<MakersMark_Settings_SelfMadeItemsNeeded>自力更生候选人需要制作的物品数</MakersMark_Settings_SelfMadeItemsNeeded>
+	<MakersMark_Settings_SelfMadeItemsNeededTip>同样的数量，适用于其文化持有《Makers and Takers》中“自力更生”模因的候选人，范围 1 到 100。</MakersMark_Settings_SelfMadeItemsNeededTip>
+	<MakersMark_Settings_CraftingNeeded>候选人所需的手工技能</MakersMark_Settings_CraftingNeeded>
+	<MakersMark_Settings_CraftingNeededTip>候选人必须达到的手工等级，范围 0 到 20。适用于创立和学徒工匠任务，包括进行中的任务。</MakersMark_Settings_CraftingNeededTip>
+</LanguageData>

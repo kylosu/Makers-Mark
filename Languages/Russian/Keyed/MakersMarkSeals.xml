@@ -70,4 +70,5 @@
 	<MakersMark_SealHintAlly>Пока фракция в союзе, её гости иногда оставляют печати в подарок.</MakersMark_SealHintAlly>
 	<MakersMark_SealHintHostile>Фракция {0} враждебна. Её мастера и главари набегов иногда носят печати и роняют их, когда падают, а в её поселениях печати можно найти при нападении.</MakersMark_SealHintHostile>
 	<MakersMark_SealHintGone>Фракции {0} больше нет, и её печатей уже не найти.</MakersMark_SealHintGone>
+	<MakersMark_ReforgeGizmoDescNoSeal>Выберите специализации, известные колонии, для одной или нескольких ячеек черт, и мастер колонии перекуёт это снаряжение с такими чертами в кузнице, на станке или за портняжным верстаком, по одной за раз. Каждая черта требует материалов и работы.</MakersMark_ReforgeGizmoDescNoSeal>
 </LanguageData>

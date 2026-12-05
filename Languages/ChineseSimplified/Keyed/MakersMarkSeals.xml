@@ -70,4 +70,5 @@
 	<MakersMark_SealHintAlly>作为盟友，其访客有时会把印章作为礼物留下。</MakersMark_SealHintAlly>
 	<MakersMark_SealHintHostile>{0}与你敌对。其工艺大师和袭击首领有时携带印章，倒下时会掉落；攻打其据点时也能找到印章。</MakersMark_SealHintHostile>
 	<MakersMark_SealHintGone>{0}已不复存在，再也找不到其印章。</MakersMark_SealHintGone>
+	<MakersMark_ReforgeGizmoDescNoSeal>为一个或多个特质槽位选择殖民地已掌握的专长，殖民地的大师就会在铁匠台、机械加工台或裁缝台上，按顺序为这件装备重铸这些特质。每个特质都需要材料和工时。</MakersMark_ReforgeGizmoDescNoSeal>
 </LanguageData>
