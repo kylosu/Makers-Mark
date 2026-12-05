@@ -19,7 +19,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
-        Agony = P + "agony", Unease = P + "unease-toll",
+        Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking",
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic",
@@ -66,6 +66,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
         new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
         new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
+        new PlannedCase(Unblink, Levels.Mechanical, "on the gear sweep a wearer of Unblinking makes an invisible hostile within 12 cells visible, leaves one beyond it and an invisible colonist beside the wearer hidden, and has one -3 Unease thought naming the headgear even while wielding an Agony weapon"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
@@ -1138,6 +1139,53 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Unblink);
+            var invis = DefDatabase<HediffDef>.GetNamedSilentFail("PsychicInvisibility");
+            var thought = LostVoidDefOf.MakersMark_LostUnease;
+            if (!Kit.Require(ctx, Unblink, (invis != null && thought != null, "Anomaly's invisibility hediff and the unease thought load"))) yield break;
+            var helmet = DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet");
+            var cowl = Make(helmet, "MakersMark_Void_UnlidCowl");
+            var agonyGun = Make(DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "MakersMark_Void_WhisperingSidearm");
+            colonist.equipment.DestroyAllEquipment();
+            colonist.apparel.DestroyAll();
+            int dir = colonist.Position.x + 16 < map.Size.x ? 1 : -1;
+            IntVec3 Near(int dx) => colonist.Position + new IntVec3(dx * dir, 0, 0);
+            Pawn Hider(Faction faction, IntVec3 at)
+            {
+                var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, faction));
+                GenSpawn.Spawn(pawn, at, map);
+                pawn.health.AddHediff(invis);
+                return pawn;
+            }
+            var near = Hider(Faction.OfPirates, Near(5));
+            var far = Hider(Faction.OfPirates, Near(16));
+            var friend = Hider(Faction.OfPlayer, Near(3));
+            c.Step(near.IsPsychologicallyInvisible() && far.IsPsychologicallyInvisible() && friend.IsPsychologicallyInvisible(), "all three start invisible");
+            LostEffectsSweep.Unblink();
+            c.Step(near.IsPsychologicallyInvisible() && far.IsPsychologicallyInvisible(), "without the headgear the sweep reveals nobody");
+            colonist.apparel.Wear((Apparel)cowl, false);
+            colonist.equipment.AddEquipment((ThingWithComps)agonyGun);
+            LostEffectsSweep.Unblink();
+            c.Observe("near", near.IsPsychologicallyInvisible()).Observe("far", far.IsPsychologicallyInvisible()).Observe("friend", friend.IsPsychologicallyInvisible());
+            c.Step(!near.IsPsychologicallyInvisible(), "the invisible hostile within the radius is visible after a sweep");
+            c.Step(far.IsPsychologicallyInvisible(), "the invisible hostile beyond the radius stays invisible");
+            c.Step(friend.IsPsychologicallyInvisible(), "the invisible colonist beside the wearer stays hidden");
+            var list = new List<Thought>();
+            colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+            var mine = list.Where(t => t.def == thought).ToList();
+            c.Step(mine.Count == 1 && System.Math.Abs(mine[0].MoodOffset() + 3f) < 0.001f, "wearing the cowl and wielding an Agony weapon gives one -3 thought");
+            c.Step(mine.Count == 1 && mine[0].LabelCap.ToString().Length > 0 && (mine[0].LabelCap.ToString().Contains(cowl.LabelShort) || mine[0].LabelCap.ToString().Contains(agonyGun.LabelShort)), "the thought names an item: " + mine.FirstOrDefault()?.LabelCap);
+            colonist.equipment.DestroyAllEquipment();
+            list.Clear();
+            colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+            var cowlOnly = list.Where(t => t.def == thought).ToList();
+            c.Step(cowlOnly.Count == 1 && cowlOnly[0].LabelCap.ToString().Contains(cowl.LabelShort), "the headgear alone gives the thought, naming it: " + cowlOnly.FirstOrDefault()?.LabelCap);
+            colonist.apparel.DestroyAll();
+            near.Destroy(); far.Destroy(); friend.Destroy();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -1163,6 +1211,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_FalloutWardensHood", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Gas immunity", "Immune to toxic gas and fallout"),
                 ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Agony", "up to +30% pain on hit"),
                 ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Toll: Unease", "-3 mood while equipped"),
+                ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Unblinking", "unmasks hostile unseen within 12 cells"),
+                ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Toll: Unease", "-3 mood while equipped"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
             };
             foreach (var (tradition, def, label, value) in expected)

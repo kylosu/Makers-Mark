@@ -15,7 +15,7 @@ namespace MakersMark;
 public enum LostToll
 {
     None,
-    /// <summary>Agony's toll: a flat mood thought on whoever wields or wears the item.</summary>
+    /// <summary>Agony's and Unblinking's toll: a flat mood thought on whoever wields or wears the item.</summary>
     Unease,
     /// <summary>Lifedrain's toll. Behaviour comes with its own ticket.</summary>
     OtherworldlyHunger,
@@ -43,7 +43,8 @@ public static class LostTolls
     {
         switch (effect)
         {
-            case LostEffect.Agony: return LostToll.Unease;
+            case LostEffect.Agony:
+            case LostEffect.Unblinking: return LostToll.Unease;
             case LostEffect.Lifedrain: return LostToll.OtherworldlyHunger;
             case LostEffect.Regrowth: return LostToll.Pull;
             default: return LostToll.None;

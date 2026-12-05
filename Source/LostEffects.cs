@@ -40,6 +40,8 @@ public enum LostEffect
     Agony,
     /// <summary>Void. The wearer's wounds heal much faster and old scars fade. Behaviour comes with its own ticket.</summary>
     Regrowth,
+    /// <summary>Void. Hostile invisible pawns near the wearer are made visible, on the gear sweep.</summary>
+    Unblinking,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
     /// <summary>The weapon does more damage to insectoids.</summary>
@@ -148,6 +150,9 @@ public static class LostEffects
 
     /// <summary>The most psychic pain a target can carry from hits with <see cref="LostEffect.Agony"/>: +30%. A starting value.</summary>
     public const float AgonyPainCap = 0.3f;
+
+    /// <summary>How far from the wearer <see cref="LostEffect.Unblinking"/> reveals hostile invisible pawns: 12 cells. A starting value.</summary>
+    public const float UnblinkingRadius = 12f;
 
     /// <summary>How much faster the wearer's wounds heal with <see cref="LostEffect.Regrowth"/>: three times as fast, so +200%. A starting value.</summary>
     public const float RegrowthHealFactor = 3f;
@@ -322,6 +327,8 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Unblinking:
+                return category == GearCategory.Headgear;
             case LostEffect.Fireproof:
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
@@ -390,6 +397,8 @@ public static class LostEffects
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.Unblinking:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(UnblinkingRadius.ToString("0")).Resolve();
             case LostEffect.ClearSight:
             case LostEffect.IgnoresCover:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
@@ -462,6 +471,24 @@ public static class LostEffects
         if (first) ShowLanded(target, LostEffect.Agony);
     }
 
+    /// <summary>
+    /// <see cref="LostEffect.Unblinking"/>: reveals every hostile invisible pawn within <see cref="UnblinkingRadius"/> of the wearer.
+    /// Only pawns hostile to the wearer, so a colonist hidden by an invisibility psycast stays hidden. Sightstealers and revenants hide
+    /// again on their own; the next sweep reveals them while they stay in range.
+    /// </summary>
+    public static void Unblink(Pawn wearer)
+    {
+        if (!wearer.Spawned || !Worn(wearer, LostEffect.Unblinking)) return;
+        var pawns = wearer.Map.mapPawns.AllPawnsSpawned;
+        for (int i = 0; i < pawns.Count; i++)
+        {
+            var other = pawns[i];
+            if (other == wearer || !other.Position.InHorDistOf(wearer.Position, UnblinkingRadius)) continue;
+            if (!other.HostileTo(wearer) || !other.IsPsychologicallyInvisible()) continue;
+            other.GetInvisibilityComp()?.BecomeVisible();
+        }
+    }
+
     /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
     public static bool FeelsPain(Pawn pawn)
     {
@@ -529,6 +556,7 @@ public sealed class LostEffectsSweep : GameComponent
         if (Find.TickManager.TicksGame % Interval != 0) return;
         Sweep(Interval);
         Wear(Interval);
+        Unblink();
     }
 
     /// <summary>
@@ -545,6 +573,17 @@ public sealed class LostEffectsSweep : GameComponent
         // A caravan's colonists are not on a map; those on a map were counted above.
         foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists)
             if (!pawn.Spawned) WearOf(pawn, ticks);
+    }
+
+    /// <summary>Applies <see cref="LostEffect.Unblinking"/> for each colonist on a map who wears it.</summary>
+    public static void Unblink()
+    {
+        if (!ModsConfig.AnomalyActive) return;
+        foreach (var map in Find.Maps)
+        {
+            var pawns = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < pawns.Count; i++) LostEffects.Unblink(pawns[i]);
+        }
     }
 
     private static void WearOf(Pawn pawn, int ticks)
