@@ -437,14 +437,14 @@ public static class LostEffects
 
     /// <summary>
     /// True when the pawn has no injury that is still a wound. A permanent injury (an old scar, a missing part's stump) does not
-    /// count against it, nor does a scar, so a scarred veteran is still unhurt; a tended wound does count.
+    /// count against it, so a scarred veteran is still unhurt; a tended wound does count.
     /// </summary>
     public static bool Unhurt(Pawn pawn)
     {
         var hediffs = pawn.health?.hediffSet?.hediffs;
         if (hediffs == null) return true;
         for (int i = 0; i < hediffs.Count; i++)
-            if (hediffs[i] is Hediff_Injury injury && !injury.IsPermanent() && injury.def.defName != "Scar") return false;
+            if (hediffs[i] is Hediff_Injury injury && !injury.IsPermanent()) return false;
         return true;
     }
 

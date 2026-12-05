@@ -288,7 +288,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             colonist.equipment.AddEquipment((ThingWithComps)tagged);
             float unhurt = HitAmount(target, colonist, tagged);
             // A scar is a permanent injury: it is not a wound the target still has.
-            var scar = HediffMaker.MakeHediff(HediffDef.Named("Scar"),target, target.RaceProps.body.corePart);
+            var scar = HediffMaker.MakeHediff(HediffDefOf.Cut, target, target.RaceProps.body.corePart);
+            scar.TryGetComp<HediffComp_GetsPermanent>().IsPermanent = true;
             scar.Severity = 1f;
             target.health.AddHediff(scar);
             float scarred = HitAmount(target, colonist, tagged);
@@ -520,26 +521,28 @@ public sealed class LostTraditionEffectsBatch : Batch
                 mark.painful = false;
                 float unmarked = wound.PainOffset;
                 mark.painful = true;
+                wound.pawn.health.hediffSet.DirtyCache();
                 c.Observe("pain", pain).Observe("same wound unmarked", unmarked);
                 c.Step(unmarked > 0f && System.Math.Abs(pain / unmarked - LostEffects.WoundPainFactor) < 0.01f, "the marked wound gives 1.5 times the pain of the same wound unmarked");
-                c.Step(System.Math.Abs(wound.pawn.health.hediffSet.PainTotal - pain) < 0.001f, "the pawn's total pain reads the marked wound");
+                float injuryPain = wound.pawn.health.hediffSet.hediffs.Sum(h => h.PainOffset);
+                c.Step(System.Math.Abs(wound.pawn.health.hediffSet.PainTotal - UnityEngine.Mathf.Clamp01(injuryPain)) < 0.001f, "the pawn's total pain is the sum of its wounds' pain, so it reads the marked wound");
             }
 
-            // A marked hit folded into an unmarked wound on the same part: the survivor takes the marks, for pain and for bleed.
+            // A marked hit folded into an unmarked wound on the same part (a burn's wound can merge; a cut's cannot): the survivor takes the marks, for pain and for bleed.
             foreach (var (label, weapon) in new[] { ("pain", Make(pistolDef, "MakersMark_Lost_InterrogatorsLoad")), ("bleed", Make(sword, "MakersMark_Lost_LastFoundryEdge")) })
             {
                 var victim = Target(ctx, area.CenterCell + new IntVec3(-4, 0, 3));
                 foreach (var old in victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) victim.health.RemoveHediff(old);
                 var body = victim.RaceProps.body.corePart;
-                victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 4f, 999f, -1f, colonist, body, sword));
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Burn, 4f, 999f, -1f, colonist, body, sword));
                 int before = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Count(h => h.Part == body);
                 colonist.equipment.DestroyAllEquipment();
                 colonist.equipment.AddEquipment((ThingWithComps)weapon);
-                victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 4f, 999f, -1f, colonist, body, weapon.def));
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Burn, 4f, 999f, -1f, colonist, body, weapon.def));
                 colonist.equipment.DestroyAllEquipment();
                 var onBody = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h => h.Part == body).ToList();
                 var marks = onBody.Select(h => h.TryGetComp<HediffComp_LostBleed>()).Where(m => m != null).ToList();
-                c.Observe("merge " + label, $"wounds on the torso {before} then {onBody.Count}");
+                c.Observe("merge " + label, $"wounds on the torso {before} then {onBody.Count}: " + string.Join(", ", onBody.Select(h => h.def.defName + " " + h.Severity + (h.IsTended() ? " tended" : "") + (h.IsPermanent() ? " permanent" : ""))));
                 c.Step(onBody.Count == 1 && before == 1, label + ": the second hit merged into the first wound, leaving one");
                 c.Step(marks.Count == 1 && (label == "pain" ? marks[0].painful : marks[0].boosted), label + ": the surviving wound is marked");
                 if (label == "pain" && onBody.Count == 1)
@@ -644,6 +647,11 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(chance == 0.15f && hits > 4000 * 0.12f && hits < 4000 * 0.18f, "at the shipped chance about 15% of bullets do nothing");
 
             // The mote: thrown once, then held back for 3 seconds, and not for a pawn that is not spawned.
+            // The mote needs the viewed map and the camera on the pawn.
+            if (Find.CurrentMap != map) Current.Game.CurrentMap = map;
+            Find.CameraDriver.JumpToCurrentMapLoc(colonist.Position);
+            // The absorbed bullets above already threw this mote and started its cooldown; move the clock past it.
+            Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + LostEffects.MoteCooldownTicks + 1);
             int tick = Find.TickManager.TicksGame;
             bool first = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
             bool again = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
@@ -776,29 +784,35 @@ public sealed class LostTraditionEffectsBatch : Batch
 
         {
             var c = ctx.Begin(Dodge);
+            // A fighter who is capable of violence: the random colonist may be unable to fight, and then its Melee level is fixed at 0.
+            var fighter = Kit.Worker(ctx, area.CenterCell + new IntVec3(2, 0, -2), WorkTypeDefOf.Hunting, SkillDefOf.Melee);
             var stat = StatDefOf.MeleeDodgeChance;
-            // The colonist's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
-            var meleeSkill = colonist.skills.GetSkill(SkillDefOf.Melee);
+            // The fighter's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
+            var meleeSkill = fighter.skills.GetSkill(SkillDefOf.Melee);
             int oldMelee = meleeSkill.Level;
             meleeSkill.Level = 11;
-            float bare = colonist.GetStatValue(stat, true, 0);
-            colonist.equipment.AddEquipment((ThingWithComps)Make(sword));
-            float plainBlade = colonist.GetStatValue(stat, true, 0);
-            colonist.equipment.DestroyAllEquipment();
-            colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
-            float withEffect = colonist.GetStatValue(stat, true, 0);
-            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, withEffect);
-            colonist.equipment.DestroyAllEquipment();
-            float removed = colonist.GetStatValue(stat, true, 0);
+            float rawBare = stat.Worker.GetValueUnfinalized(StatRequest.For(fighter), true);
+            float bare = fighter.GetStatValue(stat, true, 0);
+            fighter.equipment.AddEquipment((ThingWithComps)Make(sword));
+            float plainBlade = fighter.GetStatValue(stat, true, 0);
+            fighter.equipment.DestroyAllEquipment();
+            fighter.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
+            float withEffect = fighter.GetStatValue(stat, true, 0);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(fighter), stat.toStringNumberSense, withEffect);
+            fighter.equipment.DestroyAllEquipment();
+            float removed = fighter.GetStatValue(stat, true, 0);
             meleeSkill.Level = oldMelee;
             c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
-            c.Observe("colonist", $"downed {colonist.Downed} dead {colonist.Dead} moving {colonist.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {colonist.skills.GetSkill(SkillDefOf.Melee).Level} awake {colonist.Awake()} hp {colonist.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(colonist)}");
+            c.Observe("fighter", $"downed {fighter.Downed} dead {fighter.Dead} moving {fighter.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {fighter.skills.GetSkill(SkillDefOf.Melee).Level} awake {fighter.Awake()} hp {fighter.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(fighter)}");
             c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
             c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
-            // The stat's curve runs (5, 0) to (20, 0.30): a raw 11 gives 0.12 and 6 more raw points give 0.24, so about +12 points for this mid-skill fighter.
-            c.Step(System.Math.Abs(withEffect - bare - 0.12f) < 0.01f, "the effect adds about 12 points of dodge to a mid-skill fighter (six raw points, before the curve)");
+            // The raw value also takes 18 per point of Moving and 8 per point of Sight, so where the fighter sits on the curve varies with its health;
+            // the effect must add exactly what six more raw points are worth there.
+            float expected = stat.postProcessCurve.Evaluate(rawBare + LostEffects.MeleeDodgeBonus) - stat.postProcessCurve.Evaluate(rawBare);
+            c.Observe("raw bare / expected gain", $"{rawBare} / {expected}");
+            c.Step(expected > 0f && System.Math.Abs(withEffect - bare - expected) < 0.001f, "the effect adds six raw points before the stat's curve");
             c.Step(explanation.Contains("Duellist's Measure"), "the explanation names the tradition");
-            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(colonist, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
+            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(fighter, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
             c.Conclude();
         }
 
@@ -886,15 +900,33 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(self - (selfPlain + 0.10f)) < 0.0001f, "self-tending out of bed gets the bonus");
             c.Step(System.Math.Abs(nullWith - nullPatient) < 0.0001f, "a null patient (the debug tables) is left alone");
 
+            // Earlier cases leave wandering pawns about; clear the bed's footprint of any that stand there.
+            var bedCell = area.CenterCell + new IntVec3(-3, 0, 2);
+            foreach (var cell in new[] { bedCell, bedCell + new IntVec3(0, 0, 1) })
+                foreach (var stray in map.thingGrid.ThingsListAt(cell).OfType<Pawn>().ToList())
+                {
+                    if (stray == colonist || stray == patient) { stray.Position = area.CenterCell + new IntVec3(4, 0, -4); stray.Notify_Teleported(false, true); }
+                    else stray.Destroy();
+                }
             var bed = Kit.Place(ctx, "HospitalBed", area.CenterCell + new IntVec3(-3, 0, 2), Rot4.North);
-            patient.jobs.StartJob(JobMaker.MakeJob(JobDefOf.LayDown, bed), Verse.AI.JobCondition.InterruptForced);
-            yield return Wait.Ticks(5);
+            // Stand the patient on the bed so the lay-down job starts at once instead of walking there.
+            // A tired patient stays lying; a rested one gets up at once and would not count as in the bed.
+            if (patient.needs?.rest != null) patient.needs.rest.CurLevel = 0.05f;
+            patient.Position = bed.Position;
+            patient.Notify_Teleported(false, true);
+            // A real lay-down job ends at once in the test map, so hold the patient with a long wait and mark the posture the game reads for a bed.
+            var layJob = JobMaker.MakeJob(JobDefOf.Wait, 5000);
+            patient.jobs.StartJob(layJob, Verse.AI.JobCondition.InterruptForced);
+            yield return Wait.Ticks(2);
+            patient.jobs.posture = PawnPosture.LayingInBed;
+            yield return Wait.Ticks(2);
             bool inBed = patient.CurrentBed() == bed;
             float bedPlain = Quality(colonist, patient, 2f);
             colonist.apparel.Wear(rig, false);
             float bedWith = Quality(colonist, patient, 2f);
             colonist.apparel.Remove(rig);
             c.Observe("in a hospital bed untagged / with the effect", $"{bedPlain} / {bedWith}");
+            c.Observe("patient job / bed / position / bed position", $"{patient.CurJobDef?.defName} / {patient.CurrentBed()?.def.defName} / {patient.Position} / {bed.Position}");
             c.Step(inBed, "the patient is lying in the hospital bed");
             c.Step(bedPlain > plain && System.Math.Abs(bedWith - bedPlain) < 0.0001f, "a patient in a bed is tended exactly as before, with no bonus from the effect");
             patient.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
@@ -994,7 +1026,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             var agonyDef = LostVoidDefOf.MakersMark_LostAgony;
             if (!Kit.Require(ctx, Agony, (agonyDef != null, "the agony hediff loads with Anomaly"))) yield break;
             var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
-            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 0f, -1f, colonist, null, gun);
+            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, null, gun);
             colonist.equipment.DestroyAllEquipment();
             colonist.equipment.AddEquipment((ThingWithComps)plainGun);
             target.TakeDamage(Shot());
@@ -1015,7 +1047,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(capped - 0.3f) < 0.001f, "pain stops at +0.30 however many hits");
             // About an hour of ticks at one stack fades it to nothing: 24 severity a day is a full stack an hour.
             pain.Severity = 0.1667f;
-            for (int i = 0; i < 2600; i++) pain.Tick();
+            // The game ticks hediffs in intervals; 13 intervals of 200 ticks is 2600 ticks.
+            for (int i = 0; i < 13; i++) { pain.TickInterval(200); pain.PostTickInterval(200); }
             c.Step(pain.Severity <= 0.001f, "the pain fades to nothing in about an hour: severity " + pain.Severity);
             target.Destroy();
 
@@ -1039,24 +1072,26 @@ public sealed class LostTraditionEffectsBatch : Batch
 
         {
             var c = ctx.Begin(Trade);
+            // A pawn who can do social work: the random colonist may have Social disabled, which zeroes the trade price stat.
+            var trader = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, -2), WorkTypeDefOf.Warden, SkillDefOf.Social);
             var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
             var negotiation = DefDatabase<StatDef>.GetNamed("NegotiationAbility");
             var price = DefDatabase<StatDef>.GetNamed("TradePriceImprovement");
-            var social = colonist.skills.GetSkill(SkillDefOf.Social);
+            var social = trader.skills.GetSkill(SkillDefOf.Social);
             int savedLevel = social.Level;
-            social.Level = 8;
-            float bareNegotiation = colonist.GetStatValue(negotiation), barePrice = colonist.GetStatValue(price);
+            social.Level = 14;
+            float bareNegotiation = trader.GetStatValue(negotiation, true, 0), barePrice = trader.GetStatValue(price, true, 0);
             var mantle = (Apparel)Make(shirt, "MakersMark_Lost_EnvoysMantle");
-            colonist.apparel.Wear(mantle, false);
-            float mantleNegotiation = colonist.GetStatValue(negotiation), mantlePrice = colonist.GetStatValue(price);
-            string negotiationText = negotiation.Worker.GetExplanationFull(StatRequest.For(colonist), negotiation.toStringNumberSense, mantleNegotiation);
-            string priceText = price.Worker.GetExplanationFull(StatRequest.For(colonist), price.toStringNumberSense, mantlePrice);
-            colonist.apparel.Remove(mantle);
-            float offNegotiation = colonist.GetStatValue(negotiation), offPrice = colonist.GetStatValue(price);
+            trader.apparel.Wear(mantle, false);
+            float mantleNegotiation = trader.GetStatValue(negotiation, true, 0), mantlePrice = trader.GetStatValue(price, true, 0);
+            string negotiationText = negotiation.Worker.GetExplanationFull(StatRequest.For(trader), negotiation.toStringNumberSense, mantleNegotiation);
+            string priceText = price.Worker.GetExplanationFull(StatRequest.For(trader), price.toStringNumberSense, mantlePrice);
+            trader.apparel.Remove(mantle);
+            float offNegotiation = trader.GetStatValue(negotiation, true, 0), offPrice = trader.GetStatValue(price, true, 0);
             social.Level = savedLevel;
             c.Observe("negotiation bare / mantle / off", $"{bareNegotiation} / {mantleNegotiation} / {offNegotiation}")
              .Observe("trade price improvement bare / mantle / off (cap " + price.maxValue + ")", $"{barePrice} / {mantlePrice} / {offPrice}");
-            c.Step(bareNegotiation > 0f && barePrice > 0f, "the colonist has negotiation and trade price stats to scale");
+            c.Step(bareNegotiation > 0f && barePrice > 0f, "the trader has negotiation and trade price stats to scale");
             c.Step(System.Math.Abs(mantleNegotiation / bareNegotiation - 1.25f) < 0.01f, "the mantle multiplies negotiation ability by 1.25");
             c.Step(System.Math.Abs(mantlePrice - System.Math.Min(barePrice * 1.25f, price.maxValue)) < 0.001f, "the mantle multiplies trade price improvement by 1.25, up to the game's cap");
             c.Step(mantlePrice <= price.maxValue + 0.0001f, "trade price improvement stays under the game's cap");
