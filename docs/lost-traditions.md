@@ -192,7 +192,8 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
-| Unlidded Cowl | Headgear | Sharp armour | Unblinking | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
+| Blindwalker's Harness | Utility | Move speed | Shroud | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 | Augur's Scattergun (Void) | Shotgun | Accuracy | Marked, toll Otherworldly hunger | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
@@ -291,4 +292,5 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Void | Shotgun | Marked |
 | Void | Headgear | Unblinking |
 | Void | Utility | Shroud |
+| Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

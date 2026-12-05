@@ -20,6 +20,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
         Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking", Lifedrain = P + "lifedrain", Hunger = P + "hunger-toll", Marked = P + "marked",
+        Regrowth = P + "regrowth-and-pull", Shroud = P + "shroud-and-pull",
         Pain = P + "wounds-hurt-more", Panic = P + "psychic-panic",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic", Daze = P + "psychic-daze",
@@ -75,6 +76,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Lifedrain, Levels.Mechanical, "a wounding hit from a wielded fed Lifedrain weapon heals the wielder's wounds by about 20% of the damage dealt, a hungry one heals nothing, and an untagged weapon heals nothing"),
         new PlannedCase(Hunger, Levels.Mechanical, "a new Lifedrain weapon starts fed with 10 days and says so on its inspect line; once its timer runs out it is Hungry and the wielder has one -3 thought naming it; a kill with it, of an animal, resets the timer to 10 days and ends the thought; the timer stays on the weapon when it changes wielder, is written with the tag, and no letter is sent"),
         new PlannedCase(Marked, Levels.Mechanical, "a wounding hit from a wielded fed Marked weapon marks a person, and a hit on them from another attacker then does 15% more while an unmarked twin takes the usual; a second hit restarts the 300-tick timer and leaves one mark with the same factor; a hungry weapon marks nothing and a kill with it feeds it so it marks again; an untagged weapon marks nothing, a mechanoid is marked, and the mark is written with its timer"),
+        new PlannedCase(Regrowth, Levels.Mechanical, "a colonist wearing Regrowth apparel has 3 times the injury healing factor, two pieces still 3 times and with Faster healing 4.5 times; after 10 days of wear one scar fades and a missing part stays; no withdrawal if the item is lost before 15 days of wear; once attached, more than a day without it gives one -5 thought for 3 days and no letter, and the attachment starts again from nothing; the state shows on the inspect line and survives a save and load, and a copied tag starts unattached"),
+        new PlannedCase(Shroud, Levels.Mechanical, "a colonist wearing Shroud apparel gets no in-darkness thought while one without it does, the dark speed penalty (StatPart_Glow) is off for the wearer and on for the other, unnatural darkness does not count the wearer as affected and ends a DarknessExposure hediff they already carry, two Shroud pieces change nothing more, and Pull builds attachment and gives the withdrawal as Regrowth's does"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Soothe, Levels.Mechanical, "a colonist near a Soothe aura wearer, and the wearer, has one +4 mood thought (scaled by psychic sensitivity) however many wearers are near; it ends when they move out of range or the item comes off, and a colonist far away never has it"),
         new PlannedCase(CalmMind, Levels.Mechanical, "a colonist wearing headgear with Calm mind has a MentalBreakThreshold 0.10 lower, the explanation names the tradition, an untagged helmet changes nothing, and taking it off restores the value"),
@@ -1682,6 +1685,146 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
             c.Step(LostTolls.MaxMoodCost >= System.Math.Abs(hungerThought.stages[0].baseMoodEffect), "the toll costs no more than the toll maximum");
             colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Regrowth);
+            var pullThought = LostVoidDefOf.MakersMark_LostPull;
+            if (!Kit.Require(ctx, Regrowth, (pullThought != null && LostCoreDefOf.Scar != null, "the pull thought loads with Anomaly and the game has a scar def"))) yield break;
+            int day = GenDate.TicksPerDay;
+            var healing = DefDatabase<StatDef>.GetNamed("InjuryHealingFactor");
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            colonist.apparel.DestroyAll();
+            colonist.equipment.DestroyAllEquipment();
+            float bare = colonist.GetStatValue(healing);
+            var plate = (Apparel)Make(vest, "MakersMark_Void_VeinworkPlate");
+            colonist.apparel.Wear(plate, false);
+            float one = colonist.GetStatValue(healing);
+            var robe = (Apparel)Make(shirt, "MakersMark_Void_ClosingHandRobe");
+            colonist.apparel.Wear(robe, false);
+            float two = colonist.GetStatValue(healing);
+            colonist.apparel.Remove(robe);
+            var linen = (Apparel)Make(shirt, "MakersMark_Lost_DesertHospitalLinen");
+            colonist.apparel.Wear(linen, false);
+            float both = colonist.GetStatValue(healing);
+            colonist.apparel.Remove(linen);
+            c.Observe("healing factor bare / one / two / with faster healing", $"{bare} / {one} / {two} / {both}");
+            c.Step(System.Math.Abs(one / bare - 3f) < 0.01f, "one Regrowth piece triples the injury healing factor");
+            c.Step(System.Math.Abs(two / bare - 3f) < 0.01f, "two Regrowth pieces heal no faster than one");
+            c.Step(System.Math.Abs(both / bare - 4.5f) < 0.01f, "Regrowth and Faster healing both apply");
+
+            // Scars: only a scar fades, one per 10 days of wear.
+            var arms = colonist.RaceProps.body.GetPartsWithDef(BodyPartDefOf.Arm);
+            var legs = colonist.RaceProps.body.GetPartsWithDef(BodyPartDefOf.Leg);
+            colonist.health.AddHediff(LostCoreDefOf.Scar, arms[0]);
+            colonist.health.AddHediff(LostCoreDefOf.Scar, legs[0]);
+            colonist.health.AddHediff(HediffDefOf.MissingBodyPart, arms[1]);
+            int Scars() => colonist.health.hediffSet.hediffs.Count(h => h.def == LostCoreDefOf.Scar);
+            LostPull.Sweep(9 * day);
+            c.Step(Scars() == 2, "no scar fades before 10 days of wear");
+            LostPull.Sweep(day + 250);
+            c.Step(Scars() == 1, "one scar fades after 10 days of wear");
+            c.Step(colonist.health.hediffSet.hediffs.Any(h => h.def == HediffDefOf.MissingBodyPart), "a missing part stays");
+
+            // Pull. The plate has now been worn 10 days and a bit: building toward 15.
+            var tag = CompMakerTags.Of(plate).Tags[0];
+            var thoughts = colonist.needs.mood.thoughts.memories;
+            int MemoryCount() => thoughts.Memories.Count(m => m.def == pullThought);
+            int letters = Find.LetterStack.LettersListForReading.Count;
+            c.Step(!tag.pullAttached && plate.GetInspectString().Contains("Pull: Attaching: 10 / 15 days"), "before 15 days the line shows the attaching progress: " + plate.GetInspectString());
+            colonist.apparel.Remove(plate);
+            colonist.inventory.innerContainer.TryAdd(plate);
+            LostPull.Sweep(5 * day);
+            c.Step(MemoryCount() == 0 && !tag.pullAttached, "losing the item before 15 days of wear brings no withdrawal");
+            colonist.inventory.innerContainer.Remove(plate);
+            colonist.apparel.Wear(plate, false);
+            LostPull.Sweep(5 * day);
+            c.Step(tag.pullAttached && plate.GetInspectString().Contains("Pull: Attached"), "after 15 days of wear by one pawn it is attached, and the line says so: " + plate.GetInspectString());
+            c.Step(System.Math.Abs(tag.pullTicks / (float)day - 15.1f) < 1f, "the earlier wear counted toward the 15 days");
+            colonist.apparel.Remove(plate);
+            colonist.inventory.innerContainer.TryAdd(plate);
+            LostPull.Sweep(day / 2);
+            c.Step(MemoryCount() == 0 && tag.pullAttached, "half a day without it brings nothing yet");
+            LostPull.Sweep(day);
+            var memory = thoughts.Memories.FirstOrDefault(m => m.def == pullThought);
+            c.Step(MemoryCount() == 1 && memory != null && System.Math.Abs(memory.MoodOffset() + 5f) < 0.001f, "more than a day without it gives one -5 thought");
+            c.Step(pullThought.durationDays == 3f, "the thought lasts 3 days");
+            c.Step(!tag.pullAttached && tag.pullTicks == 0 && tag.pullPawnId == -1, "the attachment is gone");
+            LostPull.Sweep(3 * day);
+            c.Step(MemoryCount() == 1, "the withdrawal does not come back");
+            c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
+            c.Step(plate.GetInspectString().Contains("not attached"), "the line shows it is not attached: " + plate.GetInspectString());
+
+            // Save and load: the state lives on the tag.
+            colonist.inventory.innerContainer.Remove(plate);
+            colonist.apparel.Wear(plate, false);
+            LostPull.Sweep(16 * day);
+            c.Step(tag.pullAttached, "wearing it again builds attachment from nothing");
+            string saveFolder = GenFilePaths.SaveDataFolderPath;
+            string path = System.IO.Path.Combine(saveFolder, "MakersMarkTest-pull.xml");
+            Scribe.saver.InitSaving(path, "savegame");
+            var toSave = tag;
+            Scribe_Deep.Look(ref toSave, "tradition");
+            Scribe.saver.FinalizeSaving();
+            Tradition loaded = null;
+            Scribe.loader.InitLoading(path);
+            Scribe_Deep.Look(ref loaded, "tradition");
+            Scribe.loader.FinalizeLoading();
+            System.IO.File.Delete(path);
+            c.Step(loaded != null && loaded.pullAttached && loaded.pullPawnId == colonist.thingIDNumber && loaded.pullTicks == tag.pullTicks && loaded.scarTicks == tag.scarTicks, "attachment, its pawn and the wear time survive a save and load");
+            c.Step(loaded != null && loaded.SameAs(tag) && !tag.Copy().pullAttached && tag.Copy().pullPawnId == -1 && tag.Copy().pullTicks == 0, "an attached tag still matches its tradition, and a copy starts unattached");
+            colonist.apparel.DestroyAll();
+            c.Step(System.Math.Abs(LostPull.Settings.attachDays - 15f) < 0.001f && pullThought.stages.All(s => s.baseMoodEffect >= -LostTolls.MaxMoodCost), "the numbers come from XML and the mood stays within the toll cap");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Shroud);
+            var pullThought = LostVoidDefOf.MakersMark_LostPull;
+            if (!Kit.Require(ctx, Shroud, (pullThought != null, "the pull thought loads with Anomaly"))) yield break;
+            int day = GenDate.TicksPerDay;
+            colonist.apparel.DestroyAll();
+            colonist.equipment.DestroyAllEquipment();
+            var other = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            GenSpawn.Spawn(other, area.CenterCell + new IntVec3(2, 0, 0), map);
+            foreach (var p in new[] { colonist, other })
+                HarmonyLib.Traverse.Create(p.needs.mood.recentMemory).Field("lastLightTick").SetValue(Find.TickManager.TicksGame - 5000);
+            bool Dark(Pawn p) => DefDatabase<ThoughtDef>.GetNamed("Dark").Worker.CurrentState(p).Active;
+            var glow = StatDefOf.MoveSpeed.parts.OfType<StatPart_Glow>().First();
+            bool GlowActive(Pawn p) => HarmonyLib.Traverse.Create(glow).Method("ActiveFor", new object[] { p }).GetValue<bool>();
+            c.Step(Dark(colonist) && Dark(other) && GlowActive(colonist) && GlowActive(other) && GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist), "before the item both pawns suffer all three: thought, speed and unnatural darkness");
+            var pack = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "MakersMark_Void_BlindwalkerHarness");
+            var exposure = colonist.health.AddHediff(HediffDefOf.DarknessExposure);
+            colonist.apparel.Wear(pack, false);
+            c.Observe("wearer dark / glow / affected", $"{Dark(colonist)} / {GlowActive(colonist)} / {GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist)}");
+            c.Step(!Dark(colonist) && Dark(other), "the wearer gets no in-darkness thought and the pawn beside them does");
+            c.Step(!GlowActive(colonist) && GlowActive(other), "the dark speed, work and surgery penalty is off for the wearer and on for the other");
+            c.Step(!GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist) && GameCondition_UnnaturalDarkness.AffectedByDarkness(other), "unnatural darkness does not affect the wearer and does the other");
+            c.Step(exposure.ShouldRemove, "a DarknessExposure the wearer already had is marked for removal");
+            colonist.health.RemoveHediff(exposure);
+            var second = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "MakersMark_Void_BlindwalkerHarness");
+            colonist.apparel.Wear(second, false);
+            c.Step(!Dark(colonist) && !GlowActive(colonist), "a second Shroud piece changes nothing more");
+            colonist.apparel.Remove(second);
+            colonist.apparel.Remove(pack);
+            c.Step(Dark(colonist) && GlowActive(colonist), "taking it off brings the darkness back");
+            colonist.apparel.Wear(pack, false);
+
+            // Pull works as on Regrowth: attachment after 15 days of wear, withdrawal after more than a day without it.
+            var tag = CompMakerTags.Of(pack).Tags[0];
+            var memories = colonist.needs.mood.thoughts.memories;
+            int MemoryCount() => memories.Memories.Count(m => m.def == pullThought);
+            LostPull.Sweep(16 * day);
+            c.Step(tag.pullAttached && pack.GetInspectString().Contains("Pull: Attached"), "after 15 days of wear it is attached and the line says so: " + pack.GetInspectString());
+            colonist.apparel.Remove(pack);
+            colonist.inventory.innerContainer.TryAdd(pack);
+            LostPull.Sweep(day / 2);
+            c.Step(MemoryCount() == 0, "half a day without it brings nothing yet");
+            LostPull.Sweep(day);
+            c.Step(MemoryCount() == 1 && !tag.pullAttached, "more than a day without it gives one withdrawal thought and ends the attachment");
+            colonist.inventory.innerContainer.Remove(pack);
+            colonist.apparel.DestroyAll();
             other.Destroy();
             c.Conclude();
         }
@@ -1790,6 +1933,10 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Void_HungeringEdge", sword, "Toll: Otherworldly hunger", "must be fed a kill; -3 mood while hungry"),
                 ("MakersMark_Void_AugurScattergun", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Marked", "target takes +15% damage for 5 s"),
                 ("MakersMark_Void_AugurScattergun", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Toll: Otherworldly hunger", "must be fed a kill; -3 mood while hungry"),
+                ("MakersMark_Void_VeinworkPlate", vest, "Regrowth", "wounds heal 200% faster"),
+                ("MakersMark_Void_VeinworkPlate", vest, "Toll: Pull", "-5 mood for 3 days if lost once attached"),
+                ("MakersMark_Void_BlindwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "Shroud", "darkness never works against the wearer"),
+                ("MakersMark_Void_BlindwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "Toll: Pull", "-5 mood for 3 days if lost once attached"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
                 ("MakersMark_Archotech_StillwaterCrown", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Calm mind", "takes more to break"),
                 ("MakersMark_Archotech_LullwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Soothe aura", "calms colonists nearby"),

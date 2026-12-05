@@ -86,6 +86,8 @@ public enum LostEffect
     ClearSight,
     /// <summary>Archotech. The weapon's shots against a target with a mind are not spoilt by cover, weather, smoke or darkness.</summary>
     Mindsight,
+    /// <summary>Void. Darkness never works against the wearer: no dark mood thought, no dark speed penalty, no harm from unnatural darkness.</summary>
+    Shroud,
 }
 
 /// <summary>
@@ -221,6 +223,14 @@ public static class LostEffects
         return false;
     }
 
+    /// <summary>The item's first tag in its slots that gives the effect, or null. For state saved on the tag.</summary>
+    public static Tradition TagWith(Thing thing, LostEffect effect)
+    {
+        foreach (var tag in LostTags(thing))
+            if (tag.Lost.lostEffect == effect) return tag;
+        return null;
+    }
+
     /// <summary>True when the pawn wears a piece of apparel with the effect.</summary>
     public static bool Worn(Pawn pawn, LostEffect effect)
     {
@@ -337,6 +347,8 @@ public static class LostEffects
                 return category == GearCategory.Headgear;
             case LostEffect.Marked:
                 return category == GearCategory.Shotgun || category == GearCategory.Bow;
+            case LostEffect.Shroud:
+                return category == GearCategory.Utility;
             case LostEffect.Fireproof:
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
@@ -403,6 +415,7 @@ public static class LostEffects
             case LostEffect.GasImmunity:
             case LostEffect.Merciful:
             case LostEffect.NoRevenge:
+            case LostEffect.Shroud:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.Marked:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((MarkedFactor - 1f) * 100f).ToString("0"), MarkedTicks.TicksToSeconds().ToString("0.#")).Resolve();
@@ -630,6 +643,7 @@ public sealed class LostEffectsSweep : GameComponent
         Sweep(Interval);
         Wear(Interval);
         Unblink();
+        LostPull.Sweep(Interval);
     }
 
     /// <summary>
@@ -750,6 +764,7 @@ public static class LostEffectComps
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
         AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
         AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor("InjuryHealingFactor", LostEffect.Regrowth, LostEffects.RegrowthHealFactor);
         AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
         AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
         var flammability = StatDefOf.Flammability;

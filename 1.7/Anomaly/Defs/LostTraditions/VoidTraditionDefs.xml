@@ -109,4 +109,17 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_BlindwalkerHarness</defName>
+    <label>Blindwalker's Harness</label>
+    <description>A carrying harness stitched by scholars who studied the dark until they could walk through it without a lamp. The stitching is a pattern of knots that the fingers read and the eyes cannot, and a wearer stopped fearing the dark. Their notes say only that the dark had learned to leave them alone, and not why.</description>
+    <flavour>Void</flavour>
+    <category>Utility</category>
+    <bonus>MakersMark_Utility_MoveSpeed</bonus>
+    <lostEffect>Shroud</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

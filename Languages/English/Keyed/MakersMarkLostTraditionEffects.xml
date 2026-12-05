@@ -149,6 +149,14 @@
   <MakersMark_LostToll_Unease_StateActive>Unease: {0}</MakersMark_LostToll_Unease_StateActive>
   <MakersMark_LostToll_Unease_StateIdle>Unease: none until equipped (then {0})</MakersMark_LostToll_Unease_StateIdle>
 
+  <!-- Pull, the toll of Regrowth and Shroud. {0} is the whole mood cost, {1} the days it lasts. State lines: {0} / {1} are days worn and days to attach. -->
+  <MakersMark_LostToll_Pull_Label>Toll: Pull</MakersMark_LostToll_Pull_Label>
+  <MakersMark_LostToll_Pull_Value>-{0} mood for {1} days if lost once attached</MakersMark_LostToll_Pull_Value>
+  <MakersMark_LostToll_Pull_Desc>Whoever wears this item for long enough grows attached to it. Once attached, losing it for more than a day, for any reason, brings a short low mood, once. Then the attachment is gone, and the next wearer starts again. It sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Pull_Desc>
+  <MakersMark_LostToll_Pull_StateAttached>Pull: Attached</MakersMark_LostToll_Pull_StateAttached>
+  <MakersMark_LostToll_Pull_StateAttaching>Pull: Attaching: {0} / {1} days</MakersMark_LostToll_Pull_StateAttaching>
+  <MakersMark_LostToll_Pull_StateIdle>Pull: not attached ({0} days of wear to attach)</MakersMark_LostToll_Pull_StateIdle>
+
   <MakersMark_LostEffect_Regrowth_Label>Regrowth</MakersMark_LostEffect_Regrowth_Label>
   <!-- {0} is the whole percent faster the wearer's wounds heal, such as 200. -->
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>
@@ -158,6 +166,9 @@
   <!-- {0} is the radius in cells, such as 12. -->
   <MakersMark_LostEffect_Unblinking_Value>unmasks hostile unseen within {0} cells</MakersMark_LostEffect_Unblinking_Value>
   <MakersMark_LostEffect_Unblinking_Desc>Whoever wears this sees what hides from sight. Enemies that have made themselves invisible, such as sightstealers and revenants, are unmasked within a few paces and can be targeted. They hide again on their own and are unmasked again while they stay close. It does not reveal your own people. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Unblinking_Desc>
+  <MakersMark_LostEffect_Shroud_Label>Shroud</MakersMark_LostEffect_Shroud_Label>
+  <MakersMark_LostEffect_Shroud_Value>darkness never works against the wearer</MakersMark_LostEffect_Shroud_Value>
+  <MakersMark_LostEffect_Shroud_Desc>Whoever wears this item is unaffected by darkness in three ways. They get no mood penalty for being in the dark. They are not slowed in the dark, in moving, working, reading or surgery. And unnatural darkness does not expose them, so its wounds never touch them; one who puts the item on while exposed is freed at once. Aim is unchanged. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Shroud_Desc>
 
   <MakersMark_LostEffect_EmpOnHit_Label>EMP on hit</MakersMark_LostEffect_EmpOnHit_Label>
   <!-- {0} is the stun's length in seconds, such as 2. -->

@@ -77,7 +77,7 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(HitsNoDays, Levels.Mechanical, "worn days add nothing to the war-coat, while the Runic helmet still grows with days worn"),
         new PlannedCase(HitsCard, Levels.Mechanical, "the card shows \"18% of 30% (40 / 100 hits absorbed)\", a second wearer keeps the hits and adds more, and the 100th hit awakens it with one letter"),
         new PlannedCase(HitsReload, Levels.Mechanical, "after save and load the war-coat keeps its hits and bonus"),
-        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly at least eight Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth, Headgear Unblinking, Shotgun Marked) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
+        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly at least nine Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth, Headgear Unblinking, Shotgun Marked, Utility Shroud) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
         new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
@@ -468,11 +468,11 @@ public sealed class LostTraditionsBatch : Batch
             var voidDefs = defs.Where(d => d.flavour == LostFlavour.Void).ToList();
             c.Observe("anomaly", ModsConfig.AnomalyActive).Observe("void", string.Join(", ", voidDefs.Select(d => d.defName)));
             c.Step(ModsConfig.AnomalyActive, "Anomaly is active in this mod set");
-            c.Step(voidDefs.Count >= 8, "at least eight Void defs loaded");
+            c.Step(voidDefs.Count >= 9, "at least nine Void defs loaded");
             c.Step(voidDefs.All(d => !d.ConfigErrors().Any()), "no Void def has a config error");
             var expected = new[] { (GearCategory.Blade, LostEffect.Lifedrain), (GearCategory.Blunt, LostEffect.Lifedrain), (GearCategory.Pistol, LostEffect.Agony),
-                (GearCategory.Rifle, LostEffect.Agony), (GearCategory.Armour, LostEffect.Regrowth), (GearCategory.Clothing, LostEffect.Regrowth), (GearCategory.Headgear, LostEffect.Unblinking), (GearCategory.Shotgun, LostEffect.Marked) };
-            c.Step(expected.All(e => voidDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Blade and Blunt (Lifedrain), Pistol and Rifle (Agony), Armour and Clothing (Regrowth), Headgear (Unblinking), Shotgun (Marked)");
+                (GearCategory.Rifle, LostEffect.Agony), (GearCategory.Armour, LostEffect.Regrowth), (GearCategory.Clothing, LostEffect.Regrowth), (GearCategory.Headgear, LostEffect.Unblinking), (GearCategory.Shotgun, LostEffect.Marked), (GearCategory.Utility, LostEffect.Shroud) };
+            c.Step(expected.All(e => voidDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Blade and Blunt (Lifedrain), Pistol and Rifle (Agony), Armour and Clothing (Regrowth), Headgear (Unblinking), Shotgun (Marked), Utility (Shroud)");
             c.Step(voidDefs.All(d => d.fragments == 3 && d.minPercent == 20 && d.maxPercent == 25), "each has 3 fragments and a 20-25% rolled size");
             c.Step(voidDefs.All(d => { int p = d.Roll().percent; return p >= 20 && p <= 25; }), "a rolled Void tradition lands inside its range");
             c.Step(voidDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
@@ -481,7 +481,8 @@ public sealed class LostTraditionsBatch : Batch
                 && LostEffects.Fits(LostEffect.Agony, g) == (g == GearCategory.Pistol || g == GearCategory.Rifle)
                 && LostEffects.Fits(LostEffect.Regrowth, g) == (g == GearCategory.Armour || g == GearCategory.Clothing)
                 && LostEffects.Fits(LostEffect.Unblinking, g) == (g == GearCategory.Headgear)
-                && LostEffects.Fits(LostEffect.Marked, g) == (g == GearCategory.Shotgun || g == GearCategory.Bow)), "each Void effect fits only its own categories");
+                && LostEffects.Fits(LostEffect.Marked, g) == (g == GearCategory.Shotgun || g == GearCategory.Bow)
+                && LostEffects.Fits(LostEffect.Shroud, g) == (g == GearCategory.Utility)), "each Void effect fits only its own categories");
             var probe = new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Void, category = GearCategory.Rifle,
                 bonus = voidDefs.First(d => d.category == GearCategory.Rifle).bonus, lostEffect = LostEffect.Lifedrain, minPercent = 20, maxPercent = 25 };
             c.Step(probe.ConfigErrors().Any(), "a Void def with an effect that does not fit its category is a config error");
