@@ -21,6 +21,9 @@ public enum LostFlavour
 
     /// <summary>Anomaly only, drawn only when the Anomaly playstyle enables its content. A bespoke effect and a rolled size, as Ancient.</summary>
     Void,
+
+    /// <summary>Base game, no DLC. One per world, with a bespoke psychic effect and a size rolled larger than Ancient, a longer chain and its own first-fragment source.</summary>
+    Archotech,
 }
 
 /// <summary>What sets one flavour apart: when it exists, how many a world draws, and which fields of its defs apply.</summary>
@@ -54,6 +57,12 @@ public sealed class LostFlavourRules
 
     /// <summary>What one reforge with a tradition of the flavour uses up. Flavours may share one (Ancient and Runic both use relic parts).</summary>
     public ReforgeSupply Supply = ReforgeSupplies.RelicPart;
+
+    /// <summary>
+    /// The fewest fragments a def of the flavour may have. Archotech needs 3, so its chain always has a guarded site between the
+    /// first and the last fragment to hold the persona core that pays for its first reforge.
+    /// </summary>
+    public int MinFragments = 2;
 
     public string Key => Flavour.ToString();
 }
@@ -159,6 +168,12 @@ public static class LostFlavours
         {
             Flavour = LostFlavour.Void, Active = () => AnomalyContentEnabled, Count = () => (LostTraditions.MinVoidDrawn, LostTraditions.MaxVoidDrawn),
             BespokeEffect = true, RolledSize = true, FromLoot = false, Supply = ReforgeSupplies.Shard,
+        },
+        new LostFlavourRules
+        {
+            // Exactly one per world, and no DLC gates it, so every save draws one on its next load.
+            Flavour = LostFlavour.Archotech, Active = () => true, Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
+            BespokeEffect = true, RolledSize = true, FromLoot = false, MinFragments = 3,
         },
     };
 

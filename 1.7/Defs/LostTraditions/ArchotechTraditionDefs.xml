@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Archotech lost traditions: crafts that were never human, shaped by the machine minds that fell from orbit. Base game, so these
+       load with no DLC. Each has a psychic effect no other flavour has (their behaviour comes in later tickets) and a trait size
+       rolled once per world, larger than an Ancient one: 25-30%. A world draws exactly one of them, apart from its other flavours.
+       Their first fragment never comes from loot or a terminal. A chain has at least 3 fragments (a def with fewer is a config
+       error), and these have 4, so there is always a guarded site between the first and the last to hold a persona core. Same rules
+       as the Ancient set otherwise: read docs/lost-traditions.md first. -->
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_HaloedMarksman</defName>
+    <label>Haloed Marksman Pattern</label>
+    <description>A rifle pattern whose barrel was wrapped in a lattice that nobody could explain, drawn from the debris of a machine mind that had fallen from the sky. A round fired through it carried a faint pressure with it, and a man struck felt the world slow and blur about him. The gunsmiths who copied it said the rifle seemed to know where its target would be.</description>
+    <flavour>Archotech</flavour>
+    <category>Rifle</category>
+    <bonus>MakersMark_Rifle_Accuracy</bonus>
+    <lostEffect>PsychicDaze</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_DreadMonoedge</defName>
+    <label>Dread Monoedge</label>
+    <description>A blade ground to a single molecular edge by a method taken from a crashed machine's cutting arm. The edge was bright and silent, and those who faced it felt a sudden, groundless dread and turned to run. The smiths who forged it would not say what the machine had whispered to them while they worked.</description>
+    <flavour>Archotech</flavour>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_AttackSpeed</bonus>
+    <lostEffect>PsychicPanic</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_ResonantCirclet</defName>
+    <label>Resonant Circlet</label>
+    <description>A thin circlet of grown alloy, copied from the crown of a dead machine mind. Whoever wore it felt the quiet hum behind their thoughts grow louder and clearer, and some could not bear to take it off. Its makers kept the pattern in a vault, and the vault was never opened again.</description>
+    <flavour>Archotech</flavour>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>PsychicAttunement</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_StillwaterCrown</defName>
+    <label>Stillwater Crown</label>
+    <description>A helm that smoothed the mind of whoever wore it, as a still pond smooths a storm. Its lining was cut from the shell of an archotech thing that had never once been afraid. Those who wore it bore their worst days without breaking, and the ones who took it off said the world felt very loud.</description>
+    <flavour>Archotech</flavour>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Blunt</bonus>
+    <lostEffect>CalmMind</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_WardedCarapace</defName>
+    <label>Warded Carapace</label>
+    <description>Plate shaped around a core of archotech lattice, so that the wearer's mind sat inside a shell as well as their body. Psychic drones broke against it like waves against a seawall. The first of them was built to survive a machine's scream, and nobody has found out what the machine was saying.</description>
+    <flavour>Archotech</flavour>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>PsychicWard</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_LullwalkerHarness</defName>
+    <label>Lullwalker Harness</label>
+    <description>A belt-and-strap harness set with a seed of archotech crystal that hummed a note too low to hear. The people near the wearer grew calm and unhurried without knowing why. The harness walked a long way with its first owner, who is said never to have raised her voice.</description>
+    <flavour>Archotech</flavour>
+    <category>Utility</category>
+    <bonus>MakersMark_Utility_MoveSpeed</bonus>
+    <lostEffect>SootheAura</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+</Defs>

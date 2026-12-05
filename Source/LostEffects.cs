@@ -42,6 +42,18 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>Archotech. A hit may daze the target for a few seconds. Behaviour comes with its own ticket.</summary>
+    PsychicDaze,
+    /// <summary>Archotech. A hit may send the target fleeing. Behaviour comes with its own ticket.</summary>
+    PsychicPanic,
+    /// <summary>Archotech. The wearer's psychic sensitivity rises. Behaviour comes with its own ticket.</summary>
+    PsychicAttunement,
+    /// <summary>Archotech. The wearer takes more before breaking. Behaviour comes with its own ticket.</summary>
+    CalmMind,
+    /// <summary>Archotech. The wearer shrugs off psychic drones and dazes, and recovers faster from psychic shock. Behaviour comes with its own ticket.</summary>
+    PsychicWard,
+    /// <summary>Archotech. Colonists near the wearer feel calmer. Behaviour comes with its own ticket.</summary>
+    SootheAura,
 }
 
 /// <summary>
@@ -220,6 +232,17 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.PsychicDaze:
+                return category.IsWeapon();
+            case LostEffect.PsychicPanic:
+                return category == GearCategory.Rifle || category == GearCategory.Blade;
+            case LostEffect.PsychicAttunement:
+            case LostEffect.PsychicWard:
+                return category.IsApparel();
+            case LostEffect.SootheAura:
+                return category == GearCategory.Headgear || category == GearCategory.Armour || category == GearCategory.Utility;
+            case LostEffect.CalmMind:
+                return category == GearCategory.Headgear;
             default:
                 return false;
         }
@@ -244,6 +267,14 @@ public static class LostEffects
             case LostEffect.Lifedrain: share = LifedrainShare; break;
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
+            case LostEffect.PsychicDaze:
+            case LostEffect.PsychicPanic:
+            case LostEffect.PsychicAttunement:
+            case LostEffect.CalmMind:
+            case LostEffect.PsychicWard:
+            case LostEffect.SootheAura:
+                // Archotech effects: no numbers on the card until their behaviour is built, so the value is a fixed line.
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
