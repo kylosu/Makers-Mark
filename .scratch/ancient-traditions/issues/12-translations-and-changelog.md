@@ -1,6 +1,6 @@
 # 12: Translations and changelog for the new Ancient traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11
 
@@ -23,6 +23,10 @@ changelog says what was added.
 
 ## Acceptance criteria
 
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] The changelog names the new traditions' effects in player terms.
-- [ ] The design doc's tables match what is built.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] The changelog names the new traditions' effects in player terms.
+- [x] The design doc's tables match what is built.
+
+## Comments
+
+Translations at zero in both languages and the doc tables match the 27 defs (a duplicate Close Support Discipline row removed, Desert Hospital Linen widened to 25-35% to match its row). The ticket asks to name a new Stagger mote; the code has no Stagger mote (only Opening shot, Agony, Spared and Deflected), so the changelog does not name one.

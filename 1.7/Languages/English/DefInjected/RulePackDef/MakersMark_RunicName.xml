@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- The same rules as the def, so the translation checker sees MakersMark_RunicName.rulePack.rulesStrings as translatable text. -->
+  <MakersMark_RunicName.rulePack.rulesStrings>
+    <li>r_name(p=4)->[vowWord][deedWord]</li>
+    <li>r_name(p=2)->[beginSyl][endSyl]</li>
+    <li>r_name(p=2)->[beginSyl][middleSyl][endSyl]</li>
+    <li>r_name(p=2)->[NameAnimalUnisex]'s [heirloom]</li>
+    <li>vowWord->Oath</li>
+    <li>vowWord->Vow</li>
+    <li>vowWord->Grave</li>
+    <li>vowWord->Dusk</li>
+    <li>vowWord->Dawn</li>
+    <li>vowWord->Ash</li>
+    <li>vowWord->Frost</li>
+    <li>vowWord->Storm</li>
+    <li>vowWord->Iron</li>
+    <li>vowWord->Bone</li>
+    <li>vowWord->Ember</li>
+    <li>vowWord->Hollow</li>
+    <li>deedWord->breaker</li>
+    <li>deedWord->keeper</li>
+    <li>deedWord->bane</li>
+    <li>deedWord->ward</li>
+    <li>deedWord->song</li>
+    <li>deedWord->render</li>
+    <li>deedWord->bringer</li>
+    <li>deedWord->caller</li>
+    <li>deedWord->sworn</li>
+    <li>deedWord->fall</li>
+    <li>beginSyl->Ald</li>
+    <li>beginSyl->Bran</li>
+    <li>beginSyl->Dor</li>
+    <li>beginSyl->Eld</li>
+    <li>beginSyl->Gar</li>
+    <li>beginSyl->Hal</li>
+    <li>beginSyl->Ith</li>
+    <li>beginSyl->Kor</li>
+    <li>beginSyl->Mor</li>
+    <li>beginSyl->Sev</li>
+    <li>beginSyl->Thal</li>
+    <li>beginSyl->Vor</li>
+    <li>middleSyl->a</li>
+    <li>middleSyl->e</li>
+    <li>middleSyl->i</li>
+    <li>middleSyl->o</li>
+    <li>middleSyl->ar</li>
+    <li>middleSyl->en</li>
+    <li>endSyl->dan</li>
+    <li>endSyl->gul</li>
+    <li>endSyl->mir</li>
+    <li>endSyl->ran</li>
+    <li>endSyl->thor</li>
+    <li>endSyl->wyn</li>
+    <li>endSyl->dur</li>
+    <li>heirloom->Vow</li>
+    <li>heirloom->Grief</li>
+    <li>heirloom->Oath</li>
+    <li>heirloom->Last Word</li>
+    <li>heirloom->Reckoning</li>
+    <li>heirloom->Remembrance</li>
+  </MakersMark_RunicName.rulePack.rulesStrings>
+</LanguageData>

@@ -1,6 +1,6 @@
 # 04: Widen the Weave's range, then translations and changelog
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03
 
@@ -25,7 +25,11 @@
 
 ## Acceptance criteria
 
-- [ ] A new world that draws Weave of the Long Night rolls it between 25% and 35%; a saved world's roll is unchanged.
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] The changelog names the three changed effects and the wider range in player terms.
-- [ ] The design doc's tables match what is built.
+- [x] A new world that draws Weave of the Long Night rolls it between 25% and 35%; a saved world's roll is unchanged.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] The changelog names the three changed effects and the wider range in player terms.
+- [x] The design doc's tables match what is built.
+
+## Comments
+
+Weave range set to 25-35% (def) with a check in the losttraditions canary; Chinese and Russian status and check report zero; changelog and doc tables updated. In-game run pending.

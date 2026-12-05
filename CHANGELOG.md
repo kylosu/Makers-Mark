@@ -11,9 +11,32 @@
 - Reforging a lost tradition onto gear costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
 - Each lost tradition gives gear an effect besides its trait. Apparel gets slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour) or 50% more carrying, both per hauling trip and in the inventory and on caravans. Weapons get 25% more damage to mechanoids or to animals, wounds that bleed 50% more, or hits that stagger the target for 3 seconds. The stagger also lands on targets too big for a bullet to stagger. A creature bigger than a person recovers sooner, and a thrumbo is staggered for under a second. Effects show on the item's info card.
 - Added item art for lost tradition fragments, a torn piece of an old diagram, and for ancient relic parts, a worn blue-green hinge.
+- Fifteen more Ancient lost traditions, which makes 27 so that two worlds rarely match. A world still draws two to four. The new weapon traditions are:
+  - Overwatch Geometry (rifle range) ignores cover when aiming.
+  - Duellist's Measure (blade attack speed) dodges melee like a fighter six Melee levels better.
+  - Close Support Discipline (heavy damage) never hits allies.
+  - Gaoler's Mercy (blunt armour penetration) never kills an enemy it downs, so you can capture them. It shows "Spared".
+  - Hivecleaner Charge (shotgun fire rate) does 25% more damage to insectoids.
+  - Megafauna Bore (rifle aim time) does 35% more damage to big animals such as bears, muffalo and thrumbos.
+  - Marksman's First Draw (bow aim time) does 30% more damage to an unhurt target and shows "Opening shot".
+  - Interrogator's Load (pistol fire rate) makes its wounds hurt 50% more, so targets drop to pain sooner.
+- The new apparel traditions are:
+  - Stormwatch Visor (headgear sharp armour) removes the aim penalty from weather and smoke.
+  - Stretcher-Bearer's Rig (utility carrying capacity) lets a doctor tend a patient away from a bed as well as in a hospital bed.
+  - Desert Hospital Linen (clothing heat insulation) heals wounds 50% faster and builds immunity 10% faster.
+  - Slagwalker Plate (armour heat armour) keeps the wearer from catching fire.
+  - Envoy's Mantle (clothing cold insulation) raises negotiation and trade prices by 25%.
+  - Fallout Warden's Hood (headgear blunt armour) gives immunity to toxic fallout, rot stink and tox gas.
+  - Glancing Facet Standard (armour sharp armour) makes 15% of ranged hits do nothing and shows "Deflected".
+- Traditions whose trait is situational roll 25-35% in place of 20-25%. That covers Slagwalker Plate, Envoy's Mantle, Desert Hospital Linen and Stretcher-Bearer's Rig.
+- Runic lost traditions need Ideology. A world draws one or two on top of its Ancient ones. The first stone comes from an ancient danger or a relic hunt. After that the chain works as it does for any lost tradition, with carved stones in old cairns, a holder to raid or buy from, and a study at a research bench. Reforging one uses a relic part. The six are Vow-Steel, Saga-Whetting, Stonesinger's Maul, Farshot Yew, Helm of the Carved Brow and Shield-Wall War-Coat.
+- A Runic tradition has no effect. Its trait starts at 10% and grows to 30% with what the item goes through. A weapon counts kills of hostile people and mechanoids, whoever wields it. A bow counts only kills from at least three quarters of its range. Apparel counts days worn. The war-coat counts hostile hits its armour turns aside or halves. The info card shows the bonus, the cap and the progress, and the growth stays with the item. At 30% the item is fully awakened. A letter names it and it earns a name such as "Frostkeeper", shown in its label and on the card. The name changes no numbers, and reforging the tag away removes it.
 
 ### Changed
 
+- Three lost traditions swapped their effect, and gear already reforged with them gets the new one. Breacher's Spread (shotgun damage) no longer staggers and never hits allies. Hullbreaker Cadence (blunt damage) trades its damage to mechanoids for an EMP burst on a hit that wounds, which stuns a mechanoid or turret for 2 seconds, once per machine per fight. Windwright's Draw (bow range) trades its damage to animals for a hunt where wounded animals never turn on you. Their lore changed to match.
+- Weave of the Long Night (clothing cold insulation) now rolls 25-35% in place of 20-25% and still mends itself. A world that already drew it keeps its roll.
+- Chinese (Simplified) and Russian translations cover the new traditions, effects, Runic wording and awakened names.
 - Redrew the faction seal as a red wax seal stamped with an anvil, with two ribbon tails, and made it slightly larger on the map.
 - A colony master's craft now carries only the colony's own specialities, the current one and any former ones. Traits your colony learned from other factions are no longer added to new gear. You now add them by reforging, which uses up one of that faction's seals as before. Gear a faction makes still carries its own trait, and tags already on your gear stay.
 - A trait no longer goes on gear it cannot change. A ring takes no insulation trait and a top hat takes no armour trait, from a faction's craft, a colony master's craft or a reforge. Tags already on gear stay. If you placed a reforge order before this version for a trait that would do nothing, masters skip it until you cancel it.
