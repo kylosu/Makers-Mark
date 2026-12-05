@@ -64,7 +64,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
-        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds a flat 12 points of dodge chance after the stat's curve, the same for a Melee 0 and a Melee 20 fighter, the explanation names the tradition, the bonus is gone the moment the weapon is unequipped, and a fighter who cannot move (vanilla chance 0) gains nothing"),
+        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds a flat 12 points of dodge chance after the stat's curve, the same for a Melee 0 and a Melee 20 fighter, the explanation names the tradition, the bonus is gone the moment the weapon is unequipped, and a fighter who cannot move gains nothing"),
         new PlannedCase(Heal, Levels.Mechanical, "a colonist wearing clothing with faster healing has 1.5 times the InjuryHealingFactor and 1.1 times the ImmunityGainSpeed, each explanation names the tradition, an untagged shirt changes neither, and taking it off removes both"),
         new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
         new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
@@ -942,7 +942,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 gains.Add(withEffect - bare);
             }
             meleeSkill.Level = oldMelee;
-            // A fighter who cannot move at all has no dodge chance (vanilla gives 0), and the effect must not hand them 12 points.
+            // A fighter who cannot move at all must not gain the 12 points. Vanilla usually gives them 0, but not always: a random colonist
+            // with a dodge bonus of their own kept 0.04, so compare with the bare value rather than with 0.
             var legHediffs = new System.Collections.Generic.List<Hediff>();
             foreach (var leg in fighter.RaceProps.body.GetPartsWithTag(BodyPartTagDefOf.MovingLimbCore).ToList())
                 legHediffs.Add(HediffMaker.MakeHediff(HediffDefOf.MissingBodyPart, fighter, leg));
@@ -953,7 +954,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             fighter.equipment.DestroyAllEquipment();
             foreach (var h in legHediffs) fighter.health.RemoveHediff(h);
             c.Observe("immobile fighter: dodge bare / with the effect", $"{immobileBare} / {immobileWith}");
-            c.Step(immobileBare <= 0f && immobileWith <= 0f, "a fighter who cannot move has no dodge chance, effect or not");
+            c.Step(System.Math.Abs(immobileWith - immobileBare) < 0.0001f, "a fighter who cannot move gains nothing from the effect");
             c.Observe("fighter",$"downed {fighter.Downed} dead {fighter.Dead} moving {fighter.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} awake {fighter.Awake()} stat disabled {stat.Worker.IsDisabledFor(fighter)}");
             c.Step(plainUnchanged, "an untagged sword changes nothing");
             c.Step(System.Math.Abs(gains[0] - 0.12f) < 0.001f, "a weak fighter (Melee 0) gains 12 points of dodge chance");
