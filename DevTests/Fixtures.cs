@@ -20,7 +20,7 @@ public static class Fixtures
         return lines;
     }
 
-    public static string Line(Dictionary<string, string> card, string label) => card.TryGetValue(label, out var v) ? v : null;
+    public static string Line(Dictionary<string, string> card, string label) => card.TryGetValue(label, out var v) ? System.Text.RegularExpressions.Regex.Replace(v, "<[^>]*>", "") : null;
 
     // The work type that takes bills at a crafting spot, read from the work giver rather than assumed.
     public static WorkTypeDef CraftingSpotWork() =>

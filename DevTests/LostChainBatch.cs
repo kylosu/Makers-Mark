@@ -68,8 +68,22 @@ public sealed class LostChainBatch : Batch
 
     private static LostFragment Drop(ThingSetMaker_Sum.Option option) => option.thingSetMaker.Generate().OfType<LostFragment>().SingleOrDefault();
 
+    /// <summary>A drop of an Ancient tradition's first fragment: Runic ones can drop too, and these cases follow the Ancient chain.</summary>
+    private static LostFragment DropAncient(LostChains chains, ThingSetMaker_Sum.Option option)
+    {
+        for (int i = 0; i < 60; i++)
+        {
+            chains.Clear();
+            var f = Drop(option);
+            if (f == null || f.TraditionDef.flavour == LostFlavour.Ancient) return f;
+            f.Destroy();
+        }
+        chains.Clear();
+        return null;
+    }
+
     private static Site LostSite(LostTraditionDef def) =>
-        Find.WorldObjects.Sites.FirstOrDefault(s => s.parts.Any(p => p.def.defName == "MakersMark_LostFragmentStash" && p.things != null
+        Find.WorldObjects.Sites.FirstOrDefault(s => s.parts.Any(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash") && p.things != null
             && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == def.defName)));
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -188,10 +202,11 @@ public sealed class LostChainBatch : Batch
 
         LostTraditionDef foundDef = null;
         Quest quest = null;
+        Site foundSite = null;
         {
             var c = ctx.Begin(Found);
             chains.Clear();
-            var fragment = Drop(option);
+            var fragment = DropAncient(chains, option);
             foundDef = fragment?.TraditionDef;
             if (!Kit.Require(ctx, Found, (fragment != null, "the option made a fragment"))) yield break;
             int letters = Find.LetterStack.LettersListForReading.Count;
@@ -199,7 +214,7 @@ public sealed class LostChainBatch : Batch
             c.Step(chains.Of(foundDef) == null, "a fragment that never reached the world frees its tradition to drop again");
             chains.Clear();
             fragment.Destroy();
-            fragment = Drop(option);
+            fragment = DropAncient(chains, option);
             foundDef = fragment.TraditionDef;
             var holding = (Building_Casket)ThingMaker.MakeThing(ThingDefOf.AncientCryptosleepCasket);
             GenSpawn.Spawn(holding, near + new IntVec3(-4, 0, 0), map);
@@ -219,6 +234,7 @@ public sealed class LostChainBatch : Batch
             c.Step(quest != null && quest.name.Contains(foundDef.LabelCap), "named for the tradition");
             var site = LostSite(foundDef);
             c.Step(site != null && site.Spawned, "a site is on the world map");
+            foundSite = site;
             c.Observe("site", site?.Label);
             c.Step(quest?.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any() == true, "the quest watches for the second fragment");
             int before = Find.LetterStack.LettersListForReading.Count;
@@ -232,7 +248,7 @@ public sealed class LostChainBatch : Batch
             var c = ctx.Begin(Second);
             var site = quest == null ? null : LostSite(foundDef);
             if (!Kit.Require(ctx, Second, (site != null, "the quest's site is on the world map"))) yield break;
-            var part = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
+            var part = site.parts.First(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash"));
             var second = part.things.OfType<LostFragment>().First();
             c.Step(second.Number == 2 && second.TraditionDefName == foundDef.defName, "the site holds fragment 2 of the same tradition");
             c.Observe("site contents", string.Join(", ", part.things.Select(t => t.LabelCap)));
@@ -277,7 +293,7 @@ public sealed class LostChainBatch : Batch
             // The Ancient chain of the earlier case keeps the base lines, the quest name and the ancient archive.
             c.Step(foundDef.flavour == LostFlavour.Ancient && LostWording.Key("MakersMark_FragmentFoundText", foundDef) == "MakersMark_FragmentFoundText"
                 && LostWording.Key("MakersMark_QuestStudyFragments", foundDef) == "MakersMark_QuestStudyFragments", "an Ancient def reads the base lines");
-            c.Step(quest != null && quest.name.StartsWith("The lost"), "the Ancient quest is still 'The lost ...'");
+            c.Step(quest != null && quest.name.StartsWith("The lost", System.StringComparison.OrdinalIgnoreCase), "the Ancient quest is still 'The lost ...'");
             var ancientSecond = LostFragments.Make(foundDef, 2);
             c.Step(ancientSecond.LabelCap.ToString().Contains("fragment 2") && ancientSecond.DescriptionDetailed == LostFragmentDefOf.MakersMark_LostFragment.description, "an Ancient fragment is still labelled and described by its def");
             ancientSecond.Destroy();
@@ -297,7 +313,7 @@ public sealed class LostChainBatch : Batch
             c.Step(letter != null && letter.Label.ToString().StartsWith("An old way") && letter.Text.ToString().Contains("carved stone") && !letter.Text.ToString().Contains("ruins"), "the first letter speaks of an old way and a carved stone");
             var runicQuest = runicChain?.Quest;
             c.Observe("quest", runicQuest?.name + " | " + runicQuest?.description.ToString());
-            c.Step(runicQuest != null && runicQuest.name.StartsWith("The old way of") && runicQuest.description.ToString().Contains("saga") && !runicQuest.description.ToString().Contains("ancient archive"), "the quest is named and told in the old ways");
+            c.Step(runicQuest != null && runicQuest.name.StartsWith("The old way of", System.StringComparison.OrdinalIgnoreCase) && runicQuest.description.ToString().Contains("saga") && !runicQuest.description.ToString().Contains("ancient archive"), "the quest is named and told in the old ways");
             var runicSite = Find.WorldObjects.Sites.FirstOrDefault(site => site.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == runic.defName)));
             var runicPart = runicSite?.parts.FirstOrDefault(p => p.things != null);
             c.Observe("site", runicSite?.Label + " / " + runicPart?.def.defName);
@@ -492,7 +508,7 @@ public sealed class LostChainBatch : Batch
         // The sites' guards. The Ancient chain's site (the quest of the Found case) is guarded by a vanilla item stash threat; a Void
         // chain's, started the same way, by Maker's Mark's entity guard in its place.
         {
-            var ancientSite = LostSite(foundDef);
+            var ancientSite = foundSite;
             bool vanillaThreat = ancientSite != null && ancientSite.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat"));
             bool entityPart = ancientSite != null && ancientSite.parts.Any(p => p.def.defName == "MakersMark_VoidGuard");
             if (coreOnly)

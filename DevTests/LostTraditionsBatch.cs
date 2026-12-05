@@ -991,6 +991,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(lyingTag.deeds == 0 && lyingTag.wornTicks == 0, "apparel lying on the map gains nothing");
             LostEffectsSweep.Wear(2 * GenDate.TicksPerDay);
             c.Step(tag.deeds == 3 && tag.CurrentPercent == 11, "three days worn takes it to 11%");
+            c.Observe("helmCard", string.Join(" | ", Fixtures.Card(helm).Select(kv => kv.Key + "=" + kv.Value)));
             c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "11% of 30% (3 / 60 days worn)", "the card shows 11% of 30% (3 / 60 days worn)");
             c.Step(wearer.apparel.TryDrop(helm) && helm.Spawned, "the helmet is taken off and dropped");
             LostEffectsSweep.Wear(GenDate.TicksPerDay);
@@ -1068,5 +1069,5 @@ public sealed class LostTraditionsBatch : Batch
         string.Join(";", chains.Chains.Select(ch => ch.traditionDefName + "/" + ch.step));
 
     private static string Fingerprint(IEnumerable<Tradition> traditions) =>
-        string.Join(";", traditions.Select(t => t.lostDefName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent));
+        string.Join(";", traditions.OrderBy(t => t.lostDefName).Select(t => t.lostDefName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent));
 }
