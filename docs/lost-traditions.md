@@ -225,9 +225,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Tradition | Change | Why |
 |---|---|---|
-| Breacher's Spread | Stagger becomes Shots never hit allies | Shotguns already stagger a human in vanilla |
-| Hullbreaker Cadence | Mechanoid damage becomes EMP on hit | Three of eight weapons had Mechanoid damage |
-| Windwright's Draw | Animal damage becomes Hunted animals don't turn on you | Useful on every hunt, not only in animal fights |
 | Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
 
 ### New Ancient traditions
