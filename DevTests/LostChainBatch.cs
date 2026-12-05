@@ -5,6 +5,7 @@ using RimWorld;
 using RimWorld.Planet;
 using RimWorldDevTests;
 using Verse;
+using Verse.AI.Group;
 
 namespace MakersMark.DevTests;
 
@@ -19,7 +20,8 @@ public sealed class LostChainBatch : Batch
         Gate = P + "no-drop-for-a-started-chain-or-within-the-cooldown", Sealed = P + "a-fragment-is-found-when-the-colony-has-it",
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
-        Reload = P + "reload-keeps-the-chain-and-the-cooldown";
+        Reload = P + "reload-keeps-the-chain-and-the-cooldown",
+        VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
 
     private readonly bool coreOnly;
 
@@ -45,6 +47,8 @@ public sealed class LostChainBatch : Batch
             };
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
+            if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
+            else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -309,6 +313,73 @@ public sealed class LostChainBatch : Batch
             finally
             {
                 settings.terminalChance = chance;
+            }
+        }
+
+        // The sites' guards. The Ancient chain's site (the quest of the Found case) is guarded by a vanilla item stash threat; a Void
+        // chain's, started the same way, by Maker's Mark's entity guard in its place.
+        {
+            var ancientSite = LostSite(foundDef);
+            bool vanillaThreat = ancientSite != null && ancientSite.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat"));
+            bool entityPart = ancientSite != null && ancientSite.parts.Any(p => p.def.defName == "MakersMark_VoidGuard");
+            if (coreOnly)
+            {
+                var c = ctx.Begin(NoAnomaly);
+                c.Step(DefDatabase<SitePartDef>.GetNamedSilentFail("MakersMark_VoidGuard") == null, "the entity guard part is not loaded");
+                c.Step(!LostFlavours.Active(LostFlavour.Void), "the Void flavour is not active");
+                c.Observe("ancient site parts", ancientSite == null ? "none" : string.Join(", ", ancientSite.parts.Select(p => p.def.defName)));
+                c.Step(vanillaThreat && !entityPart, "an Ancient chain's site has a vanilla item stash threat and no entity guard");
+                c.Conclude();
+            }
+            else
+            {
+                var c = ctx.Begin(VoidGuard);
+                var voidDef = DefDatabase<LostTraditionDef>.AllDefsListForReading.FirstOrDefault(d => d.flavour == LostFlavour.Void);
+                if (!Kit.Require(ctx, VoidGuard, (voidDef != null && DefDatabase<SitePartDef>.GetNamedSilentFail("MakersMark_VoidGuard") != null, "with Anomaly a Void def and the entity guard part are loaded"))) yield break;
+                c.Observe("ancient site parts", ancientSite == null ? "none" : string.Join(", ", ancientSite.parts.Select(p => p.def.defName)));
+                c.Step(vanillaThreat && !entityPart, "an Ancient chain's site has a vanilla item stash threat and no entity guard");
+                chains.Clear();
+                var first = LostFragments.Make(voidDef, 1);
+                GenSpawn.Spawn(first, near, map);
+                AddChain(chains, new LostChain { traditionDefName = voidDef.defName, step = ChainStep.Placed, firstFragment = first });
+                chains.Poll();
+                var voidChain = chains.Of(voidDef);
+                c.Step(voidChain?.step == ChainStep.Found && voidChain.Quest != null, "the Void chain's quest started");
+                var site = LostSite(voidDef);
+                if (!Kit.Require(ctx, VoidGuard, (site != null, "the Void quest's site is on the world map"))) yield break;
+                var guardPart = site.parts.FirstOrDefault(p => p.def.defName == "MakersMark_VoidGuard");
+                c.Observe("void site parts", string.Join(", ", site.parts.Select(p => p.def.defName)));
+                c.Step(guardPart != null, "the site is guarded by the entity guard part");
+                c.Step(!site.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat")), "and has no vanilla item stash threat");
+                var stash = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
+                c.Step(stash.things.OfType<LostFragment>().Any(f => f.Number == 2 && f.TraditionDefName == voidDef.defName), "the stash still holds fragment 2 of the tradition");
+                var kind = guardPart == null ? null : SitePartWorker_VoidGuard.KindFor(guardPart.parms);
+                c.Step(kind != null && SitePartWorker_VoidGuard.KindNames.Contains(kind.defName), "its guard kind is one of the listed groups: " + kind?.defName);
+                c.Step(guardPart != null && kind != null && guardPart.parms.threatPoints >= Faction.OfEntities.def.MinPointsToGeneratePawnGroup(kind), "its threat points can buy the group");
+                var siteMap = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, new IntVec3(50, 1, 50), null);
+                c.Step(siteMap != null, "the site's map generated");
+                if (siteMap != null)
+                {
+                    var allowed = Faction.OfEntities.def.pawnGroupMakers.Where(m => m.kindDef == kind).SelectMany(m => m.options).Select(o => o.kind).ToList();
+                    var entities = siteMap.mapPawns.AllPawnsSpawned.Where(p => p.Faction == Faction.OfEntities).ToList();
+                    c.Observe("entities", string.Join(", ", entities.Select(p => p.kindDef.defName)));
+                    c.Step(entities.Count > 0, "the map has entity guards");
+                    c.Step(entities.All(p => p.HostileTo(Faction.OfPlayer)), "all hostile to the colony");
+                    c.Step(entities.All(p => allowed.Contains(p.kindDef)), "all of the chosen group's kinds");
+                    c.Step(entities.All(p => p.GetLord() != null), "and led, so they act");
+                    c.Step(LostFragments.Of(voidDef).Any(f => f.Number == 2 && f.MapHeld == siteMap), "fragment 2 lies on the map");
+                    foreach (var pawn in entities) pawn.Destroy();
+                    var onMap = LostFragments.Of(voidDef).FirstOrDefault(f => f.MapHeld == siteMap);
+                    onMap?.DeSpawn();
+                    onMap?.Destroy();
+                    Current.Game.DeinitAndRemoveMap(siteMap, false);
+                }
+                // Leave nothing of the Void chain for the reload case's fixed setup.
+                voidChain.Quest?.End(QuestEndOutcome.Unknown, false);
+                Find.WorldObjects.Remove(site);
+                first.Destroy();
+                chains.Clear();
+                c.Conclude();
             }
         }
 

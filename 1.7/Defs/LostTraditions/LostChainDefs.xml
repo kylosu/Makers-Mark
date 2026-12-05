@@ -18,7 +18,7 @@
   </MakersMark.LostChainDef>
 
   <!-- A chain site: an ancient cache on the world map holding a fragment between the first and the last. Its stash is placed by the worker (Source/LostChainQuest.cs),
-       and it is guarded by the vanilla item stash threat parts. -->
+       and it is guarded by the vanilla item stash threat parts (a Void chain's by entities, see 1.7/Anomaly). -->
   <SitePartDef>
     <defName>MakersMark_LostFragmentStash</defName>
     <label>ancient archive</label>
@@ -91,18 +91,13 @@
                 </elseNode>
               </li>
 
-              <li Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+              <!-- The archive, and the threat that guards it: the tradition's flavour names the guard's tag (LostFlavourRules.GuardTag;
+                   Core's item stash threat unless the flavour has its own). -->
+              <li Class="MakersMark.QuestNode_GetLostSiteParts">
                 <storeAs>sitePartDefs</storeAs>
                 <storeFactionAs>siteFaction</storeFactionAs>
-                <sitePartsTags>
-                  <li>
-                    <tag>MakersMarkLostStash</tag>
-                  </li>
-                  <li>
-                    <tag>ItemStashQuestThreat</tag>
-                    <chance>$siteThreatChance</chance>
-                  </li>
-                </sitePartsTags>
+                <stashTag>MakersMarkLostStash</stashTag>
+                <guardChance>$siteThreatChance</guardChance>
               </li>
 
               <li Class="QuestNode_GetDefaultSitePartsParams">

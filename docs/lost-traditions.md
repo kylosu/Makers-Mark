@@ -198,6 +198,11 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
 Anomaly content. Their first fragment never comes from loot or a terminal (`FromLoot = false`); that source is a later ticket.
 
+A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
+flavour's `LostFlavourRules.GuardTag` (`QuestNode_GetLostSiteParts`); Void's is `MakersMarkVoidGuard`, carried by the site part
+`MakersMark_VoidGuard` (`1.7/Anomaly/Defs/LostTraditions/VoidGuardDefs.xml`, `Source/LostGuard.cs`). One of shamblers, fleshbeasts,
+sightstealers, noctols or gorehulks is picked per site, scaled by the site's threat points. Later sites a fragment moves to are unguarded, as for Ancient.
+
 | Tradition | Category | Trait | Effect |
 |---|---|---|---|
 | Hungering Edge | Blade | Attack speed | Lifedrain |

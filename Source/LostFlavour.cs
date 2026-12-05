@@ -51,6 +51,12 @@ public sealed class LostFlavourRules
     /// </summary>
     public bool FromLoot = true;
 
+    /// <summary>
+    /// The site part tag the lost chain quest uses to pick the threat that guards the flavour's archive site (<see cref="QuestNode_GetLostSiteParts"/>).
+    /// Core's item stash threat by default; a flavour with its own guard names a tag its own site part carries.
+    /// </summary>
+    public string GuardTag = "ItemStashQuestThreat";
+
     public string Key => Flavour.ToString();
 }
 
@@ -72,7 +78,7 @@ public static class LostFlavours
         new LostFlavourRules
         {
             Flavour = LostFlavour.Void, Active = () => AnomalyContentEnabled, Count = () => (LostTraditions.MinVoidDrawn, LostTraditions.MaxVoidDrawn),
-            BespokeEffect = true, RolledSize = true, FromLoot = false,
+            BespokeEffect = true, RolledSize = true, FromLoot = false, GuardTag = "MakersMarkVoidGuard",
         },
     };
 
