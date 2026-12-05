@@ -83,7 +83,7 @@ public sealed class ColonyTraditions : WorldComponent
     /// the faction's tech level, strongest first.
     /// </summary>
     public List<Tradition> KnownFor(ThingDef def) =>
-        known.Where(t => t.AppliesForColony(def)).OrderByDescending(t => t.CurrentPercent).ToList();
+        known.Where(t => t.AppliesForColony(def)).OrderByDescending(t => t.EffectivePercent).ToList();
 
     private static TechLevel cachedEra;
     private static int cachedEraTick = -1;
