@@ -101,7 +101,7 @@ public class QuestNode_Root_Change : QuestNode
         quest.AddPart(new QuestPart_ChooseSpeciality { inSignal = judged, candidate = candidate, category = category, change = true });
         quest.AddPart(new QuestPart_Successor { candidate = candidate, rule = SuccessorRule.ColonyMaster });
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()) });
-        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort) });
+        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort), new Rule_String("craftingNeeded", MasteryRules.CraftingNeeded.ToString()) });
     }
 }
 

@@ -41,7 +41,7 @@ public class QuestNode_Root_Journeyman : QuestNode
         quest.AddPart(new QuestPart_QuestEnd { inSignal = mastered, outcome = QuestEndOutcome.Success, sendLetter = true });
         quest.AddPart(new QuestPart_Successor { candidate = candidate, rule = SuccessorRule.Eligible });
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("questName", "MakersMark_JourneymanQuestName".Translate(category.Label()).Resolve()) });
-        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("questDescription", "MakersMark_JourneymanQuestDescription".Translate(category.Label(), candidate.LabelShort).Resolve()) });
+        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("questDescription", "MakersMark_JourneymanQuestDescription".Translate(category.Label(), candidate.LabelShort, MasteryRules.CraftingNeeded).Resolve()) });
     }
 }
 

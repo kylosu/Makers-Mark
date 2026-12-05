@@ -327,7 +327,7 @@ public class QuestNode_Root_Founding : QuestNode
         quest.AddPart(new QuestPart_Successor { candidate = candidate, rule = SuccessorRule.Eligible });
         // The def's rule text refers to these as [categoryLabel] and [candidateName].
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()) });
-        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort) });
+        QuestGen.AddQuestDescriptionRules(new List<Rule> { new Rule_String("categoryLabel", category.Label()), new Rule_String("candidateName", candidate.LabelShort), new Rule_String("craftingNeeded", MasteryRules.CraftingNeeded.ToString()) });
     }
 }
 
