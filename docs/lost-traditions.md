@@ -114,7 +114,7 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
 | Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
-| Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
+| Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts. Patches: `ThoughtWorker_Dark.CurrentStateInternal` postfix, `StatPart_Glow.ActiveFor` prefix, `GameCondition_UnnaturalDarkness.AffectedByDarkness` postfix and `Hediff_DarknessExposure.ShouldRemove` postfix, all read through `LostEffects.Worn` (`Source/LostShroud.cs`) | Built |
 
 ### Archotech
 
@@ -211,7 +211,7 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 
 ### Void (Anomaly only)
 
-Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Seven defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
 Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
 
 A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
@@ -219,14 +219,15 @@ flavour's `LostFlavourRules.GuardTag` (`QuestNode_GetLostSiteParts`); Void's is 
 `MakersMark_VoidGuard` (`1.7/Anomaly/Defs/LostTraditions/VoidGuardDefs.xml`, `Source/LostGuard.cs`). One of shamblers, fleshbeasts,
 sightstealers, noctols or gorehulks is picked per site, scaled by the site's threat points. Later sites a fragment moves to are unguarded, as for Ancient.
 
-| Tradition | Category | Trait | Effect |
-|---|---|---|---|
-| Hungering Edge | Blade | Attack speed | Lifedrain |
-| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
-| Whispering Sidearm | Pistol | Damage | Agony |
-| Weeping Sight | Rifle | Range | Agony |
-| Veinwork Plate | Armour | Heat armour | Regrowth |
-| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
+| Tradition | Category | Trait | Effect | Rating |
+|---|---|---|---|---|
+| Hungering Edge | Blade | Attack speed | Lifedrain | |
+| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain | |
+| Whispering Sidearm | Pistol | Damage | Agony | |
+| Weeping Sight | Rifle | Range | Agony | |
+| Veinwork Plate | Armour | Heat armour | Regrowth | |
+| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth | |
+| Blindwalker's Harness | Utility | Move speed | Shroud | Strong: no dark mood or speed penalty in any colony, and one pawn safe in unnatural darkness; the relic part cost and Pull are the price. If the unnatural darkness part proves too much, cut it first |
 
 ### Archotech (no DLC)
 
@@ -284,6 +285,5 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 |---|---|---|
 | Void | Headgear | Unblinking |
 | Void | Shotgun | Marked |
-| Void | Utility | Shroud |
 | Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

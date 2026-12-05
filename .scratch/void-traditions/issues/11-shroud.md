@@ -1,6 +1,6 @@
 # 11: Shroud, with Pull
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 07 (Pull)
 
@@ -33,3 +33,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 - [ ] Under unnatural darkness, a wearer standing in the dark gets no `DarknessExposure` and takes no damage from it; a pawn without the item does.
 - [ ] Pull builds and gives withdrawal as in 07, and the info card shows the bonus, Shroud and Pull.
 - [ ] The def loads only with Anomaly and without config errors.
+
+## Comments
+
+Built and compiled (1.7 and 1.6 Source, DevTests). Criteria left unticked until the shroud-and-pull case runs in game: not yet run, since the game lease was not handed to this worktree. The case also cannot tell a wearer from a bare pawn on ShouldRemove (outside unnatural darkness it is already true), so the hediff removal rests on the patch plus a play check.

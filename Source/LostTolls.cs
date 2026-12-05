@@ -46,7 +46,8 @@ public static class LostTolls
         {
             case LostEffect.Agony: return LostToll.Unease;
             case LostEffect.Lifedrain: return LostToll.OtherworldlyHunger;
-            case LostEffect.Regrowth: return LostToll.Pull;
+            case LostEffect.Regrowth:
+            case LostEffect.Shroud: return LostToll.Pull;
             default: return LostToll.None;
         }
     }

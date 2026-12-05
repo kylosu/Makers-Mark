@@ -19,7 +19,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
-        Agony = P + "agony", Unease = P + "unease-toll", Regrowth = P + "regrowth-and-pull",
+        Agony = P + "agony", Unease = P + "unease-toll", Regrowth = P + "regrowth-and-pull", Shroud = P + "shroud-and-pull",
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic",
@@ -68,6 +68,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Regrowth, Levels.Mechanical, "a colonist wearing Regrowth apparel has 3 times the injury healing factor, two pieces still 3 times and with Faster healing 4.5 times; after 10 days of wear one scar fades and a missing part stays; no withdrawal if the item is lost before 15 days of wear; once attached, more than a day without it gives one -5 thought for 3 days and no letter, and the attachment starts again from nothing; the state shows on the inspect line and survives a save and load, and a copied tag starts unattached"),
+        new PlannedCase(Shroud, Levels.Mechanical, "a colonist wearing Shroud apparel gets no in-darkness thought while one without it does, the dark speed penalty (StatPart_Glow) is off for the wearer and on for the other, unnatural darkness does not count the wearer as affected and ends a DarknessExposure hediff they already carry, two Shroud pieces change nothing more, and Pull builds attachment and gives the withdrawal as Regrowth's does"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
@@ -1230,6 +1231,56 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Shroud);
+            var pullThought = LostVoidDefOf.MakersMark_LostPull;
+            if (!Kit.Require(ctx, Shroud, (pullThought != null, "the pull thought loads with Anomaly"))) yield break;
+            int day = GenDate.TicksPerDay;
+            colonist.apparel.DestroyAll();
+            colonist.equipment.DestroyAllEquipment();
+            var other = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            GenSpawn.Spawn(other, area.CenterCell + new IntVec3(2, 0, 0), map);
+            foreach (var p in new[] { colonist, other })
+                HarmonyLib.Traverse.Create(p.needs.mood.recentMemory).Field("lastLightTick").SetValue(Find.TickManager.TicksGame - 5000);
+            bool Dark(Pawn p) => DefDatabase<ThoughtDef>.GetNamed("Dark").Worker.CurrentState(p).Active;
+            var glow = StatDefOf.MoveSpeed.parts.OfType<StatPart_Glow>().First();
+            bool GlowActive(Pawn p) => HarmonyLib.Traverse.Create(glow).Method("ActiveFor", new object[] { p }).GetValue<bool>();
+            c.Step(Dark(colonist) && Dark(other) && GlowActive(colonist) && GlowActive(other) && GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist), "before the item both pawns suffer all three: thought, speed and unnatural darkness");
+            var pack = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "MakersMark_Void_BlindwalkerHarness");
+            var exposure = colonist.health.AddHediff(HediffDefOf.DarknessExposure);
+            colonist.apparel.Wear(pack, false);
+            c.Observe("wearer dark / glow / affected", $"{Dark(colonist)} / {GlowActive(colonist)} / {GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist)}");
+            c.Step(!Dark(colonist) && Dark(other), "the wearer gets no in-darkness thought and the pawn beside them does");
+            c.Step(!GlowActive(colonist) && GlowActive(other), "the dark speed, work and surgery penalty is off for the wearer and on for the other");
+            c.Step(!GameCondition_UnnaturalDarkness.AffectedByDarkness(colonist) && GameCondition_UnnaturalDarkness.AffectedByDarkness(other), "unnatural darkness does not affect the wearer and does the other");
+            c.Step(exposure.ShouldRemove, "a DarknessExposure the wearer already had is marked for removal");
+            colonist.health.RemoveHediff(exposure);
+            var second = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "MakersMark_Void_BlindwalkerHarness");
+            colonist.apparel.Wear(second, false);
+            c.Step(!Dark(colonist) && !GlowActive(colonist), "a second Shroud piece changes nothing more");
+            colonist.apparel.Remove(second);
+            colonist.apparel.Remove(pack);
+            c.Step(Dark(colonist) && GlowActive(colonist), "taking it off brings the darkness back");
+            colonist.apparel.Wear(pack, false);
+
+            // Pull works as on Regrowth: attachment after 15 days of wear, withdrawal after more than a day without it.
+            var tag = CompMakerTags.Of(pack).Tags[0];
+            var memories = colonist.needs.mood.thoughts.memories;
+            int MemoryCount() => memories.Memories.Count(m => m.def == pullThought);
+            LostPull.Sweep(16 * day);
+            c.Step(tag.pullAttached && pack.GetInspectString().Contains("Pull: Attached"), "after 15 days of wear it is attached and the line says so: " + pack.GetInspectString());
+            colonist.apparel.Remove(pack);
+            colonist.inventory.innerContainer.TryAdd(pack);
+            LostPull.Sweep(day / 2);
+            c.Step(MemoryCount() == 0, "half a day without it brings nothing yet");
+            LostPull.Sweep(day);
+            c.Step(MemoryCount() == 1 && !tag.pullAttached, "more than a day without it gives one withdrawal thought and ends the attachment");
+            colonist.inventory.innerContainer.Remove(pack);
+            colonist.apparel.DestroyAll();
+            other.Destroy();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -1257,6 +1308,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Toll: Unease", "-3 mood while equipped"),
                 ("MakersMark_Void_VeinworkPlate", vest, "Regrowth", "wounds heal 200% faster"),
                 ("MakersMark_Void_VeinworkPlate", vest, "Toll: Pull", "-5 mood for 3 days if lost once attached"),
+                ("MakersMark_Void_BlindwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "Shroud", "darkness never works against the wearer"),
+                ("MakersMark_Void_BlindwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_Backpack"), "Toll: Pull", "-5 mood for 3 days if lost once attached"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
             };
             foreach (var (tradition, def, label, value) in expected)

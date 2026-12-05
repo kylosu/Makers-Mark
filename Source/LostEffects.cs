@@ -80,6 +80,8 @@ public enum LostEffect
     NoRevenge,
     /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
     ClearSight,
+    /// <summary>Void. Darkness never works against the wearer: no dark mood thought, no dark speed penalty, no harm from unnatural darkness.</summary>
+    Shroud,
 }
 
 /// <summary>
@@ -330,6 +332,8 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Shroud:
+                return category == GearCategory.Utility;
             case LostEffect.Fireproof:
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
@@ -393,6 +397,7 @@ public static class LostEffects
             case LostEffect.GasImmunity:
             case LostEffect.Merciful:
             case LostEffect.NoRevenge:
+            case LostEffect.Shroud:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();

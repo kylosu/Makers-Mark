@@ -65,8 +65,23 @@ public static class LostPull
         }
     }
 
-    /// <summary>The item's Regrowth tag, or null: only an item that carries the Pull toll has state.</summary>
-    private static Tradition TagOf(Thing item) => LostEffects.TagWith(item, LostEffect.Regrowth);
+    /// <summary>The item's first tag whose effect has the Pull toll (Regrowth, Shroud), or null: only such an item has state.</summary>
+    private static Tradition TagOf(Thing item)
+    {
+        foreach (var effect in LostEffects.Of(item))
+            if (LostTolls.For(effect) == LostToll.Pull) return LostEffects.TagWith(item, effect);
+        return null;
+    }
+
+    /// <summary>The first piece the pawn wears with Regrowth: the one piece that fades scars.</summary>
+    private static Thing FirstRegrowth(Pawn pawn)
+    {
+        var worn = pawn.apparel?.WornApparel;
+        if (worn != null)
+            for (int i = 0; i < worn.Count; i++)
+                if (LostEffects.Has(worn[i], LostEffect.Regrowth)) return worn[i];
+        return null;
+    }
 
     private static void Worn(Pawn pawn, Thing item, int ticks)
     {
@@ -88,7 +103,8 @@ public static class LostPull
             tag.pullAwayTicks = 0;
         }
         // Scars fade once per pawn however many pieces it wears: only the first one counts.
-        if (LostTolls.SourceOnPawn(pawn, LostToll.Pull) == item) FadeScars(pawn, tag, ticks);
+        // Only Regrowth fades scars; its scar time is kept on its own tag, which may not be the tag that carries the Pull state.
+        if (FirstRegrowth(pawn) == item) FadeScars(pawn, LostEffects.TagWith(item, LostEffect.Regrowth), ticks);
     }
 
     /// <summary>The item is not worn by the pawn it is attached to. Past the allowed time the withdrawal is paid, once.</summary>
