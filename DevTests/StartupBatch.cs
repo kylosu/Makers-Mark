@@ -9,7 +9,8 @@ namespace MakersMark.DevTests;
 // Startup errors. The runner counts errors only from the first batch on; this batch reads the game's whole in-memory log.
 public sealed class StartupBatch : Batch
 {
-    private const string Clean = "makersmark.startup.startup-log-clean", NoRunic = "makersmark.startup.flavours-follow-their-dlc";
+    private const string Clean = "makersmark.startup.startup-log-clean", NoRunic = "makersmark.startup.flavours-follow-their-dlc",
+        EffectTable = "makersmark.startup.effect-table-complete";
 
     public override string Id => "makersmark-startup";
     public override int SegmentCount => 1;
@@ -18,6 +19,7 @@ public sealed class StartupBatch : Batch
     {
         new PlannedCase(Clean, Levels.Mechanical, "the log from startup to this batch holds no error naming the mod or its namespace, and the mod logged that it loaded"),
         new PlannedCase(NoRunic, Levels.Mechanical, "Runic defs load and draw only with Ideology, Void ones only with Anomaly (content enabled to draw), Archotech always, with no config error and nothing marked drawn for a missing DLC"),
+        new PlannedCase(EffectTable, Levels.Mechanical, "every lost effect has exactly one row in the effect table, fitting at least one gear category, with its English label, value and description keys, and a mote key where its row shows a mote"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -57,5 +59,12 @@ public sealed class StartupBatch : Batch
         n.Step(lost != null && lost.HasDrawnFlavour(LostFlavour.Runic) == ideology && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) == ideology, "Runic is drawn, and marked drawn, only with Ideology");
         n.Step(lost != null && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void) == LostFlavours.AnomalyContentEnabled && (anomaly || !lost.HasDrawnFlavour(LostFlavour.Void)), "Void is drawn only with Anomaly content enabled, and never marked drawn without Anomaly");
         n.Conclude();
+
+        var t = ctx.Begin(EffectTable);
+        var problems = LostEffectsTable.Problems();
+        t.Observe("rows", LostEffectsTable.All.Count).Observe("problems", problems.Count);
+        foreach (var p in problems.Take(3)) t.Note(p);
+        t.Step(problems.Count == 0, "the effect table check finds nothing missing");
+        t.Conclude();
     }
 }

@@ -312,151 +312,7 @@ public static class LostEffects
     public static string Sources(Thing thing, LostEffect effect) =>
         string.Join(", ", LostTags(thing).Where(t => t.Lost.lostEffect == effect).Select(t => t.DisplayName));
 
-    /// <summary>
-    /// True when the effect does something during the normal use of the category's gear. Weapons barely lose hit points or
-    /// are worn, so wear, repair and carrying effects are for apparel; the hit effects are for weapons. See
-    /// docs/lost-traditions.md.
-    /// </summary>
-    public static bool Fits(LostEffect effect, GearCategory category)
-    {
-        switch (effect)
-        {
-            case LostEffect.SlowerWear:
-            case LostEffect.SelfRepair:
-            case LostEffect.MoreCarry:
-                return category.IsApparel();
-            case LostEffect.FasterHealing:
-                return category == GearCategory.Clothing;
-            case LostEffect.BetterTrade:
-                return category == GearCategory.Headgear || category == GearCategory.Clothing;
-            case LostEffect.FieldMedic:
-                return category == GearCategory.Utility;
-            case LostEffect.MechanoidDamage:
-            case LostEffect.AnimalDamage:
-            case LostEffect.Stagger:
-            case LostEffect.Bleed:
-                return category.IsWeapon();
-            // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
-            case LostEffect.MeleeDodge:
-                return category == GearCategory.Blade || category == GearCategory.Blunt;
-            case LostEffect.InsectoidDamage:
-                return category == GearCategory.Blade || category == GearCategory.Blunt || category == GearCategory.Shotgun || category == GearCategory.Heavy;
-            case LostEffect.BigGameDamage:
-                return category == GearCategory.Rifle;
-            case LostEffect.OpeningShot:
-                return category == GearCategory.Bow || category == GearCategory.Rifle;
-            case LostEffect.IgnoresCover:
-                return category == GearCategory.Rifle || category == GearCategory.Pistol;
-            case LostEffect.Mindsight:
-                return category == GearCategory.Rifle;
-            case LostEffect.WoundPain:
-                return category == GearCategory.Pistol || category == GearCategory.Bow;
-            case LostEffect.ClearSight:
-                return category == GearCategory.Headgear;
-            case LostEffect.NoRevenge:
-                return category == GearCategory.Bow;
-            case LostEffect.EmpOnHit:
-                return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
-            case LostEffect.Merciful:
-                return category == GearCategory.Blunt;
-            case LostEffect.NoFriendlyFire:
-                return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
-            case LostEffect.Lifedrain:
-                return category == GearCategory.Blade || category == GearCategory.Blunt;
-            case LostEffect.Agony:
-                return category == GearCategory.Pistol || category == GearCategory.Rifle;
-            case LostEffect.Regrowth:
-                return category == GearCategory.Armour || category == GearCategory.Clothing;
-            case LostEffect.Unblinking:
-                return category == GearCategory.Headgear;
-            case LostEffect.Marked:
-                return category == GearCategory.Shotgun || category == GearCategory.Bow;
-            case LostEffect.Shroud:
-                return category == GearCategory.Utility;
-            case LostEffect.Fireproof:
-                return category == GearCategory.Armour;
-            case LostEffect.GasImmunity:
-                return category == GearCategory.Headgear;
-            case LostEffect.DeflectsShots:
-                return category == GearCategory.Armour;
-            case LostEffect.PsychicDaze:
-                return category.IsWeapon();
-            case LostEffect.PsychicPanic:
-                return category == GearCategory.Rifle || category == GearCategory.Blade || category == GearCategory.Pistol;
-            case LostEffect.PsychicAttunement:
-            case LostEffect.PsychicWard:
-                return category.IsApparel();
-            case LostEffect.SootheAura:
-                return category == GearCategory.Headgear || category == GearCategory.Armour || category == GearCategory.Utility;
-            case LostEffect.CalmMind:
-                return category == GearCategory.Headgear;
-            default:
-                return false;
-        }
-    }
-
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
-
-    /// <summary>The effect's size as the info card shows it, such as "-30% damage taken".</summary>
-    public static string Value(LostEffect effect, Thing item = null)
-    {
-        float share;
-        switch (effect)
-        {
-            case LostEffect.PsychicPanic:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(PanicChance(item) * 100f).ToString("0")).Resolve();
-            case LostEffect.SlowerWear: share = 1f - WearFactor; break;
-            case LostEffect.SelfRepair: share = RepairPerHour; break;
-            case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
-            case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
-            case LostEffect.Bleed: share = BleedFactor - 1f; break;
-            case LostEffect.WoundPain: share = WoundPainFactor - 1f; break;
-            case LostEffect.FieldMedic: share = FieldMedicBonus; break;
-            case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
-            case LostEffect.MeleeDodge:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(MeleeDodgeBonus * 100f).ToString("0")).Resolve();
-            case LostEffect.FasterHealing:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((HealingFactor - 1f) * 100f).ToString("0"), Math.Round((ImmunityFactor - 1f) * 100f).ToString("0")).Resolve();
-            case LostEffect.BetterTrade: share = TradeFactor - 1f; break;
-            case LostEffect.Lifedrain: share = LifedrainShare; break;
-            case LostEffect.Agony: share = AgonyPainCap; break;
-            case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
-            case LostEffect.InsectoidDamage: share = InsectoidDamageFactor - 1f; break;
-            case LostEffect.BigGameDamage: share = BigGameDamageFactor - 1f; break;
-            case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
-            case LostEffect.DeflectsShots: share = DeflectChance; break;
-            case LostEffect.PsychicDaze:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((LostDaze.Settings?.chance ?? 0f) * 100f).ToString("0")).Resolve();
-            case LostEffect.PsychicAttunement:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(LostPsychic.AttunementOffset * 100f).ToString("0")).Resolve();
-            case LostEffect.CalmMind:
-            case LostEffect.PsychicWard:
-            case LostEffect.SootheAura:
-                // Archotech effects: no numbers on the card until their behaviour is built, so the value is a fixed line.
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
-            case LostEffect.NoFriendlyFire:
-            case LostEffect.Fireproof:
-            case LostEffect.GasImmunity:
-            case LostEffect.Merciful:
-            case LostEffect.NoRevenge:
-            case LostEffect.Shroud:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
-            case LostEffect.Marked:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((MarkedFactor - 1f) * 100f).ToString("0"), MarkedTicks.TicksToSeconds().ToString("0.#")).Resolve();
-            case LostEffect.EmpOnHit:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
-            case LostEffect.Stagger:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
-            case LostEffect.Unblinking:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(UnblinkingRadius.ToString("0")).Resolve();
-            case LostEffect.ClearSight:
-            case LostEffect.IgnoresCover:
-            case LostEffect.Mindsight:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
-            default: return "";
-        }
-        return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
-    }
 
     /// <summary>
     /// True when the thing has a mind for a psychic effect to reach: a pawn that is not a mechanoid and whose psychic sensitivity is
@@ -741,9 +597,9 @@ public class CompLostEffects : ThingComp
         {
             string description = ("MakersMark_LostEffect_" + effect + "_Desc").Translate().Resolve()
                 + "\n\n" + "MakersMark_LostEffect_From".Translate(LostEffects.Sources(parent, effect)).Resolve();
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect, parent), description, order--);
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffectsTable.Of(effect).Value(parent), description, order--);
             // The effect's toll goes right under it.
-            var toll = LostTolls.For(effect);
+            var toll = LostEffectsTable.Of(effect).Toll;
             if (toll == LostToll.None) continue;
             string tollDescription = ("MakersMark_LostToll_" + toll + "_Desc").Translate().Resolve();
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostTolls.Label(toll), LostTolls.Value(toll), tollDescription, order--);

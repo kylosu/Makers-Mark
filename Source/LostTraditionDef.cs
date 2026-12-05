@@ -105,7 +105,7 @@ public class LostTraditionDef : Def
             if (lostEffect != LostEffect.None) yield return $"an effect, which the {flavour} flavour has none of"; // not translated
         }
         else if (lostEffect == LostEffect.None) yield return "no effect"; // not translated
-        else if (category != GearCategory.None && !LostEffects.Fits(lostEffect, category))
+        else if (category != GearCategory.None && !LostEffectsTable.Of(lostEffect).Fits(category))
             yield return $"the effect {lostEffect} does nothing useful on {category} gear; see docs/lost-traditions.md"; // not translated
         if (lostEffect == LostEffect.BigGameDamage && minTargetBodySize <= 0f) yield return "no minTargetBodySize for Big game damage"; // not translated
         if (lostEffect == LostEffect.PsychicPanic && (panicChance <= 0f || panicChance > 1f)) yield return "no panicChance between 0 and 1 for Psychic panic"; // not translated

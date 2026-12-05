@@ -61,7 +61,7 @@ public static class LostPull
     private static Tradition TagOf(Thing item)
     {
         foreach (var effect in LostEffects.Of(item))
-            if (LostTolls.For(effect) == LostToll.Pull) return LostEffects.TagWith(item, effect);
+            if (LostEffectsTable.Of(effect).Toll == LostToll.Pull) return LostEffects.TagWith(item, effect);
         return null;
     }
 

@@ -9,7 +9,7 @@ namespace MakersMark;
 
 /// <summary>
 /// The ongoing drawback that comes with a Void effect, borne by whoever uses the item. Each Void effect has one fixed toll
-/// (<see cref="LostTolls.For"/>). The rule for every toll: it never escalates, it costs at most <see cref="LostTolls.MaxMoodCost"/>
+/// (<see cref="LostEffectRules.Toll"/>). The rule for every toll: it never escalates, it costs at most <see cref="LostTolls.MaxMoodCost"/>
 /// mood, and it sends no letter or alert.
 /// </summary>
 public enum LostToll
@@ -43,27 +43,12 @@ public static class LostTolls
     /// <summary>The most mood a toll may cost. The toll rule; a test checks every toll thought against it.</summary>
     public const float MaxMoodCost = 5f;
 
-    /// <summary>The one place an effect is mapped to its toll.</summary>
-    public static LostToll For(LostEffect effect)
-    {
-        switch (effect)
-        {
-            case LostEffect.Agony:
-            case LostEffect.Unblinking: return LostToll.Unease;
-            case LostEffect.Lifedrain:
-            case LostEffect.Marked: return LostToll.OtherworldlyHunger;
-            case LostEffect.Regrowth:
-            case LostEffect.Shroud: return LostToll.Pull;
-            default: return LostToll.None;
-        }
-    }
-
     /// <summary>True when the item carries an effect that has the toll.</summary>
     public static bool Has(Thing item, LostToll toll)
     {
         if (item == null || toll == LostToll.None) return false;
         foreach (var effect in LostEffects.Of(item))
-            if (For(effect) == toll) return true;
+            if (LostEffectsTable.Of(effect).Toll == toll) return true;
         return false;
     }
 
@@ -73,7 +58,7 @@ public static class LostTolls
         var result = new List<LostToll>();
         foreach (var effect in LostEffects.Of(item))
         {
-            var toll = For(effect);
+            var toll = LostEffectsTable.Of(effect).Toll;
             if (toll != LostToll.None && !result.Contains(toll)) result.Add(toll);
         }
         return result;

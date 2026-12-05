@@ -11,7 +11,7 @@ Design the mechanics first, then write the lore to fit them.
 1. **The trait matters in most colonies, most of the time.** Core combat stats qualify: damage, armour penetration,
    accuracy, range, sharp or blunt armour, attack speed, move speed. A situational stat (heat armour, cold or heat
    insulation, carrying capacity) needs a wider percent range or an effect that makes up for it.
-2. **The effect works during the gear's normal use.** `LostEffects.Fits` enforces the weapon or apparel split, and a
+2. **The effect works during the gear's normal use.** The effect's row in `LostEffectsTable` lists the categories it fits, and a
    mismatch is a config error. Within that split, prefer the effect a player will notice: self-repair and slower wear
    on gear that gets hit, hit effects on weapons that hit often.
 3. **No category repeats a trait and effect pair.** Two traditions in one category should play differently.
@@ -133,14 +133,17 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 
 ### Rules for new effects
 
+- **An effect is one enum value, one row in `LostEffectsTable.All` and its English keys.** The row holds the categories it
+  fits, its toll, its info card values and whether it shows a mote. A check at startup logs an error for an effect with no row
+  or a missing `_Label`, `_Value`, `_Desc` or `_Mote` key.
 - **A wearer or wielder effect counts once per pawn.** Dodge, pain threshold and the like don't add up across several items
   carrying the same effect. Code reads `LostEffects.OnPawn` (the primary weapon or worn apparel, yes or no), never its own loop
   over gear.
 - **A wielder and a wearer variant of one stat are one `LostEffect` value,** named for the stat and not the slot (`MeleeDodge`,
-  `PainThreshold`), with `Fits` accepting it on both the weapon and the apparel categories. The effect pool keeps a row per
+  `PainThreshold`), with its `LostEffectsTable` row listing both the weapon and the apparel categories. The effect pool keeps a row per
   side, since the rows record which categories fit.
-- **A toll never escalates, costs at most -5 mood and sends no letter or alert.** `LostTolls.For` maps each Void effect to its
-  toll in one place; the info card shows it under the effect and the item's inspect line shows its state. A toll counts once per
+- **A toll never escalates, costs at most -5 mood and sends no letter or alert.** Each Void effect's row in `LostEffectsTable` names its
+  toll; the info card shows it under the effect and the item's inspect line shows its state. A toll counts once per
   pawn (`LostTolls.OnPawn`, yes or no across the weapon and apparel), so two items with the same toll cost it once.
 - **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did. An effect that lands on a chance or changes the target's state shows a mote; a flat bonus on every qualifying hit does not, since the info card already names it.
 

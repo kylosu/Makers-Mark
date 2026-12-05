@@ -511,12 +511,12 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(voidDefs.All(d => { int p = d.Roll().percent; return p >= 20 && p <= 25; }), "a rolled Void tradition lands inside its range");
             c.Step(voidDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
             var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
-            c.Step(cats.All(g => LostEffects.Fits(LostEffect.Lifedrain, g) == (g == GearCategory.Blade || g == GearCategory.Blunt)
-                && LostEffects.Fits(LostEffect.Agony, g) == (g == GearCategory.Pistol || g == GearCategory.Rifle)
-                && LostEffects.Fits(LostEffect.Regrowth, g) == (g == GearCategory.Armour || g == GearCategory.Clothing)
-                && LostEffects.Fits(LostEffect.Unblinking, g) == (g == GearCategory.Headgear)
-                && LostEffects.Fits(LostEffect.Marked, g) == (g == GearCategory.Shotgun || g == GearCategory.Bow)
-                && LostEffects.Fits(LostEffect.Shroud, g) == (g == GearCategory.Utility)), "each Void effect fits only its own categories");
+            c.Step(cats.All(g => LostEffectsTable.Of(LostEffect.Lifedrain).Fits(g) == (g == GearCategory.Blade || g == GearCategory.Blunt)
+                && LostEffectsTable.Of(LostEffect.Agony).Fits(g) == (g == GearCategory.Pistol || g == GearCategory.Rifle)
+                && LostEffectsTable.Of(LostEffect.Regrowth).Fits(g) == (g == GearCategory.Armour || g == GearCategory.Clothing)
+                && LostEffectsTable.Of(LostEffect.Unblinking).Fits(g) == (g == GearCategory.Headgear)
+                && LostEffectsTable.Of(LostEffect.Marked).Fits(g) == (g == GearCategory.Shotgun || g == GearCategory.Bow)
+                && LostEffectsTable.Of(LostEffect.Shroud).Fits(g) == (g == GearCategory.Utility)), "each Void effect fits only its own categories");
             var probe = new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Void, category = GearCategory.Rifle,
                 bonus = voidDefs.First(d => d.category == GearCategory.Rifle).bonus, lostEffect = LostEffect.Lifedrain, minPercent = 20, maxPercent = 25 };
             c.Step(probe.ConfigErrors().Any(), "a Void def with an effect that does not fit its category is a config error");
@@ -691,12 +691,12 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(archDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
             c.Step(archDefs.Select(d => d.category + "/" + d.bonus.defName + "/" + d.lostEffect).Distinct().Count() == archDefs.Count, "no category repeats a trait and effect pair");
             var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
-            c.Step(cats.All(g => LostEffects.Fits(LostEffect.PsychicDaze, g) == g.IsWeapon()
-                && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade || g == GearCategory.Pistol)
-                && LostEffects.Fits(LostEffect.PsychicAttunement, g) == g.IsApparel() && LostEffects.Fits(LostEffect.PsychicWard, g) == g.IsApparel()
-                && LostEffects.Fits(LostEffect.SootheAura, g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
-                && LostEffects.Fits(LostEffect.Mindsight, g) == (g == GearCategory.Rifle)
-                && LostEffects.Fits(LostEffect.CalmMind, g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
+            c.Step(cats.All(g => LostEffectsTable.Of(LostEffect.PsychicDaze).Fits(g) == g.IsWeapon()
+                && LostEffectsTable.Of(LostEffect.PsychicPanic).Fits(g) == (g == GearCategory.Rifle || g == GearCategory.Blade || g == GearCategory.Pistol)
+                && LostEffectsTable.Of(LostEffect.PsychicAttunement).Fits(g) == g.IsApparel() && LostEffectsTable.Of(LostEffect.PsychicWard).Fits(g) == g.IsApparel()
+                && LostEffectsTable.Of(LostEffect.SootheAura).Fits(g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
+                && LostEffectsTable.Of(LostEffect.Mindsight).Fits(g) == (g == GearCategory.Rifle)
+                && LostEffectsTable.Of(LostEffect.CalmMind).Fits(g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
             var first = archDefs[0];
             LostTraditionDef ArchProbe(int fragments) => new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Archotech, category = first.category,
                 bonus = first.bonus, lostEffect = first.lostEffect, minPercent = 25, maxPercent = 30, fragments = fragments };

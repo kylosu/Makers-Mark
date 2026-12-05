@@ -39,7 +39,7 @@ public static class LostHunger
         for (int i = 0; i < count; i++)
         {
             var def = comp.Tags[i].Lost;
-            if (def != null && LostTolls.For(def.lostEffect) == LostToll.OtherworldlyHunger) result.Add(comp.Tags[i]);
+            if (def != null && LostEffectsTable.Of(def.lostEffect).Toll == LostToll.OtherworldlyHunger) result.Add(comp.Tags[i]);
         }
         return result;
     }

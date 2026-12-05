@@ -109,7 +109,7 @@ public class CompMakerTags : ThingComp
     private static Tradition Fresh(Tradition tradition)
     {
         var tag = tradition.Copy();
-        if (tag.Lost is { } def && LostTolls.For(def.lostEffect) == LostToll.OtherworldlyHunger) LostHunger.Start(tag);
+        if (tag.Lost is { } def && LostEffectsTable.Of(def.lostEffect).Toll == LostToll.OtherworldlyHunger) LostHunger.Start(tag);
         return tag;
     }
 
