@@ -51,38 +51,38 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Before, Levels.Mechanical, "the drawn and known traditions are fingerprinted, with a faction tag, a learned faction tradition and a reforge order made as before"),
         new PlannedCase(Reload, Levels.Mechanical, "after save and load the world has the same lost traditions, the colony still knows its lost tradition, and the tagged item still carries it"),
         new PlannedCase(OldSave, Levels.Mechanical, "a save with no lost traditions draws them on load, and the faction tag, learned faction tradition and reforge order still match"),
-        new PlannedCase(RunicDefs, Levels.Mechanical, "with Ideology the six Runic defs (two Blade, Blunt, Bow, Headgear, Armour) load without config errors, with no effect and a fixed 10% start and 30% cap"),
+        new PlannedCase(RunicDefs, Levels.Mechanical, "with Ideology the six Runic defs (two Blade, Blunt, Bow, Headgear, Armour) load without config errors, with no effect and a fixed 10% start and 30% cap", Fixtures.Ideology),
         new PlannedCase(ConfigRules, Levels.Mechanical, "a Runic def with an effect or a start at or above its cap is a config error, an Ancient def with no effect is still one, and a Runic def needs no percent range"),
-        new PlannedCase(RunicChain, Levels.Mechanical, "a Runic tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its 10% start"),
-        new PlannedCase(RunicLate, Levels.Mechanical, "a save that drew its Ancient traditions but no Runic ones draws 1-2 Runic on its first load with Ideology, and leaves the Ancient ones as they were"),
+        new PlannedCase(RunicChain, Levels.Mechanical, "a Runic tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its 10% start", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(RunicLate, Levels.Mechanical, "a save that drew its Ancient traditions but no Runic ones draws 1-2 Runic on its first load with Ideology, and leaves the Ancient ones as they were", Fixtures.Ideology),
         new PlannedCase(RunicOnce, Levels.Mechanical, "the load after that draws nothing again"),
         new PlannedCase(RunicGone, Levels.Mechanical, "a Runic tag and a drawn Runic tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
-        new PlannedCase(Deeds, Levels.Mechanical, "a Runic def with no deed counts 50 kills on a weapon and 60 days worn on apparel, and a deed that does not fit its category is a config error"),
-        new PlannedCase(Kills, Levels.Mechanical, "killing a hostile person or mechanoid with a wielded Runic weapon counts a kill and the bonus climbs from 10% with the stat; an animal, a prisoner, an execution and a death with no damage don't count"),
-        new PlannedCase(Transfer, Levels.Mechanical, "growth stays with the weapon when a raider wields it and keeps counting; a copy starts fresh; reforging the tag off and on again starts it at 10%"),
-        new PlannedCase(GrowthCard, Levels.PlayerWorkflow, "the info card shows the current bonus, the cap and the kill progress, \"18% of 30% (22 / 50 kills)\""),
-        new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened"),
-        new PlannedCase(Named, Levels.Mechanical, "an item that reaches its cap earns a name shown in its label, the awakening letter and the info card, with its bonus unchanged, and an awakened tag with no name is named on load"),
-        new PlannedCase(NameReforged, Levels.Mechanical, "reforging the Runic tag off removes the name, and awakening it again gives it one"),
-        new PlannedCase(NameRelic, Levels.Mechanical, "a relic that awakens keeps its relic label and shows the Runic name on its info card and in the letter"),
-        new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow"),
-        new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter"),
-        new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\""),
-        new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened"),
-        new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus"),
-        new PlannedCase(LongRange, Levels.Mechanical, "a Runic Bow counts a kill from at least three quarters of its range and not a closer one, an animal, prisoner or execution at range doesn't, the card shows long-range kill progress and the 30th awakens it"),
-        new PlannedCase(HitsReduced, Levels.Mechanical, "a hostile raider's hit that the war-coat deflects or halves counts one hit (once per hit, through the real damage path too), a hit that passes through counts none"),
-        new PlannedCase(HitsNotCounted, Levels.Mechanical, "hits from a hostile animal, a colonist, fire with no attacker and a hit under 5 damage never count"),
-        new PlannedCase(HitsOuter, Levels.Mechanical, "a hit that armour worn over the war-coat deflects, so never reaches it, does not count for it"),
-        new PlannedCase(HitsNoDays, Levels.Mechanical, "worn days add nothing to the war-coat, while the Runic helmet still grows with days worn"),
-        new PlannedCase(HitsCard, Levels.Mechanical, "the card shows \"18% of 30% (40 / 100 hits absorbed)\", a second wearer keeps the hits and adds more, and the 100th hit awakens it with one letter"),
-        new PlannedCase(HitsReload, Levels.Mechanical, "after save and load the war-coat keeps its hits and bonus"),
-        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly at least nine Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth, Headgear Unblinking, Shotgun Marked, Utility Shroud) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
-        new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
-        new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
-        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
-        new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part"),
-        new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
+        new PlannedCase(Deeds, Levels.Mechanical, "a Runic def with no deed counts 50 kills on a weapon and 60 days worn on apparel, and a deed that does not fit its category is a config error", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(Kills, Levels.Mechanical, "killing a hostile person or mechanoid with a wielded Runic weapon counts a kill and the bonus climbs from 10% with the stat; an animal, a prisoner, an execution and a death with no damage don't count", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(Transfer, Levels.Mechanical, "growth stays with the weapon when a raider wields it and keeps counting; a copy starts fresh; reforging the tag off and on again starts it at 10%", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(GrowthCard, Levels.PlayerWorkflow, "the info card shows the current bonus, the cap and the kill progress, \"18% of 30% (22 / 50 kills)\"", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(Named, Levels.Mechanical, "an item that reaches its cap earns a name shown in its label, the awakening letter and the info card, with its bonus unchanged, and an awakened tag with no name is named on load", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(NameReforged, Levels.Mechanical, "reforging the Runic tag off removes the name, and awakening it again gives it one", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(NameRelic, Levels.Mechanical, "a relic that awakens keeps its relic label and shows the Runic name on its info card and in the letter", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\"", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(LongRange, Levels.Mechanical, "a Runic Bow counts a kill from at least three quarters of its range and not a closer one, an animal, prisoner or execution at range doesn't, the card shows long-range kill progress and the 30th awakens it", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsReduced, Levels.Mechanical, "a hostile raider's hit that the war-coat deflects or halves counts one hit (once per hit, through the real damage path too), a hit that passes through counts none", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsNotCounted, Levels.Mechanical, "hits from a hostile animal, a colonist, fire with no attacker and a hit under 5 damage never count", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsOuter, Levels.Mechanical, "a hit that armour worn over the war-coat deflects, so never reaches it, does not count for it", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsNoDays, Levels.Mechanical, "worn days add nothing to the war-coat, while the Runic helmet still grows with days worn", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsCard, Levels.Mechanical, "the card shows \"18% of 30% (40 / 100 hits absorbed)\", a second wearer keeps the hits and adds more, and the 100th hit awakens it with one letter", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(HitsReload, Levels.Mechanical, "after save and load the war-coat keeps its hits and bonus", Fixtures.NeedsFlavour(LostFlavour.Runic)),
+        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly at least nine Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth, Headgear Unblinking, Shotgun Marked, Utility Shroud) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories", Fixtures.Anomaly),
+        new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once", Fixtures.Anomaly),
+        new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were", Fixtures.Anomaly),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
         new PlannedCase(ArchDefs, Levels.Mechanical, "at least eight Archotech defs (two Rifle: Psychic daze and Mindsight, Blade and Pistol Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
         new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
@@ -116,8 +116,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(tag != null && tag.CurrentPercent == taught.percent, "the Ancient tag's bonus is still its rolled size");
             c.Conclude();
 
-            if (!ModsConfig.IdeologyActive) ctx.Begin(GrowthReload).NotApplicable("needs Ideology");
-            else
+            if (ctx.Applies(GrowthReload))
             {
                 var g = ctx.Begin(GrowthReload);
                 var grown = ById(ctx.Recall("grownItem"));
@@ -137,8 +136,7 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
-            if (!ModsConfig.IdeologyActive) ctx.Begin(WornReload).NotApplicable("needs Ideology");
-            else
+            if (ctx.Applies(WornReload))
             {
                 var g = ctx.Begin(WornReload);
                 var worn = ById(ctx.Recall("wornItem"));
@@ -149,8 +147,7 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
-            if (!ModsConfig.IdeologyActive) ctx.Begin(HitsReload).NotApplicable("needs Ideology");
-            else
+            if (ctx.Applies(HitsReload))
             {
                 var g = ctx.Begin(HitsReload);
                 var coat = ById(ctx.Recall("coatItem"));
@@ -257,8 +254,7 @@ public sealed class LostTraditionsBatch : Batch
         {
             if (lost == null) { ctx.Begin(RunicLate).Step(false, "the lost traditions component exists"); yield break; }
             var ancient = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Ancient).ToList();
-            if (!ModsConfig.IdeologyActive) ctx.Begin(RunicLate).NotApplicable("needs Ideology");
-            else
+            if (ctx.Applies(RunicLate))
             {
                 var c = ctx.Begin(RunicLate);
                 c.Step(lost.HasDrawnFlavour(LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Ancient), "the world has drawn both flavours");
@@ -271,8 +267,7 @@ public sealed class LostTraditionsBatch : Batch
             }
             ctx.Remember("lateDrawn", Fingerprint(lost.Drawn));
 
-            if (!ModsConfig.AnomalyActive) ctx.Begin(VoidLate).NotApplicable("needs Anomaly");
-            else
+            if (ctx.Applies(VoidLate))
             {
                 var v = ctx.Begin(VoidLate);
                 var voids = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Void).ToList();
@@ -427,8 +422,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.IdeologyActive) ctx.Begin(RunicDefs).NotApplicable("needs Ideology");
-        else
+        if (ctx.Applies(RunicDefs))
         {
             var c = ctx.Begin(RunicDefs);
             var runicDefs = defs.Where(d => d.flavour == LostFlavour.Runic).ToList();
@@ -458,8 +452,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.IdeologyActive) ctx.Begin(RunicChain).NotApplicable("needs Ideology");
-        else
+        if (ctx.Applies(RunicChain))
         {
             var c = ctx.Begin(RunicChain);
             var runic = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Runic);
@@ -482,7 +475,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (ModsConfig.IdeologyActive)
+        // The growth cases share one setup, so they run together or skip together.
+        if (LostFlavours.Active(LostFlavour.Runic))
         {
             RunicGrowthCases(ctx, area, defs);
             WornGrowthCases(ctx, area);
@@ -492,11 +486,10 @@ public sealed class LostTraditionsBatch : Batch
         else
         {
             foreach (var id in new[] { Deeds, Kills, Transfer, GrowthCard, Cap, Named, NameReforged, NameRelic, Others, WornDays, WornCap, LongRange, HitsReduced, HitsNotCounted, HitsOuter, HitsNoDays, HitsCard })
-                ctx.Begin(id).NotApplicable("needs Ideology");
+                ctx.Applies(id);
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidDefs).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(VoidDefs))
         {
             var c = ctx.Begin(VoidDefs);
             var voidDefs = defs.Where(d => d.flavour == LostFlavour.Void).ToList();
@@ -524,8 +517,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidDraw).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(VoidDraw))
         {
             // The draw above has already run at world creation under the standard playstyle. Switch to the playstyle with no Anomaly
             // content and load as a save would: nothing is drawn and the flavour is not marked, then switching back draws it, once.
@@ -557,8 +549,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidLoot).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(VoidLoot))
         {
             var c = ctx.Begin(VoidLoot);
             var chains = LostChains.Current;
@@ -597,8 +588,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidChain).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(VoidChain))
         {
             var c = ctx.Begin(VoidChain);
             var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
@@ -622,8 +612,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidShard).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(VoidShard))
         {
             var c = ctx.Begin(VoidShard);
             var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);

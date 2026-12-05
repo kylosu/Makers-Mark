@@ -27,14 +27,14 @@ public sealed class ProvingRitualBatch : Batch
     {
         new PlannedCase(Canary, Levels.Mechanical, "a colonist can be named and, with Makers and Takers, the ritual and Self-made Loved exist"),
         new PlannedCase(Absent, Levels.Mechanical, "without Makers and Takers the ritual's defs are absent, the colony does not hold Loved, nothing is installed and the visit stage works"),
-        new PlannedCase(Needs, Levels.PlayerWorkflow, "a primary ideoligion without Self-made Loved cannot hold the ritual and does not get it"),
-        new PlannedCase(Installed, Levels.PlayerWorkflow, "a primary ideoligion with Self-made Loved gets the ritual precept, filled from its pattern, and only once"),
-        new PlannedCase(Alternative, Levels.PlayerWorkflow, "before the goals are met no ritual can be held; once they are, the ritual can be held beside the visit and only the candidate can fill its role"),
-        new PlannedCase(Chances, Levels.Mechanical, "the chance of success rises with ritual quality from about 30% to 80%"),
-        new PlannedCase(Held, Levels.PlayerWorkflow, "a ritual held at a ritual spot ends with a verdict that settles the stage: success completes it, failure starts the cooldown"),
-        new PlannedCase(Success, Levels.PlayerWorkflow, "a successful ritual makes the candidate a master and opens the picker, like a satisfied judge"),
-        new PlannedCase(Failure, Levels.PlayerWorkflow, "a failed ritual waits 15 days, keeps the goals, blocks the ritual until then and brings a judge after"),
-        new PlannedCase(Reload, Levels.Mechanical, "after a reload the failed ritual's cooldown is still running and the ritual precept is still in the ideoligion"),
+        new PlannedCase(Needs, Levels.PlayerWorkflow, "a primary ideoligion without Self-made Loved cannot hold the ritual and does not get it", Fixtures.Takers),
+        new PlannedCase(Installed, Levels.PlayerWorkflow, "a primary ideoligion with Self-made Loved gets the ritual precept, filled from its pattern, and only once", Fixtures.Takers),
+        new PlannedCase(Alternative, Levels.PlayerWorkflow, "before the goals are met no ritual can be held; once they are, the ritual can be held beside the visit and only the candidate can fill its role", Fixtures.Takers),
+        new PlannedCase(Chances, Levels.Mechanical, "the chance of success rises with ritual quality from about 30% to 80%", Fixtures.Takers),
+        new PlannedCase(Held, Levels.PlayerWorkflow, "a ritual held at a ritual spot ends with a verdict that settles the stage: success completes it, failure starts the cooldown", Fixtures.Takers),
+        new PlannedCase(Success, Levels.PlayerWorkflow, "a successful ritual makes the candidate a master and opens the picker, like a satisfied judge", Fixtures.Takers),
+        new PlannedCase(Failure, Levels.PlayerWorkflow, "a failed ritual waits 15 days, keeps the goals, blocks the ritual until then and brings a judge after", Fixtures.Takers),
+        new PlannedCase(Reload, Levels.Mechanical, "after a reload the failed ritual's cooldown is still running and the ritual precept is still in the ideoligion", Fixtures.Takers),
     };
 
     private static Thing Craft(ThingDef def, QualityCategory quality)
@@ -94,10 +94,11 @@ public sealed class ProvingRitualBatch : Batch
 
         if (index == 1)
         {
+            if (!ctx.Applies(Reload)) yield break;
             var c = ctx.Begin(Reload);
             if (!takers)
             {
-                c.NotApplicable("Makers and Takers is not loaded");
+                c.SetupFailed("Makers and Takers is loaded but its ritual defs are missing");
                 yield break;
             }
             var quest = Find.QuestManager.QuestsListForReading.FirstOrDefault(q => q.root == MakersMarkQuestDefOf.MakersMark_Founding && q.State == QuestState.Ongoing && PartOf<QuestPart_JudgeVisit>(q)?.ritualBlockedUntilTick > 0);
@@ -153,7 +154,7 @@ public sealed class ProvingRitualBatch : Batch
             c.Step(ProvingRitual.CantHoldReason() != null, "the ritual cannot be held");
             c.Conclude();
             foreach (var id in new[] { Needs, Installed, Alternative, Chances, Held, Success, Failure })
-                ctx.Begin(id).NotApplicable("Makers and Takers is not loaded");
+                if (ctx.Applies(id)) ctx.Begin(id).SetupFailed("Makers and Takers is loaded but its ritual defs are missing");
             yield return Wait.Reload();
             yield break;
         }

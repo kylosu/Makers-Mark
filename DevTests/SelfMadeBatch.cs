@@ -23,9 +23,9 @@ public sealed class SelfMadeBatch : Batch
     {
         new PlannedCase(Canary, Levels.Mechanical, "there is a colonist to name and a category to found in"),
         new PlannedCase(Base, Levels.PlayerWorkflow, "a candidate without the Self-made meme needs twelve items and the quest shows twelve; with the mods absent this is the only threshold"),
-        new PlannedCase(SelfMade, Levels.PlayerWorkflow, "a candidate whose ideoligion holds Self-made needs eight items, the quest shows eight and eight Excellent items meet the goal"),
-        new PlannedCase(Switch, Levels.PlayerWorkflow, "naming a successor of the other ideoligion changes the threshold and the quest's display, and the count carries over"),
-        new PlannedCase(Colony, Levels.Mechanical, "a Self-made colony ideoligion does not shorten the work for a candidate of another ideoligion"),
+        new PlannedCase(SelfMade, Levels.PlayerWorkflow, "a candidate whose ideoligion holds Self-made needs eight items, the quest shows eight and eight Excellent items meet the goal", Fixtures.Takers),
+        new PlannedCase(Switch, Levels.PlayerWorkflow, "naming a successor of the other ideoligion changes the threshold and the quest's display, and the count carries over", Fixtures.Takers),
+        new PlannedCase(Colony, Levels.Mechanical, "a Self-made colony ideoligion does not shorten the work for a candidate of another ideoligion", Fixtures.Takers),
     };
 
     private static Thing Craft(ThingDef def, QualityCategory quality)
@@ -89,9 +89,9 @@ public sealed class SelfMadeBatch : Batch
 
         if (!available)
         {
-            ctx.Begin(SelfMade).NotApplicable("Makers and Takers or Ideology is not loaded");
-            ctx.Begin(Switch).NotApplicable("Makers and Takers or Ideology is not loaded");
-            ctx.Begin(Colony).NotApplicable("Makers and Takers or Ideology is not loaded");
+            // Without the mods each records its not-applicable skip; with them but without the meme, the setup is broken.
+            foreach (var id in new[] { SelfMade, Switch, Colony })
+                if (ctx.Applies(id)) ctx.Begin(id).SetupFailed("Makers and Takers is loaded but its Self-made meme is missing");
             yield break;
         }
 

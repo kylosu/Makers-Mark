@@ -11,6 +11,16 @@ public static class Fixtures
 {
     public const string ColonyFaction = "Maker's Mark Test Colony";
 
+    // What cases need, for their plan entries. A case that checks how defs load or are drawn needs the DLC itself; one that checks
+    // what a lost tradition does needs its flavour, by the mod's own rule. The startup case checks that rule against the DLCs.
+    public static readonly RimWorldDevTests.Needs Ideology = RimWorldDevTests.Needs.Packages("ludeon.rimworld.ideology");
+    public static readonly RimWorldDevTests.Needs Anomaly = RimWorldDevTests.Needs.Packages("ludeon.rimworld.anomaly");
+    public static readonly RimWorldDevTests.Needs Takers = RimWorldDevTests.Needs.Packages("kylemhb.makersandtakers", "ludeon.rimworld.ideology");
+
+    /// <summary>A case that needs the flavour active in this game: for Void, Anomaly with its content enabled by the playstyle.</summary>
+    public static RimWorldDevTests.Needs NeedsFlavour(LostFlavour flavour) =>
+        RimWorldDevTests.Needs.When(() => LostFlavours.Active(flavour) ? null : $"needs the {flavour} flavour, which is not active in this game");
+
     /// <summary>The item's info card lines from comps and the thing itself, label to value.</summary>
     public static Dictionary<string, string> Card(Thing thing)
     {

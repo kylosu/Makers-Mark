@@ -69,15 +69,15 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
         new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
         new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
-        new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
-        new PlannedCase(Unblink, Levels.Mechanical, "on the gear sweep a wearer of Unblinking makes an invisible hostile within 12 cells visible, leaves one beyond it and an invisible colonist beside the wearer hidden, and has one -3 Unease thought naming the headgear even while wielding an Agony weapon"),
-        new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
+        new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Unblink, Levels.Mechanical, "on the gear sweep a wearer of Unblinking makes an invisible hostile within 12 cells visible, leaves one beyond it and an invisible colonist beside the wearer hidden, and has one -3 Unease thought naming the headgear even while wielding an Agony weapon", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Panic, Levels.Mechanical, "the Dread Monoedge's chance is set in XML; with it forced to 1, a wounding hit from a wielded weapon with Psychic panic sends a hostile humanlike fleeing, who then leaves the map or recovers, and sends no mechanoid, psychically deaf pawn or pawn already in a mental state fleeing (that pawn keeps its own state); an untagged weapon sends none"),
-        new PlannedCase(Lifedrain, Levels.Mechanical, "a wounding hit from a wielded fed Lifedrain weapon heals the wielder's wounds by about 20% of the damage dealt, a hungry one heals nothing, and an untagged weapon heals nothing"),
-        new PlannedCase(Hunger, Levels.Mechanical, "a new Lifedrain weapon starts fed with 10 days and says so on its inspect line; once its timer runs out it is Hungry and the wielder has one -3 thought naming it; a kill with it, of an animal, resets the timer to 10 days and ends the thought; the timer stays on the weapon when it changes wielder, is written with the tag, and no letter is sent"),
-        new PlannedCase(Marked, Levels.Mechanical, "a wounding hit from a wielded fed Marked weapon marks a person, and a hit on them from another attacker then does 15% more while an unmarked twin takes the usual; a second hit restarts the 300-tick timer and leaves one mark with the same factor; a hungry weapon marks nothing and a kill with it feeds it so it marks again; an untagged weapon marks nothing, a mechanoid is marked, and the mark is written with its timer"),
-        new PlannedCase(Regrowth, Levels.Mechanical, "a colonist wearing Regrowth apparel has 3 times the injury healing factor, two pieces still 3 times and with Faster healing 4.5 times; after 10 days of wear one scar fades and a missing part stays; no withdrawal if the item is lost before 15 days of wear; once attached, more than a day without it gives one -5 thought for 3 days and no letter, and the attachment starts again from nothing; the state shows on the inspect line and survives a save and load, and a copied tag starts unattached"),
-        new PlannedCase(Shroud, Levels.Mechanical, "a colonist wearing Shroud apparel gets no in-darkness thought while one without it does, the dark speed penalty (StatPart_Glow) is off for the wearer and on for the other, unnatural darkness does not count the wearer as affected and ends a DarknessExposure hediff they already carry, two Shroud pieces change nothing more, and Pull builds attachment and gives the withdrawal as Regrowth's does"),
+        new PlannedCase(Lifedrain, Levels.Mechanical, "a wounding hit from a wielded fed Lifedrain weapon heals the wielder's wounds by about 20% of the damage dealt, a hungry one heals nothing, and an untagged weapon heals nothing", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Hunger, Levels.Mechanical, "a new Lifedrain weapon starts fed with 10 days and says so on its inspect line; once its timer runs out it is Hungry and the wielder has one -3 thought naming it; a kill with it, of an animal, resets the timer to 10 days and ends the thought; the timer stays on the weapon when it changes wielder, is written with the tag, and no letter is sent", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Marked, Levels.Mechanical, "a wounding hit from a wielded fed Marked weapon marks a person, and a hit on them from another attacker then does 15% more while an unmarked twin takes the usual; a second hit restarts the 300-tick timer and leaves one mark with the same factor; a hungry weapon marks nothing and a kill with it feeds it so it marks again; an untagged weapon marks nothing, a mechanoid is marked, and the mark is written with its timer", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Regrowth, Levels.Mechanical, "a colonist wearing Regrowth apparel has 3 times the injury healing factor, two pieces still 3 times and with Faster healing 4.5 times; after 10 days of wear one scar fades and a missing part stays; no withdrawal if the item is lost before 15 days of wear; once attached, more than a day without it gives one -5 thought for 3 days and no letter, and the attachment starts again from nothing; the state shows on the inspect line and survives a save and load, and a copied tag starts unattached", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(Shroud, Levels.Mechanical, "a colonist wearing Shroud apparel gets no in-darkness thought while one without it does, the dark speed penalty (StatPart_Glow) is off for the wearer and on for the other, unnatural darkness does not count the wearer as affected and ends a DarknessExposure hediff they already carry, two Shroud pieces change nothing more, and Pull builds attachment and gives the withdrawal as Regrowth's does", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Soothe, Levels.Mechanical, "a colonist near a Soothe aura wearer, and the wearer, has one +4 mood thought (scaled by psychic sensitivity) however many wearers are near; it ends when they move out of range or the item comes off, and a colonist far away never has it"),
         new PlannedCase(CalmMind, Levels.Mechanical, "a colonist wearing headgear with Calm mind has a MentalBreakThreshold 0.10 lower, the explanation names the tradition, an untagged helmet changes nothing, and taking it off restores the value"),
@@ -1167,8 +1167,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Agony).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Agony))
         {
             var c = ctx.Begin(Agony);
             var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
@@ -1520,8 +1519,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Unease).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Unease))
         {
             var c = ctx.Begin(Unease);
             var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
@@ -1559,8 +1557,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Unblink).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Unblink))
         {
             var c = ctx.Begin(Unblink);
             var invis = DefDatabase<HediffDef>.GetNamedSilentFail("PsychicInvisibility");
@@ -1616,8 +1613,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Lifedrain).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Lifedrain))
         {
             var c = ctx.Begin(Lifedrain);
             var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
@@ -1727,8 +1723,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Hunger).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Hunger))
         {
             var c = ctx.Begin(Hunger);
             var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
@@ -1783,8 +1778,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Regrowth).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Regrowth))
         {
             var c = ctx.Begin(Regrowth);
             var pullThought = LostVoidDefOf.MakersMark_LostPull;
@@ -1883,8 +1877,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Shroud).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Shroud))
         {
             var c = ctx.Begin(Shroud);
             var pullThought = LostVoidDefOf.MakersMark_LostPull;
@@ -1943,8 +1936,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
-        if (!ModsConfig.AnomalyActive) ctx.Begin(Marked).NotApplicable("needs Anomaly");
-        else
+        if (ctx.Applies(Marked))
         {
             var c = ctx.Begin(Marked);
             var markDef = LostVoidDefOf.MakersMark_LostMarked;
