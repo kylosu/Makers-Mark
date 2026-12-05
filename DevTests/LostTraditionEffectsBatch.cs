@@ -168,7 +168,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 c.Observe("hunting stealth with / without", $"{stealth} / {strangerStealth}");
                 c.Observe("explanation", explanation);
                 c.Step(stealth >= 0.8999f, "a colonist holding the weapon has the stat's top hunting stealth (90%)");
-                c.Step(explanation.Contains("Lost tradition"), "the stat's explanation names the tradition");
+                c.Step(explanation.Contains("Legendary tradition"), "the stat's explanation names the tradition");
                 c.Step(strangerStealth < 0.9999f, "a pawn without the weapon is not made fully stealthy");
                 var calm = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
                 GenSpawn.Spawn(calm, area.CenterCell + new IntVec3(3, 0, 0), map);
@@ -873,7 +873,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(plainStat > 0f && System.Math.Abs(plainStat - stat) < 0.01f && System.Math.Abs(plainCaravan - caravan) < 0.01f, "an untagged vest changes neither number");
             c.Step(System.Math.Abs(frameStat / plainStat - 1.5f) < 0.01f, "wearing the effect raises the carrying capacity stat by half");
             c.Step(plainCaravan > 0f && System.Math.Abs(frameCaravan / plainCaravan - 1.5f) < 0.01f, "wearing the effect raises the caravan and inventory capacity by half");
-            c.Step(breakdown.Contains("Lost tradition: X1.5") && sb.ToString().Contains("Lost tradition: X1.5"), "both explanations list the lost tradition's factor");
+            c.Step(breakdown.Contains("Legendary tradition: X1.5") && sb.ToString().Contains("Legendary tradition: X1.5"), "both explanations list the lost tradition's factor");
             c.Conclude();
         }
 
@@ -897,7 +897,7 @@ public sealed class LostTraditionEffectsBatch : Batch
              .Observe("caravan capacity bare / two pieces", $"{plainCaravan} / {twoCaravan}");
             c.Step(onWorn, "a colonist wearing the effect has it");
             c.Step(System.Math.Abs(twoStat / plainStat - 1.5f) < 0.01f && System.Math.Abs(twoCaravan / plainCaravan - 1.5f) < 0.01f, "two worn pieces give x1.5 carrying and caravan capacity, not x2.25");
-            c.Step(CountOf(breakdown, "Lost tradition: X1.5") == 1 && CountOf(sb.ToString(), "Lost tradition: X1.5") == 1, "each explanation shows the lost tradition line once");
+            c.Step(CountOf(breakdown, "Legendary tradition: X1.5") == 1 && CountOf(sb.ToString(), "Legendary tradition: X1.5") == 1, "each explanation shows the lost tradition line once");
             c.Step(!LostEffects.OnPawn(colonist, LostEffect.MoreCarry), "the colonist does not have it once the apparel is off");
 
             var spear = (ThingWithComps)Make(sword, "MakersMark_Lost_PortersFrame");
