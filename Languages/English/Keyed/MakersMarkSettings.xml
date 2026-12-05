@@ -17,6 +17,8 @@
   <!-- Section: Reforging. -->
 
   <!-- Section: Lost traditions. -->
+  <MakersMark_Settings_VoidTolls>Void tolls</MakersMark_Settings_VoidTolls>
+  <MakersMark_Settings_VoidTollsTip>Void effects carry a drawback for whoever uses them: Unease, Pull and Otherworldly hunger. Turn this off and the effects keep working while the drawbacks stop. Thoughts already given clear within moments, and turning it back on starts Pull and hunger timers fresh.</MakersMark_Settings_VoidTollsTip>
 
   <!-- Section: Colony speciality. -->
 </LanguageData>

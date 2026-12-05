@@ -19,7 +19,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
-        Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking", Lifedrain = P + "lifedrain", Hunger = P + "hunger-toll", Marked = P + "marked",
+        Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking", Lifedrain = P + "lifedrain", Hunger = P + "hunger-toll", Marked = P + "marked", TollsOff = P + "tolls-off",
         Regrowth = P + "regrowth-and-pull", Shroud = P + "shroud-and-pull",
         Pain = P + "wounds-hurt-more", Panic = P + "psychic-panic",
         Deflect = P + "deflects-shots",
@@ -75,6 +75,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Panic, Levels.Mechanical, "the Dread Monoedge's chance is set in XML; with it forced to 1, a wounding hit from a wielded weapon with Psychic panic sends a hostile humanlike fleeing, who then leaves the map or recovers, and sends no mechanoid, psychically deaf pawn or pawn already in a mental state fleeing (that pawn keeps its own state); an untagged weapon sends none"),
         new PlannedCase(Lifedrain, Levels.Mechanical, "a wounding hit from a wielded fed Lifedrain weapon heals the wielder's wounds by about 20% of the damage dealt, a hungry one heals nothing, and an untagged weapon heals nothing", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Hunger, Levels.Mechanical, "a new Lifedrain weapon starts fed with 10 days and says so on its inspect line; once its timer runs out it is Hungry and the wielder has one -3 thought naming it; a kill with it, of an animal, resets the timer to 10 days and ends the thought; the timer stays on the weapon when it changes wielder, is written with the tag, and no letter is sent", Fixtures.NeedsFlavour(LostFlavour.Void)),
+        new PlannedCase(TollsOff, Levels.Mechanical, "with the Void tolls setting off a colonist wielding an Agony weapon has no Unease thought, an unfed Lifedrain weapon still heals, its card and inspect line show no toll, and a hungry timer reads fed; switching tolls back on restores the Unease thought and starts the hunger timer fresh at 10 days", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Marked, Levels.Mechanical, "a wounding hit from a wielded fed Marked weapon marks a person, and a hit on them from another attacker then does 15% more while an unmarked twin takes the usual; a second hit restarts the 300-tick timer and leaves one mark with the same factor; a hungry weapon marks nothing and a kill with it feeds it so it marks again; an untagged weapon marks nothing, a mechanoid is marked, and the mark is written with its timer", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Regrowth, Levels.Mechanical, "a colonist wearing Regrowth apparel has 3 times the injury healing factor, two pieces still 3 times and with Faster healing 4.5 times; after 10 days of wear one scar fades and a missing part stays; no withdrawal if the item is lost before 15 days of wear; once attached, more than a day without it gives one -5 thought for 3 days and no letter, and the attachment starts again from nothing; the state shows on the inspect line and survives a save and load, and a copied tag starts unattached", Fixtures.NeedsFlavour(LostFlavour.Void)),
         new PlannedCase(Shroud, Levels.Mechanical, "a colonist wearing Shroud apparel gets no in-darkness thought while one without it does, the dark speed penalty (StatPart_Glow) is off for the wearer and on for the other, unnatural darkness does not count the wearer as affected and ends a DarknessExposure hediff they already carry, two Shroud pieces change nothing more, and Pull builds attachment and gives the withdrawal as Regrowth's does", Fixtures.NeedsFlavour(LostFlavour.Void)),
@@ -1775,6 +1776,47 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(xml.Contains("makersMarkFedUntil") && xml.Contains(">" + tag.fedUntil + "<"), "the timer is written with the tag");
             c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
             c.Step(LostTolls.MaxMoodCost >= System.Math.Abs(hungerThought.stages[0].baseMoodEffect), "the toll costs no more than the toll maximum");
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        if (ctx.Applies(TollsOff))
+        {
+            var c = ctx.Begin(TollsOff);
+            var unease = LostVoidDefOf.MakersMark_LostUnease;
+            if (!Kit.Require(ctx, TollsOff, (unease != null, "the unease thought loads with Anomaly"))) yield break;
+            var settings = MakersMarkSettingsMod.Settings;
+            bool savedTolls = settings.voidTollsEnabled;
+            int Unease_()
+            {
+                LostTolls.Refresh(colonist);
+                var list = new List<Thought>();
+                colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+                return list.Count(t => t.def == unease);
+            }
+            colonist.apparel.DestroyAll();
+            colonist.equipment.DestroyAllEquipment();
+            var gun = Make(DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "MakersMark_Void_WhisperingSidearm");
+            var edge = Make(sword, "MakersMark_Void_HungeringEdge");
+            var tag = CompMakerTags.Of(edge).Tags[0];
+            try
+            {
+                settings.voidTollsEnabled = false;
+                colonist.equipment.AddEquipment((ThingWithComps)gun);
+                c.Step(Unease_() == 0 && !LostTolls.Has(gun, LostToll.Unease) && LostTolls.Of(gun).Count == 0, "no Unease thought and no toll with tolls off");
+                c.Step(!gun.GetInspectString().Contains("Unease"), "the inspect line shows no toll: " + gun.GetInspectString().StripTags());
+                tag.fedUntil = 1;
+                c.Step(!LostHunger.Hungry(edge) && !edge.GetInspectString().StripTags().Contains("Hungry"), "an unfed hunger weapon is not hungry with tolls off");
+                var card = ((ThingWithComps)gun).GetComp<CompLostEffects>().SpecialDisplayStats().Select(e => e.LabelCap).ToList();
+                c.Step(!card.Any(l => l.Contains(LostTolls.Label(LostToll.Unease))), "the card shows no toll line");
+                LostTolls.Sweep();
+                c.Step(tag.fedUntil == 0, "the sweep restarts hunger state while tolls are off");
+                settings.voidTollsEnabled = true;
+                LostTolls.Sweep();
+                c.Step(Unease_() == 1, "turning tolls on gives the Unease thought back");
+                c.Step(LostHunger.TicksLeft(tag) == 10 * 60000 && !LostHunger.Hungry(edge), "the hunger timer starts fresh at 10 days: " + LostHunger.TicksLeft(tag));
+            }
+            finally { settings.voidTollsEnabled = savedTolls; }
             colonist.equipment.DestroyAllEquipment();
             c.Conclude();
         }

@@ -63,6 +63,7 @@ public static class LostHunger
     /// <summary>True when the item has a hungry tag.</summary>
     public static bool Hungry(Thing item)
     {
+        if (!LostTolls.Enabled) return false;
         foreach (var tag in Tags(item))
             if (IsHungry(tag)) return true;
         return false;

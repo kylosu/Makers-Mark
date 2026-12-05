@@ -43,10 +43,16 @@ public static class LostTolls
     /// <summary>The most mood a toll may cost. The toll rule; a test checks every toll thought against it.</summary>
     public const float MaxMoodCost = 5f;
 
-    /// <summary>True when the item carries an effect that has the toll.</summary>
+    /// <summary>
+    /// The Void tolls setting. Read each time it is asked, so a change through Auto Mod Config takes hold without the window opening.
+    /// The one place every toll asks whether it applies.
+    /// </summary>
+    public static bool Enabled => MakersMarkSettingsMod.Settings.voidTollsEnabled;
+
+    /// <summary>True when the item carries an effect that has the toll. Always false with tolls off.</summary>
     public static bool Has(Thing item, LostToll toll)
     {
-        if (item == null || toll == LostToll.None) return false;
+        if (!Enabled || item == null || toll == LostToll.None) return false;
         foreach (var effect in LostEffects.Of(item))
             if (LostEffectsTable.Of(effect).Toll == toll) return true;
         return false;
@@ -56,6 +62,7 @@ public static class LostTolls
     public static List<LostToll> Of(Thing item)
     {
         var result = new List<LostToll>();
+        if (!Enabled) return result;
         foreach (var effect in LostEffects.Of(item))
         {
             var toll = LostEffectsTable.Of(effect).Toll;
@@ -114,6 +121,59 @@ public static class LostTolls
 
     /// <summary>Asks the pawn's situational thoughts to look again, so a toll starts or ends when the gear changes.</summary>
     public static void Refresh(Pawn pawn) => pawn?.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
+
+    // Whether tolls applied at the last sweep. Not saved: a loaded game with tolls off clears once on its first sweep.
+    private static bool wasEnabled = true;
+
+    /// <summary>
+    /// Run on each rare-tick sweep. While tolls are off it keeps every tag's toll state at its start, so switching them back on
+    /// begins Pull and hunger timers from that moment. On the sweep that sees the switch, it clears the Pull withdrawal memory and
+    /// dirties every pawn's situational thoughts, so the Unease and hunger thoughts go (or return) at once.
+    /// </summary>
+    public static void Sweep()
+    {
+        bool enabled = Enabled;
+        bool changed = enabled != wasEnabled;
+        wasEnabled = enabled;
+        if (changed)
+            foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
+            {
+                if (!enabled && LostVoidDefOf.MakersMark_LostPull != null)
+                    pawn.needs?.mood?.thoughts?.memories?.RemoveMemoriesOfDef(LostVoidDefOf.MakersMark_LostPull);
+                Refresh(pawn);
+            }
+        if (enabled) return;
+        foreach (var map in Find.Maps)
+        {
+            Restart(map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon));
+            Restart(map.listerThings.ThingsInGroup(ThingRequestGroup.Apparel));
+        }
+        foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
+        {
+            if (pawn.equipment != null) Restart(pawn.equipment.AllEquipmentListForReading);
+            if (pawn.apparel != null) Restart(pawn.apparel.WornApparel);
+            if (pawn.inventory != null) Restart(pawn.inventory.innerContainer);
+        }
+    }
+
+    private static void Restart<T>(IList<T> things) where T : Thing
+    {
+        for (int i = 0; i < things.Count; i++) Restart(things[i]);
+    }
+
+    /// <summary>Puts the toll state of the item's tags back to unstarted: hunger reads as freshly fed, Pull as unattached.</summary>
+    private static void Restart(Thing item)
+    {
+        var comp = CompMakerTags.Of(item);
+        if (comp == null) return;
+        for (int i = 0; i < comp.Tags.Count; i++)
+        {
+            var tag = comp.Tags[i];
+            var toll = tag.Lost == null ? LostToll.None : LostEffectsTable.Of(tag.Lost.lostEffect).Toll;
+            if (toll == LostToll.OtherworldlyHunger) tag.fedUntil = 0;
+            else if (toll == LostToll.Pull) { tag.pullAttached = false; tag.pullPawnId = -1; tag.pullTicks = 0; tag.pullAwayTicks = 0; }
+        }
+    }
 }
 
 /// <summary>

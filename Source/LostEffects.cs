@@ -516,7 +516,8 @@ public sealed class LostEffectsSweep : GameComponent
         Sweep(Interval);
         Wear(Interval);
         Unblink();
-        LostPull.Sweep(Interval);
+        LostTolls.Sweep();
+        if (LostTolls.Enabled) LostPull.Sweep(Interval);
     }
 
     /// <summary>
@@ -593,7 +594,7 @@ public class CompLostEffects : ThingComp
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffectsTable.Of(effect).Value(parent), description, order--);
             // The effect's toll goes right under it.
             var toll = LostEffectsTable.Of(effect).Toll;
-            if (toll == LostToll.None) continue;
+            if (toll == LostToll.None || !LostTolls.Enabled) continue;
             string tollDescription = ("MakersMark_LostToll_" + toll + "_Desc").Translate().Resolve();
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostTolls.Label(toll), LostTolls.Value(toll), tollDescription, order--);
         }

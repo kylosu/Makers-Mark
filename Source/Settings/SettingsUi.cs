@@ -36,6 +36,14 @@ public static class SettingsUi
         if (noteKey != null) Note(listing, noteKey);
     }
 
+    /// <summary>A labelled checkbox row with an optional tooltip.</summary>
+    public static void CheckboxRow(Listing_Standard listing, string labelKey, ref bool value, string tipKey = null)
+    {
+        var rect = listing.GetRect(Text.LineHeight);
+        Widgets.CheckboxLabeled(rect, labelKey.Translate(), ref value);
+        if (tipKey != null) TooltipHandler.TipRegion(rect, tipKey.Translate());
+    }
+
     public static void Note(Listing_Standard listing, string noteKey)
     {
         var color = GUI.color;
