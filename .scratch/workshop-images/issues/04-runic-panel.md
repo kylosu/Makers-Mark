@@ -1,6 +1,6 @@
 # 04: A Workshop image of the Runic traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** runic-traditions 09 (the Runic traditions are finished), 03 (the layout it follows)
 
@@ -17,7 +17,7 @@
 
 ## Acceptance criteria
 
-- [ ] The panel is built by the script and matches the shipped defs.
-- [ ] It names the Ideology requirement.
-- [ ] `steam-description.md` shows it.
-- [ ] Nothing is pushed or published without the user's approval.
+- [x] The panel is built by the script and matches the shipped defs.
+- [x] It names the Ideology requirement.
+- [x] `steam-description.md` shows it.
+- [x] Nothing is pushed or published without the user's approval.

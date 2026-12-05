@@ -1,6 +1,6 @@
 # 06: A Workshop image of the Archotech traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** archotech-traditions 12 (the Archotech traditions are finished), 03 (the layout it follows)
 
@@ -17,6 +17,6 @@
 
 ## Acceptance criteria
 
-- [ ] The panel is built by the script and matches the shipped defs.
-- [ ] `steam-description.md` shows it.
-- [ ] Nothing is pushed or published without the user's approval.
+- [x] The panel is built by the script and matches the shipped defs.
+- [x] `steam-description.md` shows it.
+- [x] Nothing is pushed or published without the user's approval.
