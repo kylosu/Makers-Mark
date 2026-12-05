@@ -128,8 +128,8 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
 | Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
 | Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
-| Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |
-| Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Defined and on the card, behaviour ticketed; Archotech only, so no Ancient tradition repeats it |
+| Soothe aura | Headgear, Armour, Utility | a +4 mood lift (scaled by psychic sensitivity) for colonists within 6 cells of the wearer, once however many wearers are near; a situational thought as the psychic soother uses, size in `ArchotechEffectDefs.xml` | Built |
+| Calm mind | Headgear | MentalBreakThreshold 0.10 lower (a StatPart on the stat) | Built; Archotech only, so no Ancient tradition repeats it |
 
 ### Rules for new effects
 
