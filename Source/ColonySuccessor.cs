@@ -81,7 +81,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
             if (waitingForMaster && !Paused)
             {
                 waitingForMaster = false;
-                Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterText".Translate(candidate?.LabelShort ?? "?", MasteryRules.CraftingNeeded), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
+                Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterTextLevel".Translate(candidate?.LabelShort ?? "?", MasteryRules.CraftingNeeded), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
                 Open();
             }
             return;
@@ -94,7 +94,7 @@ public class QuestPart_Successor : QuestPart, IQuestAction, ICandidateHolder
             Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorPausedLetterText".Translate(candidate?.LabelShort ?? "?"), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
             return;
         }
-        Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterText".Translate(candidate?.LabelShort ?? "?", MasteryRules.CraftingNeeded), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
+        Find.LetterStack.ReceiveLetter("MakersMark_SuccessorLetterLabel".Translate(), "MakersMark_SuccessorLetterTextLevel".Translate(candidate?.LabelShort ?? "?", MasteryRules.CraftingNeeded), LetterDefOf.NegativeEvent, lookTargets: null, quest: quest);
         Open();
     }
 
@@ -173,7 +173,7 @@ public class Dialog_NameSuccessor : Window
         Text.Font = GameFont.Medium;
         Widgets.Label(new Rect(0f, 0f, inRect.width, 34f), title);
         Text.Font = GameFont.Small;
-        Widgets.Label(new Rect(0f, 38f, inRect.width, 44f), "MakersMark_SuccessorDialogText".Translate(MasteryRules.CraftingNeeded));
+        Widgets.Label(new Rect(0f, 38f, inRect.width, 44f), "MakersMark_SuccessorDialogTextLevel".Translate(MasteryRules.CraftingNeeded));
         var outRect = new Rect(0f, 88f, inRect.width, inRect.height - 88f - 48f);
         if (candidates.Count == 0)
         {

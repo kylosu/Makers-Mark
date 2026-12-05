@@ -5,5 +5,7 @@
 	<MakersMark_JourneymanChoose>Выберите категорию и ремесленника</MakersMark_JourneymanChoose>
 	<MakersMark_JourneymanDialogTitle>Обучить мастера</MakersMark_JourneymanDialogTitle>
 	<MakersMark_JourneymanQuestName>Подмастерье: {0}</MakersMark_JourneymanQuestName>
-	<MakersMark_JourneymanQuestDescription>{1} должен достичь ремесла {2}, создать собрание работ в категории «{0}» и изготовить шедевр. Цели можно выполнять в любом порядке. После этого {1} станет мастером-ремесленником. Специализация колонии не меняется.</MakersMark_JourneymanQuestDescription>
+	<MakersMark_JourneymanQuestDescriptionLevel>{1} должен достичь ремесла {2}, создать собрание работ в категории «{0}» и изготовить шедевр. Цели можно выполнять в любом порядке. После этого {1} станет мастером-ремесленником. Специализация колонии не меняется.</MakersMark_JourneymanQuestDescriptionLevel>
+  <!-- The 1.6 build still uses this key without the Crafting level. -->
+  <MakersMark_JourneymanQuestDescription>{1} должен достичь ремесла 14, создать собрание работ в категории «{0}» и изготовить шедевр. Цели можно выполнять в любом порядке. После этого {1} станет мастером-ремесленником. Специализация колонии не меняется.</MakersMark_JourneymanQuestDescription>
 </LanguageData>

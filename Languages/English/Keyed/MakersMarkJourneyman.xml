@@ -8,5 +8,7 @@
   <!-- {0} gear category. -->
   <MakersMark_JourneymanQuestName>Journeyman in {0}</MakersMark_JourneymanQuestName>
   <!-- {0} gear category, {1} candidate, {2} the Crafting level needed. -->
-  <MakersMark_JourneymanQuestDescription>{1} must reach Crafting {2}, build a body of work in {0} and craft a masterpiece. The goals can be met in any order. Then {1} becomes a master craftsman. The colony's speciality does not change.</MakersMark_JourneymanQuestDescription>
+  <MakersMark_JourneymanQuestDescriptionLevel>{1} must reach Crafting {2}, build a body of work in {0} and craft a masterpiece. The goals can be met in any order. Then {1} becomes a master craftsman. The colony's speciality does not change.</MakersMark_JourneymanQuestDescriptionLevel>
+  <!-- The 1.6 build still uses this key without the Crafting level. -->
+  <MakersMark_JourneymanQuestDescription>{1} must reach Crafting 14, build a body of work in {0} and craft a masterpiece. The goals can be met in any order. Then {1} becomes a master craftsman. The colony's speciality does not change.</MakersMark_JourneymanQuestDescription>
 </LanguageData>
