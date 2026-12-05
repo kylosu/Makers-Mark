@@ -56,6 +56,9 @@ public class LostTraditionDef : Def
     public int NewTagMin => Rules.RolledSize ? minPercent : startPercent;
     public int NewTagMax => Rules.RolledSize ? maxPercent : startPercent;
 
+    /// <summary>The smallest body size of an animal that counts as big game, for the Big game damage effect. Set in XML.</summary>
+    public float minTargetBodySize = 0f;
+
     /// <summary>
     /// How many fragments it is split into, at least 2. The first lies in an ancient danger and the last is held by a settlement;
     /// each one between lies in its own ancient archive site, found one after another.
@@ -89,6 +92,7 @@ public class LostTraditionDef : Def
         else if (lostEffect == LostEffect.None) yield return "no effect"; // not translated
         else if (category != GearCategory.None && !LostEffects.Fits(lostEffect, category))
             yield return $"the effect {lostEffect} does nothing useful on {category} gear; see docs/lost-traditions.md"; // not translated
+        if (lostEffect == LostEffect.BigGameDamage && minTargetBodySize <= 0f) yield return "no minTargetBodySize for Big game damage"; // not translated
         if (fragments < 2) yield return "fewer than 2 fragments"; // not translated
         if (Rules.RolledSize)
         {
