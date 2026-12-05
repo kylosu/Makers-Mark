@@ -689,7 +689,7 @@ def lost_ancient():
     pick = [("MakersMark_Lost_IroncladProtocol", "PlateArmor", "Slower wear: -30% damage taken and deterioration"),
             ("MakersMark_Lost_LastFoundryEdge", "Longsword", "Bleeding wounds: +50% bleeding"),
             ("MakersMark_Lost_HullBreakerCadence", "Mace", "EMP on hit: 2 s stun on hit"),
-            ("MakersMark_Lost_WindwrightDraw", "BowRecurve", "Hunted animals stay calm: no revenge on a hit"),
+            ("MakersMark_Lost_WindwrightDraw", "BowRecurve", "Hunted animals rarely turn on you: rare revenge on a hit"),
             ("MakersMark_Lost_InterrogatorsLoad", "Revolver", "Wounds hurt more: +50% pain from wounds"),
             ("MakersMark_Lost_OverwatchGeometry", "BoltActionRifle", "Ignores cover: cover doesn't spoil the aim"),
             ("MakersMark_Lost_FalloutWardensHood", "AdvancedHelmet", "Gas immunity: immune to toxic gas and fallout"),
