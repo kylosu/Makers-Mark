@@ -46,10 +46,16 @@ public sealed class LostFlavourRules
     public bool RolledSize;
 
     /// <summary>
-    /// True when an ancient danger's loot and a hacked terminal may drop the flavour's first fragment. False for a flavour with its
-    /// own source of first fragments, which no other source may draw (see <see cref="LostChains.UnstartedFromLoot"/>).
+    /// True when an ancient danger's loot may drop the flavour's first fragment. False for a flavour with its own source of
+    /// first fragments, which no other source may draw (see <see cref="LostChains.UnstartedFromLoot"/>).
     /// </summary>
-    public bool FromLoot = true;
+    public bool FromLoot;
+
+    /// <summary>True when a hacked ancient terminal may drop the flavour's first fragment (Ancient only).</summary>
+    public bool FromTerminal;
+
+    /// <summary>True when a successful relic hunt gives the flavour's first fragment (Runic only).</summary>
+    public bool FromRelicHunt;
 
     public string Key => Flavour.ToString();
 }
@@ -62,17 +68,17 @@ public static class LostFlavours
         new LostFlavourRules
         {
             Flavour = LostFlavour.Ancient, Active = () => true, Count = () => (LostTraditions.MinDrawn, LostTraditions.MaxDrawn),
-            BespokeEffect = true, RolledSize = true,
+            BespokeEffect = true, RolledSize = true, FromLoot = true, FromTerminal = true,
         },
         new LostFlavourRules
         {
             Flavour = LostFlavour.Runic, Active = () => ModsConfig.IdeologyActive, Count = () => (LostTraditions.MinRunicDrawn, LostTraditions.MaxRunicDrawn),
-            BespokeEffect = false, RolledSize = false,
+            BespokeEffect = false, RolledSize = false, FromLoot = true, FromRelicHunt = true,
         },
         new LostFlavourRules
         {
             Flavour = LostFlavour.Void, Active = () => AnomalyContentEnabled, Count = () => (LostTraditions.MinVoidDrawn, LostTraditions.MaxVoidDrawn),
-            BespokeEffect = true, RolledSize = true, FromLoot = false,
+            BespokeEffect = true, RolledSize = true,
         },
     };
 
