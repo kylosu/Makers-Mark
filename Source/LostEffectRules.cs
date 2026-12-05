@@ -6,8 +6,37 @@ using Verse;
 
 namespace MakersMark;
 
+/// <summary>A wounding hit from the wielder's own weapon, as a hit effect's <see cref="LostEffectRules.OnHit"/> receives it.</summary>
+public readonly struct LandedHit
+{
+    /// <summary>What was hit: a pawn, or a turret for a row with <see cref="LostEffectRules.AlsoTurrets"/>.</summary>
+    public readonly Thing Target;
+
+    /// <summary>The wielder's weapon that carries the effect.</summary>
+    public readonly Thing Weapon;
+
+    public readonly DamageInfo Info;
+
+    /// <summary>The damage the hit dealt, above zero.</summary>
+    public readonly float Damage;
+
+    public LandedHit(Thing target, Thing weapon, DamageInfo info, float damage)
+    {
+        Target = target;
+        Weapon = weapon;
+        Info = info;
+        Damage = damage;
+    }
+
+    /// <summary>The target as a pawn, or null for a turret.</summary>
+    public Pawn Pawn => Target as Pawn;
+
+    public Pawn Wielder => Info.Instigator as Pawn;
+}
+
 /// <summary>
-/// What one <see cref="LostEffect"/> is: the gear it fits, its toll, and its info card line. Add an effect as an enum value, one row in <see cref="LostEffectsTable.All"/> and its English keys; the load check
+/// What one <see cref="LostEffect"/> is: the gear it fits, its toll, its info card line and, for a hit effect, what it does when a
+/// hit lands. Add an effect as an enum value, one row in <see cref="LostEffectsTable.All"/> and its English keys; the load check
 /// (<see cref="LostEffectsTable.Problems"/>) names anything missing.
 /// </summary>
 public sealed class LostEffectRules
@@ -33,6 +62,21 @@ public sealed class LostEffectRules
     /// drawn, never at startup, because many read defs or settings that load later.
     /// </summary>
     public Func<Thing, NamedArgument[]> ValueArgs = _ => NoArgs;
+
+    /// <summary>
+    /// What a hit effect does when a wounding hit from the wielder's own weapon with the effect lands; null for every other effect.
+    /// <see cref="LostHits"/> runs it, after its own checks and the row's target conditions.
+    /// </summary>
+    public Action<LandedHit> OnHit;
+
+    /// <summary>A hit effect that also acts on the hit that kills its target. Lifedrain heals the wielder on a killing blow.</summary>
+    public bool AlsoKillingBlow;
+
+    /// <summary>A hit effect that needs its target spawned on a map.</summary>
+    public bool NeedsSpawned;
+
+    /// <summary>A hit effect that also acts on a hit to a turret, which the pawn damage hook never sees.</summary>
+    public bool AlsoTurrets;
 
     public bool Fits(GearCategory category) => Array.IndexOf(Categories, category) >= 0;
 
@@ -82,8 +126,14 @@ public static class LostEffectsTable
         new LostEffectRules { Effect = LostEffect.Bleed, Categories = Weapons, ValueArgs = Share(() => LostEffects.BleedFactor - 1f) },
         new LostEffectRules
         {
-            Effect = LostEffect.Stagger, Categories = Weapons, Mote = true,
+            Effect = LostEffect.Stagger, Categories = Weapons, Mote = true, NeedsSpawned = true,
             ValueArgs = _ => new[] { Seconds(LostEffects.StaggerTicks) },
+            OnHit = hit =>
+            {
+                var target = hit.Pawn;
+                if (target.stances?.stagger != null && target.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(target)))
+                    LostEffects.ShowLanded(target, LostEffect.Stagger);
+            },
         },
         // Wielder melee dodge. A wearer variant on Armour and Utility is agreed in docs/lost-traditions.md but not built; it would
         // add those categories here.
@@ -96,8 +146,10 @@ public static class LostEffectsTable
         new LostEffectRules { Effect = LostEffect.NoRevenge, Categories = Only(GearCategory.Bow) },
         new LostEffectRules
         {
-            Effect = LostEffect.EmpOnHit, Categories = Only(GearCategory.Rifle, GearCategory.Heavy, GearCategory.Blunt),
+            // EMP's extra hit has no weapon, so it never sets off this or any other hit effect.
+            Effect = LostEffect.EmpOnHit, Categories = Only(GearCategory.Rifle, GearCategory.Heavy, GearCategory.Blunt), NeedsSpawned = true, AlsoTurrets = true,
             ValueArgs = _ => new[] { Seconds(LostEffects.EmpStunTicks) },
+            OnHit = hit => hit.Target.TakeDamage(new DamageInfo(DamageDefOf.EMP, LostEffects.EmpDamage, 0f, -1f, hit.Info.Instigator)),
         },
         new LostEffectRules { Effect = LostEffect.Merciful, Categories = Only(GearCategory.Blunt), Mote = true },
         new LostEffectRules { Effect = LostEffect.NoFriendlyFire, Categories = Only(GearCategory.Heavy, GearCategory.Shotgun, GearCategory.Rifle) },
@@ -105,13 +157,15 @@ public static class LostEffectsTable
         // Void.
         new LostEffectRules
         {
-            Effect = LostEffect.Lifedrain, Categories = Only(GearCategory.Blade, GearCategory.Blunt), Toll = LostToll.OtherworldlyHunger,
+            Effect = LostEffect.Lifedrain, Categories = Only(GearCategory.Blade, GearCategory.Blunt), Toll = LostToll.OtherworldlyHunger, AlsoKillingBlow = true,
             ValueArgs = Share(() => LostEffects.LifedrainShare),
+            OnHit = hit => LostHunger.Heal(hit.Wielder, hit.Damage * LostHunger.Share),
         },
         new LostEffectRules
         {
             Effect = LostEffect.Agony, Categories = Only(GearCategory.Pistol, GearCategory.Rifle), Toll = LostToll.Unease, Mote = true,
             ValueArgs = Share(() => LostEffects.AgonyPainCap),
+            OnHit = hit => LostEffects.Agonise(hit.Pawn),
         },
         new LostEffectRules { Effect = LostEffect.Regrowth, Categories = Only(GearCategory.Armour, GearCategory.Clothing), Toll = LostToll.Pull, ValueArgs = Share(() => LostEffects.RegrowthHealFactor - 1f) },
         new LostEffectRules { Effect = LostEffect.Unblinking, Categories = Only(GearCategory.Headgear), Toll = LostToll.Unease, ValueArgs = _ => new NamedArgument[] { LostEffects.UnblinkingRadius.ToString("0") } },
@@ -119,6 +173,7 @@ public static class LostEffectsTable
         {
             Effect = LostEffect.Marked, Categories = Only(GearCategory.Shotgun, GearCategory.Bow), Toll = LostToll.OtherworldlyHunger, Mote = true,
             ValueArgs = _ => new[] { Percent(LostEffects.MarkedFactor - 1f), Seconds(LostEffects.MarkedTicks) },
+            OnHit = hit => LostEffects.Mark(hit.Pawn),
         },
         new LostEffectRules { Effect = LostEffect.Shroud, Categories = Only(GearCategory.Utility), Toll = LostToll.Pull },
 
@@ -127,11 +182,13 @@ public static class LostEffectsTable
         {
             Effect = LostEffect.PsychicDaze, Categories = Weapons, Mote = true,
             ValueArgs = Share(() => LostDaze.Settings?.chance ?? 0f),
+            OnHit = hit => { if (Rand.Value < LostDaze.ChanceFor(hit.Pawn)) LostDaze.Daze(hit.Pawn); },
         },
         new LostEffectRules
         {
             Effect = LostEffect.PsychicPanic, Categories = Only(GearCategory.Rifle, GearCategory.Blade, GearCategory.Pistol), Mote = true,
             ValueArgs = item => new[] { Percent(LostEffects.PanicChance(item)) },
+            OnHit = hit => LostEffects.TryPanic(hit.Pawn, LostEffects.PanicChance(hit.Weapon)),
         },
         new LostEffectRules { Effect = LostEffect.PsychicAttunement, Categories = Apparel, ValueArgs = Share(() => LostPsychic.AttunementOffset) },
         new LostEffectRules { Effect = LostEffect.PsychicWard, Categories = Apparel },
@@ -144,6 +201,9 @@ public static class LostEffectsTable
 
     // The row for None and for an effect missing its row: fits nothing, has no toll and does nothing. The load check names a missing row.
     private static readonly LostEffectRules Empty = new LostEffectRules { Effect = LostEffect.None };
+
+    /// <summary>The hit effects, in table order: the order <see cref="LostHits"/> runs them on one hit.</summary>
+    public static readonly LostEffectRules[] HitEffects = All.Where(r => r.OnHit != null).ToArray();
 
     public static LostEffectRules Of(LostEffect effect) => ByEffect.TryGetValue(effect, out var rules) ? rules : Empty;
 

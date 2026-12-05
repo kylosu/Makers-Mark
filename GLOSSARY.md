@@ -12,6 +12,14 @@ _Avoid_: legendary tradition, ancient tradition (when meaning all of them)
 The kind of past a lost tradition comes from, which decides where its fragments turn up and what it does beyond its stat bonus. Ancient, Runic, Archotech and Void so far.
 _Avoid_: type, family
 
+**Effect**:
+The bespoke behaviour a lost tradition gives its item on top of its stat bonus, working only while the item is wielded or worn, or where it makes sense lying on the map. Two traditions with the same effect on one item, or on one pawn's gear, give it once.
+_Avoid_: ability, power, perk
+
+**Hit effect**:
+An effect that acts when a wounding hit from the wielder's own weapon lands, such as a stagger or a mark. A thrown grenade or a turret's shot is not the wielder's own weapon.
+_Avoid_: on-hit proc, trigger
+
 **Ancient tradition**:
 A lost tradition of the Ancient flavour: a fixed stat bonus plus one bespoke effect, found through ancient terminals and dangers.
 

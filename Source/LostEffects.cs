@@ -133,13 +133,6 @@ public static class LostEffects
     /// </summary>
     public const float EmpDamage = 4f;
 
-    /// <summary>The extra EMP hit for a wounding hit from a wielded weapon with <see cref="LostEffect.EmpOnHit"/>.</summary>
-    public static void EmpOnHit(Thing target, DamageInfo dinfo)
-    {
-        if (WeaponWith(dinfo, LostEffect.EmpOnHit) == null) return;
-        target.TakeDamage(new DamageInfo(DamageDefOf.EMP, EmpDamage, 0f, -1f, dinfo.Instigator));
-    }
-
     /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
     public const int EmpStunTicks = 120;
 
@@ -1011,78 +1004,6 @@ public static class Patch_Pawn_PreApplyDamage_DeflectsShots
         absorbed = true;
         LostEffects.ShowLanded(__instance, LostEffect.DeflectsShots);
         return false;
-    }
-}
-
-/// <summary>Stagger: a hit that wounds the target, from the wielder's own weapon with the effect, staggers it.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_Stagger
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null && __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance)))
-            LostEffects.ShowLanded(__instance, LostEffect.Stagger);
-    }
-}
-
-/// <summary>Psychic panic: a wounding hit from the wielder's own weapon with the effect may send the target fleeing.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_PsychicPanic
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead) return;
-        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.PsychicPanic);
-        if (weapon != null) LostEffects.TryPanic(__instance, LostEffects.PanicChance(weapon));
-    }
-}
-
-/// <summary>Marked: a wounding hit from the wielder's own fed weapon with the effect marks the target. A hungry weapon marks nothing.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_Marked
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead) return;
-        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.Marked);
-        if (weapon != null && LostHunger.Fed(weapon, LostEffect.Marked)) LostEffects.Mark(__instance);
-    }
-}
-
-/// <summary>Agony: a wounding hit from the wielder's own weapon with the effect adds a stack of psychic pain to the target.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_Agony
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.Agony) != null) LostEffects.Agonise(__instance);
-    }
-}
-
-/// <summary>
-/// EMP on hit: a wounding hit from the wielder's own weapon with the effect adds a separate EMP hit on the same target. It has the
-/// attacker as instigator and no weapon, so WeaponWith never matches it and it cannot trigger this or any other hit effect.
-/// </summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_EmpOnHit
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned) return;
-        LostEffects.EmpOnHit(__instance, dinfo);
-    }
-}
-
-/// <summary>EMP on hit for turrets: they are buildings, so the pawn hook never sees them. Their CompStunnable takes the EMP hit the same way.</summary>
-[HarmonyPatch(typeof(Building), nameof(Building.PostApplyDamage))]
-public static class Patch_Building_PostApplyDamage_EmpOnHit
-{
-    public static void Postfix(Building __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Destroyed || !__instance.Spawned || !(__instance is Building_Turret)) return;
-        LostEffects.EmpOnHit(__instance, dinfo);
     }
 }
 

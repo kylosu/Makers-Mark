@@ -145,6 +145,9 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 - **A toll never escalates, costs at most -5 mood and sends no letter or alert.** Each Void effect's row in `LostEffectsTable` names its
   toll; the info card shows it under the effect and the item's inspect line shows its state. A toll counts once per
   pawn (`LostTolls.OnPawn`, yes or no across the weapon and apparel), so two items with the same toll cost it once.
+- **A hit effect is a row with an `OnHit`.** `LostHits` holds the one `PostApplyDamage` hook and the checks every hit effect
+  shares: a wounding hit from the wielder's own weapon, a living target unless the row acts on a killing blow, a spawned target
+  where the row needs one, and no effect from a hungry item. The row's `OnHit` does only what is particular to the effect.
 - **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did. An effect that lands on a chance or changes the target's state shows a mote; a flat bonus on every qualifying hit does not, since the info card already names it.
 
 ### Not yet shaped

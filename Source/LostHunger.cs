@@ -128,19 +128,6 @@ public static class LostHunger
     }
 }
 
-/// <summary>Lifedrain: a wounding hit from the wielder's own fed weapon heals the wielder's wounds by a share of the damage dealt.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_Lifedrain
-{
-    public static void Postfix(DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f) return;
-        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.Lifedrain);
-        if (weapon == null || !LostHunger.Fed(weapon, LostEffect.Lifedrain)) return;
-        LostHunger.Heal(dinfo.Instigator as Pawn, totalDamageDealt * LostHunger.Share);
-    }
-}
-
 /// <summary>The hunger mood thought: active while the pawn wields or wears an item that is hungry. It names that item.</summary>
 public sealed class ThoughtWorker_LostHunger : ThoughtWorker
 {

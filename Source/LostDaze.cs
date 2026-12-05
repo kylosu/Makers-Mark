@@ -63,15 +63,3 @@ public static class LostDaze
         return true;
     }
 }
-
-/// <summary>Psychic daze: a wounding hit from the wielder's own weapon with the effect may daze the target.</summary>
-[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
-public static class Patch_Pawn_PostApplyDamage_PsychicDaze
-{
-    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
-    {
-        if (totalDamageDealt <= 0f || __instance.Dead) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.PsychicDaze) == null) return;
-        if (Rand.Value < LostDaze.ChanceFor(__instance)) LostDaze.Daze(__instance);
-    }
-}
