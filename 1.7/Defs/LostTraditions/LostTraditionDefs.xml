@@ -140,6 +140,18 @@
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_StretcherBearersRig</defName>
+    <label>Stretcher-Bearer's Rig</label>
+    <description>The shoulder rig of the stretcher-bearers, who tended the wounded where they fell, because there was no time to carry them anywhere. A rig built to it held the satchel, the lamp and the splints where a hand could reach them, so a bearer worked on the bare ground as steadily as in a ward.</description>
+    <category>Utility</category>
+    <bonus>MakersMark_Utility_CarryingCapacity</bonus>
+    <lostEffect>FieldMedic</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_SunplateCeramic</defName>
     <label>Sunplate Ceramic</label>
     <description>A ceramic plate fired in the heat of a foundry sun, made for crews who worked the breaking yards under swinging cranes and falling slag. A maul or a dropped beam broke against it, and it took knock after knock without cracking. The kilns went cold generations ago.</description>

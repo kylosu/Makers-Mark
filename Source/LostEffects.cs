@@ -60,6 +60,8 @@ public enum LostEffect
     WoundPain,
     /// <summary>A shot that hits the wearer has a small chance to do nothing.</summary>
     DeflectsShots,
+    /// <summary>A doctor wearing the item tends a patient who is not in a bed as if they were in a good one.</summary>
+    FieldMedic,
 }
 
 /// <summary>
@@ -73,6 +75,12 @@ public static class LostEffects
 
     /// <summary>Weapon damage to a mechanoid with <see cref="LostEffect.MechanoidDamage"/>: 25% more.</summary>
     public const float MechanoidDamageFactor = 1.25f;
+
+    /// <summary>
+    /// The tend quality <see cref="LostEffect.FieldMedic"/> adds for a patient not in a bed: 0.10, the same as Core's hospital bed
+    /// (its MedicalTendQualityOffset), so the doctor tends on the ground as if in a good bed.
+    /// </summary>
+    public const float FieldMedicBonus = 0.10f;
 
     /// <summary>
     /// The wearer's carrying with <see cref="LostEffect.MoreCarry"/>: 50% more. It raises both of the game's separate numbers, the
@@ -260,6 +268,8 @@ public static class LostEffects
                 return category == GearCategory.Clothing;
             case LostEffect.BetterTrade:
                 return category == GearCategory.Headgear || category == GearCategory.Clothing;
+            case LostEffect.FieldMedic:
+                return category == GearCategory.Utility;
             case LostEffect.MechanoidDamage:
             case LostEffect.AnimalDamage:
             case LostEffect.Stagger:
@@ -313,6 +323,7 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.WoundPain: share = WoundPainFactor - 1f; break;
+            case LostEffect.FieldMedic: share = FieldMedicBonus; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.MeleeDodge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
@@ -960,5 +971,20 @@ public class HediffComp_LostBleed : HediffComp
         if (mark == null) return;
         boosted |= mark.boosted;
         painful |= mark.painful;
+    }
+}
+
+/// <summary>
+/// Tends a patient who is not in a bed as if they were in a good one, for a doctor with <see cref="LostEffect.FieldMedic"/>. A stat
+/// part on MedicalTendQuality would not do, since it cannot see the patient. The game works the quality out in this one method, for
+/// every real tend; the debug tables pass no patient, which is skipped.
+/// </summary>
+[HarmonyPatch(typeof(TendUtility), nameof(TendUtility.CalculateBaseTendQuality), typeof(Pawn), typeof(Pawn), typeof(float), typeof(float))]
+public static class Patch_TendUtility_CalculateBaseTendQuality_FieldMedic
+{
+    public static void Postfix(Pawn doctor, Pawn patient, float medicineQualityMax, ref float __result)
+    {
+        if (patient == null || patient.CurrentBed() != null || !LostEffects.OnPawn(doctor, LostEffect.FieldMedic)) return;
+        __result = Math.Min(__result + LostEffects.FieldMedicBonus, medicineQualityMax);
     }
 }

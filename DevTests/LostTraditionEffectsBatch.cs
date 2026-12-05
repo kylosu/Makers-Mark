@@ -21,7 +21,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         Fire = P + "fireproof", Gas = P + "gas-immunity",
         Agony = P + "agony", Unease = P + "unease-toll",
         Pain = P + "wounds-hurt-more",
-        Deflect = P + "deflects-shots";
+        Deflect = P + "deflects-shots",
+        Medic = P + "field-medic";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -62,6 +63,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
         new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
+        new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -80,7 +82,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot, LostEffect.MeleeDodge, LostEffect.FasterHealing, LostEffect.BetterTrade, LostEffect.Fireproof, LostEffect.GasImmunity, LostEffect.Agony, LostEffect.WoundPain, LostEffect.DeflectsShots }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot, LostEffect.MeleeDodge, LostEffect.FasterHealing, LostEffect.BetterTrade, LostEffect.Fireproof, LostEffect.GasImmunity, LostEffect.Agony, LostEffect.WoundPain, LostEffect.DeflectsShots, LostEffect.FieldMedic }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -697,6 +699,40 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(explanation.Contains("Fallout Warden's Hood"), "the explanation names the tradition");
             plain.Destroy();
             colonist.health.RemoveAllHediffs();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Medic);
+            var patient = Kit.Worker(ctx, area.CenterCell + new IntVec3(1, 0, 1), WorkTypeDefOf.Doctor);
+            float Quality(Pawn doctor, Pawn p, float max) => TendUtility.CalculateBaseTendQuality(doctor, p, 1f, max);
+            float plain = Quality(colonist, patient, 2f), nullPatient = Quality(colonist, null, 2f);
+            var rig = (Apparel)Make(vest, "MakersMark_Lost_StretcherBearersRig");
+            colonist.apparel.Wear(rig, false);
+            float ground = Quality(colonist, patient, 2f), self = Quality(colonist, colonist, 2f), selfPlain;
+            float capped = Quality(colonist, patient, plain + 0.04f), nullWith = Quality(colonist, null, 2f);
+            colonist.apparel.Remove(rig);
+            selfPlain = Quality(colonist, colonist, 2f);
+            c.Observe("untagged / null patient / on the ground / capped / self", $"{plain} / {nullPatient} / {ground} / {capped} / {self}");
+            c.Step(plain > 0f && System.Math.Abs(ground - (plain + 0.10f)) < 0.0001f, "a patient on the ground is tended 0.10 better with the effect");
+            c.Step(System.Math.Abs(capped - (plain + 0.04f)) < 0.0001f, "the quality never goes above the medicine's maximum");
+            c.Step(System.Math.Abs(self - (selfPlain + 0.10f)) < 0.0001f, "self-tending out of bed gets the bonus");
+            c.Step(System.Math.Abs(nullWith - nullPatient) < 0.0001f, "a null patient (the debug tables) is left alone");
+
+            var bed = Kit.Place(ctx, "HospitalBed", area.CenterCell + new IntVec3(-3, 0, 2), Rot4.North);
+            patient.jobs.StartJob(JobMaker.MakeJob(JobDefOf.LayDown, bed), Verse.AI.JobCondition.InterruptForced);
+            yield return Wait.Ticks(5);
+            bool inBed = patient.CurrentBed() == bed;
+            float bedPlain = Quality(colonist, patient, 2f);
+            colonist.apparel.Wear(rig, false);
+            float bedWith = Quality(colonist, patient, 2f);
+            colonist.apparel.Remove(rig);
+            c.Observe("in a hospital bed untagged / with the effect", $"{bedPlain} / {bedWith}");
+            c.Step(inBed, "the patient is lying in the hospital bed");
+            c.Step(bedPlain > plain && System.Math.Abs(bedWith - bedPlain) < 0.0001f, "a patient in a bed is tended exactly as before, with no bonus from the effect");
+            patient.jobs.EndCurrentJob(Verse.AI.JobCondition.InterruptForced);
+            bed.Destroy();
+            patient.Destroy();
             c.Conclude();
         }
 

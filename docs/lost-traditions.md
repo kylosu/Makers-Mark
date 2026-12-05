@@ -88,7 +88,7 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability` set to 0; a flame weapon's own hit still damages | Built |
 | Deflects shots | a small chance to stop a projectile | Armour | 15% of ranged hits (not melee, blasts or armour-ignoring damage) do nothing; absorbed in the `Pawn.PreApplyDamage` prefix like a shield belt, one roll per hit | Built |
 | Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
-| Field medic | better tend quality away from a bed | Utility | the wearer's `MedicalTendQuality` (check) | Agreed |
+| Field medic | better tend quality away from a bed | Utility | a postfix on `TendUtility.CalculateBaseTendQuality` (four arguments) adding 0.10, the hospital bed's offset, when the patient has no bed; a stat part cannot see the patient | Built |
 | Sure-footed | terrain doesn't slow the wearer | Utility | the terrain path cost in the pawn's move cost (check) | Agreed; no tradition uses it yet |
 
 ### Runic
@@ -171,6 +171,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Crown of the Watch | Headgear | Blunt armour | Self-repair | Strong |
 | Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome |
 | Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
+| Stretcher-Bearer's Rig | Utility | Carrying capacity | Field medic | Middling: carrying capacity is situational (so 25-35%), and the effect helps only a doctor tending away from a bed |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
 | Hullbreaker Cadence | Blunt | Damage | EMP on hit | Strong: one opening per machine per fight |
 | Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
@@ -253,7 +254,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Headgear | Sharp armour | Clear sight |
 | Clothing | Heat insulation | Faster healing |
 | Clothing | Cold insulation | Better trade and recruiting |
-| Utility | Carrying capacity | Field medic |
 
 ### New traditions in the other flavours
 
