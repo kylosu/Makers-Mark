@@ -20,7 +20,8 @@ public sealed class LostChainBatch : Batch
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
         Reload = P + "reload-keeps-the-chain-and-the-cooldown",
-        RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged";
+        RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
+        LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment";
 
     private readonly bool coreOnly;
 
@@ -44,6 +45,8 @@ public sealed class LostChainBatch : Batch
                 new PlannedCase(SiteMap, Levels.PlayerWorkflow, "the site's own map, once generated, has the second fragment lying on it, not yet the colony's"),
                 new PlannedCase(Second, Levels.PlayerWorkflow, "the site holds the second fragment of the same tradition, and a colonist taking it signals the quest and moves the chain on"),
             };
+            plan.Add(new PlannedCase(LootFlavours, Levels.Mechanical, "the loot roll's first fragments are only Ancient or Runic (Runic only with Ideology), never Void or Archotech"));
+            if (!coreOnly) plan.Add(new PlannedCase(RelicHunt, Levels.PlayerWorkflow, "a RelicHuntSuccess event gives one found Runic first fragment and its quest; within the cooldown, with no Runic tradition left, or with only other flavours unstarted it gives nothing; a terminal never drops a Runic one"));
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
@@ -369,6 +372,59 @@ public sealed class LostChainBatch : Batch
             {
                 settings.terminalChance = chance;
             }
+        }
+
+        {
+            var c = ctx.Begin(LootFlavours);
+            var seen = new HashSet<LostFlavour>();
+            for (int i = 0; i < 80; i++)
+            {
+                chains.Clear();
+                var f = Drop(option);
+                if (f == null) continue;
+                seen.Add(f.TraditionDef.flavour);
+                f.Destroy();
+            }
+            chains.Clear();
+            c.Observe("seen", string.Join(", ", seen));
+            c.Step(seen.Contains(LostFlavour.Ancient) && seen.All(x => x == LostFlavour.Ancient || x == LostFlavour.Runic), "loot only ever drops Ancient or Runic first fragments");
+            c.Step(seen.Contains(LostFlavour.Runic) == (ModsConfig.IdeologyActive && lost.HasDrawnFlavour(LostFlavour.Runic)), "a Runic one drops exactly when the world drew Runic traditions (Ideology)");
+            c.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(RelicHunt);
+            var hunt = DefDatabase<HistoryEventDef>.GetNamedSilentFail("RelicHuntSuccess");
+            if (!Kit.Require(ctx, RelicHunt, (hunt != null && lost.HasDrawnFlavour(LostFlavour.Runic), "Ideology's relic hunt event exists and the world drew Runic traditions"))) yield break;
+            var runicDefs = lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour == LostFlavour.Runic).ToList();
+            chains.Clear();
+            int quests = Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain);
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            var chain = chains.Chains.SingleOrDefault();
+            c.Step(chain != null && chain.TraditionDef.flavour == LostFlavour.Runic && chain.step == ChainStep.Found, "a successful hunt started one Runic chain, found at once");
+            c.Step(Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain) == quests + 1, "and its quest started");
+            c.Step(LostFragments.Of(chain?.TraditionDef).Any(f => f.Number == 1 && LostChains.IsWithColony(f)), "the fragment is with the colony");
+            int count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.Chains.Count == count, "a second hunt within the cooldown gives nothing");
+            // Every Runic tradition started, the cooldown over: nothing to give, no error.
+            chains.LastDropTick = -1;
+            foreach (var d in runicDefs.Where(d => chains.Of(d) == null)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.CooldownElapsed && chains.Chains.Count == count, "with no unstarted Runic tradition a hunt gives nothing");
+            // Only an Ancient tradition unstarted: a hunt never gives it, and a terminal never gives a Runic one.
+            chains.Clear();
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour != LostFlavour.Ancient)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.Chains.Count == count && !chains.CanDropFromRelicHunt, "a hunt never gives an Ancient tradition's fragment");
+            chains.Clear();
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour == LostFlavour.Ancient)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            c.Step(chains.CooldownElapsed && chains.Unstarted().Any(d => d.flavour == LostFlavour.Runic) && !chains.CanDropAtTerminal && !chains.TryDropAtTerminal(null, null), "with only Runic traditions unstarted a terminal drops nothing");
+            chains.Clear();
+            c.Conclude();
         }
 
         // The reload case: one chain found (its quest and site already exist), one placed in a sealed casket, and a running cooldown.

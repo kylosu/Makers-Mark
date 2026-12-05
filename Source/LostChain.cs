@@ -174,25 +174,55 @@ public sealed partial class LostChains : WorldComponent
         LostTraditions.Current?.Drawn.Select(t => t.Lost).Where(d => d != null && Of(d) == null).ToList() ?? new List<LostTraditionDef>();
 
     /// <summary>
-    /// The unstarted traditions an ancient danger's loot or a hacked terminal may drop: not a flavour with its own source of
-    /// first fragments (<see cref="LostFlavourRules.FromLoot"/>), which only that source starts.
+    /// The unstarted traditions an ancient danger's loot may drop: only flavours that list loot as a source
+    /// (<see cref="LostFlavourRules.FromLoot"/>), so never Void or Archotech.
     /// </summary>
     public List<LostTraditionDef> UnstartedFromLoot() => Unstarted().Where(d => d.Rules.FromLoot).ToList();
+
+    /// <summary>The unstarted traditions a hacked terminal may drop: Ancient only.</summary>
+    public List<LostTraditionDef> UnstartedFromTerminal() => Unstarted().Where(d => d.Rules.FromTerminal).ToList();
+
+    /// <summary>The unstarted traditions a successful relic hunt gives: Runic only.</summary>
+    public List<LostTraditionDef> UnstartedFromRelicHunt() => Unstarted().Where(d => d.Rules.FromRelicHunt).ToList();
 
     /// <summary>True when a first fragment may drop from loot now: the cooldown is over and some drawn tradition that loot may start has not.</summary>
     public bool CanDropFirst => CooldownElapsed && UnstartedFromLoot().Count > 0;
 
+    public bool CanDropAtTerminal => CooldownElapsed && UnstartedFromTerminal().Count > 0;
+
+    public bool CanDropFromRelicHunt => CooldownElapsed && UnstartedFromRelicHunt().Count > 0;
+
     /// <summary>
-    /// Makes a first fragment of a random unstarted tradition and starts its chain (placed) and the cooldown. The caller puts it
-    /// into the world. Null when none may drop.
+    /// Makes a first fragment of a random unstarted tradition that loot may start, and starts its chain (placed) and the
+    /// cooldown. The caller puts it into the world. Null when none may drop.
     /// </summary>
-    public LostFragment DropFirst()
+    public LostFragment DropFirst() => DropFrom(UnstartedFromLoot());
+
+    private LostFragment DropFrom(List<LostTraditionDef> pool)
     {
-        if (!CanDropFirst) return null;
-        var def = UnstartedFromLoot().RandomElement();
+        if (!CooldownElapsed || pool.Count == 0) return null;
+        var def = pool.RandomElement();
         var fragment = LostFragments.Make(def, 1);
         chains.Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Placed, firstFragment = fragment });
         lastDropTick = Now;
+        return fragment;
+    }
+
+    /// <summary>
+    /// A successful relic hunt's guaranteed first fragment of an unstarted Runic tradition, when the cooldown allows. It lies
+    /// beside a colonist on a player home map and is found at once. Returns it, or null.
+    /// </summary>
+    public LostFragment DropFromRelicHunt()
+    {
+        var fragment = DropFrom(UnstartedFromRelicHunt());
+        if (fragment == null) return null;
+        var map = Find.AnyPlayerHomeMap;
+        if (map != null)
+        {
+            var spot = map.mapPawns.FreeColonistsSpawned.FirstOrDefault()?.Position ?? map.Center;
+            GenPlace.TryPlaceThing(fragment, spot, map, ThingPlaceMode.Near);
+        }
+        MarkFound(Of(fragment.TraditionDef));
         return fragment;
     }
 
@@ -202,8 +232,8 @@ public sealed partial class LostChains : WorldComponent
     /// </summary>
     public bool TryDropAtTerminal(Thing terminal, Pawn hacker)
     {
-        if (!CanDropFirst || !Rand.Chance(Settings.terminalChance)) return false;
-        var fragment = DropFirst();
+        if (!CanDropAtTerminal || !Rand.Chance(Settings.terminalChance)) return false;
+        var fragment = DropFrom(UnstartedFromTerminal());
         if (fragment == null) return false;
         bool packed = hacker?.inventory != null && hacker.Faction == Faction.OfPlayer && hacker.inventory.innerContainer.TryAdd(fragment);
         if (!packed && terminal?.Map != null) GenPlace.TryPlaceThing(fragment, terminal.Position, terminal.Map, ThingPlaceMode.Near);
@@ -365,5 +395,19 @@ public static class Patch_CompHackable_OnHacked_Fragment
         var terminalDef = ThingDefOf.AncientTerminal;
         if (terminalDef == null || __instance.parent?.def != terminalDef) return;
         LostChains.Current?.TryDropAtTerminal(__instance.parent, hacker);
+    }
+}
+
+/// <summary>
+/// A successful relic hunt (Ideology records the <c>RelicHuntSuccess</c> history event when the quest ends in success) gives a
+/// first Runic fragment. Matched by def name, so it is inert without Ideology. A failed or expired hunt records nothing.
+/// </summary>
+[HarmonyPatch(typeof(HistoryEventsManager), nameof(HistoryEventsManager.RecordEvent))]
+public static class Patch_HistoryEvents_RelicHunt_Fragment
+{
+    public static void Postfix(HistoryEvent historyEvent)
+    {
+        if (historyEvent.def?.defName != "RelicHuntSuccess") return;
+        LostChains.Current?.DropFromRelicHunt();
     }
 }

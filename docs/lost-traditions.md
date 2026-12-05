@@ -196,7 +196,7 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 ### Void (Anomaly only)
 
 Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
-Anomaly content. Their first fragment never comes from loot or a terminal (`FromLoot = false`); that source is a later ticket.
+Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
 
 | Tradition | Category | Trait | Effect |
 |---|---|---|---|
