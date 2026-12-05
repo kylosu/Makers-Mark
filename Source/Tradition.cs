@@ -1,3 +1,4 @@
+using System;
 using RimWorld;
 using Verse;
 
@@ -48,6 +49,16 @@ public sealed class Tradition : IExposable
     /// </summary>
     public string lostDefName;
 
+    /// <summary>
+    /// How many of its def's deeds a growing (Runic) tag has done on its item, at most the def's count. Belongs to this tag only:
+    /// left out of <see cref="Copy"/> and <see cref="SameAs"/>, so a tag added from a known tradition starts fresh and a grown tag
+    /// still matches its tradition. 0 for every other tradition.
+    /// </summary>
+    public int deeds;
+
+    /// <summary>True once a growing tag reached its cap and its awakening letter was sent, so it is never sent again.</summary>
+    public bool awakened;
+
     /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
     public const int NoFaction = -1;
 
@@ -63,7 +74,10 @@ public sealed class Tradition : IExposable
         this.percent = percent;
     }
 
-    /// <summary>An independent copy, so a tag, a roster entry or a license can keep a tradition after the original changes or goes.</summary>
+    /// <summary>
+    /// An independent copy, so a tag, a roster entry or a license can keep a tradition after the original changes or goes. Growth
+    /// (<see cref="deeds"/>, <see cref="awakened"/>) is left out: every caller copies a known tradition onto an item, which starts fresh.
+    /// </summary>
     public Tradition Copy() => new Tradition
     {
         factionLoadId = factionLoadId, factionName = factionName, category = category,
@@ -184,8 +198,27 @@ public sealed class Tradition : IExposable
         return bonus == null || bonus.HasEffectOn(def);
     }
 
+    /// <summary>True when the tag grows on its item: a lost tradition of a growing flavour whose def is loaded.</summary>
+    public bool Grows => Lost?.Grows == true;
+
+    /// <summary>
+    /// The trait's size now, in whole percent: what the stat, the info card and the reforge window read. A growing tag climbs in a
+    /// straight line from its def's start to its cap over the def's deed count, rounded down; every other tag, and a growing tag
+    /// whose def is gone, is its stored <see cref="percent"/>.
+    /// </summary>
+    public int CurrentPercent
+    {
+        get
+        {
+            var def = Lost;
+            if (def == null || !def.Grows) return percent;
+            int count = def.DeedCount;
+            return def.startPercent + (def.capPercent - def.startPercent) * Math.Min(Math.Max(deeds, 0), count) / count;
+        }
+    }
+
     /// <summary>The trait as shown to the player, such as "+12% damage". Empty when its def is gone.</summary>
-    public string Describe() => IsLost && Lost == null ? string.Empty : Bonus?.Describe(percent) ?? string.Empty;
+    public string Describe() => IsLost && Lost == null ? string.Empty : Bonus?.Describe(CurrentPercent) ?? string.Empty;
 
     public void ExposeData()
     {
@@ -200,5 +233,8 @@ public sealed class Tradition : IExposable
         Scribe_Values.Look(ref reduced, "makersMarkReduced", false);
         // Null for every faction and colony tradition, so they save as before and older saves load as not lost.
         Scribe_Values.Look(ref lostDefName, "makersMarkLostTradition", null);
+        // Defaults for every tag that does not grow, so those save as before and older saves load ungrown.
+        Scribe_Values.Look(ref deeds, "makersMarkDeeds", 0);
+        Scribe_Values.Look(ref awakened, "makersMarkAwakened", false);
     }
 }

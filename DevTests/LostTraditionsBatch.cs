@@ -19,7 +19,10 @@ public sealed class LostTraditionsBatch : Batch
         Before = P + "before-save", Reload = P + "reload-keeps-drawn-and-known", OldSave = P + "save-from-before-draws-on-first-load",
         RunicDefs = P + "runic-defs-load-with-ideology", ConfigRules = P + "config-checks-follow-the-flavour", RunicChain = P + "runic-chain-reaches-a-reforged-item",
         RunicLate = P + "ancient-save-draws-runic-once-on-first-load-with-ideology", RunicGone = P + "runic-tags-and-draws-go-quiet-without-their-def",
-        RunicOnce = P + "runic-draw-happens-once";
+        RunicOnce = P + "runic-draw-happens-once", Deeds = P + "runic-deed-defaults-by-category", Kills = P + "runic-weapon-grows-with-qualifying-kills",
+        Transfer = P + "runic-growth-follows-the-item-and-resets-on-reforge", GrowthCard = P + "runic-card-shows-bonus-cap-and-progress",
+        Cap = P + "runic-weapon-stops-at-cap-and-awakens-once", Others = P + "faction-colony-and-ancient-tags-keep-their-bonus",
+        GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth";
 
     public override string Id => "makersmark-losttraditions";
     public override int SegmentCount => 5;
@@ -42,6 +45,13 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(RunicLate, Levels.Mechanical, "a save that drew its Ancient traditions but no Runic ones draws 1-2 Runic on its first load with Ideology, and leaves the Ancient ones as they were"),
         new PlannedCase(RunicOnce, Levels.Mechanical, "the load after that draws nothing again"),
         new PlannedCase(RunicGone, Levels.Mechanical, "a Runic tag and a drawn Runic tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
+        new PlannedCase(Deeds, Levels.Mechanical, "a Runic def with no deed counts 50 kills on a weapon and 60 days worn on apparel, and a deed that does not fit its category is a config error"),
+        new PlannedCase(Kills, Levels.Mechanical, "killing a hostile person or mechanoid with a wielded Runic weapon counts a kill and the bonus climbs from 10% with the stat; an animal, a prisoner, an execution and a death with no damage don't count"),
+        new PlannedCase(Transfer, Levels.Mechanical, "growth stays with the weapon when a raider wields it and keeps counting; a copy starts fresh; reforging the tag off and on again starts it at 10%"),
+        new PlannedCase(GrowthCard, Levels.PlayerWorkflow, "the info card shows the current bonus, the cap and the kill progress, \"18% of 30% (22 / 50 kills)\""),
+        new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened"),
+        new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow"),
+        new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -64,7 +74,26 @@ public sealed class LostTraditionsBatch : Batch
             var tag = item == null ? null : CompMakerTags.Of(item)?.Tags.FirstOrDefault(t => t.IsLost);
             c.Step(tag != null && tag.SameAs(taught) && tag.Bonus != null && tag.percent == taught.percent, "the tagged item still carries the lost tradition at its size");
             c.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Runic), "the drawn Runic traditions are still there after the reload");
+            c.Step(tag != null && tag.CurrentPercent == taught.percent, "the Ancient tag's bonus is still its rolled size");
             c.Conclude();
+
+            {
+                var g = ctx.Begin(GrowthReload);
+                var grown = ById(ctx.Recall("grownItem"));
+                var grownTag = grown == null ? null : CompMakerTags.Of(grown)?.Tags.FirstOrDefault(t => t.Grows);
+                g.Observe("grown", grownTag == null ? "none" : grownTag.deeds + " deeds, " + grownTag.CurrentPercent + "%");
+                g.Step(grownTag != null && grownTag.deeds == 22 && !grownTag.awakened && grownTag.CurrentPercent == 18, "the weapon on the ground still has 22 kills and an 18% bonus");
+                g.Step(grown != null && Fixtures.Line(Fixtures.Card(grown), GrowthLabel) == "18% of 30% (22 / 50 kills)", "its info card still shows the progress");
+                var wielder = Find.CurrentMap.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.thingIDNumber.ToString() == ctx.Recall("wielder"));
+                var held = wielder?.equipment?.Primary;
+                var heldTag = held == null ? null : CompMakerTags.Of(held)?.Tags.FirstOrDefault(t => t.Grows);
+                g.Step(heldTag != null && heldTag.deeds == 50 && heldTag.awakened && heldTag.CurrentPercent == 30, "the wielded weapon is still fully awakened at 30%");
+                g.Step(held != null && Fixtures.Line(Fixtures.Card(held), GrowthLabel) == "30%, fully awakened", "its info card still says fully awakened");
+                int letters = AwakeningLetters();
+                if (wielder != null && held != null) Slay(SpawnHostile(wielder.Position + new IntVec3(1, 0, 0)), wielder);
+                g.Step(heldTag != null && heldTag.deeds == 50 && AwakeningLetters() == letters, "a kill after the reload sends no second letter");
+                g.Conclude();
+            }
 
             {
                 var g = ctx.Begin(RunicGone);
@@ -315,6 +344,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        RunicGrowthCases(ctx, area, defs);
+
         {
             var c = ctx.Begin(Before);
             GenSpawn.Spawn(tagged, area.CenterCell + new IntVec3(-2, 0, 0), map);
@@ -343,6 +374,19 @@ public sealed class LostTraditionsBatch : Batch
             GenSpawn.Spawn(ghostItem, area.CenterCell + new IntVec3(1, 0, 2), map);
             c.Step(CompMakerTags.Of(ghostItem)?.Add(ghost) == true, "an item carries a Runic tag whose def is not loaded");
             c.Observe("drawn", Fingerprint(lost.Drawn));
+            // Grown Runic weapons for the reload: one on the ground at 22 kills, one wielded and fully awakened.
+            var grown = RunicWeapon(out var grownTag);
+            grownTag.deeds = 22;
+            GenSpawn.Spawn(grown, area.CenterCell + new IntVec3(2, 0, -2), map);
+            var wielder = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, -2), WorkTypeDefOf.Crafting);
+            wielder.equipment.DestroyAllEquipment();
+            var awake = RunicWeapon(out var awakeTag);
+            awakeTag.deeds = RunicDef.DeedCount - 1;
+            wielder.equipment.AddEquipment(awake);
+            Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
+            c.Step(awakeTag.awakened && awakeTag.deeds == 50, "a wielded Runic weapon is fully awakened before the save");
+            ctx.Remember("grownItem", grown.thingIDNumber.ToString());
+            ctx.Remember("wielder", wielder.thingIDNumber.ToString());
             c.Conclude();
             ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());
             ctx.Remember("drawn", Fingerprint(lost.Drawn));
@@ -354,6 +398,167 @@ public sealed class LostTraditionsBatch : Batch
         }
         yield return Wait.Reload();
     }
+
+    // Runic growth with kills (runic-traditions/02). The weapon is a Legendary blade with the Vow-Steel tag, whether or not the
+    // world drew it: growth reads only the tag and its def. Kills go through Pawn.Kill with the damage a wielded weapon deals.
+    private static void RunicGrowthCases(BatchContext ctx, CellRect area, List<LostTraditionDef> defs)
+    {
+        {
+            var c = ctx.Begin(Deeds);
+            var runicDefs = defs.Where(d => d.flavour == LostFlavour.Runic).ToList();
+            c.Observe("deeds", string.Join(", ", runicDefs.Select(d => d.defName + "=" + d.Deed + "/" + d.DeedCount)));
+            c.Step(runicDefs.Where(d => d.category.IsWeapon() && d.deed == GrowthDeed.Default).All(d => d.Deed == GrowthDeed.Kills && d.DeedCount == 50),
+                "a Runic weapon def with no deed counts 50 kills");
+            c.Step(runicDefs.Where(d => d.category.IsApparel() && d.deed == GrowthDeed.Default).All(d => d.Deed == GrowthDeed.DaysWorn && d.DeedCount == 60),
+                "a Runic apparel def with no deed counts 60 days worn");
+            var bonus = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Damage");
+            var helmBonus = DefDatabase<CraftBonusDef>.AllDefsListForReading.First(b => b.categories.Contains(GearCategory.Headgear));
+            LostTraditionDef Probe(GearCategory category, CraftBonusDef b, GrowthDeed deed) =>
+                new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Runic, category = category, bonus = b, deed = deed };
+            c.Step(Probe(GearCategory.Blade, bonus, GrowthDeed.Default).Deed == GrowthDeed.Kills, "a Blade def with no deed counts kills");
+            c.Step(Probe(GearCategory.Headgear, helmBonus, GrowthDeed.Default).Deed == GrowthDeed.DaysWorn, "a Headgear def with no deed counts days worn");
+            c.Step(!Probe(GearCategory.Blade, bonus, GrowthDeed.Default).ConfigErrors().Any(), "a def with no deed passes the config checks");
+            c.Step(Probe(GearCategory.Blade, bonus, GrowthDeed.DaysWorn).ConfigErrors().Any(), "a weapon def counting days worn is a config error");
+            c.Conclude();
+        }
+
+        var killer = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, 3), WorkTypeDefOf.Crafting);
+        killer.equipment.DestroyAllEquipment();
+        var weapon = RunicWeapon(out var tag);
+        killer.equipment.AddEquipment(weapon);
+        var stat = RunicDef.bonus.stat;
+        var twin = Make(weapon.def);
+        twin.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        float Ratio() => weapon.GetStatValue(stat) / twin.GetStatValue(stat);
+        var near = killer.Position + new IntVec3(1, 0, 0);
+        {
+            var c = ctx.Begin(Kills);
+            c.Step(tag.deeds == 0 && tag.CurrentPercent == 10 && System.Math.Abs(Ratio() - 1.10f) < 0.001f, "a new Runic tag starts at 10% (damage x" + Ratio().ToString("0.###") + ")");
+            c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 1, "killing a hostile person with it counts one kill");
+            var mech = PawnGenerator.GeneratePawn(DefDatabase<PawnKindDef>.GetNamed("Mech_Scyther"), Faction.OfMechanoids);
+            GenSpawn.Spawn(mech, near, ctx.Map);
+            c.Step(Slay(mech, killer) && tag.deeds == 2, "killing a hostile mechanoid counts one kill");
+            var animal = PawnGenerator.GeneratePawn(PawnKindDefOf.Thrumbo, HostileFaction());
+            GenSpawn.Spawn(animal, near, ctx.Map);
+            c.Step(Slay(animal, killer) && tag.deeds == 2, "killing a hostile animal does not count");
+            var prisoner = SpawnHostile(near);
+            prisoner.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+            c.Step(prisoner.IsPrisoner && Slay(prisoner, killer) && tag.deeds == 2, "killing a prisoner does not count");
+            var executed = SpawnHostile(near);
+            executed.Kill(new DamageInfo(DamageDefOf.ExecutionCut, 9999f, 999f, -1f, killer, null, weapon.def));
+            c.Step(executed.Dead && tag.deeds == 2, "an execution cut does not count");
+            var bled = SpawnHostile(near);
+            bled.Kill(null);
+            c.Step(bled.Dead && tag.deeds == 2, "a death with no damage, such as bleeding out, does not count");
+            c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 3 && tag.CurrentPercent == 11, "a third kill takes it to 11%");
+            c.Observe("ratio", Ratio());
+            c.Step(System.Math.Abs(Ratio() - 1.11f) < 0.001f, "the damage stat follows at once (x" + Ratio().ToString("0.###") + ")");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Transfer);
+            var raider = SpawnHostile(near);
+            killer.equipment.Remove(weapon);
+            raider.equipment.DestroyAllEquipment();
+            raider.equipment.AddEquipment(weapon);
+            var victim = Kit.Worker(ctx, raider.Position + new IntVec3(0, 0, -1), WorkTypeDefOf.Crafting);
+            c.Step(Slay(victim, raider) && tag.deeds == 4, "a raider wielding it keeps the 3 kills and adds a fourth by killing a colonist");
+            raider.equipment.Remove(weapon);
+            killer.equipment.AddEquipment(weapon);
+            raider.Destroy();
+            c.Step(tag.deeds == 4 && CompMakerTags.Of(weapon).Tags.Contains(tag), "back with the colonist it still has 4 kills");
+            var copy = tag.Copy();
+            c.Step(copy.SameAs(tag) && copy.deeds == 0 && !copy.awakened, "a copy of the grown tag is the same tradition and starts fresh");
+            var comp = CompMakerTags.Of(weapon);
+            int slot = comp.Tags.ToList().IndexOf(tag);
+            var other = defs.First(d => d.flavour == LostFlavour.Ancient).Roll();
+            c.Step(comp.Overwrite(slot, other) && !comp.Tags.Any(t => t.Grows), "reforging another tradition over the Runic tag removes it");
+            c.Step(comp.Overwrite(slot, RunicDef.Roll()), "reforging the Runic tradition back on");
+            var again = comp.Tags[slot];
+            c.Step(again.deeds == 0 && !again.awakened && again.CurrentPercent == 10 && System.Math.Abs(Ratio() - 1.10f) < 0.001f, "the new Runic tag starts again at 10%");
+            tag = again;
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(GrowthCard);
+            tag.deeds = 22;
+            var card = Fixtures.Card(weapon);
+            c.Observe("growth", Fixtures.Line(card, GrowthLabel)).Observe("traits", Fixtures.Line(card, "Traits"));
+            c.Step(Fixtures.Line(card, GrowthLabel) == "18% of 30% (22 / 50 kills)", "at 22 kills the growth line shows 18% of 30% (22 / 50 kills)");
+            c.Step(Fixtures.Line(card, "Traits")?.Contains("+18%") == true, "and the Traits line shows the +18% bonus");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Cap);
+            tag.deeds = 49;
+            int letters = AwakeningLetters();
+            c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 50 && tag.CurrentPercent == 30 && tag.awakened, "the 50th kill takes it to its 30% cap, fully awakened");
+            c.Step(System.Math.Abs(Ratio() - 1.30f) < 0.001f, "the damage stat is at x1.3 (x" + Ratio().ToString("0.###") + ")");
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
+            c.Observe("letter", letter == null ? "none" : letter.Label.ToString() + ": " + (letter as ChoiceLetter)?.Text.ToString());
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(weapon.LabelCap) == true, "one awakening letter names the weapon");
+            c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 50 && tag.CurrentPercent == 30 && AwakeningLetters() == letters + 1, "a further kill keeps it at 30% and sends no second letter");
+            c.Step(Fixtures.Line(Fixtures.Card(weapon), GrowthLabel) == "30%, fully awakened", "the info card says fully awakened");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Others);
+            var ancient = defs.First(d => d.flavour == LostFlavour.Ancient).Roll();
+            var rival = Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && MakersMarkWorld.CanSpecialise(f));
+            var faction = new Tradition(rival, GearCategory.Blade, DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Damage"), 12);
+            var colonyTag = Tradition.ForColony(GearCategory.Blade, DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Damage"), 9, 1);
+            foreach (var t in new[] { ancient, faction, colonyTag }) t.deeds = 7;
+            c.Step(ancient.CurrentPercent == ancient.percent && faction.CurrentPercent == 12 && colonyTag.CurrentPercent == 9, "Ancient, faction and colony tags keep their stored bonus, whatever their deed count");
+            c.Step(faction.Describe() == "+12% damage" && !ancient.Grows && !faction.Grows && !colonyTag.Grows, "they describe their stored bonus and never grow");
+            var plain = Make(weapon.def);
+            plain.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+            CompMakerTags.Of(plain).Add(faction);
+            killer.equipment.Remove(weapon);
+            killer.equipment.AddEquipment((ThingWithComps)plain);
+            float before = plain.GetStatValue(stat);
+            Slay(SpawnHostile(near), killer);
+            c.Step(CompMakerTags.Of(plain).Tags[0].deeds == 0 && plain.GetStatValue(stat) == before, "a kill with a faction-tagged weapon changes nothing");
+            c.Conclude();
+        }
+    }
+
+    private static LostTraditionDef RunicDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_VowSteel");
+
+    // A Legendary blade carrying a fresh Vow-Steel tag.
+    private static ThingWithComps RunicWeapon(out Tradition tag)
+    {
+        var def = Gear(GearCategory.Blade).First(d => d.IsMeleeWeapon && RunicDef.Roll().AppliesTo(d));
+        var weapon = (ThingWithComps)Make(def);
+        weapon.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(weapon);
+        comp.Add(RunicDef.Roll());
+        tag = comp.Tags.First(t => t.Grows);
+        return weapon;
+    }
+
+    private static Faction HostileFaction() =>
+        Find.FactionManager.FirstFactionOfDef(FactionDefOf.Pirate) ?? Find.FactionManager.AllFactionsListForReading.First(f => !f.IsPlayer && !f.Hidden && f.def.humanlikeFaction && f.HostileTo(Faction.OfPlayer));
+
+    private static Pawn SpawnHostile(IntVec3 cell)
+    {
+        var faction = HostileFaction();
+        var pawn = PawnGenerator.GeneratePawn(faction.def.basicMemberKind ?? DefDatabase<PawnKindDef>.GetNamedSilentFail("Pirate") ?? PawnKindDefOf.Villager, faction);
+        GenSpawn.Spawn(pawn, cell, Find.CurrentMap);
+        return pawn;
+    }
+
+    // Kills the victim as a hit from the killer's wielded weapon does. True when it died.
+    private static bool Slay(Pawn victim, Pawn killer)
+    {
+        victim.Kill(new DamageInfo(DamageDefOf.Cut, 9999f, 999f, -1f, killer, null, killer.equipment.Primary.def));
+        return victim.Dead;
+    }
+
+    private static int AwakeningLetters() => Find.LetterStack.LettersListForReading.Count(l => l.Label.ToString() == "Runic gear awakened");
 
     private static void CheckDraw(CaseScope c, IReadOnlyList<Tradition> drawn, List<LostTraditionDef> defs)
     {

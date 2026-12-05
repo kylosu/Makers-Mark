@@ -196,10 +196,19 @@ public static class LostEffects
     /// </summary>
     public static Thing WeaponWith(DamageInfo dinfo, LostEffect effect)
     {
+        var weapon = WieldedWeapon(dinfo);
+        return weapon != null && Has(weapon, effect) ? weapon : null;
+    }
+
+    /// <summary>
+    /// The attacker's wielded weapon when the hit came from it, else null: its primary's def is the hit's weapon. A thrown grenade
+    /// or a turret's shot does not count.
+    /// </summary>
+    public static ThingWithComps WieldedWeapon(DamageInfo dinfo)
+    {
         if (!(dinfo.Instigator is Pawn attacker) || dinfo.Weapon == null) return null;
         var weapon = attacker.equipment?.Primary;
-        if (weapon == null || weapon.def != dinfo.Weapon) return null;
-        return Has(weapon, effect) ? weapon : null;
+        return weapon != null && weapon.def == dinfo.Weapon ? weapon : null;
     }
 
     public static void Repair(Thing thing, int ticks)

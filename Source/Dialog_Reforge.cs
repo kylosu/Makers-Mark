@@ -27,7 +27,7 @@ public class Dialog_Reforge : Window
         /// <summary>How many of the tradition's seal or relic part the map holds.</summary>
         public int supply;
         /// <summary>What the choice adds to its stat in this slot, after shrinking: what "best" compares.</summary>
-        public float Worth => tradition.percent * share;
+        public float Worth => tradition.CurrentPercent * share;
     }
 
     private sealed class Group
@@ -35,7 +35,7 @@ public class Dialog_Reforge : Window
         public string key;
         public CraftBonusDef bonus;
         public List<Choice> choices;
-        public Choice Best => choices.OrderByDescending(c => c.tradition.percent).First();
+        public Choice Best => choices.OrderByDescending(c => c.tradition.CurrentPercent).First();
         public int Ready => choices.Count(c => c.report.Accepted);
     }
 
@@ -297,7 +297,7 @@ public class Dialog_Reforge : Window
         {
             if (!onStat(tag)) continue;
             float share = CompMakerTags.ShareIn(set, tag);
-            float w = bar.width * Mathf.Clamp01(tag.percent * share / Scale);
+            float w = bar.width * Mathf.Clamp01(tag.CurrentPercent * share / Scale);
             bool isNew = preview && !now.Contains(tag);
             var faction = tag.Faction;
             Widgets.DrawBoxSolid(new Rect(x, bar.y, Mathf.Max(0f, w - 1f), bar.height), isNew ? Warn : faction != null ? faction.Color : BarFill);
@@ -306,7 +306,7 @@ public class Dialog_Reforge : Window
         }
         if (preview)
         {
-            float total = now.Where(onStat).Sum(t => t.percent * CompMakerTags.ShareIn(now, t));
+            float total = now.Where(onStat).Sum(t => t.CurrentPercent * CompMakerTags.ShareIn(now, t));
             Widgets.DrawBoxSolid(new Rect(bar.x + bar.width * Mathf.Clamp01(total / Scale) - 1f, bar.y - 2f, 2f, bar.height + 4f), Color.white);
         }
         if (tip.Count > 0) TooltipHandler.TipRegion(new Rect(bar.x, bar.y - 22f, bar.width, bar.height + 22f), string.Join("\n", tip));
@@ -439,10 +439,10 @@ public class Dialog_Reforge : Window
             group.choices.Add(choice);
         }
         foreach (var g in groups)
-            g.choices = g.choices.OrderByDescending(c => c.report.Accepted).ThenByDescending(c => c.tradition.percent).ToList();
+            g.choices = g.choices.OrderByDescending(c => c.report.Accepted).ThenByDescending(c => c.tradition.CurrentPercent).ToList();
         return sortBy == SortBy.Stat
             ? groups.OrderBy(g => g.bonus.label).ToList()
-            : groups.OrderByDescending(g => g.Best.tradition.percent).ToList();
+            : groups.OrderByDescending(g => g.Best.tradition.CurrentPercent).ToList();
     }
 
     private void DrawChoices(Rect rect, List<Group> groups, Choice best)
@@ -604,7 +604,7 @@ public class Dialog_Reforge : Window
     private static void StrengthBar(Rect bar, Tradition tradition, CraftBonusDef bonus, bool ready)
     {
         float span = Math.Max(1, bonus.maxPercent - bonus.minPercent);
-        float fill = Mathf.Clamp01((tradition.percent - bonus.minPercent + 1f) / (span + 1f));
+        float fill = Mathf.Clamp01((tradition.CurrentPercent - bonus.minPercent + 1f) / (span + 1f));
         Widgets.DrawBoxSolid(bar, BarBack);
         Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * fill, bar.height), ready ? BarFill : BarBack * 1.6f);
     }

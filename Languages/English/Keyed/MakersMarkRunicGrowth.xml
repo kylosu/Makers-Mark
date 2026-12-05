@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Info card line for a Runic tag that grows on its item. {0} the tradition's name. -->
+  <MakersMark_RunicGrowth_Label>{0} growth</MakersMark_RunicGrowth_Label>
+  <!-- {0} the bonus now in whole percent, {1} the cap, {2} the progress such as "22 / 50 kills". Reads "18% of 30% (22 / 50 kills)". -->
+  <MakersMark_RunicGrowth_Value>{0}% of {1}% ({2})</MakersMark_RunicGrowth_Value>
+  <!-- At the cap. {0} the bonus in whole percent. -->
+  <MakersMark_RunicGrowth_Awakened>{0}%, fully awakened</MakersMark_RunicGrowth_Awakened>
+  <!-- Shown when the line is clicked. {0} the tradition's name, {1} its start and {2} its cap, in whole percent. -->
+  <MakersMark_RunicGrowth_Desc>The {0} bonus grows with what this item has been through, from {1}% to {2}%. The growth stays with the item whoever carries it, and is lost if the tag is reforged off.</MakersMark_RunicGrowth_Desc>
+
+  <!-- Progress per deed: {0} done so far, {1} needed for the cap. Then what counts, {0} the count needed. -->
+  <MakersMark_RunicDeed_Kills>{0} / {1} kills</MakersMark_RunicDeed_Kills>
+  <MakersMark_RunicDeed_Kills_Desc>Each kill of a hostile person or mechanoid made with this weapon counts, whoever wields it. Animals, prisoners and executions don't. It is fully awakened after {0} kills.</MakersMark_RunicDeed_Kills_Desc>
+  <MakersMark_RunicDeed_LongRangeKills>{0} / {1} long-range kills</MakersMark_RunicDeed_LongRangeKills>
+  <MakersMark_RunicDeed_LongRangeKills_Desc>Each kill of a hostile person or mechanoid made with this weapon from at least three quarters of its range counts, whoever wields it. It is fully awakened after {0} long-range kills.</MakersMark_RunicDeed_LongRangeKills_Desc>
+  <MakersMark_RunicDeed_DaysWorn>{0} / {1} days worn</MakersMark_RunicDeed_DaysWorn>
+  <MakersMark_RunicDeed_DaysWorn_Desc>Each day this is worn counts, whoever wears it. It is fully awakened after {0} days.</MakersMark_RunicDeed_DaysWorn_Desc>
+  <MakersMark_RunicDeed_HitsAbsorbed>{0} / {1} hits absorbed</MakersMark_RunicDeed_HitsAbsorbed>
+  <MakersMark_RunicDeed_HitsAbsorbed_Desc>Each hostile hit this armour turns aside or halves counts, whoever wears it. It is fully awakened after {0} hits.</MakersMark_RunicDeed_HitsAbsorbed_Desc>
+
+  <!-- Letter when a Runic tag reaches its cap. {0} the item, {1} the tradition's name, {2} the cap in whole percent. -->
+  <MakersMark_RunicAwakened_Label>Runic gear awakened</MakersMark_RunicAwakened_Label>
+  <MakersMark_RunicAwakened_Text>{0} is fully awakened. Its {1} bonus has reached {2}% and grows no further.</MakersMark_RunicAwakened_Text>
+</LanguageData>

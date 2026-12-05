@@ -113,6 +113,41 @@ public class CompMakerTags : ThingComp
         resolved = null;
     }
 
+    /// <summary>
+    /// Credits <paramref name="amount"/> of <paramref name="deed"/> to every growing tag in the item's slots that counts it, up to
+    /// its def's count, and awakens a tag that reaches it (<see cref="RunicGrowth.Awaken"/>). Returns true when a tag grew.
+    /// </summary>
+    public bool Grow(GrowthDeed deed, int amount = 1)
+    {
+        bool grew = false;
+        int count = Math.Min(tags.Count, SlotCapacity);
+        for (int i = 0; i < count; i++)
+        {
+            var tag = tags[i];
+            var def = tag.Lost;
+            if (def == null || !def.Grows || def.Deed != deed) continue;
+            int cap = def.DeedCount;
+            if (tag.deeds < cap)
+            {
+                tag.deeds = Math.Min(cap, tag.deeds + amount);
+                grew = true;
+            }
+            if (tag.deeds >= cap) RunicGrowth.Awaken(parent, tag);
+        }
+        // The cached factors read each tag's size.
+        if (grew) resolved = null;
+        return grew;
+    }
+
+    /// <summary>True when a growing tag in the item's slots counts <paramref name="deed"/>.</summary>
+    public bool GrowsBy(GrowthDeed deed)
+    {
+        int count = Math.Min(tags.Count, SlotCapacity);
+        for (int i = 0; i < count; i++)
+            if (tags[i].Lost is { } def && def.Grows && def.Deed == deed) return true;
+        return false;
+    }
+
     /// <summary>The share of the tag in <paramref name="slot"/> that counts (1, 0.5, 0.25): below 1 when the item has a stronger tag on the same stat.</summary>
     public float ShareOf(int slot)
     {
@@ -173,7 +208,7 @@ public class CompMakerTags : ThingComp
         {
             // A lost tradition whose def is gone (Ideology removed from the save) goes quiet: no stat, as no effect.
             var bonus = tag.IsLost && tag.Lost == null ? null : tag.Bonus;
-            if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.percent) });
+            if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.CurrentPercent) });
         }
         // Tags on different stats stack in full. Repeats on one stat shrink: the strongest counts in full, the next at half,
         // then a quarter, so the order the tags were added in does not change the result.
@@ -236,6 +271,9 @@ public class CompMakerTags : ThingComp
         if (reduced) description += "\n\n" + "MakersMark_TagsShareDesc".Translate().Resolve();
         description += "\n\n" + "MakersMark_TagSlotsDesc".Translate(tags.Count, SlotCapacity).Resolve();
         yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_TagsLabel".Translate(), Effects(count), description, 4899);
+        // One line per growing tag, under the Traits line: its size now, its cap and how far it has come.
+        for (int i = 0; i < count; i++)
+            if (tags[i].Grows) yield return RunicGrowth.CardLine(tags[i]);
     }
 
     // Hover tooltip, shown in a pawn's Gear tab among other places: the same one line as the info card. Some tag effects are
