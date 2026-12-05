@@ -34,11 +34,11 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         foreach (var pick in order.picks)
         {
             if (!Reforging.Check(t, pick.tradition, pick.slot).Accepted) continue;
-            if (!pick.tradition.NeedsSupply) { found = true; break; }
-            var supplyDef = pick.tradition.SupplyDef;
+            if (!pick.tradition.NeedsSupplyFor(order.usesSeal)) { found = true; break; }
+            var supplyDef = pick.tradition.SupplyDefFor(order.usesSeal);
             if (supplyDef == null) continue;
             supply = GenClosest.ClosestThingReachable(t.Position, map, ThingRequest.ForDef(supplyDef), PathEndMode.Touch,
-                TraverseParms.For(pawn), 9999f, s => pick.tradition.IsSupply(s) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
+                TraverseParms.For(pawn), 9999f, s => pick.tradition.IsSupplyFor(s, order.usesSeal) && !s.IsForbidden(pawn) && pawn.CanReserve(s));
             if (supply != null) { found = true; break; }
         }
         if (!found) return null;
@@ -48,12 +48,14 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         int have = 0;
         // No materials to fetch at a cost of 0.
         if (cost.count > 0)
-        foreach (var stack in map.listerThings.ThingsOfDef(cost.thingDef).OrderBy(s => s.Position.DistanceToSquared(t.Position)))
         {
-            if (stack.IsForbidden(pawn) || !pawn.CanReserve(stack) || !pawn.CanReach(stack, PathEndMode.Touch, Danger.Deadly)) continue;
-            stacks.Add(stack);
-            have += stack.stackCount;
-            if (have >= cost.count) break;
+            foreach (var stack in map.listerThings.ThingsOfDef(cost.thingDef).OrderBy(s => s.Position.DistanceToSquared(t.Position)))
+            {
+                if (stack.IsForbidden(pawn) || !pawn.CanReserve(stack) || !pawn.CanReach(stack, PathEndMode.Touch, Danger.Deadly)) continue;
+                stacks.Add(stack);
+                have += stack.stackCount;
+                if (have >= cost.count) break;
+            }
         }
         if (have < cost.count) return null;
 

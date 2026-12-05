@@ -158,9 +158,12 @@ public sealed class Tradition : IExposable
 
     /// <summary>
     /// True when reforging with the tradition spends one of its faction's seals: a faction's, not the colony's own and not a lost
-    /// one, and only while the "Reforging uses a seal" setting is on. Every seal check in reforging goes through this.
+    /// one, and only while the "Reforging uses a seal" setting is on. Placing an order and the Reforge window go through this.
     /// </summary>
-    public bool NeedsSeal => !IsColony && !IsLost && MakersMarkSettingsMod.Settings.reforgeUsesSeal;
+    public bool NeedsSeal => NeedsSealFor(MakersMarkSettingsMod.Settings.reforgeUsesSeal);
+
+    /// <summary>The same with the seal rule given: an order carries out the rule it was placed with, whatever the setting is now.</summary>
+    public bool NeedsSealFor(bool usesSeal) => usesSeal && !IsColony && !IsLost;
 
     /// <summary>The supply a lost tradition's flavour names (relic part, shard), or null for any other tradition. A tradition whose def is gone spends relic parts.</summary>
     public ReforgeSupply LostSupply => IsLost ? Lost?.Rules.Supply ?? ReforgeSupplies.RelicPart : null;
@@ -169,13 +172,19 @@ public sealed class Tradition : IExposable
     public bool NeedsRelicPart => LostSupply == ReforgeSupplies.RelicPart;
 
     /// <summary>True when a reforge with the tradition spends a seal or its flavour's supply; the colony's own spends neither.</summary>
-    public bool NeedsSupply => NeedsSeal || IsLost;
+    public bool NeedsSupply => NeedsSupplyFor(MakersMarkSettingsMod.Settings.reforgeUsesSeal);
+
+    public bool NeedsSupplyFor(bool usesSeal) => NeedsSealFor(usesSeal) || IsLost;
 
     /// <summary>What one reforge with the tradition spends one of: a lost tradition's supply, a faction's seal, or null for the colony's own.</summary>
-    public ThingDef SupplyDef => IsLost ? LostSupply.Def() : NeedsSeal ? MakersMarkSealDefOf.MakersMark_Seal : null;
+    public ThingDef SupplyDef => SupplyDefFor(MakersMarkSettingsMod.Settings.reforgeUsesSeal);
+
+    public ThingDef SupplyDefFor(bool usesSeal) => IsLost ? LostSupply.Def() : NeedsSealFor(usesSeal) ? MakersMarkSealDefOf.MakersMark_Seal : null;
 
     /// <summary>True when the thing is the supply this tradition spends: its flavour's supply, or a seal of its faction.</summary>
-    public bool IsSupply(Thing thing) => IsLost ? LostSupply.IsSupply(thing) : NeedsSeal && FactionSeals.IsSealOf(thing, factionLoadId);
+    public bool IsSupply(Thing thing) => IsSupplyFor(thing, MakersMarkSettingsMod.Settings.reforgeUsesSeal);
+
+    public bool IsSupplyFor(Thing thing, bool usesSeal) => IsLost ? LostSupply.IsSupply(thing) : NeedsSealFor(usesSeal) && FactionSeals.IsSealOf(thing, factionLoadId);
 
     /// <summary>How many of the supply lie in the colony's reach on the map, not forbidden; 0 for a tradition that needs none.</summary>
     public int SupplyCount(Map map) => IsLost ? LostSupply.Count(map) : NeedsSeal ? FactionSeals.Count(map, factionLoadId) : 0;

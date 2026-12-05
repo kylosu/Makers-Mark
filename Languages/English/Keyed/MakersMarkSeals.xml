@@ -11,6 +11,8 @@
   <!-- The window's button with several traits picked. {0} how many. -->
   <MakersMark_ReforgeGizmoCount>Reforge ({0} traits)</MakersMark_ReforgeGizmoCount>
   <MakersMark_ReforgeGizmoDesc>Choose specialities the colony knows for one or more trait slots, and a colony master will reforge this gear with those traits at a smithy, machining table or tailoring bench, one at a time. Each trait costs materials, work and one seal of its faction.</MakersMark_ReforgeGizmoDesc>
+  <!-- The same while the "Reforging uses a seal" setting is off. -->
+  <MakersMark_ReforgeGizmoDescNoSeal>Choose specialities the colony knows for one or more trait slots, and a colony master will reforge this gear with those traits at a smithy, machining table or tailoring bench, one at a time. Each trait costs materials and work.</MakersMark_ReforgeGizmoDescNoSeal>
   <MakersMark_ReforgeCancel>Cancel reforge</MakersMark_ReforgeCancel>
   <MakersMark_ReforgeCancelDesc>Stop waiting for a master to reforge this gear.</MakersMark_ReforgeCancelDesc>
   <MakersMark_ReforgeNone>The colony knows no speciality that fits this gear.</MakersMark_ReforgeNone>

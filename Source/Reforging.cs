@@ -43,11 +43,15 @@ public sealed class ReforgeOrder : IExposable
     public int materialPercent = MakersMarkSettings.DefaultReforgeMaterialPercent;
     public int workPercent = MakersMarkSettings.DefaultReforgeWorkPercent;
 
+    /// <summary>Whether a faction tradition's pick spends a seal, as the "Reforging uses a seal" setting stood at placement. Orders saved before the setting existed need one.</summary>
+    public bool usesSeal = true;
+
     public void ExposeData()
     {
         Scribe_References.Look(ref item, "makersMarkItem");
         Scribe_Values.Look(ref materialPercent, "makersMarkMaterialPercent", MakersMarkSettings.DefaultReforgeMaterialPercent);
         Scribe_Values.Look(ref workPercent, "makersMarkWorkPercent", MakersMarkSettings.DefaultReforgeWorkPercent);
+        Scribe_Values.Look(ref usesSeal, "makersMarkUsesSeal", true);
         Scribe_Collections.Look(ref picks, "makersMarkPicks", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.LoadingVars)
         {
@@ -95,6 +99,7 @@ public sealed class ReforgeOrders : WorldComponent
             picks = picks.OrderBy(p => p.slot < 0).ToList(),
             materialPercent = settings.reforgeMaterialPercent,
             workPercent = settings.reforgeWorkPercent,
+            usesSeal = settings.reforgeUsesSeal,
         });
         Mark(item);
     }
@@ -283,9 +288,9 @@ public static class Reforging
         // The job fetched one faction's seal, a lost tradition's relic part, or nothing for the colony's own tradition: the pick it
         // was for is the first that can go on now and whose supply, if it needs one, is in the pack.
         var pick = order.picks.FirstOrDefault(p => Check(item, p.tradition, p.slot).Accepted
-            && (!p.tradition.NeedsSupply || pack.Any(p.tradition.IsSupply)));
+            && (!p.tradition.NeedsSupplyFor(order.usesSeal) || pack.Any(t => p.tradition.IsSupplyFor(t, order.usesSeal))));
         if (pick == null) return false;
-        var supply = pick.tradition.NeedsSupply ? pack.First(pick.tradition.IsSupply) : null;
+        var supply = pick.tradition.NeedsSupplyFor(order.usesSeal) ? pack.First(t => pick.tradition.IsSupplyFor(t, order.usesSeal)) : null;
         if (pack.Where(t => t.def == cost.thingDef).Sum(t => t.stackCount) < cost.count) return false;
 
         bool applied = pick.slot < 0 ? tags.Add(pick.tradition) : tags.Overwrite(pick.slot, pick.tradition);
@@ -323,7 +328,7 @@ public static class Reforging
         yield return new Command_Action
         {
             defaultLabel = "MakersMark_ReforgeGizmo".Translate(),
-            defaultDesc = (ordered ? "MakersMark_ReforgeGizmoOrderedDesc" : "MakersMark_ReforgeGizmoDesc").Translate(),
+            defaultDesc = (ordered ? "MakersMark_ReforgeGizmoOrderedDesc" : MakersMarkSettingsMod.Settings.reforgeUsesSeal ? "MakersMark_ReforgeGizmoDesc" : "MakersMark_ReforgeGizmoDescNoSeal").Translate(),
             icon = ReforgeIcon,
             action = () => Find.WindowStack.Add(new Dialog_Reforge(item)),
         };
