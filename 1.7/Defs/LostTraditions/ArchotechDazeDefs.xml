@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Psychic daze (Archotech). A hit with a Psychic daze weapon has `chance` times the target's psychic sensitivity to give this.
+       It is an offset, not a cap, so a healthy pawn is never downed by it. A new daze resets the timer and never stacks.
+       The numbers are starting values: the chance, the consciousness offset and the time (1200 ticks is 20 seconds). -->
+  <HediffDef>
+    <defName>MakersMark_LostDaze</defName>
+    <label>psychic daze</label>
+    <description>A pressure on the mind from an archotech weapon, slowing thought and reflex. It passes in a few seconds.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.7, 0.8, 1)</defaultLabelColor>
+    <isBad>true</isBad>
+    <tendable>false</tendable>
+    <makesSickThought>false</makesSickThought>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>1200</disappearsAfterTicks>
+        <showRemainingTime>true</showRemainingTime>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <capMods>
+          <li>
+            <capacity>Consciousness</capacity>
+            <offset>-0.25</offset>
+          </li>
+        </capMods>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MakersMark.LostDazeSettings">
+        <chance>0.15</chance>
+      </li>
+    </modExtensions>
+  </HediffDef>
+</Defs>

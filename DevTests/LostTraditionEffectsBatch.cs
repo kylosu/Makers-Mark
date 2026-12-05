@@ -22,7 +22,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Agony = P + "agony", Unease = P + "unease-toll",
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
-        Medic = P + "field-medic",
+        Medic = P + "field-medic", Daze = P + "psychic-daze",
         Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight";
     public const string Perf = "perf.lost-effects";
 
@@ -68,6 +68,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
+        new PlannedCase(Daze, Levels.Mechanical, "with the chance forced to 1, a wounding hit from a wielded weapon with psychic daze gives a person a daze that offsets consciousness by -0.25 without downing them, a second hit refreshes its timer and leaves one daze, it ends after 20 seconds and survives a save and load, and a mechanoid, a psychically deaf person and a hit from an untagged weapon get nothing; the chance is 0.15 times psychic sensitivity"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -1066,6 +1067,89 @@ public sealed class LostTraditionEffectsBatch : Batch
             numb.TakeDamage(Shot());
             c.Step(numb.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "a sedated pawn who feels no pain takes no agony");
             numb.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Daze);
+            var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var dazeRifle = Make(rifleDef, "MakersMark_Archotech_HaloedMarksman");
+            var plainRifle = Make(rifleDef);
+            var dazeDef = LostArchotechDefOf.MakersMark_LostDaze;
+            var settings = LostDaze.Settings;
+            if (!Kit.Require(ctx, Daze, (dazeDef != null && settings != null, "the daze hediff and its settings load"))) yield break;
+            float shipped = settings.chance;
+            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, null, rifleDef);
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            target.story.traits.allTraits.Clear();
+            c.Step(System.Math.Abs(shipped - 0.15f) < 0.0001f, "the shipped chance is 0.15");
+            c.Step(System.Math.Abs(LostDaze.ChanceFor(target) - 0.15f * target.GetStatValue(StatDefOf.PsychicSensitivity, true, 0)) < 0.0001f, "a person's chance is 0.15 times their psychic sensitivity");
+            settings.chance = 1f;
+            try
+            {
+                c.Step(LostDaze.ChanceFor(target) > 0.99f * target.GetStatValue(StatDefOf.PsychicSensitivity), "with the chance set to 1 a person's chance is their sensitivity");
+                // The same pawn at 1 sensitivity would be a sure daze; make it so for the rolls below.
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)plainRifle);
+                target.TakeDamage(Shot());
+                c.Step(target.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null, "an untagged weapon gives no daze");
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)dazeRifle);
+                float conscious = target.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness);
+                for (int i = 0; i < 8 && target.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null; i++) target.TakeDamage(Shot());
+                var daze = target.health.hediffSet.GetFirstHediffOfDef(dazeDef);
+                c.Step(daze != null, "a hit with the weapon dazes a person with psychic sensitivity");
+                if (daze != null)
+                {
+                    target.health.capacities.Notify_CapacityLevelsDirty();
+                    float after = target.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness);
+                    c.Observe("consciousness before / after", $"{conscious} / {after}");
+                    c.Step(after < conscious - 0.2f && after > 0.3f && !target.Downed, "consciousness drops about 0.25 and the person stays standing");
+                    var timer = daze.TryGetComp<HediffComp_Disappears>();
+                    c.Step(timer != null && timer.ticksToDisappear > 1100 && timer.ticksToDisappear <= 1200, "the daze lasts about 20 seconds");
+                    timer.ticksToDisappear = 100;
+                    target.TakeDamage(Shot());
+                    c.Step(target.health.hediffSet.hediffs.Count(h => h.def == dazeDef) == 1, "a second hit leaves one daze");
+                    c.Step(timer.ticksToDisappear > 1100, "a second hit refreshes the timer: " + timer.ticksToDisappear);
+
+                    string path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "MakersMarkTest-daze.xml");
+                    Scribe.saver.InitSaving(path, "savegame");
+                    Hediff toSave = daze;
+                    Scribe_Deep.Look(ref toSave, "daze");
+                    Scribe.saver.FinalizeSaving();
+                    Hediff loaded = null;
+                    Scribe.loader.InitLoading(path);
+                    Scribe_Deep.Look(ref loaded, "daze");
+                    Scribe.loader.FinalizeLoading();
+                    System.IO.File.Delete(path);
+                    var loadedTimer = loaded?.TryGetComp<HediffComp_Disappears>();
+                    c.Step(loaded != null && loaded.def == dazeDef && loadedTimer != null && loadedTimer.ticksToDisappear == timer.ticksToDisappear, "a saved and loaded daze keeps its timer");
+
+                    for (int i = 0; i < 7; i++) { daze.TickInterval(200); daze.PostTickInterval(200); }
+                    c.Step(daze.ShouldRemove, "the daze ends after its time");
+                }
+                target.Destroy();
+
+                var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                    ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+                if (!Kit.Require(ctx, Daze, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+                var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+                GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+                for (int i = 0; i < 5; i++) mech.TakeDamage(Shot());
+                c.Step(mech.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null, "a mechanoid is never dazed");
+                mech.Destroy();
+
+                var deaf = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
+                var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
+                deaf.story.traits.allTraits.Clear();
+                c.Step(!LostDaze.Immune(deaf), "a person with normal psychic sensitivity is not immune");
+                deaf.story.traits.GainTrait(new Trait(deafTrait, -2, true));
+                c.Observe("deaf sensitivity", deaf.GetStatValue(StatDefOf.PsychicSensitivity));
+                c.Step(LostDaze.Immune(deaf) && LostDaze.ChanceFor(deaf) == 0f, "a psychically deaf person is immune");
+                deaf.Destroy();
+            }
+            finally { settings.chance = shipped; }
             colonist.equipment.DestroyAllEquipment();
             c.Conclude();
         }

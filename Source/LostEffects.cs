@@ -373,6 +373,7 @@ public static class LostEffects
             case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
             case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.PsychicDaze:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((LostDaze.Settings?.chance ?? 0f) * 100f).ToString("0")).Resolve();
             case LostEffect.PsychicPanic:
             case LostEffect.PsychicAttunement:
             case LostEffect.CalmMind:
