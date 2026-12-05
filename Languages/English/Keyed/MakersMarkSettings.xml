@@ -14,12 +14,43 @@
   <MakersMark_Settings_TraitStrengthNote>Applies at once, to gear you already have.</MakersMark_Settings_TraitStrengthNote>
 
   <!-- Section: Masters. -->
+  <MakersMark_Settings_SectionMasters>Masters</MakersMark_Settings_SectionMasters>
+  <MakersMark_Settings_FewestMasters>Fewest masters per faction</MakersMark_Settings_FewestMasters>
+  <MakersMark_Settings_FewestMastersTip>The least masters a specialist faction keeps, from 0 to 5. Set both this and the most to 0 for factions with no masters; licenses still teach their speciality. If this is above the most, the most is raised to match.</MakersMark_Settings_FewestMastersTip>
+  <MakersMark_Settings_MostMasters>Most masters per faction</MakersMark_Settings_MostMasters>
+  <MakersMark_Settings_MostMastersTip>The most masters a specialist faction keeps, from 0 to 5. Each faction rolls its own number between the fewest and the most when the world is generated.</MakersMark_Settings_MostMastersTip>
+  <MakersMark_Settings_ReplacementDays>Days to train a replacement</MakersMark_Settings_ReplacementDays>
+  <MakersMark_Settings_ReplacementDaysTip>How many days a faction takes to replace a master who died, was captured or joined another faction, from 1 to 600. A vacancy already counting down keeps its date.</MakersMark_Settings_ReplacementDaysTip>
+  <MakersMark_Settings_WanderingMasterPercent>Wandering master frequency (%)</MakersMark_Settings_WanderingMasterPercent>
+  <MakersMark_Settings_WanderingMasterPercentTip>How often a wandering master offers to join, as a share of the normal rate, from 0 to 1000. 100 is the normal rate and 0 turns them off.</MakersMark_Settings_WanderingMasterPercentTip>
 
   <!-- Section: Seals and licenses. -->
+  <MakersMark_Settings_SectionSealsAndLicenses>Seals and licenses</MakersMark_Settings_SectionSealsAndLicenses>
+  <MakersMark_Settings_SealFrequency>Seal frequency (%)</MakersMark_Settings_SealFrequency>
+  <MakersMark_Settings_SealFrequencyTip>Multiplies the chance of every seal source: traders, quest rewards, ally gifts, hostile masters and leaders, and attacked settlements. 100 is the normal rate, 0 turns seals off, and no chance goes above 100%. From 0 to 1000.</MakersMark_Settings_SealFrequencyTip>
+  <MakersMark_Settings_LicenseFrequency>License frequency (%)</MakersMark_Settings_LicenseFrequency>
+  <MakersMark_Settings_LicenseFrequencyTip>Multiplies the chance a trader stocks a license and a quest reward holds one. 100 is the normal rate, 0 turns licenses off, and no chance goes above 100%. From 0 to 1000.</MakersMark_Settings_LicenseFrequencyTip>
+  <MakersMark_Settings_ReforgeUsesSeal>Reforging uses a seal</MakersMark_Settings_ReforgeUsesSeal>
+  <MakersMark_Settings_ReforgeUsesSealTip>When off, reforging with a faction's tradition needs materials and work only. Lost traditions still need their relic parts, shards or persona cores.</MakersMark_Settings_ReforgeUsesSealTip>
 
   <!-- Section: Reforging. -->
+  <MakersMark_Settings_SectionReforging>Reforging</MakersMark_Settings_SectionReforging>
+  <MakersMark_Settings_AppliesToNewOrders>Applies to new orders. Orders already placed keep their cost and work.</MakersMark_Settings_AppliesToNewOrders>
+  <MakersMark_Settings_ReforgeMaterial>Material cost (% of item value)</MakersMark_Settings_ReforgeMaterial>
+  <MakersMark_Settings_ReforgeMaterialTip>The share of the gear's market value a reforge spends on materials, from 0 to 200. At 0 a reforge needs no materials.</MakersMark_Settings_ReforgeMaterialTip>
+  <MakersMark_Settings_ReforgeWork>Work time (%)</MakersMark_Settings_ReforgeWork>
+  <MakersMark_Settings_ReforgeWorkTip>How long a reforge takes compared with the standard time, from 10 to 1000.</MakersMark_Settings_ReforgeWorkTip>
 
   <!-- Section: Lost traditions. -->
+  <MakersMark_Settings_VoidTolls>Void tolls</MakersMark_Settings_VoidTolls>
+  <MakersMark_Settings_VoidTollsTip>Void effects carry a drawback for whoever uses them: Unease, Pull and Otherworldly hunger. Turn this off and the effects keep working while the drawbacks stop. Thoughts already given clear within moments, and turning it back on starts Pull and hunger timers fresh.</MakersMark_Settings_VoidTollsTip>
 
   <!-- Section: Colony speciality. -->
+  <MakersMark_Settings_SectionColonySpeciality>Colony speciality</MakersMark_Settings_SectionColonySpeciality>
+  <MakersMark_Settings_ColonyItemsNeeded>Items a candidate must craft</MakersMark_Settings_ColonyItemsNeeded>
+  <MakersMark_Settings_ColonyItemsNeededTip>How many Excellent-or-better items a candidate must craft in the speciality's category, from 1 to 100. Applies to the founding, journeyman and change quests, including ones in progress.</MakersMark_Settings_ColonyItemsNeededTip>
+  <MakersMark_Settings_SelfMadeItemsNeeded>Items a Self-made candidate must craft</MakersMark_Settings_SelfMadeItemsNeeded>
+  <MakersMark_Settings_SelfMadeItemsNeededTip>The same count for a candidate whose ideoligion holds the Self-made meme from Makers and Takers, from 1 to 100.</MakersMark_Settings_SelfMadeItemsNeededTip>
+  <MakersMark_Settings_CraftingNeeded>Crafting skill a candidate needs</MakersMark_Settings_CraftingNeeded>
+  <MakersMark_Settings_CraftingNeededTip>The Crafting level a candidate must reach, from 0 to 20. Applies to the founding and journeyman quests, including ones in progress.</MakersMark_Settings_CraftingNeededTip>
 </LanguageData>

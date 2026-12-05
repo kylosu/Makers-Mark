@@ -156,8 +156,11 @@ public sealed class Tradition : IExposable
         }
     }
 
-    /// <summary>True when reforging with the tradition spends one of its faction's seals: a faction's, not the colony's own and not a lost one.</summary>
-    public bool NeedsSeal => !IsColony && !IsLost;
+    /// <summary>
+    /// True when reforging with the tradition spends one of its faction's seals: a faction's, not the colony's own and not a lost
+    /// one, and only while the "Reforging uses a seal" setting is on. Every seal check in reforging goes through this.
+    /// </summary>
+    public bool NeedsSeal => !IsColony && !IsLost && MakersMarkSettingsMod.Settings.reforgeUsesSeal;
 
     /// <summary>The supply a lost tradition's flavour names (relic part, shard), or null for any other tradition. A tradition whose def is gone spends relic parts.</summary>
     public ReforgeSupply LostSupply => IsLost ? Lost?.Rules.Supply ?? ReforgeSupplies.RelicPart : null;

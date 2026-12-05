@@ -83,6 +83,14 @@ public sealed class SelfMadeBatch : Batch
             Produce(plain, item, QualityCategory.Excellent, 7);
             c.Step(goals.DescriptionPart.Contains(category.Label() + ": 7/12"), "the quest shows '" + category.Label() + ": 7/12'");
             c.Step(MasteryRules.ItemsNeeded(null) == 12, "no candidate needs 12");
+            var settings = MakersMarkSettingsMod.Settings;
+            var savedItems = settings.colonyItemsNeeded;
+            try
+            {
+                settings.colonyItemsNeeded = 3;
+                c.Step(goals.ItemsNeeded == 3 && goals.ItemsMet && goals.DescriptionPart.Contains(category.Label() + ": 3/3"), "a setting of 3 items shows '" + category.Label() + ": 3/3' on the quest in progress and meets the goal");
+            }
+            finally { settings.colonyItemsNeeded = savedItems; }
             quest.End(QuestEndOutcome.Fail, sendLetter: false);
             c.Conclude();
         }

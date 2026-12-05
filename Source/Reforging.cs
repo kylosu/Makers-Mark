@@ -39,9 +39,15 @@ public sealed class ReforgeOrder : IExposable
     public Thing item;
     public List<ReforgePick> picks = new List<ReforgePick>();
 
+    /// <summary>The material share and work time (whole percent) the order was placed with, so changing the settings later leaves it alone. Orders saved before the settings existed read as the defaults.</summary>
+    public int materialPercent = MakersMarkSettings.DefaultReforgeMaterialPercent;
+    public int workPercent = MakersMarkSettings.DefaultReforgeWorkPercent;
+
     public void ExposeData()
     {
         Scribe_References.Look(ref item, "makersMarkItem");
+        Scribe_Values.Look(ref materialPercent, "makersMarkMaterialPercent", MakersMarkSettings.DefaultReforgeMaterialPercent);
+        Scribe_Values.Look(ref workPercent, "makersMarkWorkPercent", MakersMarkSettings.DefaultReforgeWorkPercent);
         Scribe_Collections.Look(ref picks, "makersMarkPicks", LookMode.Deep);
         if (Scribe.mode == LoadSaveMode.LoadingVars)
         {
@@ -82,7 +88,14 @@ public sealed class ReforgeOrders : WorldComponent
     {
         Cancel(item);
         if (picks.NullOrEmpty()) return;
-        orders.Add(new ReforgeOrder { item = item, picks = picks.OrderBy(p => p.slot < 0).ToList() });
+        var settings = MakersMarkSettingsMod.Settings;
+        orders.Add(new ReforgeOrder
+        {
+            item = item,
+            picks = picks.OrderBy(p => p.slot < 0).ToList(),
+            materialPercent = settings.reforgeMaterialPercent,
+            workPercent = settings.reforgeWorkPercent,
+        });
         Mark(item);
     }
 
@@ -138,9 +151,6 @@ public class ReforgeBenchExtension : DefModExtension { }
 /// </summary>
 public static class Reforging
 {
-    /// <summary>The share of the gear's market value spent on materials.</summary>
-    public static float MaterialShare = 0.25f;
-
     /// <summary>Work ticks per silver of the gear's market value, clamped to <see cref="MinWork"/> .. <see cref="MaxWork"/>.</summary>
     public static float WorkPerValue = 3f;
     public static float MinWork = 600f;
@@ -182,17 +192,25 @@ public static class Reforging
     }
 
     /// <summary>The materials a reforge of this gear uses up: what it is made of, else the first thing in its cost list.</summary>
-    public static ThingDefCountClass Cost(Thing item)
+    public static ThingDefCountClass Cost(Thing item) => Cost(item, null);
+
+    /// <summary>The cost the gear's order was placed with, or the current setting when it has none yet. A material share of 0 costs nothing.</summary>
+    public static ThingDefCountClass Cost(Thing item, ReforgeOrder order)
     {
         ThingDef material = item.Stuff
             ?? item.def.costList?.FirstOrDefault(c => c.thingDef != null)?.thingDef
             ?? (item.def.IsWeapon ? ThingDefOf.Steel : ThingDefOf.Cloth);
         float unit = Math.Max(0.01f, material.BaseMarketValue);
-        int count = Math.Max(1, (int)Math.Ceiling(item.MarketValue * MaterialShare / unit));
+        int percent = order?.materialPercent ?? MakersMarkSettingsMod.Settings.reforgeMaterialPercent;
+        int count = percent <= 0 ? 0 : Math.Max(1, (int)Math.Ceiling(item.MarketValue * (percent / 100f) / unit));
         return new ThingDefCountClass(material, count);
     }
 
-    public static float WorkFor(Thing item) => Math.Max(MinWork, Math.Min(MaxWork, item.MarketValue * WorkPerValue));
+    public static float WorkFor(Thing item) => WorkFor(item, null);
+
+    /// <summary>The work time the gear's order was placed with, or the current setting when it has none yet.</summary>
+    public static float WorkFor(Thing item, ReforgeOrder order) =>
+        Math.Max(MinWork, Math.Min(MaxWork, item.MarketValue * WorkPerValue)) * ((order?.workPercent ?? MakersMarkSettingsMod.Settings.reforgeWorkPercent) / 100f);
 
     /// <summary>
     /// Whether this tradition can go in this slot of this gear: the gear takes tags (not a unique or persona weapon), the colony
@@ -260,7 +278,7 @@ public static class Reforging
         var order = ReforgeOrders.Current?.OrderFor(item);
         var tags = CompMakerTags.Of(item);
         if (order == null || tags == null) return false;
-        var cost = Cost(item);
+        var cost = Cost(item, order);
         var pack = pawn.inventory.innerContainer;
         // The job fetched one faction's seal, a lost tradition's relic part, or nothing for the colony's own tradition: the pick it
         // was for is the first that can go on now and whose supply, if it needs one, is in the pack.

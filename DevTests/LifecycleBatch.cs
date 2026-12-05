@@ -26,7 +26,7 @@ public sealed class LifecycleBatch : Batch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "the world has a specialist faction with roster masters, and the replacement cooldown is one year"),
+        new PlannedCase(Canary, Levels.Mechanical, "the world has a specialist faction with roster masters, and the replacement cooldown and wandering master chance follow their settings"),
         new PlannedCase(Killed, Levels.Mechanical, "a killed master leaves the roster and is replaced once the cooldown has passed, not before"),
         new PlannedCase(Released, Levels.Mechanical, "a captured master stays on the roster as held, is not credited, leaves a vacancy; released, they work for the faction again and the vacancy is cancelled"),
         new PlannedCase(MidGame, Levels.Mechanical, "a faction added during play rolls a specialty and, if it specialises, has its roster the moment it is added"),
@@ -55,7 +55,24 @@ public sealed class LifecycleBatch : Batch
             c.Observe("faction", faction?.Name);
             c.Step(faction != null, "a specialist faction has roster masters");
             c.Observe("cooldown", MakersMarkWorld.ReplacementCooldown);
-            c.Step(MakersMarkWorld.ReplacementCooldown == GenDate.TicksPerYear, "the replacement cooldown is one in-game year");
+            c.Step(MakersMarkWorld.ReplacementCooldown == MakersMarkSettingsMod.Settings.replacementDays * GenDate.TicksPerDay, "the replacement cooldown is the days-to-train setting");
+            int days = MakersMarkSettingsMod.Settings.replacementDays;
+            try
+            {
+                MakersMarkSettingsMod.Settings.replacementDays = 10;
+                c.Step(MakersMarkWorld.ReplacementCooldown == 10 * GenDate.TicksPerDay, "set to 10 days, the cooldown is 10 days");
+            }
+            finally { MakersMarkSettingsMod.Settings.replacementDays = days; }
+            var incident = DefDatabase<IncidentDef>.GetNamed("MakersMark_WanderingMaster");
+            int percent = MakersMarkSettingsMod.Settings.wanderingMasterPercent;
+            try
+            {
+                MakersMarkSettingsMod.Settings.wanderingMasterPercent = 0;
+                c.Step(incident.Worker.BaseChanceThisGame == 0f, "at 0% the wandering master incident has no chance");
+                MakersMarkSettingsMod.Settings.wanderingMasterPercent = 100;
+                c.Step(incident.Worker.BaseChanceThisGame == incident.baseChance, "at 100% the chance is the def's base chance");
+            }
+            finally { MakersMarkSettingsMod.Settings.wanderingMasterPercent = percent; }
             if (faction == null) yield break;
             c.Conclude();
         }
@@ -66,8 +83,8 @@ public sealed class LifecycleBatch : Batch
             var c = ctx.Begin(Killed);
             var left = new List<RosterLeaveReason>();
             Action<RosterMaster, RosterLeaveReason> listen = (m, r) => left.Add(r);
-            int cooldown = MakersMarkWorld.ReplacementCooldown;
-            MakersMarkWorld.ReplacementCooldown = ShortCooldown;
+            int? cooldown = MakersMarkWorld.ReplacementCooldownOverride;
+            MakersMarkWorld.ReplacementCooldownOverride = ShortCooldown;
             MakersMarkWorld.MasterLeftRoster += listen;
             try
             {
@@ -99,7 +116,7 @@ public sealed class LifecycleBatch : Batch
             }
             finally
             {
-                MakersMarkWorld.ReplacementCooldown = cooldown;
+                MakersMarkWorld.ReplacementCooldownOverride = cooldown;
                 MakersMarkWorld.MasterLeftRoster -= listen;
             }
             c.Conclude();
@@ -143,8 +160,8 @@ public sealed class LifecycleBatch : Batch
             c.Step(kept.TryGetValue(captive, out var reason) && reason == Patch_WorldPawnGC_GetCriticalPawnReason.Reason, "back in the world, cleanup keeps them as a roster master");
 
             // Held long enough for a replacement to be made: the release must not leave the roster over its cap.
-            int oldCooldown = MakersMarkWorld.ReplacementCooldown;
-            MakersMarkWorld.ReplacementCooldown = ShortCooldown;
+            int? oldCooldown = MakersMarkWorld.ReplacementCooldownOverride;
+            MakersMarkWorld.ReplacementCooldownOverride = ShortCooldown;
             Pawn again = null, surplus = null;
             try
             {
@@ -167,7 +184,7 @@ public sealed class LifecycleBatch : Batch
                 again.ExitMap(false, Rot4.Invalid);
                 world.MaintainRosters();
             }
-            finally { MakersMarkWorld.ReplacementCooldown = oldCooldown; }
+            finally { MakersMarkWorld.ReplacementCooldownOverride = oldCooldown; }
             c.Conclude();
         }
 
@@ -188,7 +205,7 @@ public sealed class LifecycleBatch : Batch
                     + (Find.TickManager.TicksGame == tick ? "" : " (ticks passed)"));
                 if (d?.specialty == null) continue;
                 specialists++;
-                if (!d.rosterBuilt || roster.Count != d.rosterCap || d.rosterCap < MakersMarkWorld.MinRoster || d.rosterCap > MakersMarkWorld.MaxRoster
+                if (!d.rosterBuilt || roster.Count != d.rosterCap || d.rosterCap < MakersMarkSettingsMod.Settings.fewestMasters || d.rosterCap > MakersMarkSettingsMod.Settings.mostMasters
                     || !roster.All(m => Valid(m, added, d.specialty)))
                     problems++;
             }

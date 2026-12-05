@@ -22,4 +22,15 @@
 - [ ] With tolls off, a pawn holding a Void item has no toll thought or hediff and the effect still fires.
 - [ ] An unfed hunger item keeps its effect with tolls off.
 - [ ] Switching tolls on and off in a running game adds and clears the thoughts without errors.
-- [ ] Without Anomaly the row is hidden.
+- [x] Without Anomaly the row is hidden.
+
+## Comments
+
+Built (game and DevTests, 1.7) and `rwtranslate check` only; the row-hidden criterion is ticked from code reading (`ModsConfig.AnomalyActive`). Scribe key: `voidTollsEnabled` (bool, default true). `LostTolls.Enabled` is the one gate (read from `MakersMarkSettingsMod.Settings` on each use); `Has`/`Of`, the hunger check in `LostHits`, `LostHunger.Hungry`, the card toll line and `LostPull.Sweep` all follow it. `LostTolls.Sweep()` runs on the rare-tick sweep: while off it resets hunger (`fedUntil = 0`) and Pull state on tags it can reach (map weapons and apparel, every pawn's gear and inventory), and on a change it clears the Pull withdrawal memory and dirties every pawn's situational thoughts. Added `SettingsUi.CheckboxRow`. New DevTests case `tolls-off` in `LostTraditionEffectsBatch`.
+
+Needs in-game checking:
+- The three unticked criteria, in a running game with Anomaly: Unease and hunger thoughts clear within a rare tick of switching off and return on switching on; an unfed Lifedrain weapon still heals with tolls off.
+- Pull: an attached Regrowth piece starts unattached after off then on; a pending withdrawal memory is removed on switching off.
+- The `tolls-off` DevTests case, and the existing Unease, Hunger and Regrowth cases at default settings.
+- The row is absent without Anomaly, persists across restart, and Reset to defaults turns it on; an Auto Mod Config preset with `voidTollsEnabled`.
+- Known gap: tags on items the sweep does not enumerate (off-map, non-pawn storage) keep stale timers until reached.

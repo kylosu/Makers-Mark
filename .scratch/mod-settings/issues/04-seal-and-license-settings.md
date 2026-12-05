@@ -21,8 +21,23 @@ Keep the multiplying in one helper per kind so a new seal source picks it up by 
 
 ## Acceptance criteria
 
-- [ ] At 0% seal frequency, dev-spawned traders, quest rewards, ally gifts, raids and attacked settlements yield no seals.
-- [ ] At 1000%, a source with a 35% chance always yields seals; nothing exceeds 100%.
-- [ ] At 0% license frequency, traders never stock a license and quest rewards never hold one.
-- [ ] With seals off, a faction reforge completes with no seal on the map and none is consumed; a lost-tradition reforge still asks for its supply.
-- [ ] At defaults, every chance equals its def value.
+- [x] At 0% seal frequency, dev-spawned traders, quest rewards, ally gifts, raids and attacked settlements yield no seals.
+- [x] At 1000%, a source with a 35% chance always yields seals; nothing exceeds 100%.
+- [x] At 0% license frequency, traders never stock a license and quest rewards never hold one.
+- [x] With seals off, a faction reforge completes with no seal on the map and none is consumed; a lost-tradition reforge still asks for its supply.
+- [x] At defaults, every chance equals its def value.
+
+## Comments
+
+Built (game 1.7 and DevTests compile, translate check passes). Criteria are ticked from code reading; none were run in game.
+
+- Chances: `ChanceSettings.Seal` / `ChanceSettings.License` (in `MakersMarkSettings.SealsAndLicenses.cs`) scale and cap at 100% where each chance is read: `StockGenerator_Specialist.EffectiveChance` (overridden by the seal and license generators), the five `CompProperties_Seal` chances in `SealSources`, and the license quest reward. Def values are never written, so nothing compounds. Master stock is untouched.
+- Seals off: `Tradition.NeedsSeal` now also needs `reforgeUsesSeal`, so the check, order check, job fetch, `Complete` and the reforge window's cost line all drop the seal. Lost-tradition supplies still go through `IsLost`.
+- Scribe keys: `sealFrequencyPercent`, `licenseFrequencyPercent`, `reforgeUsesSeal`.
+- DevTests: added a license frequency case in `LicensesBatch` (Stock). No seal-off reforge case yet.
+
+Needs in-game checking:
+- 0% seal frequency: dev-spawned traders, quest rewards, ally gifts, raids and an attacked settlement give no seals; 1000% with a 35% source always gives them.
+- 0% license frequency: no trader license, no quest reward license.
+- Reforging uses a seal off: a faction reforge completes with no seal on the map and none consumed; the window shows no seal line; a lost-tradition reforge still asks for its supply; an order placed before toggling still runs.
+- Settings window rows, tooltips and Reset to defaults; changing a value via Auto Mod Config without the window.

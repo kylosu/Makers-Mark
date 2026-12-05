@@ -33,7 +33,7 @@ public static class LostHits
             bool dead = target is Pawn pawn ? pawn.Dead : target.Destroyed;
             if (dead && !rules.AlsoKillingBlow) continue;
             if (rules.NeedsSpawned && !target.Spawned) continue;
-            if (rules.Toll == LostToll.OtherworldlyHunger && !LostHunger.Fed(weapon, rules.Effect)) continue;
+            if (rules.Toll == LostToll.OtherworldlyHunger && LostTolls.Enabled && !LostHunger.Fed(weapon, rules.Effect)) continue;
             rules.OnHit(hit);
         }
     }
