@@ -43,6 +43,31 @@
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
   <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>
 
+  <!-- Archotech effects. Their behaviour comes in later tickets; the values are plain lines until then. -->
+  <MakersMark_LostEffect_PsychicDaze_Label>Psychic daze</MakersMark_LostEffect_PsychicDaze_Label>
+  <MakersMark_LostEffect_PsychicDaze_Value>may daze on hit</MakersMark_LostEffect_PsychicDaze_Value>
+  <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for a few seconds, slowing its aim, movement and melee. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
+
+  <MakersMark_LostEffect_PsychicPanic_Label>Psychic panic</MakersMark_LostEffect_PsychicPanic_Label>
+  <MakersMark_LostEffect_PsychicPanic_Value>may panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
+  <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
+
+  <MakersMark_LostEffect_PsychicAttunement_Label>Psychic attunement</MakersMark_LostEffect_PsychicAttunement_Label>
+  <MakersMark_LostEffect_PsychicAttunement_Value>raises psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
+  <MakersMark_LostEffect_PsychicAttunement_Desc>Whoever wears this item is more sensitive to the psychic: psycasts and soothes work better, and so do the drones. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicAttunement_Desc>
+
+  <MakersMark_LostEffect_CalmMind_Label>Calm mind</MakersMark_LostEffect_CalmMind_Label>
+  <MakersMark_LostEffect_CalmMind_Value>takes more to break</MakersMark_LostEffect_CalmMind_Value>
+  <MakersMark_LostEffect_CalmMind_Desc>Whoever wears this item can stand worse moods before suffering a mental break. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_CalmMind_Desc>
+
+  <MakersMark_LostEffect_PsychicWard_Label>Psychic ward</MakersMark_LostEffect_PsychicWard_Label>
+  <MakersMark_LostEffect_PsychicWard_Value>shrugs off drones and dazes</MakersMark_LostEffect_PsychicWard_Value>
+  <MakersMark_LostEffect_PsychicWard_Desc>Whoever wears this item is unmoved by psychic drones and dazes, and recovers from psychic shock sooner. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicWard_Desc>
+
+  <MakersMark_LostEffect_SootheAura_Label>Soothe aura</MakersMark_LostEffect_SootheAura_Label>
+  <MakersMark_LostEffect_SootheAura_Value>calms colonists nearby</MakersMark_LostEffect_SootheAura_Value>
+  <MakersMark_LostEffect_SootheAura_Desc>Colonists near whoever wears this item feel calmer, as near a psychic soother. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_SootheAura_Desc>
+
   <!-- Void effects (Anomaly). Their tolls and behaviour come in later tickets. -->
   <MakersMark_LostEffect_Lifedrain_Label>Lifedrain</MakersMark_LostEffect_Lifedrain_Label>
   <!-- {0} is the whole percent of the damage dealt that heals the wielder, such as 20. -->

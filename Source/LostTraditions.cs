@@ -22,6 +22,9 @@ public sealed class LostTraditions : WorldComponent
     /// <summary>How many Void lost traditions a world with Anomaly content draws, on top of the others.</summary>
     public static int MinVoidDrawn = 1, MaxVoidDrawn = 2;
 
+    /// <summary>How many Archotech lost traditions every world draws, on top of the others: exactly one.</summary>
+    public static int ArchotechDrawn = 1;
+
     private List<Tradition> drawn = new List<Tradition>();
     private bool hasDrawn;
 

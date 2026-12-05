@@ -22,7 +22,10 @@ public sealed class LostTraditionsBatch : Batch
         RunicOnce = P + "runic-draw-happens-once",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
-        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly";
+        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly",
+        ArchDefs = P + "archotech-defs-load-without-a-dlc", ArchDraw = P + "world-draws-exactly-one-archotech", ArchLoot = P + "archotech-never-drops-from-loot-or-terminals",
+        ArchChain = P + "archotech-chain-reaches-a-reforged-item", ArchLate = P + "save-without-archotech-draws-one-once-and-keeps-the-rest",
+        ArchReload = P + "archotech-draw-survives-a-reload";
 
     public override string Id => "makersmark-losttraditions";
     public override int SegmentCount => 5;
@@ -51,6 +54,12 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
         new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
+        new PlannedCase(ArchDefs, Levels.Mechanical, "the six Archotech defs (Rifle Psychic daze, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
+        new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
+        new PlannedCase(ArchLoot, Levels.Mechanical, "with only the Archotech tradition unstarted nothing drops from loot or a terminal, and a long run of drops never starts an Archotech chain"),
+        new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(ArchLate, Levels.Mechanical, "a save with an Ancient chain in progress and no Archotech tradition draws exactly one on its first load, and its Ancient traditions and chain are as they were"),
+        new PlannedCase(ArchReload, Levels.Mechanical, "after save and load the world still has the same single Archotech tradition, marked drawn"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -117,6 +126,14 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
+            {
+                var r = ctx.Begin(ArchReload);
+                var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+                r.Step(arch.Count == 1 && lost.HasDrawnFlavour(LostFlavour.Archotech), "exactly one Archotech tradition is still drawn, and the flavour is marked drawn");
+                r.Step(Fingerprint(lost.Drawn.Where(t => t.Lost != null)) == ctx.Recall("drawnWithDefs"), "the whole draw, Archotech included, is as it was before the save");
+                r.Conclude();
+            }
+
             // A save from before lost traditions has no such component; the next load must add it and draw.
             Find.World.components.Remove(lost);
             yield return Wait.Reload();
@@ -144,6 +161,15 @@ public sealed class LostTraditionsBatch : Batch
             // A save that drew its Ancient traditions before Runic ones existed: forget the Runic draw and reload.
             lost.Forget(LostFlavour.Runic);
             lost.Forget(LostFlavour.Void);
+            lost.Forget(LostFlavour.Archotech);
+            // An Ancient chain in progress: the late draw must leave it alone.
+            var chains = LostChains.Current;
+            chains.Clear();
+            chains.LastDropTick = -1;
+            var started = chains.DropFirst();
+            if (!Kit.Require(ctx, ArchLate, (started != null, "an Ancient first fragment dropped to start a chain"))) yield break;
+            GenPlace.TryPlaceThing(started, Find.CurrentMap.Center, Find.CurrentMap, ThingPlaceMode.Near);
+            ctx.Remember("chainsBefore", ChainFingerprint(chains));
             c.Observe("ancient kept", Fingerprint(lost.Drawn));
             ctx.Remember("ancientOnly", Fingerprint(lost.Drawn));
             yield return Wait.Reload();
@@ -172,6 +198,15 @@ public sealed class LostTraditionsBatch : Batch
             v.Step(voids.All(t => t.percent >= t.Lost.minPercent && t.percent <= t.Lost.maxPercent), "each rolled a size inside its def's range");
             v.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
             v.Conclude();
+
+            var a = ctx.Begin(ArchLate);
+            var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+            a.Step(lost.HasDrawnFlavour(LostFlavour.Archotech), "the world has drawn the Archotech flavour");
+            a.Step(arch.Count == 1, "exactly one Archotech tradition was drawn");
+            a.Step(arch.All(t => t.percent >= 25 && t.percent <= 30), "it rolled a size inside 25-30%");
+            a.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
+            a.Step(ChainFingerprint(LostChains.Current) == ctx.Recall("chainsBefore") && LostChains.Current.Chains.Count == 1, "the Ancient chain in progress is as it was, and no chain was started");
+            a.Conclude();
             yield return Wait.Reload();
             yield break;
         }
@@ -469,6 +504,109 @@ public sealed class LostTraditionsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(ArchDefs);
+            var archDefs = defs.Where(d => d.flavour == LostFlavour.Archotech).ToList();
+            c.Observe("archotech", string.Join(", ", archDefs.Select(d => d.defName)));
+            c.Step(archDefs.Count == 6, "six Archotech defs loaded");
+            c.Step(archDefs.All(d => !d.ConfigErrors().Any()), "no Archotech def has a config error");
+            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
+                (GearCategory.Headgear, LostEffect.CalmMind), (GearCategory.Armour, LostEffect.PsychicWard), (GearCategory.Utility, LostEffect.SootheAura) };
+            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze), Blade (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
+            c.Step(archDefs.All(d => d.fragments == 4 && d.minPercent == 25 && d.maxPercent == 30), "each has 4 fragments and a 25-30% rolled size");
+            c.Step(archDefs.All(d => { int p = d.Roll().percent; return p >= 25 && p <= 30; }), "a rolled Archotech tradition lands inside its range");
+            c.Step(archDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
+            c.Step(archDefs.Select(d => d.category + "/" + d.bonus.defName + "/" + d.lostEffect).Distinct().Count() == archDefs.Count, "no category repeats a trait and effect pair");
+            var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
+            c.Step(cats.All(g => LostEffects.Fits(LostEffect.PsychicDaze, g) == g.IsWeapon()
+                && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade)
+                && LostEffects.Fits(LostEffect.PsychicAttunement, g) == g.IsApparel() && LostEffects.Fits(LostEffect.PsychicWard, g) == g.IsApparel()
+                && LostEffects.Fits(LostEffect.SootheAura, g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
+                && LostEffects.Fits(LostEffect.CalmMind, g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
+            var first = archDefs[0];
+            LostTraditionDef ArchProbe(int fragments) => new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Archotech, category = first.category,
+                bonus = first.bonus, lostEffect = first.lostEffect, minPercent = 25, maxPercent = 30, fragments = fragments };
+            c.Step(ArchProbe(2).ConfigErrors().Any(), "an Archotech def with 2 fragments is a config error");
+            c.Step(!ArchProbe(3).ConfigErrors().Any() && !ArchProbe(4).ConfigErrors().Any(), "an Archotech def with 3 or 4 fragments passes");
+            c.Step(!new LostTraditionDef { defName = "Probe2", label = "probe", description = "probe", flavour = LostFlavour.Ancient, category = first.category, bonus = first.bonus, lostEffect = first.lostEffect, fragments = 2 }.ConfigErrors().Any(),
+                "an Ancient def with 2 fragments still passes");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchDraw);
+            var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+            c.Observe("archotech", string.Join(", ", arch.Select(t => t.lostDefName + " " + t.percent + "%")));
+            c.Step(arch.Count == 1, "the world drew exactly one Archotech tradition");
+            c.Step(lost.HasDrawnFlavour(LostFlavour.Archotech) && LostFlavours.Active(LostFlavour.Archotech), "the flavour is active with no DLC condition and is marked drawn");
+            c.Step(arch.All(t => t.percent >= 25 && t.percent <= 30), "its bonus is inside 25-30%");
+            c.Step(lost.Drawn.Count(t => t.Lost?.flavour == LostFlavour.Ancient) >= 2, "the Ancient traditions are drawn alongside it");
+            c.Step(lost.Drawn.Select(t => t.lostDefName).Distinct().Count() == lost.Drawn.Count, "no def is drawn twice");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchLoot);
+            var chains = LostChains.Current;
+            var fragments = new List<LostFragment>();
+            chains.Clear();
+            // Start every other tradition by hand, so only the Archotech one is left unstarted.
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour != LostFlavour.Archotech))
+            {
+                var f = LostFragments.Make(d, 1);
+                fragments.Add(f);
+                ((List<LostChain>)HarmonyLib.AccessTools.Field(typeof(LostChains), "chains").GetValue(chains)).Add(new LostChain { traditionDefName = d.defName, step = ChainStep.Placed, firstFragment = f });
+            }
+            chains.LastDropTick = -1;
+            c.Observe("unstarted", string.Join(", ", chains.Unstarted().Select(d => d.defName)));
+            c.Step(chains.Unstarted().Count == 1 && chains.Unstarted().All(d => d.flavour == LostFlavour.Archotech), "only the Archotech tradition is left unstarted");
+            c.Step(chains.CooldownElapsed && !chains.CanDropFirst, "loot may not drop a first fragment, though the cooldown is over and a tradition is unstarted");
+            c.Step(chains.DropFirst() == null && chains.Unstarted().Count == 1, "dropping one makes nothing and starts no Archotech chain");
+            c.Step(!chains.TryDropAtTerminal(null, null) && chains.Chains.All(ch => ch.TraditionDef?.flavour != LostFlavour.Archotech), "a hacked terminal starts none either");
+            foreach (var f in fragments) f.Destroy();
+            chains.Clear();
+            // With everything unstarted, a long run of drops never starts the Archotech chain.
+            int archDrops = 0, drops = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                chains.Clear();
+                var f = chains.DropFirst();
+                if (f == null) continue;
+                drops++;
+                if (f.TraditionDef.flavour == LostFlavour.Archotech) archDrops++;
+                f.Destroy();
+            }
+            c.Observe("drops", drops).Observe("archotechDrops", archDrops);
+            c.Step(drops > 0 && archDrops == 0, "forty drops with every tradition unstarted never started an Archotech one");
+            chains.Clear();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchChain);
+            var archTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Archotech);
+            if (!Kit.Require(ctx, ArchChain, (archTradition != null, "the world drew an Archotech tradition"))) yield break;
+            var def = archTradition.Lost;
+            c.Observe("archotech", def.defName + " " + def.category + " " + def.lostEffect);
+            var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
+            c.Step(def.fragments == 4 && fragments.Select(f => f.Number).Distinct().Count() == 4 && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its 4 numbers");
+            c.Step(LostStudies.Current.Advance(archTradition, 1f) && colony.Knows(archTradition), "finishing its study teaches the colony the Archotech tradition");
+            c.Step(archTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the persona core ticket)");
+            var gear = Gear(archTradition.category).FirstOrDefault(d => archTradition.AppliesForColony(d));
+            if (!Kit.Require(ctx, ArchChain, (gear != null, "the category has gear that takes tags"))) yield break;
+            var item = Make(gear);
+            c.Step(LostTraditionsDebug.Tag(item, archTradition).Accepted && CompMakerTags.Of(item).Tags.Any(t => t.SameAs(archTradition)), "a dev-action reforge puts the Archotech tag on " + gear.defName);
+            var stats = item.SpecialDisplayStats().ToList();
+            var traits = stats.FirstOrDefault(e => e.LabelCap.ToString() == "Traits");
+            var effect = stats.FirstOrDefault(e => e.LabelCap.ToString() == LostEffects.Label(def.lostEffect).CapitalizeFirst());
+            c.Observe("value", traits?.ValueString ?? "").Observe("effect", effect?.LabelCap.ToString() ?? "");
+            c.Step((traits?.ValueString ?? "").Contains("+" + archTradition.percent + "%") && archTradition.percent >= 25 && archTradition.percent <= 30, "the info card shows its bonus, between 25 and 30%");
+            c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
+            foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
+            c.Step(stats.Count > 0, "the info card reads without error");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Before);
             GenSpawn.Spawn(tagged, area.CenterCell + new IntVec3(-2, 0, 0), map);
             // The old-format pieces: a faction-made item, a learned faction tradition and a reforge order for it.
@@ -509,6 +647,7 @@ public sealed class LostTraditionsBatch : Batch
             ctx.Remember("voidGhostItem", voidGhostItem.thingIDNumber.ToString());
             ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());
             ctx.Remember("drawn", Fingerprint(lost.Drawn));
+            ctx.Remember("drawnWithDefs", Fingerprint(lost.Drawn.Where(t => t.Lost != null)));
             ctx.Remember("taught", taughtLost.lostDefName);
             ctx.Remember("lostItem", tagged.thingIDNumber.ToString());
             ctx.Remember("faction", faction.loadID.ToString());
@@ -542,6 +681,9 @@ public sealed class LostTraditionsBatch : Batch
     private static Thing ById(string id) => id == null ? null : Find.CurrentMap.listerThings.AllThings.FirstOrDefault(t => t.thingIDNumber.ToString() == id);
 
     private static Thing Make(ThingDef def) => ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+
+    private static string ChainFingerprint(LostChains chains) =>
+        string.Join(";", chains.Chains.Select(ch => ch.traditionDefName + "/" + ch.step));
 
     private static string Fingerprint(IEnumerable<Tradition> traditions) =>
         string.Join(";", traditions.Select(t => t.lostDefName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent));
