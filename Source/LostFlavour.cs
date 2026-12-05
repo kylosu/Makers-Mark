@@ -108,6 +108,38 @@ public static class ReforgeSupplies
     };
 }
 
+/// <summary>
+/// Which words a lost tradition's chain uses. A flavour's wording is data: a Keyed line named like the Ancient one with the
+/// flavour added (<c>MakersMark_FragmentFoundText</c> becomes <c>MakersMark_FragmentFoundText_Runic</c>). A line a flavour does
+/// not word falls back to the Ancient one, so a new flavour reads right as soon as it has defs and gets its own lines one by one.
+/// Quest text is the same in XML: rules in 1.7/Defs/LostTraditions/LostChainDefs.xml that test <c>lostFlavour</c>, and a site part
+/// def named <c>MakersMark_LostFragmentStash_</c> and the flavour.
+/// </summary>
+public static class LostWording
+{
+    /// <summary>The key to translate for a flavour: its own line when it has one, else the Ancient line.</summary>
+    public static string Key(string key, LostFlavour flavour) => Has(key, flavour) ? Own(key, flavour) : key;
+
+    public static string Key(string key, LostTraditionDef def) => Key(key, def?.flavour ?? LostFlavour.Ancient);
+
+    /// <summary>True when the flavour has worded this line itself. Always false for Ancient, whose lines are the base keys.</summary>
+    public static bool Has(string key, LostFlavour flavour) => flavour != LostFlavour.Ancient && Own(key, flavour).CanTranslate();
+
+    /// <summary>
+    /// A line only flavours word, with no Ancient line behind it (the Ancient text is in a def): the flavour's text, or null. Named
+    /// without the mod's key prefix so the translation check does not look for an Ancient key that does not exist.
+    /// </summary>
+    public static string Own(string name, LostTraditionDef def) =>
+        def != null && Has("MakersMark_" + name, def.flavour) ? Own("MakersMark_" + name, def.flavour).Translate().Resolve() : null;
+
+    private static string Own(string key, LostFlavour flavour) => key + "_" + flavour;
+
+    /// <summary>The site part def the flavour's chain uses for an ancient site: its own when it has one, else the Ancient site.</summary>
+    public static SitePartDef StashPart(LostFlavour flavour) =>
+        (flavour == LostFlavour.Ancient ? null : DefDatabase<SitePartDef>.GetNamedSilentFail("MakersMark_LostFragmentStash_" + flavour))
+        ?? LostChainDefOf.MakersMark_LostFragmentStash;
+}
+
 /// <summary>The flavours of lost tradition and their rules, in the order a world draws them: Ancient first, so a world's draw of Ancient traditions never moves.</summary>
 public static class LostFlavours
 {

@@ -55,7 +55,12 @@ public class LostFragment : ThingWithComps
 
     public override string LabelNoCount =>
         traditionDefName == null ? base.LabelNoCount
-            : "MakersMark_FragmentLabel".Translate(TraditionDef?.LabelCap.Resolve() ?? traditionDefName, number, TraditionDef?.fragments ?? number).Resolve();
+            : LostWording.Key("MakersMark_FragmentLabel", TraditionDef).Translate(TraditionDef?.LabelCap.Resolve() ?? traditionDefName, number, TraditionDef?.fragments ?? number).Resolve();
+
+    // A flavour that words the item itself (a Keyed line) gets its own text on the info card; the def's text is the Ancient one.
+    public override string DescriptionFlavor => LostWording.Own("FragmentDescription", TraditionDef) ?? base.DescriptionFlavor;
+
+    public override string DescriptionDetailed => LostWording.Own("FragmentDescription", TraditionDef) ?? base.DescriptionDetailed;
 
     public override string GetInspectString()
     {
@@ -63,7 +68,7 @@ public class LostFragment : ThingWithComps
         var tradition = LostTraditions.Current?.Of(TraditionDef);
         float progress = tradition == null ? 0f : LostStudies.Current?.ProgressOf(tradition) ?? 0f;
         if (progress > 0f)
-            text += (text.NullOrEmpty() ? "" : "\n") + "MakersMark_FragmentStudied".Translate(progress.ToStringPercent()).Resolve();
+            text += (text.NullOrEmpty() ? "" : "\n") + LostWording.Key("MakersMark_FragmentStudied", TraditionDef).Translate(progress.ToStringPercent()).Resolve();
         return text;
     }
 

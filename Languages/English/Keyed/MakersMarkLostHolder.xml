@@ -29,4 +29,24 @@ Attack it and take the fragment, or buy it from its trader for {4}.</MakersMark_
   <!-- {0} which fragment, {1} the place. -->
   <MakersMark_QuestFragmentAt>Bring fragment {0} home from {1}.</MakersMark_QuestFragmentAt>
   <MakersMark_QuestStudyFragments>Study the fragments at a research bench.</MakersMark_QuestStudyFragments>
+
+  <!-- Runic wording for the lines above, with the same placeholders: a Runic tradition's fragments are carved stones, kept by the
+       heirs of the old peoples. -->
+  <MakersMark_HolderRevealedLabel_Runic>The last stone: {0}</MakersMark_HolderRevealedLabel_Runic>
+  <MakersMark_HolderRevealedText_Runic>The stones of the {0} say who keeps the last: {1}, a settlement of {2}.
+
+Take the stone from its keepers by force, or buy it from its trader for {3}.</MakersMark_HolderRevealedText_Runic>
+  <MakersMark_FragmentMovedLabel_Runic>Stone moved: {0}</MakersMark_FragmentMovedLabel_Runic>
+  <MakersMark_FragmentInRuinsText_Runic>{1} has fallen. The last stone of the {0} lies in its ruins. Carry it out before your people leave.</MakersMark_FragmentInRuinsText_Runic>
+  <MakersMark_FragmentToOtherBaseText_Runic>{1} is gone. Its people carried the last stone of the {0} to {2}, another settlement of {3}.
+
+Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOtherBaseText_Runic>
+  <MakersMark_FragmentToSiteHolderGoneText_Runic>{1} is gone, and none of its people are left to keep the last stone of the {0}. It has turned up in an old cairn on the world map.</MakersMark_FragmentToSiteHolderGoneText_Runic>
+  <MakersMark_FragmentToSiteLostText_Runic>Stone {1} of the {0} was left behind. Each lost tradition exists only once, and the stone has turned up again in an old cairn on the world map.</MakersMark_FragmentToSiteLostText_Runic>
+  <MakersMark_FragmentToSiteNoHolderText_Runic>The stones of the {0} name a settlement that no longer stands. The last stone lies in an old cairn on the world map.</MakersMark_FragmentToSiteNoHolderText_Runic>
+  <MakersMark_AllFragmentsLabel_Runic>All stones: {0}</MakersMark_AllFragmentsLabel_Runic>
+  <MakersMark_AllFragmentsText_Runic>Your colony holds all {1} stones of the {0}. Lay them together at a research bench, where a researcher can read the saga whole.</MakersMark_AllFragmentsText_Runic>
+  <MakersMark_QuestLastAtHolder_Runic>{0} of {1} keeps stone {3}. Take it by force, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder_Runic>
+  <MakersMark_QuestFragmentAt_Runic>Bring stone {0} home from {1}.</MakersMark_QuestFragmentAt_Runic>
+  <MakersMark_QuestStudyFragments_Runic>Read the stones at a research bench.</MakersMark_QuestStudyFragments_Runic>
 </LanguageData>

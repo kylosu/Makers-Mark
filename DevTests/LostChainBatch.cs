@@ -19,7 +19,8 @@ public sealed class LostChainBatch : Batch
         Gate = P + "no-drop-for-a-started-chain-or-within-the-cooldown", Sealed = P + "a-fragment-is-found-when-the-colony-has-it",
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
-        Reload = P + "reload-keeps-the-chain-and-the-cooldown";
+        Reload = P + "reload-keeps-the-chain-and-the-cooldown",
+        RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged";
 
     private readonly bool coreOnly;
 
@@ -45,6 +46,7 @@ public sealed class LostChainBatch : Batch
             };
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
+            if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -256,6 +258,63 @@ public sealed class LostChainBatch : Batch
                 Current.Game.DeinitAndRemoveMap(siteMap, false);
             }
             c2.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(RunicWording);
+            var runic = lost.Drawn.Select(t => t.Lost).FirstOrDefault(d => d?.flavour == LostFlavour.Runic)
+                ?? DefDatabase<LostTraditionDef>.AllDefs.FirstOrDefault(d => d.flavour == LostFlavour.Runic);
+            if (!Kit.Require(ctx, RunicWording, (runic != null && foundDef != null, "a Runic def and the Ancient chain of the earlier case exist"))) yield break;
+            // The Ancient chain of the earlier case keeps the base lines, the quest name and the ancient archive.
+            c.Step(foundDef.flavour == LostFlavour.Ancient && LostWording.Key("MakersMark_FragmentFoundText", foundDef) == "MakersMark_FragmentFoundText"
+                && LostWording.Key("MakersMark_QuestStudyFragments", foundDef) == "MakersMark_QuestStudyFragments", "an Ancient def reads the base lines");
+            c.Step(quest != null && quest.name.StartsWith("The lost"), "the Ancient quest is still 'The lost ...'");
+            var ancientSecond = LostFragments.Make(foundDef, 2);
+            c.Step(ancientSecond.LabelCap.ToString().Contains("fragment 2") && ancientSecond.DescriptionDetailed == LostFragmentDefOf.MakersMark_LostFragment.description, "an Ancient fragment is still labelled and described by its def");
+            ancientSecond.Destroy();
+            c.Step(LostWording.StashPart(LostFlavour.Ancient)?.defName == "MakersMark_LostFragmentStash", "the Ancient chain's site is the ancient archive");
+
+            chains.Clear();
+            chains.LastDropTick = -1;
+            var firstRunic = LostFragments.Make(runic, 1);
+            AddChain(chains, new LostChain { traditionDefName = runic.defName, step = ChainStep.Placed, firstFragment = firstRunic });
+            int lettersBefore = Find.LetterStack.LettersListForReading.Count;
+            GenSpawn.Spawn(firstRunic, near, map);
+            chains.Poll();
+            var runicChain = chains.Of(runic);
+            c.Step(runicChain?.step == ChainStep.Found, "the Runic chain is found");
+            var letter = Find.LetterStack.LettersListForReading.Skip(lettersBefore).OfType<ChoiceLetter>().FirstOrDefault(l => l.Label.ToString().Contains(runic.LabelCap));
+            c.Observe("letter", letter?.Label.ToString() + " | " + letter?.Text.ToString());
+            c.Step(letter != null && letter.Label.ToString().StartsWith("An old way") && letter.Text.ToString().Contains("carved stone") && !letter.Text.ToString().Contains("ruins"), "the first letter speaks of an old way and a carved stone");
+            var runicQuest = runicChain?.Quest;
+            c.Observe("quest", runicQuest?.name + " | " + runicQuest?.description.ToString());
+            c.Step(runicQuest != null && runicQuest.name.StartsWith("The old way of") && runicQuest.description.ToString().Contains("saga") && !runicQuest.description.ToString().Contains("ancient archive"), "the quest is named and told in the old ways");
+            var runicSite = Find.WorldObjects.Sites.FirstOrDefault(site => site.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == runic.defName)));
+            var runicPart = runicSite?.parts.FirstOrDefault(p => p.things != null);
+            c.Observe("site", runicSite?.Label + " / " + runicPart?.def.defName);
+            c.Step(runicPart != null && runicPart.def.defName == "MakersMark_LostFragmentStash_Runic" && runicPart.def.label == "old cairn", "the site is an old cairn");
+            var stone = runicPart?.things.OfType<LostFragment>().FirstOrDefault();
+            c.Observe("fragment", stone?.LabelCap + " | " + stone?.DescriptionDetailed);
+            c.Step(stone != null && stone.LabelCap.ToString().Contains("stone 2") && stone.DescriptionDetailed.Contains("carved stone"), "the fragment is a numbered stone with its own description");
+            c.Step(runicQuest != null && runicQuest.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any(w => w.DescriptionPart != null && w.DescriptionPart.Contains("cairn")), "the quest's line speaks of the cairn");
+            if (stone != null)
+            {
+                runicPart.things.Remove(stone);
+                colonist.inventory.innerContainer.TryAdd(stone);
+                int before = Find.LetterStack.LettersListForReading.Count;
+                chains.Poll();
+                var next = Find.LetterStack.LettersListForReading.Skip(before).OfType<ChoiceLetter>().Select(l => l.Label.ToString() + " | " + l.Text.ToString()).ToList();
+                c.Observe("after the second stone", string.Join(" // ", next));
+                c.Step(next.Count > 0 && next.All(t => t.ToLowerInvariant().Contains("stone")) && !next.Any(t => t.Contains("fragment")), "the holder letter speaks of stones, not fragments");
+                colonist.inventory.innerContainer.Remove(stone);
+                stone.Destroy();
+            }
+            c.Step(LostWording.Key("MakersMark_LostTraditionLearned", runic) == "MakersMark_LostTraditionLearned_Runic"
+                && LostWording.Own("StudyFragmentsReport", runic) == "reading carved stones.", "the study's learned message and job report are the Runic ones");
+            firstRunic.Destroy();
+            chains.Clear();
+            c.Conclude();
         }
 
         if (coreOnly)

@@ -55,12 +55,16 @@
     <questNameRules>
       <rulesStrings>
         <li>questName->The lost [traditionLabel]</li>
+        <!-- A flavour's own wording: rules that test lostFlavour, with a higher priority so they win over the Ancient ones. -->
+        <li>questName(lostFlavour==Runic,p=2)->The old way of [traditionLabel]</li>
       </rulesStrings>
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
         <li>questDescription(lostNext==site)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt points to an ancient archive on the world map that holds the second piece, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
         <li>questDescription(lostNext==holder)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt names the settlement that holds the other piece.</li>
+        <li>questDescription(lostNext==site,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names a cairn of the old peoples on the world map that keeps the second stone, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==holder,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names the settlement whose keepers hold the other stone.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
@@ -91,18 +95,36 @@
                 </elseNode>
               </li>
 
-              <li Class="QuestNode_GetSitePartDefsByTagsAndFaction">
-                <storeAs>sitePartDefs</storeAs>
-                <storeFactionAs>siteFaction</storeFactionAs>
-                <sitePartsTags>
-                  <li>
-                    <tag>MakersMarkLostStash</tag>
-                  </li>
-                  <li>
-                    <tag>ItemStashQuestThreat</tag>
-                    <chance>$siteThreatChance</chance>
-                  </li>
-                </sitePartsTags>
+              <!-- Each flavour with a site of its own gets a branch here (its slate flag is set in Source/LostChainQuest.cs, its part def
+                   is in that flavour's load folder). Any other flavour uses the ancient archive. -->
+              <li Class="QuestNode_IsTrue">
+                <value>$lostStashRunic</value>
+                <node Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+                  <storeAs>sitePartDefs</storeAs>
+                  <storeFactionAs>siteFaction</storeFactionAs>
+                  <sitePartsTags>
+                    <li>
+                      <tag>MakersMarkLostStashRunic</tag>
+                    </li>
+                    <li>
+                      <tag>ItemStashQuestThreat</tag>
+                      <chance>$siteThreatChance</chance>
+                    </li>
+                  </sitePartsTags>
+                </node>
+                <elseNode Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+                  <storeAs>sitePartDefs</storeAs>
+                  <storeFactionAs>siteFaction</storeFactionAs>
+                  <sitePartsTags>
+                    <li>
+                      <tag>MakersMarkLostStash</tag>
+                    </li>
+                    <li>
+                      <tag>ItemStashQuestThreat</tag>
+                      <chance>$siteThreatChance</chance>
+                    </li>
+                  </sitePartsTags>
+                </elseNode>
               </li>
 
               <li Class="QuestNode_GetDefaultSitePartsParams">
