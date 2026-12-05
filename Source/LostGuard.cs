@@ -46,9 +46,12 @@ public class QuestNode_GetLostSiteParts : QuestNode
         {
             var tags = new List<string> { stashTag.GetValue(slate) };
             if (guard != null && attempt == 0 && Rand.Chance(guardChance.GetValue(slate))) tags.Add(guard);
+            // A mech cluster guards an Archotech site only by the XML chance; sleeping mechanoids carry the same tag.
+            bool mechCluster = Rand.Chance(LostChains.Settings.mechClusterGuardChance);
             var candidates = tags.Select(tag =>
             {
                 var all = SiteMakerHelper.SitePartDefsWithTag(tag);
+                if (tag == LostFlavourRules.ArchotechGuardTag && !mechCluster) all = all.Where(part => part.defName != "MechCluster");
                 var enough = all.Where(part => points >= part.minThreatPoints);
                 return enough.Any() ? enough : all;
             });

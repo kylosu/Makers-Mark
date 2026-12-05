@@ -5,7 +5,8 @@
        an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. studyChancePerKnowledge: with Anomaly, the chance
        per point of anomaly knowledge a study session gives that it turns up a Void first fragment, when one may drop (a starting
        value to playtest). siteRelicPartChance, siteRelicPartCount: whether
-       each chain site also holds relic parts, and how many. lastFragmentPrice: what the settlement holding the last fragment asks
+       each chain site also holds relic parts, and how many. mechClusterGuardChance: with Royalty, how often an Archotech chain's guarded
+       site has a mech cluster in place of sleeping mechanoids. lastFragmentPrice: what the settlement holding the last fragment asks
        for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
        when no settlement is that near). holderHostileWeight: how much likelier a hostile faction's settlement is to be the holder. -->
   <MakersMark.LostChainDef>
@@ -15,6 +16,7 @@
     <studyChancePerKnowledge>0.02</studyChancePerKnowledge>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>
+    <mechClusterGuardChance>0.35</mechClusterGuardChance>
     <lastFragmentPrice>1500</lastFragmentPrice>
     <holderMaxDistance>40</holderMaxDistance>
     <holderHostileWeight>3</holderHostileWeight>

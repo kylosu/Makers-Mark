@@ -98,6 +98,8 @@ public class SitePartWorker_LostFragmentStash : SitePartWorker
         if (def != null) things.Add(LostFragments.Make(def, 2));
         var parts = LostChains.RollSiteRelicParts();
         if (parts != null) things.Add(parts);
+        var supply = LostChains.SiteSupply(def, 2);
+        if (supply != null) things.Add(supply);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false);
         part.things.dontTickContents = true;
         part.things.TryAddRangeOrTransfer(things, canMergeWithExistingStacks: false);

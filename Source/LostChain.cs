@@ -41,6 +41,9 @@ public class LostChainDef : Def
     public float siteRelicPartChance = 0.5f;
     public IntRange siteRelicPartCount = new IntRange(1, 2);
 
+    /// <summary>With Royalty, how often an Archotech chain's guarded site is a mech cluster rather than sleeping mechanoids.</summary>
+    public float mechClusterGuardChance = 0.35f;
+
     /// <summary>What the holder settlement's trader asks for the last fragment, in silver.</summary>
     public float lastFragmentPrice = 1500f;
 

@@ -221,6 +221,8 @@ public sealed partial class LostChains
         part.things.TryAdd(fragment);
         var relicParts = RollSiteRelicParts();
         if (relicParts != null) part.things.TryAdd(relicParts);
+        var supply = SiteSupply(def, number);
+        if (supply != null) part.things.TryAdd(supply);
         Find.WorldObjects.Add(site);
         chain.holder = null;
         chain.waiting = fragment;
@@ -240,6 +242,19 @@ public sealed partial class LostChains
         var parts = ThingMaker.MakeThing(relic);
         parts.stackCount = System.Math.Max(1, settings.siteRelicPartCount.RandomInRange);
         return parts;
+    }
+
+    /// <summary>
+    /// What the site holding fragment <paramref name="number"/> of the tradition holds so the chain pays for the first reforge: for
+    /// an Archotech chain, one persona core in the site of the last-but-one fragment (the last guarded site; the last fragment is
+    /// the holder's). Null for any other site. Uses the flavour's reforge supply once it names one, else the vanilla persona core.
+    /// </summary>
+    public static Thing SiteSupply(LostTraditionDef def, int number)
+    {
+        if (def == null || def.flavour != LostFlavour.Archotech || number != def.fragments - 1) return null;
+        var supply = def.Rules.Supply;
+        var core = supply == ReforgeSupplies.RelicPart ? DefDatabase<ThingDef>.GetNamedSilentFail("AIPersonaCore") : supply.Def();
+        return core == null ? null : ThingMaker.MakeThing(core);
     }
 
     private static void Send(LostChain chain, TaggedString label, TaggedString text, GlobalTargetInfo target) =>

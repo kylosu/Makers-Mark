@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- The guard of an Archotech chain's archive site (LostFlavourRules.ArchotechGuardTag): sleeping mechanoids, and with Royalty a
+       mech cluster, in place of the random stash threat. The lost chain quest picks a part with the tag. How often the cluster is
+       chosen is mechClusterGuardChance in LostChainDefs.xml. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/SitePartDef[defName="SleepingMechanoids"]/tags</xpath>
+    <value>
+      <li>MakersMarkArchotechGuard</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Royalty">
+    <xpath>/Defs/SitePartDef[defName="MechCluster"]/tags</xpath>
+    <value>
+      <li>MakersMarkArchotechGuard</li>
+    </value>
+  </Operation>
+</Patch>
