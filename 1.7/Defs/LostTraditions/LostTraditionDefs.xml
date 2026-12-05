@@ -82,10 +82,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_BreachersSpread</defName>
     <label>Breacher's Spread</label>
-    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and whoever stood behind the hatch was thrown back reeling.</description>
+    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and the teams who carried it drilled to fire past their own point man in the doorway without a pellet touching him.</description>
     <category>Shotgun</category>
     <bonus>MakersMark_Gun_Damage</bonus>
-    <lostEffect>Stagger</lostEffect>
+    <lostEffect>NoFriendlyFire</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>

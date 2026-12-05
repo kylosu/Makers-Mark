@@ -26,8 +26,8 @@ public sealed class StaggerPlaytestBatch : Batch
             "Gun_Revolver", "MakersMark_Lost_QuietSidearmPattern", 1, "Mech_Scyther", 1, false, LostEffect.AnimalDamage),
         new(P + "revolvers-vs-scythers", "three colonists with Quiet Sidearm revolvers against three charging scythers",
             "Gun_Revolver", "MakersMark_Lost_QuietSidearmPattern", 3, "Mech_Scyther", 3, false, LostEffect.AnimalDamage),
-        new(P + "shotgun-vs-thrumbo", "one colonist with a Breacher's Spread shotgun against a manhunting thrumbo",
-            "Gun_PumpShotgun", "MakersMark_Lost_BreachersSpread", 1, "Thrumbo", 1, true, LostEffect.MechanoidDamage),
+        new(P + "revolver-vs-thrumbo", "one colonist with a Quiet Sidearm revolver against a manhunting thrumbo",
+            "Gun_Revolver", "MakersMark_Lost_QuietSidearmPattern", 1, "Thrumbo", 1, true, LostEffect.MechanoidDamage),
         new(P + "revolvers-vs-thrumbo", "three colonists with Quiet Sidearm revolvers against a manhunting thrumbo",
             "Gun_Revolver", "MakersMark_Lost_QuietSidearmPattern", 3, "Thrumbo", 1, true, LostEffect.MechanoidDamage),
     };
