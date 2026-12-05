@@ -171,7 +171,8 @@ public class CompMakerTags : ThingComp
         var list = new List<Resolved>();
         foreach (var tag in set)
         {
-            var bonus = tag.Bonus;
+            // A lost tradition whose def is gone (Ideology removed from the save) goes quiet: no stat, as no effect.
+            var bonus = tag.IsLost && tag.Lost == null ? null : tag.Bonus;
             if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.percent) });
         }
         // Tags on different stats stack in full. Repeats on one stat shrink: the strongest counts in full, the next at half,

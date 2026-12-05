@@ -30,8 +30,12 @@ public enum LostEffect
     AnimalDamage,
     /// <summary>The pawn dodges melee attacks like a fighter with more Melee levels, from the weapon it wields or apparel it wears.</summary>
     MeleeDodge,
+    /// <summary>The weapon's shots are never thrown off by the target's cover.</summary>
+    IgnoresCover,
     /// <summary>The weapon's shots and blasts never harm a pawn whose faction is not hostile to the shooter's.</summary>
     NoFriendlyFire,
+    /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
+    EmpOnHit,
 }
 
 /// <summary>
@@ -64,6 +68,15 @@ public static class LostEffects
     /// them; the playtest batch makersmark-staggerplay showed it.
     /// </summary>
     public static int StaggerTicksFor(Pawn target) => UnityEngine.Mathf.RoundToInt(StaggerTicks / Math.Max(1f, target.BodySize));
+
+    /// <summary>
+    /// The EMP damage of the extra hit from <see cref="LostEffect.EmpOnHit"/>. The game's StunHandler stuns 30 ticks for each point,
+    /// so 4 is a 2-second stun. Machines then adapt to EMP for about 37 seconds (the def's stunAdaptationTicks), so it cannot stunlock.
+    /// </summary>
+    public const float EmpDamage = 4f;
+
+    /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
+    public const int EmpStunTicks = 120;
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
@@ -180,6 +193,10 @@ public static class LostEffects
             // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
             case LostEffect.MeleeDodge:
                 return category == GearCategory.Blade || category == GearCategory.Blunt;
+            case LostEffect.IgnoresCover:
+                return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.EmpOnHit:
+                return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
             default:
@@ -205,8 +222,12 @@ public static class LostEffects
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
+            case LostEffect.EmpOnHit:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.IgnoresCover:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
@@ -436,6 +457,43 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
 }
 
 /// <summary>
+/// The lost tradition effects that change a shot report, in one postfix on the report's builder: the targeting tooltip, the AI's
+/// target scoring and the real roll in <c>Verb_LaunchProjectile.TryCastShot</c> all read the same report, so they agree. A new
+/// effect that adjusts the report (Clear sight, Mindsight) adds a call to <see cref="Adjust"/> and its own method.
+/// </summary>
+[HarmonyPatch(typeof(ShotReport), nameof(ShotReport.HitReportFor))]
+public static class Patch_ShotReport_HitReportFor
+{
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> coverBlockChance =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("coversOverallBlockChance");
+    private static readonly AccessTools.StructFieldRef<ShotReport, List<CoverInfo>> covers =
+        AccessTools.StructFieldRefAccess<ShotReport, List<CoverInfo>>("covers");
+
+    public static void Postfix(Verb verb, ref ShotReport __result)
+    {
+        var weapon = verb?.EquipmentSource;
+        if (weapon == null) return;
+        Adjust(weapon, ref __result);
+    }
+
+    /// <summary>Applies each report-changing effect the weapon carries.</summary>
+    public static void Adjust(Thing weapon, ref ShotReport report)
+    {
+        if (LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+    }
+
+    /// <summary>
+    /// Clears the cover the report counted. This removes the miss into cover only: a projectile can still strike a wall or sandbag
+    /// standing in its path.
+    /// </summary>
+    private static void IgnoreCover(ref ShotReport report)
+    {
+        coverBlockChance(ref report) = 0f;
+        covers(ref report)?.Clear();
+    }
+}
+
+/// <summary>
 /// Shots never hit allies, bullets: <c>Projectile.CanHit</c> gates the free intercept, the intended target and the landing cell,
 /// so a shot from a weapon with the effect cannot touch a pawn whose faction is not hostile to the launcher's, stray or aimed.
 /// </summary>
@@ -479,6 +537,21 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>
+/// EMP on hit: a wounding hit from the wielder's own weapon with the effect adds a separate EMP hit on the same target. It has the
+/// attacker as instigator and no weapon, so WeaponWith never matches it and it cannot trigger this or any other hit effect.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_EmpOnHit
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.EmpOnHit) == null) return;
+        __instance.TakeDamage(new DamageInfo(DamageDefOf.EMP, LostEffects.EmpDamage, 0f, -1f, dinfo.Instigator));
     }
 }
 

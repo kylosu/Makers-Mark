@@ -43,9 +43,18 @@
   <!-- A line in the Melee dodge chance stat's breakdown: {0} is the number of Melee levels, such as 6; {1} is the lost tradition or traditions. -->
   <MakersMark_LostEffect_MeleeDodgePart>{1}: dodges like a fighter {0} Melee levels better</MakersMark_LostEffect_MeleeDodgePart>
 
+  <MakersMark_LostEffect_IgnoresCover_Label>Ignores cover</MakersMark_LostEffect_IgnoresCover_Label>
+  <MakersMark_LostEffect_IgnoresCover_Value>Cover doesn't spoil the aim</MakersMark_LostEffect_IgnoresCover_Value>
+  <MakersMark_LostEffect_IgnoresCover_Desc>Shots from this weapon are never thrown off by the target's cover, so a target behind sandbags or a low wall is as easy to hit as one in the open. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft.</MakersMark_LostEffect_IgnoresCover_Desc>
+
   <MakersMark_LostEffect_NoFriendlyFire_Label>Shots spare allies</MakersMark_LostEffect_NoFriendlyFire_Label>
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
   <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>
+
+  <MakersMark_LostEffect_EmpOnHit_Label>EMP on hit</MakersMark_LostEffect_EmpOnHit_Label>
+  <!-- {0} is the stun's length in seconds, such as 2. -->
+  <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
+  <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>

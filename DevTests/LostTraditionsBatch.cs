@@ -13,13 +13,16 @@ namespace MakersMark.DevTests;
 // orders keep matching.
 public sealed class LostTraditionsBatch : Batch
 {
-    private const string P = "makersmark.losttraditions.";
+    private const string P = "makersmark.losttraditions.", Ghost = "MakersMark_Runic_GoneWithIdeology";
     private const string Canary = P + "canary", Draw = P + "world-draws-two-to-four-without-repeats", NoCraft = P + "known-lost-tradition-is-never-crafted-on",
         AnyEra = P + "goes-on-any-tech-level-in-a-normal-slot", OneOff = P + "never-on-unique-or-persona-weapons", Card = P + "info-card-shows-name-and-bonus",
-        Before = P + "before-save", Reload = P + "reload-keeps-drawn-and-known", OldSave = P + "save-from-before-draws-on-first-load";
+        Before = P + "before-save", Reload = P + "reload-keeps-drawn-and-known", OldSave = P + "save-from-before-draws-on-first-load",
+        RunicDefs = P + "runic-defs-load-with-ideology", ConfigRules = P + "config-checks-follow-the-flavour", RunicChain = P + "runic-chain-reaches-a-reforged-item",
+        RunicLate = P + "ancient-save-draws-runic-once-on-first-load-with-ideology", RunicGone = P + "runic-tags-and-draws-go-quiet-without-their-def",
+        RunicOnce = P + "runic-draw-happens-once";
 
     public override string Id => "makersmark-losttraditions";
-    public override int SegmentCount => 3;
+    public override int SegmentCount => 5;
     public override int MapSize => 50;
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
@@ -33,6 +36,12 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Before, Levels.Mechanical, "the drawn and known traditions are fingerprinted, with a faction tag, a learned faction tradition and a reforge order made as before"),
         new PlannedCase(Reload, Levels.Mechanical, "after save and load the world has the same lost traditions, the colony still knows its lost tradition, and the tagged item still carries it"),
         new PlannedCase(OldSave, Levels.Mechanical, "a save with no lost traditions draws them on load, and the faction tag, learned faction tradition and reforge order still match"),
+        new PlannedCase(RunicDefs, Levels.Mechanical, "with Ideology the six Runic defs (two Blade, Blunt, Bow, Headgear, Armour) load without config errors, with no effect and a fixed 10% start and 30% cap"),
+        new PlannedCase(ConfigRules, Levels.Mechanical, "a Runic def with an effect or a start at or above its cap is a config error, an Ancient def with no effect is still one, and a Runic def needs no percent range"),
+        new PlannedCase(RunicChain, Levels.Mechanical, "a Runic tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its 10% start"),
+        new PlannedCase(RunicLate, Levels.Mechanical, "a save that drew its Ancient traditions but no Runic ones draws 1-2 Runic on its first load with Ideology, and leaves the Ancient ones as they were"),
+        new PlannedCase(RunicOnce, Levels.Mechanical, "the load after that draws nothing again"),
+        new PlannedCase(RunicGone, Levels.Mechanical, "a Runic tag and a drawn Runic tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -54,7 +63,31 @@ public sealed class LostTraditionsBatch : Batch
             var item = ById(ctx.Recall("lostItem"));
             var tag = item == null ? null : CompMakerTags.Of(item)?.Tags.FirstOrDefault(t => t.IsLost);
             c.Step(tag != null && tag.SameAs(taught) && tag.Bonus != null && tag.percent == taught.percent, "the tagged item still carries the lost tradition at its size");
+            c.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Runic), "the drawn Runic traditions are still there after the reload");
             c.Conclude();
+
+            {
+                var g = ctx.Begin(RunicGone);
+                var ghost = lost.Drawn.FirstOrDefault(t => t.lostDefName == Ghost);
+                g.Step(ghost != null && ghost.IsLost && ghost.Lost == null, "the drawn Runic tradition with no def loaded and kept its name");
+                var ghostItem = ById(ctx.Recall("ghostItem"));
+                var ghostTag = ghostItem == null ? null : CompMakerTags.Of(ghostItem)?.Tags.FirstOrDefault(t => t.lostDefName == Ghost);
+                g.Step(ghostTag != null && ghostTag.Lost == null, "the item still carries the tag whose def is gone");
+                if (ghostItem != null)
+                {
+                    g.Step(LostEffects.Of(ghostItem).Count == 0 && !LostEffects.Has(ghostItem, LostEffect.Bleed), "the tag gives no effect");
+                    var ghostBonus = ghostTag?.Bonus;
+                    g.Step(ghostBonus != null && ghostBonus.kind == BonusKind.Stat && CompMakerTags.Of(ghostItem).FactorFor(ghostBonus.stat, ghostBonus.wearer) == 1f
+                        || ghostBonus != null && ghostBonus.kind != BonusKind.Stat && CompMakerTags.Of(ghostItem).MeleePenetrationFactor() == 1f, "the tag gives no stat either");
+                    var stats = ghostItem.SpecialDisplayStats().ToList();
+                    foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
+                    g.Step(stats.Count > 0, "the info card reads without error");
+                }
+                g.Step(LostChains.Current.Unstarted().All(d => d != null), "the chain code skips the drawn tradition without a def");
+                LostStudies.NextToStudy(Find.CurrentMap);
+                g.Step(!LostStudies.CanStudy(Find.CurrentMap, ghost), "the colony cannot study it");
+                g.Conclude();
+            }
 
             // A save from before lost traditions has no such component; the next load must add it and draw.
             Find.World.components.Remove(lost);
@@ -79,12 +112,44 @@ public sealed class LostTraditionsBatch : Batch
             var order = ordered == null ? null : ReforgeOrders.Current.OrderFor(ordered);
             c.Step(order != null && order.picks.Count == 1 && order.picks[0].tradition.SameAs(specialty), "the reforge order is still there and still names the faction tradition");
             c.Conclude();
+
+            // A save that drew its Ancient traditions before Runic ones existed: forget the Runic draw and reload.
+            lost.Forget(LostFlavour.Runic);
+            c.Observe("ancient kept", Fingerprint(lost.Drawn));
+            ctx.Remember("ancientOnly", Fingerprint(lost.Drawn));
+            yield return Wait.Reload();
+            yield break;
+        }
+
+        if (index == 3)
+        {
+            var c = ctx.Begin(RunicLate);
+            c.Step(lost != null && lost.HasDrawnFlavour(LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Ancient), "the world has drawn both flavours");
+            if (lost == null) yield break;
+            var ancient = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Ancient).ToList();
+            var runic = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Runic).ToList();
+            c.Observe("drawn", Fingerprint(lost.Drawn));
+            c.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are the ones drawn before");
+            c.Step(runic.Count >= 1 && runic.Count <= 2 && runic.Count == runic.Select(t => t.lostDefName).Distinct().Count(), "1-2 Runic traditions were drawn, no def twice");
+            c.Step(runic.All(t => t.percent == 10), "each starts at 10%");
+            string once = Fingerprint(lost.Drawn);
+            ctx.Remember("lateDrawn", once);
+            c.Conclude();
+            yield return Wait.Reload();
+            yield break;
+        }
+
+        if (index == 4)
+        {
+            var c = ctx.Begin(RunicOnce);
+            c.Step(lost != null && Fingerprint(lost.Drawn) == ctx.Recall("lateDrawn"), "the next load draws nothing again");
+            c.Conclude();
             yield break;
         }
 
         {
             var c = ctx.Begin(Canary);
-            c.Step(defs.Count >= 2, "the two test lost traditions are loaded");
+            c.Step(defs.Count >= 2, "the lost tradition defs are loaded");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
             c.Step(lost != null && colony != null, "the lost traditions and colony traditions components exist");
             if (lost == null || colony == null) yield break;
@@ -200,6 +265,57 @@ public sealed class LostTraditionsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(RunicDefs);
+            var runicDefs = defs.Where(d => d.flavour == LostFlavour.Runic).ToList();
+            c.Observe("ideology", ModsConfig.IdeologyActive).Observe("runic", string.Join(", ", runicDefs.Select(d => d.defName)));
+            c.Step(ModsConfig.IdeologyActive, "Ideology is active in this mod set");
+            c.Step(runicDefs.Count == 6, "six Runic defs loaded");
+            c.Step(runicDefs.All(d => !d.ConfigErrors().Any()), "no Runic def has a config error");
+            c.Step(runicDefs.Count(d => d.category == GearCategory.Blade) == 2 && new[] { GearCategory.Blunt, GearCategory.Bow, GearCategory.Headgear, GearCategory.Armour }.All(g => runicDefs.Count(d => d.category == g) == 1),
+                "two Blade and one each of Blunt, Bow, Headgear and Armour");
+            c.Step(runicDefs.All(d => d.lostEffect == LostEffect.None && d.startPercent == 10 && d.capPercent == 30 && d.fragments >= 2), "none has an effect, each starts at 10% and caps at 30%, with 2 or more fragments");
+            c.Step(runicDefs.All(d => d.Roll().percent == 10), "a Runic tradition always rolls its 10% start");
+            c.Step(runicDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ConfigRules);
+            var bonus = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Damage");
+            LostTraditionDef Probe(LostFlavour flavour, LostEffect effect, int start = 10, int cap = 30, int min = 0, int max = 0) =>
+                new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = flavour, category = GearCategory.Blade, bonus = bonus, lostEffect = effect, startPercent = start, capPercent = cap, minPercent = min, maxPercent = max };
+            c.Step(!Probe(LostFlavour.Runic, LostEffect.None).ConfigErrors().Any(), "a Runic def with no effect and no percent range passes");
+            c.Step(Probe(LostFlavour.Runic, LostEffect.Bleed).ConfigErrors().Any(), "a Runic def with an effect fails");
+            c.Step(Probe(LostFlavour.Runic, LostEffect.None, 30, 30).ConfigErrors().Any(), "a Runic def whose start is not below its cap fails");
+            c.Step(Probe(LostFlavour.Ancient, LostEffect.None, 10, 30, 20, 25).ConfigErrors().Any(), "an Ancient def with no effect still fails");
+            c.Step(Probe(LostFlavour.Ancient, LostEffect.Bleed, 10, 30, 0, 0).ConfigErrors().Any(), "an Ancient def with no percent range still fails");
+            c.Step(!Probe(LostFlavour.Ancient, LostEffect.Bleed, 10, 30, 20, 25).ConfigErrors().Any(), "an Ancient def with an effect and a range passes");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(RunicChain);
+            var runic = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Runic);
+            if (!Kit.Require(ctx, RunicChain, (runic != null, "the world drew a Runic tradition"))) yield break;
+            var def = runic.Lost;
+            c.Observe("runic", def.defName + " " + def.category);
+            var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
+            c.Step(fragments.Select(f => f.Number).Distinct().Count() == def.fragments && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its " + def.fragments + " numbers");
+            // The one-off case above may already have taught it; finishing the study must leave it known either way.
+            c.Step(LostStudies.Current.Advance(runic, 1f) && colony.Knows(runic),"finishing its study teaches the colony the Runic tradition");
+            c.Step(runic.NeedsRelicPart, "reforging with it spends an ancient relic part");
+            var gear = Gear(runic.category).FirstOrDefault(d => runic.AppliesForColony(d));
+            if (!Kit.Require(ctx, RunicChain, (gear != null, "the category has gear that takes tags"))) yield break;
+            var item = Make(gear);
+            c.Step(LostTraditionsDebug.Tag(item, runic).Accepted && CompMakerTags.Of(item).Tags.Any(t => t.SameAs(runic)), "a dev-action reforge puts the Runic tag on " + gear.defName);
+            var entry = item.SpecialDisplayStats().FirstOrDefault(e => e.LabelCap.ToString() == "Traits");
+            c.Observe("value", entry?.ValueString ?? "");
+            c.Step((entry?.ValueString ?? "").Contains("+10%"), "the info card shows the 10% start");
+            c.Step(LostEffects.Of(item).Count == 0, "the tag carries no bespoke effect");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Before);
             GenSpawn.Spawn(tagged, area.CenterCell + new IntVec3(-2, 0, 0), map);
             // The old-format pieces: a faction-made item, a learned faction tradition and a reforge order for it.
@@ -217,8 +333,18 @@ public sealed class LostTraditionsBatch : Batch
             GenSpawn.Spawn(orderItem, area.CenterCell + new IntVec3(-1, 0, 1), map);
             ReforgeOrders.Current.Place(orderItem, specialty, -1);
             c.Step(colony.Knows(specialty) && ReforgeOrders.Current.OrderFor(orderItem) != null, "the colony knows the faction tradition and a reforge order names it");
+            // A drawn Runic tradition and a tagged item whose def will be gone, as after removing Ideology from a save.
+            var runicDef = defs.First(d => d.flavour == LostFlavour.Runic);
+            var ghost = runicDef.Roll();
+            ghost.lostDefName = Ghost;
+            ((List<Tradition>)lost.Drawn).Add(ghost);
+            var ghostItem = Make(Gear(runicDef.category).First());
+            ghostItem.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
+            GenSpawn.Spawn(ghostItem, area.CenterCell + new IntVec3(1, 0, 2), map);
+            c.Step(CompMakerTags.Of(ghostItem)?.Add(ghost) == true, "an item carries a Runic tag whose def is not loaded");
             c.Observe("drawn", Fingerprint(lost.Drawn));
             c.Conclude();
+            ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());
             ctx.Remember("drawn", Fingerprint(lost.Drawn));
             ctx.Remember("taught", taughtLost.lostDefName);
             ctx.Remember("lostItem", tagged.thingIDNumber.ToString());
@@ -232,12 +358,19 @@ public sealed class LostTraditionsBatch : Batch
     private static void CheckDraw(CaseScope c, IReadOnlyList<Tradition> drawn, List<LostTraditionDef> defs)
     {
         c.Observe("drawn", Fingerprint(drawn));
-        int min = System.Math.Min(LostTraditions.MinDrawn, defs.Count), max = System.Math.Min(LostTraditions.MaxDrawn, defs.Count);
-        c.Step(drawn.Count >= min && drawn.Count <= max, "drew " + drawn.Count + ", between " + min + " and " + max);
+        foreach (var rules in LostFlavours.All)
+        {
+            var mine = drawn.Where(t => t.Lost?.flavour == rules.Flavour).ToList();
+            int pool = defs.Count(d => d.flavour == rules.Flavour);
+            var (lo, hi) = rules.Count();
+            int min = rules.Active() ? System.Math.Min(lo, pool) : 0, max = rules.Active() ? System.Math.Min(hi, pool) : 0;
+            c.Step(mine.Count >= min && mine.Count <= max, "drew " + mine.Count + " " + rules.Flavour + ", between " + min + " and " + max);
+        }
         c.Step(drawn.Select(t => t.lostDefName).Distinct().Count() == drawn.Count, "no lost tradition is drawn twice");
-        c.Step(drawn.All(t => t.Lost is { } d && t.percent >= d.minPercent && t.percent <= d.maxPercent && t.category == d.category && t.bonusDefName == d.bonus.defName),
+        c.Step(drawn.All(t => t.Lost is { } d && t.percent >= d.NewTagMin && t.percent <= d.NewTagMax && t.category == d.category && t.bonusDefName == d.bonus.defName),
             "each has its def's category and trait, at a size inside its def's range");
         c.Step(drawn.All(t => t.IsLost && !t.IsColony && t.Faction == null), "each belongs to no faction and is not the colony's");
+        c.Step(drawn.Take(2).All(t => t.Lost?.flavour == LostFlavour.Ancient), "the Ancient traditions come first");
     }
 
     private static IEnumerable<ThingDef> Gear(GearCategory category) =>
