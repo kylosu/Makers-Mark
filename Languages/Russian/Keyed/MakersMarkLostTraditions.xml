@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_LostTraditionLearned>Колония восстановила утраченную традицию «{0}» ({1}): {2}.</MakersMark_LostTraditionLearned>
+	<MakersMark_LostTraditionLearned_Runic>Колония прочла старый путь «{0}» ({1}) по камням: {2}.</MakersMark_LostTraditionLearned_Runic>
+	<MakersMark_LostTraditionLearned_Void>Колония усвоила тёмное мастерство «{0}» ({1}) по осколкам: {2}.</MakersMark_LostTraditionLearned_Void>
+	<MakersMark_LostTraditionLearned_Archotech>Колония расшифровала архотехнологическую традицию «{0}» ({1}): {2}.</MakersMark_LostTraditionLearned_Archotech>
 </LanguageData>

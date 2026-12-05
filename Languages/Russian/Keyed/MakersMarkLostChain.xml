@@ -10,4 +10,34 @@
 Это одна из {2} частей. Сама по себе она говорит немного, но называет поселение, у которого хранится другая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundTextHolder>
 	<MakersMark_NextFragmentLabel>Следующий фрагмент: {0}</MakersMark_NextFragmentLabel>
 	<MakersMark_NextFragmentText>Фрагмент {1} традиции «{0}» указывает на другой древний архив на карте мира, где хранится фрагмент {2}.</MakersMark_NextFragmentText>
+	<MakersMark_FragmentFoundLabel_Runic>Старый путь: {0}</MakersMark_FragmentFoundLabel_Runic>
+	<MakersMark_FragmentFoundText_Runic>К вам в руки попал рунический камень традиции «{0}». {1}
+
+Это один из {2} камней. Сам по себе он хранит лишь куплет саги, но называет на карте мира курган древних народов, где лежит второй. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText_Runic>
+	<MakersMark_FragmentFoundTextHolder_Runic>К вам в руки попал рунический камень традиции «{0}». {1}
+
+Это один из {2} камней. Сам по себе он хранит лишь куплет саги, но называет поселение, у которого хранится другой. Путь указан во вкладке заданий.</MakersMark_FragmentFoundTextHolder_Runic>
+	<MakersMark_QuestFindFragment_Runic>Доставьте камень {0} в колонию из старого кургана.</MakersMark_QuestFindFragment_Runic>
+	<MakersMark_NextFragmentLabel_Runic>Следующий камень: {0}</MakersMark_NextFragmentLabel_Runic>
+	<MakersMark_NextFragmentText_Runic>Резьба на камне {1} традиции «{0}» говорит о другом кургане на карте мира, где лежит камень {2}.</MakersMark_NextFragmentText_Runic>
+	<MakersMark_FragmentFoundLabel_Void>Шёпот во тьме: {0}</MakersMark_FragmentFoundLabel_Void>
+	<MakersMark_FragmentFoundText_Void>Осколок традиции «{0}» поднялся из тьмы и шепчет, когда его держат в руках. {1}
+
+Это один из {2} осколков. Сам по себе он лишь бормочет, но указывает на запечатанное хранилище на карте мира, где что-то всё ещё стережёт второй. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText_Void>
+	<MakersMark_FragmentFoundTextHolder_Void>Осколок традиции «{0}» поднялся из тьмы и шепчет, когда его держат в руках. {1}
+
+Это один из {2} осколков. Сам по себе он лишь бормочет, но называет поселение, у которого хранится другой. Путь указан во вкладке заданий.</MakersMark_FragmentFoundTextHolder_Void>
+	<MakersMark_QuestFindFragment_Void>Доставьте осколок {0} в колонию из запечатанного хранилища.</MakersMark_QuestFindFragment_Void>
+	<MakersMark_NextFragmentLabel_Void>Шёпот уходит дальше: {0}</MakersMark_NextFragmentLabel_Void>
+	<MakersMark_NextFragmentText_Void>Шёпот осколка {1} традиции «{0}» обращается к другому запечатанному хранилищу на карте мира, где лежит осколок {2}.</MakersMark_NextFragmentText_Void>
+	<MakersMark_FragmentFoundLabel_Archotech>Архотехнологический сигнал: {0}</MakersMark_FragmentFoundLabel_Archotech>
+	<MakersMark_FragmentFoundText_Archotech>К вам в руки попала запись сигнала традиции «{0}», оставленная машинным разумом. {1}
+
+Это одна из {2} записей. Сама по себе она хранит лишь нить сигнала, но отмечает на карте мира место, где другая часть машины упала с орбиты. Путь указан во вкладке заданий.</MakersMark_FragmentFoundText_Archotech>
+	<MakersMark_FragmentFoundTextHolder_Archotech>К вам в руки попала запись сигнала традиции «{0}», оставленная машинным разумом. {1}
+
+Это одна из {2} записей. Сама по себе она хранит лишь нить сигнала, но называет поселение, у которого хранится другая. Путь указан во вкладке заданий.</MakersMark_FragmentFoundTextHolder_Archotech>
+	<MakersMark_QuestFindFragment_Archotech>Доставьте запись {0} в колонию с места падения машины.</MakersMark_QuestFindFragment_Archotech>
+	<MakersMark_NextFragmentLabel_Archotech>Следующая запись: {0}</MakersMark_NextFragmentLabel_Archotech>
+	<MakersMark_NextFragmentText_Archotech>Запись {1} традиции «{0}» ведёт сигнал дальше, к другому месту падения машины на карте мира, где хранится запись {2}.</MakersMark_NextFragmentText_Archotech>
 </LanguageData>

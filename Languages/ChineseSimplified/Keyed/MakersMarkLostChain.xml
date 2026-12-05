@@ -10,4 +10,34 @@
 它是{2}块残片之一。单凭它所能知道的不多，但它指明了另一块残片在哪座定居点手中。任务选项卡里有前往的线索。</MakersMark_FragmentFoundTextHolder>
 	<MakersMark_NextFragmentLabel>下一块残片：{0}</MakersMark_NextFragmentLabel>
 	<MakersMark_NextFragmentText>{0}的第{1}块残片指向世界地图上的另一座远古档案库，第{2}块残片就在那里。</MakersMark_NextFragmentText>
+	<MakersMark_FragmentFoundLabel_Runic>古法：{0}</MakersMark_FragmentFoundLabel_Runic>
+	<MakersMark_FragmentFoundText_Runic>你得到了一块{0}的刻石。{1}
+
+它是{2}块刻石之一。单凭它只能读到萨迦的一节诗，但它指明了世界地图上一座古民族的石冢，第二块就在那里。任务选项卡里有前往的线索。</MakersMark_FragmentFoundText_Runic>
+	<MakersMark_FragmentFoundTextHolder_Runic>你得到了一块{0}的刻石。{1}
+
+它是{2}块刻石之一。单凭它只能读到萨迦的一节诗，但它指明了另一块刻石由哪座定居点的守护者保管。任务选项卡里有前往的线索。</MakersMark_FragmentFoundTextHolder_Runic>
+	<MakersMark_QuestFindFragment_Runic>从古老的石冢中带回第{0}块刻石。</MakersMark_QuestFindFragment_Runic>
+	<MakersMark_NextFragmentLabel_Runic>下一块刻石：{0}</MakersMark_NextFragmentLabel_Runic>
+	<MakersMark_NextFragmentText_Runic>{0}第{1}块刻石上的刻痕讲述了世界地图上的另一座石冢，第{2}块刻石就在那里。</MakersMark_NextFragmentText_Runic>
+	<MakersMark_FragmentFoundLabel_Void>黑暗中的低语：{0}</MakersMark_FragmentFoundLabel_Void>
+	<MakersMark_FragmentFoundText_Void>一块{0}的碎片从黑暗中浮现，握在手中便会低语。{1}
+
+它是{2}块碎片之一。单凭它只有含糊的呢喃，但它指向世界地图上一处封印的地窖，那里仍有某种东西守护着第二块。任务选项卡里有前往的线索。</MakersMark_FragmentFoundText_Void>
+	<MakersMark_FragmentFoundTextHolder_Void>一块{0}的碎片从黑暗中浮现，握在手中便会低语。{1}
+
+它是{2}块碎片之一。单凭它只有含糊的呢喃，但它指明了另一块碎片由哪座定居点保管。任务选项卡里有前往的线索。</MakersMark_FragmentFoundTextHolder_Void>
+	<MakersMark_QuestFindFragment_Void>从封印的地窖中带回第{0}块碎片。</MakersMark_QuestFindFragment_Void>
+	<MakersMark_NextFragmentLabel_Void>低语转向别处：{0}</MakersMark_NextFragmentLabel_Void>
+	<MakersMark_NextFragmentText_Void>{0}第{1}块碎片的低语转向世界地图上的另一处封印的地窖，第{2}块碎片就在那里。</MakersMark_NextFragmentText_Void>
+	<MakersMark_FragmentFoundLabel_Archotech>超凡信号：{0}</MakersMark_FragmentFoundLabel_Archotech>
+	<MakersMark_FragmentFoundText_Archotech>你得到了一条{0}的信号记录，由一个机器心智留下。{1}
+
+它是{2}条记录之一。单凭它只能得到信号的一缕线索，但它标出了世界地图上的一处地点，机器的另一部分曾在那里自轨道坠落。任务选项卡里有前往的线索。</MakersMark_FragmentFoundText_Archotech>
+	<MakersMark_FragmentFoundTextHolder_Archotech>你得到了一条{0}的信号记录，由一个机器心智留下。{1}
+
+它是{2}条记录之一。单凭它只能得到信号的一缕线索，但它指明了另一条记录由哪座定居点持有。任务选项卡里有前往的线索。</MakersMark_FragmentFoundTextHolder_Archotech>
+	<MakersMark_QuestFindFragment_Archotech>从机器坠落之处带回第{0}条记录。</MakersMark_QuestFindFragment_Archotech>
+	<MakersMark_NextFragmentLabel_Archotech>下一条记录：{0}</MakersMark_NextFragmentLabel_Archotech>
+	<MakersMark_NextFragmentText_Archotech>{0}第{1}条记录将信号引向世界地图上另一处机器坠落之地，第{2}条记录就在那里。</MakersMark_NextFragmentText_Archotech>
 </LanguageData>

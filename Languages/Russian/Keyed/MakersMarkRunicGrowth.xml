@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_RunicGrowth_Label>Рост: {0}</MakersMark_RunicGrowth_Label>
+	<MakersMark_RunicGrowth_Value>{0}% из {1}% ({2})</MakersMark_RunicGrowth_Value>
+	<MakersMark_RunicGrowth_Awakened>{0}%, полностью пробуждён</MakersMark_RunicGrowth_Awakened>
+	<MakersMark_RunicGrowth_Desc>Бонус «{0}» растёт с тем, что пережил этот предмет, от {1}% до {2}%. Рост остаётся с предметом, кто бы его ни нёс, и теряется, если черту перековать.</MakersMark_RunicGrowth_Desc>
+	<MakersMark_RunicDeed_Kills>{0} / {1} убийств</MakersMark_RunicDeed_Kills>
+	<MakersMark_RunicDeed_Kills_Desc>Засчитывается каждое убийство враждебного человека или механоида этим оружием, кто бы им ни владел. Животные, заключённые и казни не считаются. Полное пробуждение наступает после {0} убийств.</MakersMark_RunicDeed_Kills_Desc>
+	<MakersMark_RunicDeed_LongRangeKills>{0} / {1} убийств с дальней дистанции</MakersMark_RunicDeed_LongRangeKills>
+	<MakersMark_RunicDeed_LongRangeKills_Desc>Засчитывается каждое убийство враждебного человека или механоида этим оружием с расстояния не менее трёх четвертей его дальности, кто бы им ни владел. Полное пробуждение наступает после {0} убийств с дальней дистанции.</MakersMark_RunicDeed_LongRangeKills_Desc>
+	<MakersMark_RunicDeed_DaysWorn>{0} / {1} дней ношения</MakersMark_RunicDeed_DaysWorn>
+	<MakersMark_RunicDeed_DaysWorn_Desc>Засчитывается каждый день, пока это носят, кто бы это ни носил. Полное пробуждение наступает через {0} дней.</MakersMark_RunicDeed_DaysWorn_Desc>
+	<MakersMark_RunicDeed_HitsAbsorbed>{0} / {1} отражённых ударов</MakersMark_RunicDeed_HitsAbsorbed>
+	<MakersMark_RunicDeed_HitsAbsorbed_Desc>Засчитывается каждый враждебный удар, который эта броня отклоняет или ослабляет вдвое, кто бы её ни носил. Полное пробуждение наступает после {0} ударов.</MakersMark_RunicDeed_HitsAbsorbed_Desc>
+	<MakersMark_RunicAwakened_Label>Рунное снаряжение пробуждено</MakersMark_RunicAwakened_Label>
+	<MakersMark_RunicAwakened_Text>Полное пробуждение: {0}. Бонус «{1}» достиг {2}% и больше не растёт.</MakersMark_RunicAwakened_Text>
+	<MakersMark_RunicName_Label>{0} ({1})</MakersMark_RunicName_Label>
+	<MakersMark_RunicName_Fallback>Пробуждённый</MakersMark_RunicName_Fallback>
+	<MakersMark_TagNamed>по имени {0}</MakersMark_TagNamed>
+	<MakersMark_RunicName_CardLabel>Имя пробуждения</MakersMark_RunicName_CardLabel>
+	<MakersMark_RunicName_CardDesc>Полностью пробудившись, этот предмет заслужил имя «{0}». Имя не меняет числа и теряется, если черту перековать.</MakersMark_RunicName_CardDesc>
+</LanguageData>

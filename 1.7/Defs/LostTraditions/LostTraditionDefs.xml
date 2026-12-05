@@ -265,6 +265,8 @@
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_HeatInsulation</bonus>
     <lostEffect>FasterHealing</lostEffect>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>

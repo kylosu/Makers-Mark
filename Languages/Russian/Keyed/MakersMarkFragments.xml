@@ -2,4 +2,16 @@
 <LanguageData>
 	<MakersMark_FragmentLabel>{0}, фрагмент {1} из {2}</MakersMark_FragmentLabel>
 	<MakersMark_FragmentStudied>Изучение завершено: {0}</MakersMark_FragmentStudied>
+	<MakersMark_FragmentLabel_Runic>{0}, камень {1} из {2}</MakersMark_FragmentLabel_Runic>
+	<MakersMark_FragmentStudied_Runic>Чтение завершено: {0}</MakersMark_FragmentStudied_Runic>
+	<MakersMark_FragmentDescription_Runic>Каменная плита с куплетом старой саги, высеченным давно ушедшим народом. Сама по себе она говорит мало. Вместе с остальными камнями, прочитанными за столом для исследований за несколько дней, она позволяет мастерам колонии работать по-старому.</MakersMark_FragmentDescription_Runic>
+	<MakersMark_StudyFragmentsReport_Runic>чтение рунических камней.</MakersMark_StudyFragmentsReport_Runic>
+	<MakersMark_FragmentLabel_Void>{0}, осколок {1} из {2}</MakersMark_FragmentLabel_Void>
+	<MakersMark_FragmentStudied_Void>Прислушивание завершено: {0}</MakersMark_FragmentStudied_Void>
+	<MakersMark_FragmentDescription_Void>Осколок тёмного стекла, который шепчет, когда его держат в руках. Сам по себе он лишь бормочет. Вместе с остальными осколками, услышанными за столом для исследований за несколько дней, он учит мастеров колонии тому, чему тьма научила прежних.</MakersMark_FragmentDescription_Void>
+	<MakersMark_StudyFragmentsReport_Void>прислушивание к шепчущим осколкам.</MakersMark_StudyFragmentsReport_Void>
+	<MakersMark_FragmentLabel_Archotech>{0}, запись {1} из {2}</MakersMark_FragmentLabel_Archotech>
+	<MakersMark_FragmentStudied_Archotech>Расшифровка завершена: {0}</MakersMark_FragmentStudied_Archotech>
+	<MakersMark_FragmentDescription_Archotech>Запись сигнала машинного разума, поднятая с места, где он упал с орбиты. Сама по себе она расшифровывается в немногое. Вместе с остальными записями, расшифрованными за столом для исследований за несколько дней, она позволяет мастерам колонии работать так, как работала машина.</MakersMark_FragmentDescription_Archotech>
+	<MakersMark_StudyFragmentsReport_Archotech>расшифровка архотехнологических записей.</MakersMark_StudyFragmentsReport_Archotech>
 </LanguageData>

@@ -93,8 +93,8 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 
 ### Runic
 
-Runic traditions keep no bespoke effect. Two variations on growth, agreed with the user on 2026-12-05 and now in the Runic spec, are
-ticketed in `.scratch/runic-traditions/issues/` (02 counts deeds per def; 06 hits absorbed, 07 long-range kills, 08 the name).
+Runic traditions keep no bespoke effect. Both variations on growth, agreed with the user on 2026-12-05 and now in the Runic spec, are
+built (`.scratch/runic-traditions/issues/`: 02 counts deeds per def; 06 hits absorbed, 07 long-range kills, 08 the name).
 Kills are counted in a `Pawn.Kill` prefix, absorbed hits in a patch on the private `ArmorUtility.ApplyArmor`; the name comes
 from the mod's own RulePackDef through `NameGenerator`, not `CompGeneratedNames`.
 
@@ -192,12 +192,11 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
-| Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
 ### Runic (Ideology only)
 
-No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in the later Runic tickets). Defs live in
+No effect: the tag starts at 10% and grows to 30% with the item's deeds, then the item is fully awakened and earns a generated name. Defs live in
 `1.7/Ideology/Defs/LostTraditions/RunicTraditionDefs.xml`.
 
 | Tradition | Category | Trait | Rating |
@@ -254,23 +253,7 @@ world draws each active flavour separately and once, so a save that gains the DL
 
 ## Planned traditions
 
-Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
-`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders.
-
-### New Ancient traditions
-
-| Category | Trait | Effect |
-|---|---|---|
-| Blunt | Armour penetration | Merciful |
-| Pistol | Fire rate | Wounds hurt more |
-| Armour | Heat armour | Fireproof |
-| Rifle | Aim time | Big game damage |
-| Shotgun | Fire rate | Insectoid damage |
-| Armour | Sharp armour | Deflects shots |
-| Armour | Heat armour | Fireproof |
-| Headgear | Sharp armour | Clear sight |
-| Clothing | Heat insulation | Faster healing |
-| Clothing | Cold insulation | Better trade and recruiting |
+Agreed with the user on 2026-12-05 and not built. They are ticketed in those flavours' own ticket folders (the new Ancient traditions are built and rated under Current traditions).
 
 ### New traditions in the other flavours
 

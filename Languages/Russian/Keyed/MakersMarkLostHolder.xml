@@ -17,4 +17,55 @@
 	<MakersMark_QuestFragmentAt>Доставьте фрагмент {0} в колонию. Место: {1}.</MakersMark_QuestFragmentAt>
 	<MakersMark_QuestStudyFragments>Изучите фрагменты за столом для исследований.</MakersMark_QuestStudyFragments>
 	<MakersMark_QuestLastAtHolder>Фрагмент {3} хранится в поселении {0} фракции {1}. Атакуйте его и заберите фрагмент или купите его у местного торговца за {2}.</MakersMark_QuestLastAtHolder>
+	<MakersMark_HolderRevealedLabel_Runic>Последний камень: {0}</MakersMark_HolderRevealedLabel_Runic>
+	<MakersMark_HolderRevealedText_Runic>Камни традиции «{0}» говорят, у кого последний: {1}, поселение фракции {2}.
+
+Отберите камень силой или купите его у местного торговца за {3}.</MakersMark_HolderRevealedText_Runic>
+	<MakersMark_FragmentMovedLabel_Runic>Камень перемещён: {0}</MakersMark_FragmentMovedLabel_Runic>
+	<MakersMark_FragmentInRuinsText_Runic>Поселение {1} пало. Последний камень традиции «{0}» лежит в его руинах. Вынесите его, пока ваши люди не ушли.</MakersMark_FragmentInRuinsText_Runic>
+	<MakersMark_FragmentToOtherBaseText_Runic>Поселения {1} больше нет. Его жители увезли последний камень традиции «{0}» в поселение {2}, другое поселение фракции {3}.
+
+Отберите камень силой или купите его у местного торговца за {4}.</MakersMark_FragmentToOtherBaseText_Runic>
+	<MakersMark_FragmentToSiteHolderGoneText_Runic>Поселения {1} больше нет, и некому хранить последний камень традиции «{0}». Он нашёлся в старом кургане на карте мира.</MakersMark_FragmentToSiteHolderGoneText_Runic>
+	<MakersMark_FragmentToSiteLostText_Runic>Камень {1} традиции «{0}» был оставлен. Каждая утраченная традиция существует лишь в единственном экземпляре, и камень снова нашёлся в старом кургане на карте мира.</MakersMark_FragmentToSiteLostText_Runic>
+	<MakersMark_FragmentToSiteNoHolderText_Runic>Камни традиции «{0}» называют поселение, которого больше нет. Последний камень лежит в старом кургане на карте мира.</MakersMark_FragmentToSiteNoHolderText_Runic>
+	<MakersMark_AllFragmentsLabel_Runic>Все камни: {0}</MakersMark_AllFragmentsLabel_Runic>
+	<MakersMark_AllFragmentsText_Runic>В вашей колонии есть все камни ({1}) традиции «{0}». Сложите их вместе за столом для исследований, где исследователь сможет прочитать сагу целиком.</MakersMark_AllFragmentsText_Runic>
+	<MakersMark_QuestLastAtHolder_Runic>Камень {3} хранится в поселении {0} фракции {1}. Отберите его силой или купите у местного торговца за {2}.</MakersMark_QuestLastAtHolder_Runic>
+	<MakersMark_QuestFragmentAt_Runic>Доставьте камень {0} в колонию. Место: {1}.</MakersMark_QuestFragmentAt_Runic>
+	<MakersMark_QuestStudyFragments_Runic>Прочитайте камни за столом для исследований.</MakersMark_QuestStudyFragments_Runic>
+	<MakersMark_HolderRevealedLabel_Void>Последний осколок: {0}</MakersMark_HolderRevealedLabel_Void>
+	<MakersMark_HolderRevealedText_Void>Шёпот традиции «{0}» говорит, у кого последний осколок: {1}, поселение фракции {2}.
+
+Отберите осколок силой или купите его у местного торговца за {3}.</MakersMark_HolderRevealedText_Void>
+	<MakersMark_FragmentMovedLabel_Void>Осколок перемещён: {0}</MakersMark_FragmentMovedLabel_Void>
+	<MakersMark_FragmentInRuinsText_Void>Поселение {1} пало. Последний осколок традиции «{0}» лежит в его руинах и всё ещё шепчет. Вынесите его, пока ваши люди не ушли.</MakersMark_FragmentInRuinsText_Void>
+	<MakersMark_FragmentToOtherBaseText_Void>Поселения {1} больше нет. Его жители увезли последний осколок традиции «{0}» в поселение {2}, другое поселение фракции {3}.
+
+Отберите осколок силой или купите его у местного торговца за {4}.</MakersMark_FragmentToOtherBaseText_Void>
+	<MakersMark_FragmentToSiteHolderGoneText_Void>Поселения {1} больше нет, и некому хранить последний осколок традиции «{0}». Шёпот привёл его в запечатанное хранилище на карте мира.</MakersMark_FragmentToSiteHolderGoneText_Void>
+	<MakersMark_FragmentToSiteLostText_Void>Осколок {1} традиции «{0}» был оставлен. Каждая утраченная традиция существует лишь в единственном экземпляре, и шёпот привлёк осколок в запечатанное хранилище на карте мира.</MakersMark_FragmentToSiteLostText_Void>
+	<MakersMark_FragmentToSiteNoHolderText_Void>Шёпот традиции «{0}» называет поселение, которого больше нет. Последний осколок лежит в запечатанном хранилище на карте мира.</MakersMark_FragmentToSiteNoHolderText_Void>
+	<MakersMark_AllFragmentsLabel_Void>Все осколки: {0}</MakersMark_AllFragmentsLabel_Void>
+	<MakersMark_AllFragmentsText_Void>В вашей колонии есть все осколки ({1}) традиции «{0}». Соберите их вместе за столом для исследований, где исследователь сможет прислушаться к их словам.</MakersMark_AllFragmentsText_Void>
+	<MakersMark_QuestLastAtHolder_Void>Осколок {3} хранится в поселении {0} фракции {1}. Отберите его силой или купите у местного торговца за {2}.</MakersMark_QuestLastAtHolder_Void>
+	<MakersMark_QuestFragmentAt_Void>Доставьте осколок {0} в колонию. Место: {1}.</MakersMark_QuestFragmentAt_Void>
+	<MakersMark_QuestStudyFragments_Void>Прислушайтесь к осколкам за столом для исследований.</MakersMark_QuestStudyFragments_Void>
+	<MakersMark_HolderRevealedLabel_Archotech>Последняя запись: {0}</MakersMark_HolderRevealedLabel_Archotech>
+	<MakersMark_HolderRevealedText_Archotech>Записи традиции «{0}» прослеживают сигнал до последней: {1}, поселение фракции {2}, подобрало её.
+
+Отберите запись силой или купите её у местного торговца за {3}.</MakersMark_HolderRevealedText_Archotech>
+	<MakersMark_FragmentMovedLabel_Archotech>Запись перемещена: {0}</MakersMark_FragmentMovedLabel_Archotech>
+	<MakersMark_FragmentInRuinsText_Archotech>Поселение {1} пало. Последняя запись традиции «{0}» лежит в его руинах. Вынесите её, пока ваши люди не ушли.</MakersMark_FragmentInRuinsText_Archotech>
+	<MakersMark_FragmentToOtherBaseText_Archotech>Поселения {1} больше нет. Его жители увезли последнюю запись традиции «{0}» в поселение {2}, другое поселение фракции {3}.
+
+Отберите запись силой или купите её у местного торговца за {4}.</MakersMark_FragmentToOtherBaseText_Archotech>
+	<MakersMark_FragmentToSiteHolderGoneText_Archotech>Поселения {1} больше нет, и некому хранить последнюю запись традиции «{0}». Сигнал снова появился там, где на карте мира упала машина.</MakersMark_FragmentToSiteHolderGoneText_Archotech>
+	<MakersMark_FragmentToSiteLostText_Archotech>Запись {1} традиции «{0}» была оставлена. Каждая утраченная традиция существует лишь в единственном экземпляре, и её сигнал снова появился там, где на карте мира упала машина.</MakersMark_FragmentToSiteLostText_Archotech>
+	<MakersMark_FragmentToSiteNoHolderText_Archotech>Записи традиции «{0}» называют поселение, которого больше нет. Сигнал последней записи исходит оттуда, где на карте мира упала машина.</MakersMark_FragmentToSiteNoHolderText_Archotech>
+	<MakersMark_AllFragmentsLabel_Archotech>Все записи: {0}</MakersMark_AllFragmentsLabel_Archotech>
+	<MakersMark_AllFragmentsText_Archotech>В вашей колонии есть все записи ({1}) традиции «{0}». Соберите их вместе за столом для исследований, где исследователь сможет расшифровать сигнал целиком.</MakersMark_AllFragmentsText_Archotech>
+	<MakersMark_QuestLastAtHolder_Archotech>Запись {3} хранится в поселении {0} фракции {1}. Отберите её силой или купите у местного торговца за {2}.</MakersMark_QuestLastAtHolder_Archotech>
+	<MakersMark_QuestFragmentAt_Archotech>Доставьте запись {0} в колонию. Место: {1}.</MakersMark_QuestFragmentAt_Archotech>
+	<MakersMark_QuestStudyFragments_Archotech>Расшифруйте записи за столом для исследований.</MakersMark_QuestStudyFragments_Archotech>
 </LanguageData>

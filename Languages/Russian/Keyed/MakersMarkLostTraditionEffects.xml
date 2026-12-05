@@ -24,4 +24,96 @@
 	<MakersMark_LostEffect_AnimalDamage_Label>Урон по животным</MakersMark_LostEffect_AnimalDamage_Label>
 	<MakersMark_LostEffect_AnimalDamage_Value>+{0}% урона по животным</MakersMark_LostEffect_AnimalDamage_Value>
 	<MakersMark_LostEffect_AnimalDamage_Desc>Удары этого оружия наносят животным больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_AnimalDamage_Desc>
+	<MakersMark_LostEffect_WoundPain_Label>Раны болят сильнее</MakersMark_LostEffect_WoundPain_Label>
+	<MakersMark_LostEffect_WoundPain_Value>+{0}% боли от ран</MakersMark_LostEffect_WoundPain_Value>
+	<MakersMark_LostEffect_WoundPain_Desc>Раны от этого оружия причиняют больше боли, пока не заживут, поэтому цели раньше падают от боли, и больше из них выживает. Мастерство утраченной традиции.</MakersMark_LostEffect_WoundPain_Desc>
+	<MakersMark_LostEffect_MeleeDodge_Label>Уклонение в ближнем бою</MakersMark_LostEffect_MeleeDodge_Label>
+	<MakersMark_LostEffect_MeleeDodge_Value>Уклоняется как при навыке ближнего боя выше на {0}</MakersMark_LostEffect_MeleeDodge_Value>
+	<MakersMark_LostEffect_MeleeDodge_Desc>Тот, кто держит этот предмет, уклоняется от атак в ближнем бою как боец с более высоким уровнем навыка «Ближний бой». Больше всего это помогает середнякам и меньше всего мастерам, а при прицеливании из дальнобойного оружия не действует. Мастерство утраченной традиции.</MakersMark_LostEffect_MeleeDodge_Desc>
+	<MakersMark_LostEffect_MeleeDodgePart>{1}: уклоняется как боец с навыком ближнего боя выше на {0}</MakersMark_LostEffect_MeleeDodgePart>
+	<MakersMark_LostEffect_InsectoidDamage_Label>Урон по инсектоидам</MakersMark_LostEffect_InsectoidDamage_Label>
+	<MakersMark_LostEffect_InsectoidDamage_Value>+{0}% урона по инсектоидам</MakersMark_LostEffect_InsectoidDamage_Value>
+	<MakersMark_LostEffect_InsectoidDamage_Desc>Удары этого оружия наносят инсектоидам больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_InsectoidDamage_Desc>
+	<MakersMark_LostEffect_BigGameDamage_Label>Урон по крупной дичи</MakersMark_LostEffect_BigGameDamage_Label>
+	<MakersMark_LostEffect_BigGameDamage_Value>+{0}% урона по крупным животным</MakersMark_LostEffect_BigGameDamage_Value>
+	<MakersMark_LostEffect_BigGameDamage_Desc>Удары этого оружия наносят больше урона крупным животным: с размером тела 2 и больше, таким как медведь, муффало или трумбо. Складывается с уроном по животным, если у оружия есть оба. Мастерство утраченной традиции.</MakersMark_LostEffect_BigGameDamage_Desc>
+	<MakersMark_LostEffect_OpeningShot_Label>Первый выстрел</MakersMark_LostEffect_OpeningShot_Label>
+	<MakersMark_LostEffect_OpeningShot_Value>+{0}% урона по нераненой цели</MakersMark_LostEffect_OpeningShot_Value>
+	<MakersMark_LostEffect_OpeningShot_Desc>Попадание из этого оружия наносит больше урона цели без ран, поэтому бонус получает только первое попадание очереди. Старые шрамы ранами не считаются. Мастерство утраченной традиции.</MakersMark_LostEffect_OpeningShot_Desc>
+	<MakersMark_LostEffect_OpeningShot_Mote>Первый выстрел</MakersMark_LostEffect_OpeningShot_Mote>
+	<MakersMark_LostEffect_FieldMedic_Label>Полевой медик</MakersMark_LostEffect_FieldMedic_Label>
+	<MakersMark_LostEffect_FieldMedic_Value>+{0}% к качеству лечения вне койки</MakersMark_LostEffect_FieldMedic_Value>
+	<MakersMark_LostEffect_FieldMedic_Desc>Врач с этим предметом лечит пациента вне койки так же хорошо, как если бы тот лежал в хорошей койке, и себя тоже. Для пациента, уже лежащего в койке, ничего не добавляет и никогда не поднимает лечение выше того, что позволяют лекарства. Мастерство утраченной традиции.</MakersMark_LostEffect_FieldMedic_Desc>
+	<MakersMark_LostEffect_IgnoresCover_Label>Игнорирование укрытий</MakersMark_LostEffect_IgnoresCover_Label>
+	<MakersMark_LostEffect_IgnoresCover_Value>Укрытие не мешает прицелу</MakersMark_LostEffect_IgnoresCover_Value>
+	<MakersMark_LostEffect_IgnoresCover_Desc>Выстрелы из этого оружия никогда не сбиваются укрытием цели, поэтому цель за мешками с песком или низкой стеной поражается так же легко, как на открытом месте. Стена или мешки на линии огня по-прежнему могут остановить выстрел. Мастерство утраченной традиции.</MakersMark_LostEffect_IgnoresCover_Desc>
+	<MakersMark_LostEffect_NoRevenge_Label>Добыча не мстит</MakersMark_LostEffect_NoRevenge_Label>
+	<MakersMark_LostEffect_NoRevenge_Value>нет мести за попадание</MakersMark_LostEffect_NoRevenge_Value>
+	<MakersMark_LostEffect_NoRevenge_Desc>Пока владелец держит это оружие, ни одно дикое животное, которое он ранит, не бросается на него в отместку, чем бы он его ни ранил. Это не мешает стаду убегать, хищнику, который уже охотится на него, и стае бешеных животных. Мастерство утраченной традиции.</MakersMark_LostEffect_NoRevenge_Desc>
+	<MakersMark_LostEffect_ClearSight_Label>Ясный взгляд</MakersMark_LostEffect_ClearSight_Label>
+	<MakersMark_LostEffect_ClearSight_Value>Погода и дым не мешают прицелу</MakersMark_LostEffect_ClearSight_Value>
+	<MakersMark_LostEffect_ClearSight_Desc>Тот, кто носит этот предмет, стреляет без штрафа к точности из-за погоды или дыма, а также из-за темноты, которая становится штрафом лишь у некоторых идеолигий и генов. Бонус к стрельбе в темноте сохраняется. Мастерство утраченной традиции.</MakersMark_LostEffect_ClearSight_Desc>
+	<MakersMark_LostEffect_NoFriendlyFire_Label>Выстрелы щадят союзников</MakersMark_LostEffect_NoFriendlyFire_Label>
+	<MakersMark_LostEffect_NoFriendlyFire_Value>никогда не попадает по союзникам</MakersMark_LostEffect_NoFriendlyFire_Value>
+	<MakersMark_LostEffect_NoFriendlyFire_Desc>Выстрелы и взрывы этого оружия никогда не вредят тем, чья фракция не враждебна фракции стрелка, включая прирученных животных. Дикие животные и враги по-прежнему поражаются. Мастерство утраченной традиции.</MakersMark_LostEffect_NoFriendlyFire_Desc>
+	<MakersMark_LostEffect_PsychicDaze_Label>Психическое оцепенение</MakersMark_LostEffect_PsychicDaze_Label>
+	<MakersMark_LostEffect_PsychicDaze_Value>может оцепенить при попадании</MakersMark_LostEffect_PsychicDaze_Value>
+	<MakersMark_LostEffect_PsychicDaze_Desc>Попадание из этого оружия может на несколько секунд ввести цель в оцепенение, замедлив её прицеливание, движение и ближний бой. Механизмы и существа, глухие к психическому, невосприимчивы. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicDaze_Desc>
+	<MakersMark_LostEffect_PsychicPanic_Label>Психическая паника</MakersMark_LostEffect_PsychicPanic_Label>
+	<MakersMark_LostEffect_PsychicPanic_Value>может вызвать панику при попадании</MakersMark_LostEffect_PsychicPanic_Value>
+	<MakersMark_LostEffect_PsychicPanic_Desc>Попадание из этого оружия может обратить цель в паническое бегство. Механизмы и существа, глухие к психическому, невосприимчивы. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicPanic_Desc>
+	<MakersMark_LostEffect_PsychicAttunement_Label>Психическая настройка</MakersMark_LostEffect_PsychicAttunement_Label>
+	<MakersMark_LostEffect_PsychicAttunement_Value>повышает психочувствительность</MakersMark_LostEffect_PsychicAttunement_Value>
+	<MakersMark_LostEffect_PsychicAttunement_Desc>Тот, кто носит этот предмет, острее чувствует психическое: пси-способности и успокаивающее воздействие действуют сильнее, как и психические волны. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicAttunement_Desc>
+	<MakersMark_LostEffect_CalmMind_Label>Спокойный разум</MakersMark_LostEffect_CalmMind_Label>
+	<MakersMark_LostEffect_CalmMind_Value>труднее сломить</MakersMark_LostEffect_CalmMind_Value>
+	<MakersMark_LostEffect_CalmMind_Desc>Тот, кто носит этот предмет, выдерживает более плохое настроение, прежде чем случится психический срыв. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_CalmMind_Desc>
+	<MakersMark_LostEffect_PsychicWard_Label>Психическая защита</MakersMark_LostEffect_PsychicWard_Label>
+	<MakersMark_LostEffect_PsychicWard_Value>не поддаётся волнам и оцепенению</MakersMark_LostEffect_PsychicWard_Value>
+	<MakersMark_LostEffect_PsychicWard_Desc>Тот, кто носит этот предмет, не подвержен психическим волнам и оцепенению и быстрее оправляется от психического шока. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicWard_Desc>
+	<MakersMark_LostEffect_SootheAura_Label>Аура успокоения</MakersMark_LostEffect_SootheAura_Label>
+	<MakersMark_LostEffect_SootheAura_Value>успокаивает колонистов рядом</MakersMark_LostEffect_SootheAura_Value>
+	<MakersMark_LostEffect_SootheAura_Desc>Колонисты рядом с тем, кто носит этот предмет, чувствуют себя спокойнее, как рядом с пси-успокоителем. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_SootheAura_Desc>
+	<MakersMark_LostEffect_Lifedrain_Label>Похищение жизни</MakersMark_LostEffect_Lifedrain_Label>
+	<MakersMark_LostEffect_Lifedrain_Value>лечит {0}% нанесённого урона</MakersMark_LostEffect_Lifedrain_Value>
+	<MakersMark_LostEffect_Lifedrain_Desc>Каждое попадание из этого оружия залечивает раны владельца на часть нанесённого урона. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Lifedrain_Desc>
+	<MakersMark_LostEffect_Agony_Label>Агония</MakersMark_LostEffect_Agony_Label>
+	<MakersMark_LostEffect_Agony_Value>до +{0}% боли при попадании</MakersMark_LostEffect_Agony_Value>
+	<MakersMark_LostEffect_Agony_Desc>Попадания этого оружия добавляют цели психическую боль, которая со временем спадает, поэтому цель раньше падает. Дополнительного урона оно не наносит. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Agony_Desc>
+	<MakersMark_LostEffect_Agony_Mote>Агония</MakersMark_LostEffect_Agony_Mote>
+	<MakersMark_LostToll_Unease_Label>Цена: Беспокойство</MakersMark_LostToll_Unease_Label>
+	<MakersMark_LostToll_Unease_Value>-{0} к настроению, пока экипировано</MakersMark_LostToll_Unease_Value>
+	<MakersMark_LostToll_Unease_Desc>Тот, кто держит или носит этот предмет, испытывает беспокойство, пока предмет экипирован, сколько бы таких предметов у него ни было. Оно не усиливается и не даёт предупреждений. Цена мастерства, усвоенного во тьме.</MakersMark_LostToll_Unease_Desc>
+	<MakersMark_LostToll_Unease_StateActive>Беспокойство: {0}</MakersMark_LostToll_Unease_StateActive>
+	<MakersMark_LostToll_Unease_StateIdle>Беспокойство: нет, пока не экипировано (затем {0})</MakersMark_LostToll_Unease_StateIdle>
+	<MakersMark_LostEffect_Regrowth_Label>Регенерация</MakersMark_LostEffect_Regrowth_Label>
+	<MakersMark_LostEffect_Regrowth_Value>раны заживают на {0}% быстрее</MakersMark_LostEffect_Regrowth_Value>
+	<MakersMark_LostEffect_Regrowth_Desc>Тот, кто носит этот предмет, заживает гораздо быстрее, а старые шрамы медленно бледнеют. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Regrowth_Desc>
+	<MakersMark_LostEffect_EmpOnHit_Label>ЭМИ при попадании</MakersMark_LostEffect_EmpOnHit_Label>
+	<MakersMark_LostEffect_EmpOnHit_Value>оглушение на {0} с при попадании</MakersMark_LostEffect_EmpOnHit_Value>
+	<MakersMark_LostEffect_EmpOnHit_Desc>Попадание из этого оружия, ранящее цель, добавляет небольшой ЭМИ-импульс, который на короткое время оглушает механоидов и турели. Только что оглушённая машина некоторое время не реагирует на ЭМИ, поэтому эффект срабатывает один раз за бой. Плоти он урона не наносит, но выводит из строя щит-пояс. Мастерство утраченной традиции.</MakersMark_LostEffect_EmpOnHit_Desc>
+	<MakersMark_LostEffect_Merciful_Label>Милосердие</MakersMark_LostEffect_Merciful_Label>
+	<MakersMark_LostEffect_Merciful_Value>не убивает, когда сбивает с ног</MakersMark_LostEffect_Merciful_Value>
+	<MakersMark_LostEffect_Merciful_Desc>Враг, которого это оружие вывело из строя, никогда не умирает из-за шанса смерти, который есть у поверженного врага, поэтому его можно взять в плен. Это не спасает того, кого удар убивает сразу, кто потом истекает кровью, и тех, кто всегда умирает, падая. Мастерство утраченной традиции.</MakersMark_LostEffect_Merciful_Desc>
+	<MakersMark_LostEffect_Merciful_Mote>Пощажён</MakersMark_LostEffect_Merciful_Mote>
+	<MakersMark_LostEffect_FasterHealing_Label>Быстрое заживление</MakersMark_LostEffect_FasterHealing_Label>
+	<MakersMark_LostEffect_FasterHealing_Value>раны заживают на {0}% быстрее, иммунитет +{1}%</MakersMark_LostEffect_FasterHealing_Value>
+	<MakersMark_LostEffect_FasterHealing_Desc>Тот, кто носит этот предмет, быстрее оправляется от травм и чуть быстрее вырабатывает иммунитет к болезням. Мастерство утраченной традиции.</MakersMark_LostEffect_FasterHealing_Desc>
+	<MakersMark_LostEffect_BetterTrade_Label>Лучшие торговля и вербовка</MakersMark_LostEffect_BetterTrade_Label>
+	<MakersMark_LostEffect_BetterTrade_Value>+{0}% к переговорам и ценам</MakersMark_LostEffect_BetterTrade_Value>
+	<MakersMark_LostEffect_BetterTrade_Desc>Тот, кто носит этот предмет, лучше ведёт переговоры: убедительнее при вербовке, порабощении и заключении мира и получает лучшую цену у торговца. Улучшение цены у торговца ограничено, поэтому очень умелый переговорщик там ничего не выигрывает. Мастерство утраченной традиции.</MakersMark_LostEffect_BetterTrade_Desc>
+	<MakersMark_LostEffect_FactorPart>{1}: x{0}</MakersMark_LostEffect_FactorPart>
+	<MakersMark_LostEffect_Fireproof_Label>Огнеупорность</MakersMark_LostEffect_Fireproof_Label>
+	<MakersMark_LostEffect_Fireproof_Value>Не загорается</MakersMark_LostEffect_Fireproof_Value>
+	<MakersMark_LostEffect_Fireproof_Desc>Тот, кто носит этот предмет, не загорается и не получает вреда, стоя в огне, а огонь, уже горящий на нём, гаснет. Удар огненного оружия по-прежнему наносит свой урон. Мастерство утраченной традиции.</MakersMark_LostEffect_Fireproof_Desc>
+	<MakersMark_LostEffect_FireproofPart>{0}: не горит</MakersMark_LostEffect_FireproofPart>
+	<MakersMark_LostEffect_GasImmunity_Label>Иммунитет к газу</MakersMark_LostEffect_GasImmunity_Label>
+	<MakersMark_LostEffect_GasImmunity_Value>Невосприимчив к токсичному газу и осадкам</MakersMark_LostEffect_GasImmunity_Value>
+	<MakersMark_LostEffect_GasImmunity_Desc>Тот, кто носит этот предмет, не накапливает токсичность от токсичных осадков или токсичного газа и никогда не получает гниль лёгких от гнилостного смрада. Слепящий дым по-прежнему мешает прицелу. Мастерство утраченной традиции.</MakersMark_LostEffect_GasImmunity_Desc>
+	<MakersMark_LostEffect_GasImmunityPart>{0}: невосприимчив к токсичному газу</MakersMark_LostEffect_GasImmunityPart>
+	<MakersMark_LostEffect_DeflectsShots_Label>Отражение выстрелов</MakersMark_LostEffect_DeflectsShots_Label>
+	<MakersMark_LostEffect_DeflectsShots_Value>{0}% выстрелов не причиняют вреда</MakersMark_LostEffect_DeflectsShots_Value>
+	<MakersMark_LostEffect_DeflectsShots_Desc>Выстрел, попавший в носителя, с небольшим шансом скользит по броне и ничего не наносит. Это останавливает пули, стрелы и лучи, а клинки, дробящее оружие и взрывы наносят урон как обычно, как и урон, игнорирующий броню. Две вещи с этим эффектом всё равно дают один шанс. Мастерство утраченной традиции.</MakersMark_LostEffect_DeflectsShots_Desc>
+	<MakersMark_LostEffect_DeflectsShots_Mote>Отражено</MakersMark_LostEffect_DeflectsShots_Mote>
+	<MakersMark_LostEffect_StealthPart>Утраченная традиция: добыча не бросается в отместку</MakersMark_LostEffect_StealthPart>
 </LanguageData>
