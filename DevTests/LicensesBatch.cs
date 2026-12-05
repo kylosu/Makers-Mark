@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RimWorldDevTests;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -129,7 +130,7 @@ public sealed class LicensesBatch : Batch
                 settings.licenseFrequencyPercent = 100;
                 c.Step(rare.EffectiveChance == 0.35f, "at the default frequency the chance is the def value");
                 settings.licenseFrequencyPercent = 1000;
-                c.Step(rare.EffectiveChance == 1f && ChanceSettings.Scale(0.04f, 1000) == 0.4f, "at 1000% a 35% chance is certain and a 4% one is 40%");
+                c.Step(rare.EffectiveChance == 1f && Mathf.Approximately(ChanceSettings.Scale(0.04f, 1000), 0.4f), "at 1000% a 35% chance is certain and a 4% one is 40%");
                 settings.licenseFrequencyPercent = 0;
                 ForgetAll(colonyNow);
                 c.Step(new StockGenerator_License { chance = 1f }.GenerateThings(ctx.Map.Tile, faction).Count() == 0, "at 0% a trader stocks no license even at chance 1");

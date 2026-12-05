@@ -1799,6 +1799,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             var gun = Make(DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "MakersMark_Void_WhisperingSidearm");
             var edge = Make(sword, "MakersMark_Void_HungeringEdge");
             var tag = CompMakerTags.Of(edge).Tags[0];
+            // Carried, so the sweep reaches it: the sweep restarts toll state only on maps and pawns.
+            colonist.inventory.innerContainer.TryAdd(edge);
             try
             {
                 settings.voidTollsEnabled = false;
@@ -1818,6 +1820,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             }
             finally { settings.voidTollsEnabled = savedTolls; }
             colonist.equipment.DestroyAllEquipment();
+            if (!edge.Destroyed) edge.Destroy();
             c.Conclude();
         }
 
