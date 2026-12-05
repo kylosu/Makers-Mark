@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The Soothe aura lift. The mood is the stage's baseMoodEffect and scales with psychic sensitivity, as the psychic soother's does; the radius is in cells. -->
+  <ThoughtDef>
+    <defName>MakersMark_SootheAura</defName>
+    <workerClass>MakersMark.ThoughtWorker_SootheAura</workerClass>
+    <effectMultiplyingStat>PsychicSensitivity</effectMultiplyingStat>
+    <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+    <modExtensions>
+      <li Class="MakersMark.SootheAuraExtension">
+        <radius>6</radius>
+      </li>
+    </modExtensions>
+    <stages>
+      <li>
+        <label>soothing aura</label>
+        <description>Something nearby hums too low to hear, and my shoulders have dropped without my noticing.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

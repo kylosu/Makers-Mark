@@ -23,7 +23,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic",
-        Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight", Mind = P + "mindsight";
+        Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight", Mind = P + "mindsight",
+        Soothe = P + "soothe-aura", CalmMind = P + "calm-mind";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -70,6 +71,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Unblink, Levels.Mechanical, "on the gear sweep a wearer of Unblinking makes an invisible hostile within 12 cells visible, leaves one beyond it and an invisible colonist beside the wearer hidden, and has one -3 Unease thought naming the headgear even while wielding an Agony weapon"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
+        new PlannedCase(Soothe, Levels.Mechanical, "a colonist near a Soothe aura wearer, and the wearer, has one +4 mood thought (scaled by psychic sensitivity) however many wearers are near; it ends when they move out of range or the item comes off, and a colonist far away never has it"),
+        new PlannedCase(CalmMind, Levels.Mechanical, "a colonist wearing headgear with Calm mind has a MentalBreakThreshold 0.10 lower, the explanation names the tradition, an untagged helmet changes nothing, and taking it off restores the value"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -1263,6 +1266,74 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Soothe);
+            var thought = DefDatabase<ThoughtDef>.GetNamedSilentFail("MakersMark_SootheAura");
+            if (!Kit.Require(ctx, Soothe, (thought != null, "the soothe aura thought exists"))) yield break;
+            var helmet = DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet");
+            colonist.apparel.DestroyAll();
+            colonist.equipment.DestroyAllEquipment();
+            var near = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, 1), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var second = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, 1), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var farCell = area.CenterCell + new IntVec3(15, 0, 0);
+            if (!farCell.InBounds(map)) farCell = area.CenterCell + new IntVec3(-15, 0, 0);
+            var far = Kit.Worker(ctx, farCell, WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var everyone = new[] { colonist, near, second, far };
+            foreach (var p in everyone) { p.apparel.DestroyAll(); p.equipment.DestroyAllEquipment(); }
+            float Lift(Pawn p)
+            {
+                p.needs.mood.thoughts.situational.Notify_SituationalThoughtsDirty();
+                var list = new List<Thought>();
+                p.needs.mood.thoughts.GetAllMoodThoughts(list);
+                return list.Where(t => t.def == thought).Sum(t => t.MoodOffset());
+            }
+            float Expect(Pawn p) => 4f * p.GetStatValue(StatDefOf.PsychicSensitivity);
+            c.Step(everyone.All(p => Lift(p) == 0f), "no one has the lift before anyone wears the item");
+            var crown = (Apparel)Make(helmet, "MakersMark_Archotech_LullwalkerHarness");
+            colonist.apparel.Wear(crown, false);
+            c.Observe("lift wearer / near / second / far", $"{Lift(colonist)} / {Lift(near)} / {Lift(second)} / {Lift(far)}");
+            c.Step(System.Math.Abs(Lift(colonist) - Expect(colonist)) < 0.001f && Expect(colonist) > 0f, "the wearer counts as near themself and gets +4");
+            c.Step(System.Math.Abs(Lift(near) - Expect(near)) < 0.001f && System.Math.Abs(Lift(second) - Expect(second)) < 0.001f, "colonists within the radius get +4");
+            c.Step(Lift(far) == 0f, "a colonist far away gets nothing");
+            var crown2 = (Apparel)Make(helmet, "MakersMark_Archotech_LullwalkerHarness");
+            second.apparel.Wear(crown2, false);
+            c.Step(System.Math.Abs(Lift(near) - Expect(near)) < 0.001f, "two wearers near still give one lift");
+            second.apparel.Remove(crown2);
+            var home = near.Position;
+            near.Position = farCell + new IntVec3(0, 0, 2);
+            c.Step(Lift(near) == 0f, "moving out of range ends the lift");
+            near.Position = home;
+            c.Step(Lift(near) > 0f, "moving back restores it");
+            colonist.apparel.Remove(crown);
+            c.Step(Lift(near) == 0f && Lift(colonist) == 0f, "taking the item off ends the lift for everyone");
+            foreach (var p in everyone) if (p != colonist) p.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(CalmMind);
+            var stat = DefDatabase<StatDef>.GetNamed("MentalBreakThreshold");
+            var helmet = DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet");
+            colonist.apparel.DestroyAll();
+            float bare = colonist.GetStatValue(stat, true, 0);
+            var plain = (Apparel)Make(helmet);
+            colonist.apparel.Wear(plain, false);
+            float plainWorn = colonist.GetStatValue(stat, true, 0);
+            colonist.apparel.Remove(plain);
+            var calm = (Apparel)Make(helmet, "MakersMark_Archotech_StillwaterCrown");
+            colonist.apparel.Wear(calm, false);
+            float worn = colonist.GetStatValue(stat, true, 0);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, worn);
+            colonist.apparel.Remove(calm);
+            float removed = colonist.GetStatValue(stat, true, 0);
+            c.Observe("threshold bare / plain / worn / removed", $"{bare} / {plainWorn} / {worn} / {removed}");
+            c.Step(System.Math.Abs(plainWorn - bare) < 0.0001f, "an untagged helmet changes nothing");
+            c.Step(System.Math.Abs(worn - System.Math.Max(stat.minValue, bare - 0.10f)) < 0.0001f && worn < bare, "Calm mind lowers the threshold by 0.10");
+            c.Step(explanation.Contains("Stillwater Crown"), "the explanation names the tradition");
+            c.Step(System.Math.Abs(removed - bare) < 0.0001f, "taking it off restores the threshold");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -1291,6 +1362,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Unblinking", "unmasks hostile unseen within 12 cells"),
                 ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Toll: Unease", "-3 mood while equipped"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
+                ("MakersMark_Archotech_StillwaterCrown", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Calm mind", "takes more to break"),
+                ("MakersMark_Archotech_LullwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Soothe aura", "calms colonists nearby"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {

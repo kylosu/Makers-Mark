@@ -98,6 +98,8 @@
   <MakersMark_LostEffect_CalmMind_Label>Calm mind</MakersMark_LostEffect_CalmMind_Label>
   <MakersMark_LostEffect_CalmMind_Value>takes more to break</MakersMark_LostEffect_CalmMind_Value>
   <MakersMark_LostEffect_CalmMind_Desc>Whoever wears this item can stand worse moods before suffering a mental break. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_CalmMind_Desc>
+  <!-- A line in the mental break threshold stat's breakdown: {0} is how far it falls, such as 10%; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_CalmMindPart>{1}: -{0}</MakersMark_LostEffect_CalmMindPart>
 
   <MakersMark_LostEffect_PsychicWard_Label>Psychic ward</MakersMark_LostEffect_PsychicWard_Label>
   <MakersMark_LostEffect_PsychicWard_Value>shrugs off drones and dazes</MakersMark_LostEffect_PsychicWard_Value>
