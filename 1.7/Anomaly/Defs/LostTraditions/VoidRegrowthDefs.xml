@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Regrowth's toll, Pull (Anomaly). A pawn attaches to the item over attachDays of wear. Once attached, if it is without the item
+       for more than awayDays, it gets this memory once. The mood and its length are the thought's own. Numbers are starting values. -->
+  <ThoughtDef>
+    <defName>MakersMark_LostPull</defName>
+    <durationDays>3</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>pulled away from my gear</label>
+        <description>I wore it until it was part of me. Without it I feel unfinished.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="MakersMark.LostPullSettings">
+        <attachDays>15</attachDays>
+        <awayDays>1</awayDays>
+        <scarDays>10</scarDays>
+      </li>
+    </modExtensions>
+  </ThoughtDef>
+</Defs>

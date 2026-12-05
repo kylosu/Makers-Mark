@@ -125,6 +125,14 @@
   <MakersMark_LostToll_Unease_StateActive>Unease: {0}</MakersMark_LostToll_Unease_StateActive>
   <MakersMark_LostToll_Unease_StateIdle>Unease: none until equipped (then {0})</MakersMark_LostToll_Unease_StateIdle>
 
+  <!-- Pull, Regrowth's toll. {0} is the whole mood cost, {1} the days it lasts. State lines: {0} / {1} are days worn and days to attach. -->
+  <MakersMark_LostToll_Pull_Label>Toll: Pull</MakersMark_LostToll_Pull_Label>
+  <MakersMark_LostToll_Pull_Value>-{0} mood for {1} days if lost once attached</MakersMark_LostToll_Pull_Value>
+  <MakersMark_LostToll_Pull_Desc>Whoever wears this item for long enough grows attached to it. Once attached, losing it for more than a day, for any reason, brings a short low mood, once. Then the attachment is gone, and the next wearer starts again. It sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Pull_Desc>
+  <MakersMark_LostToll_Pull_StateAttached>Pull: Attached</MakersMark_LostToll_Pull_StateAttached>
+  <MakersMark_LostToll_Pull_StateAttaching>Pull: Attaching: {0} / {1} days</MakersMark_LostToll_Pull_StateAttaching>
+  <MakersMark_LostToll_Pull_StateIdle>Pull: not attached ({0} days of wear to attach)</MakersMark_LostToll_Pull_StateIdle>
+
   <MakersMark_LostEffect_Regrowth_Label>Regrowth</MakersMark_LostEffect_Regrowth_Label>
   <!-- {0} is the whole percent faster the wearer's wounds heal, such as 200. -->
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>

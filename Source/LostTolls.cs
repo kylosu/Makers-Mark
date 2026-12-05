@@ -29,6 +29,7 @@ public static class LostVoidDefOf
 {
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static HediffDef MakersMark_LostAgony;
     [MayRequire("Ludeon.RimWorld.Anomaly")] public static ThoughtDef MakersMark_LostUnease;
+    [MayRequire("Ludeon.RimWorld.Anomaly")] public static ThoughtDef MakersMark_LostPull;
 
     static LostVoidDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(LostVoidDefOf)); }
 }
@@ -96,14 +97,14 @@ public static class LostTolls
 
     /// <summary>The mood thought the toll gives, or null for a toll that has none or when its def is not loaded.</summary>
     public static ThoughtDef Thought(LostToll toll) =>
-        toll == LostToll.Unease ? LostVoidDefOf.MakersMark_LostUnease : null;
+        toll == LostToll.Unease ? LostVoidDefOf.MakersMark_LostUnease : toll == LostToll.Pull ? LostVoidDefOf.MakersMark_LostPull : null;
 
     /// <summary>The toll as the info card shows it, such as "-3 mood while equipped".</summary>
     public static string Value(LostToll toll)
     {
         var thought = Thought(toll);
         var mood = thought?.stages?.FirstOrDefault()?.baseMoodEffect;
-        return ("MakersMark_LostToll_" + toll + "_Value").Translate(mood.HasValue ? Math.Abs(mood.Value).ToString("0") : "?").Resolve();
+        return ("MakersMark_LostToll_" + toll + "_Value").Translate(mood.HasValue ? Math.Abs(mood.Value).ToString("0") : "?", thought?.durationDays.ToString("0") ?? "?").Resolve();
     }
 
     /// <summary>The toll's state on this item, for its inspect line. A toll with no state to show yet returns null.</summary>
@@ -114,6 +115,8 @@ public static class LostTolls
             case LostToll.Unease:
                 bool active = Holder(item) != null;
                 return ("MakersMark_LostToll_" + toll + (active ? "_StateActive" : "_StateIdle")).Translate(Value(toll)).Resolve();
+            case LostToll.Pull:
+                return LostPull.State(item);
             default:
                 return null;
         }

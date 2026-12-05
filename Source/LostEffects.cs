@@ -212,6 +212,14 @@ public static class LostEffects
         return false;
     }
 
+    /// <summary>The item's first tag in its slots that gives the effect, or null. For state saved on the tag.</summary>
+    public static Tradition TagWith(Thing thing, LostEffect effect)
+    {
+        foreach (var tag in LostTags(thing))
+            if (tag.Lost.lostEffect == effect) return tag;
+        return null;
+    }
+
     /// <summary>True when the pawn wears a piece of apparel with the effect.</summary>
     public static bool Worn(Pawn pawn, LostEffect effect)
     {
@@ -529,6 +537,7 @@ public sealed class LostEffectsSweep : GameComponent
         if (Find.TickManager.TicksGame % Interval != 0) return;
         Sweep(Interval);
         Wear(Interval);
+        LostPull.Sweep(Interval);
     }
 
     /// <summary>
@@ -638,6 +647,7 @@ public static class LostEffectComps
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
         AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
         AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor("InjuryHealingFactor", LostEffect.Regrowth, LostEffects.RegrowthHealFactor);
         AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
         AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
         var flammability = StatDefOf.Flammability;
