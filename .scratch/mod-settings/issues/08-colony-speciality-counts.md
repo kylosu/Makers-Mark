@@ -20,7 +20,17 @@ These apply to the founding, journeyman and change quests alike, since all read 
 
 ## Acceptance criteria
 
-- [ ] Setting 3 items lets a candidate complete the founding quest's body of work after 3 Excellent-or-better items.
-- [ ] A quest in progress shows the new target in its text after the setting changes.
-- [ ] The Self-made row is hidden without Makers and Takers.
-- [ ] A candidate below the crafting setting is not offered; at defaults nothing changes.
+- [x] Setting 3 items lets a candidate complete the founding quest's body of work after 3 Excellent-or-better items. (Code reading: `ItemsMet` reads `MasteryRules.ItemsNeeded` live; DevTest step added in SelfMadeBatch.)
+- [x] A quest in progress shows the new target in its text after the setting changes. (Goal lines read the setting each time.)
+- [x] The Self-made row is hidden without Makers and Takers. (Draw checks `MasteryRules.SelfMadeAvailable`.)
+- [x] A candidate below the crafting setting is not offered; at defaults nothing changes.
+
+## Comments
+
+Built and checked by build, `rwtranslate check` and code reading only. Scribe keys: `colonyItemsNeeded`, `selfMadeItemsNeeded`, `craftingNeeded`. `MasteryRules.CraftingNeeded/BaseItemsNeeded/SelfMadeItemsNeeded` are now properties reading `MakersMarkSettingsMod.Settings`. Needs in-game checking:
+
+- The section shows three rows; the Self-made row appears only with Makers and Takers loaded (meme `GearOrigin_SelfMade` present).
+- Setting 3 items: a founding quest completes its body of work at 3 items, and a quest already running shows the new count in its goal line. The new DevTests step is in SelfMadeBatch (Base case).
+- Crafting setting: the goal line and `SkillMet` follow it. Candidates are never filtered by skill when offered (the skill is a quest goal), so "not offered" means the goal is not met below the setting; at defaults nothing changes.
+- Existing DevTests at default settings.
+- Not changed: fixed prose that still says "Crafting 14" (quest description in `1.7/Defs/ColonyQuestDefs.xml`, `MakersMarkJourneyman.xml`, `MakersMarkSuccessor.xml`). These need a placeholder, which touches other files and the translations, so left for 09.
