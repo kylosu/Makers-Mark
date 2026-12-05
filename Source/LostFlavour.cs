@@ -197,8 +197,9 @@ public static class LostFlavours
         },
         new LostFlavourRules
         {
-            // Exactly one per world, and no DLC gates it, so every save draws one on its next load.
-            Flavour = LostFlavour.Archotech, Active = () => true, Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
+            // Exactly one per world, and no DLC gates it, so every save draws one on its next load. Active only while there are defs to
+            // draw, so a load with none does not mark the flavour drawn and a later load with them still draws one.
+            Flavour = LostFlavour.Archotech, Active = () => DefDatabase<LostTraditionDef>.AllDefsListForReading.Any(d => d.flavour == LostFlavour.Archotech && d.bonus != null), Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
             BespokeEffect = true, RolledSize = true, FromDevice = true, MinFragments = 3, Supply = ReforgeSupplies.PersonaCore,
             GuardTag = LostFlavourRules.ArchotechGuardTag,
         },

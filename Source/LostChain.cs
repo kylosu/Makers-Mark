@@ -229,14 +229,13 @@ public sealed partial class LostChains : WorldComponent
     /// </summary>
     public LostFragment DropFromRelicHunt()
     {
+        // No home map, nowhere to put it: start no chain and no cooldown.
+        var map = Find.AnyPlayerHomeMap;
+        if (map == null) return null;
         var fragment = DropFrom(UnstartedFromRelicHunt());
         if (fragment == null) return null;
-        var map = Find.AnyPlayerHomeMap;
-        if (map != null)
-        {
-            var spot = map.mapPawns.FreeColonistsSpawned.FirstOrDefault()?.Position ?? map.Center;
-            GenPlace.TryPlaceThing(fragment, spot, map, ThingPlaceMode.Near);
-        }
+        var spot = map.mapPawns.FreeColonistsSpawned.FirstOrDefault()?.Position ?? map.Center;
+        GenPlace.TryPlaceThing(fragment, spot, map, ThingPlaceMode.Near);
         MarkFound(Of(fragment.TraditionDef));
         return fragment;
     }

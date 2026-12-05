@@ -52,7 +52,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Calm, Levels.Mechanical, "a colonist holding a weapon with hunted-animals-stay-calm has 100% hunting stealth and the stat's explanation names the tradition; with a wild animal's revenge chance forced to 1, a hit from that colonist does not turn it manhunter and a hit from an untagged pawn does"),
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not; the staggering hit throws a Staggered mote once per 3 seconds"),
-        new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
+        new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid or a turret for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
         new PlannedCase(Merciful, Levels.Mechanical, "with the death-on-downed chance forced to 1, a hostile person downed by a wielded Merciful weapon stays alive and downed, the same hit from an untagged weapon kills it, the pawn's override chance is what it was before, and a hit that kills outright still kills"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Pain, Levels.Mechanical, "a wound from a wielded pistol with wounds-hurt-more has 1.5 times the pain of the same wound unmarked and a wound from an untagged pistol is not marked; a marked hit merging into an unmarked wound leaves the survivor marked for pain, and a bleeding hit does the same for bleed; both marks survive a save and load"),
@@ -488,6 +488,29 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("stun after a second hit during adaptation", again);
             c.Step(again == 0, "a second hit within the adaptation time does not stun it again");
             mech.Destroy();
+
+            // A turret is a machine too: the same hit stuns it, and a plain weapon does not.
+            var turretDef = DefDatabase<ThingDef>.GetNamedSilentFail("Turret_MiniTurret");
+            if (turretDef != null)
+            {
+                var turret = (Building_Turret)ThingMaker.MakeThing(turretDef);
+                turret.SetFaction(Faction.OfMechanoids);
+                GenSpawn.Spawn(turret, area.CenterCell + new IntVec3(0, 0, -3), map);
+                var stunner = turret.GetComp<CompStunnable>()?.StunHandler;
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)plain);
+                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, plain.def));
+                int turretPlain = stunner?.StunTicksLeft ?? -1;
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)emp);
+                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, emp.def));
+                int turretStun = stunner?.StunTicksLeft ?? -1;
+                c.Observe("turret stun after an untagged hit", turretPlain).Observe("turret stun after a hit with EMP on hit", turretStun);
+                c.Step(stunner != null && turretPlain == 0, "an untagged hit does not stun a turret");
+                c.Step(turretStun > 0 && System.Math.Abs(turretStun - LostEffects.EmpStunTicks) <= 10, "a hit from the weapon stuns a turret for about 2 seconds");
+                turret.Destroy();
+            }
+            else c.Step(false, "the game has the mini turret");
 
             // A person takes the weapon's usual damage and no stun.
             float onPerson = HitAmount(colonist, colonist, emp), usual = HitAmount(colonist, colonist, plain);

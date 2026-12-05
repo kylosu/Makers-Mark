@@ -672,7 +672,7 @@ public sealed class LostTraditionsBatch : Batch
             var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
             c.Observe("archotech", string.Join(", ", arch.Select(t => t.lostDefName + " " + t.percent + "%")));
             c.Step(arch.Count == 1, "the world drew exactly one Archotech tradition");
-            c.Step(lost.HasDrawnFlavour(LostFlavour.Archotech) && LostFlavours.Active(LostFlavour.Archotech), "the flavour is active with no DLC condition and is marked drawn");
+            c.Step(lost.HasDrawnFlavour(LostFlavour.Archotech) && LostFlavours.Active(LostFlavour.Archotech), "the flavour is active with no DLC condition (it has defs) and is marked drawn");
             c.Step(arch.All(t => t.percent >= 25 && t.percent <= 30), "its bonus is inside 25-30%");
             c.Step(lost.Drawn.Count(t => t.Lost?.flavour == LostFlavour.Ancient) >= 2, "the Ancient traditions are drawn alongside it");
             c.Step(lost.Drawn.Select(t => t.lostDefName).Distinct().Count() == lost.Drawn.Count, "no def is drawn twice");

@@ -71,8 +71,8 @@ public class QuestNode_GetLostSiteParts : QuestNode
 /// <summary>
 /// The guard of an Archotech chain's later sites (the ones made when the colony has found the fragment before, not by the quest). The
 /// quest picks the first site's guard by the flavour's tag; these are made in code, so this does the same pick: a part with the
-/// flavour's guard tag, the mech cluster only by the XML chance. Always guarded, whatever the quest's threat condition said: every
-/// site between the first and last fragment of an Archotech chain is, and the last of them holds the persona core.
+/// flavour's guard tag, the mech cluster only by the XML chance. Guarded under the quest's own condition (violent quests allowed),
+/// not always; the persona core of the last-but-one site does not depend on the guard.
 /// </summary>
 public static class LostLaterGuards
 {
@@ -80,6 +80,8 @@ public static class LostLaterGuards
     public static SitePartDefWithParams For(LostTraditionDef def, int number, PlanetTile tile)
     {
         if (def == null || def.flavour != LostFlavour.Archotech || number < 2 || number >= def.fragments) return null;
+        // The quest's condition for a threat at all (LostChainDefs.xml siteThreatChance): none when violent quests are off.
+        if (!Find.Storyteller.difficulty.allowViolentQuests) return null;
         float points = StorytellerUtility.DefaultThreatPointsNow(Find.World);
         bool mechCluster = Rand.Chance(LostChains.Settings.mechClusterGuardChance);
         var all = SiteMakerHelper.SitePartDefsWithTag(def.Rules.GuardTag).Where(part => mechCluster || part.defName != "MechCluster").ToList();

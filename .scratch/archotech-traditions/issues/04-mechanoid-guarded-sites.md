@@ -25,3 +25,5 @@
 ## Comments
 
 Verified in game on verify-batch-4 (seed 1): `makersmark-lostchain` and `makersmark-lostchain-core` pass (the guard case checks sleeping mechanoids, no stash threat, one persona core on the last-but-one site, other flavours unchanged). Not exercised: a Royalty mech cluster actually being picked (the chance is in XML). Fixed on the way: the `MechCluster` tag patch failed at startup without Royalty; it now tests for the def, not the mod id.
+
+Review fix: later sites made by `MoveToNewSite` were always guarded. `LostLaterGuards.For` now returns no guard when violent quests are off, the same condition the quest's `siteThreatChance` uses; the persona core on the last-but-one site does not depend on the guard. Covered by a new step in the `makersmark-lostchain` Archotech guard case.

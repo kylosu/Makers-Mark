@@ -740,6 +740,18 @@ public sealed class LostChainBatch : Batch
                     c.Step(laterGuards.Count == 1 && laterGuards[0] == "SleepingMechanoids", "guarded by sleeping mechanoids (cluster chance at 0): " + string.Join(", ", laterGuards));
                     c.Step(!later.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat") && !p.def.tags.Contains(LostFlavourRules.ArchotechGuardTag)), "and by no other stash threat");
                 }
+                // The quest's own condition decides: with violent quests off no later site is guarded either, but the core stays.
+                var difficulty = Find.Storyteller.difficulty;
+                bool violent = difficulty.allowViolentQuests;
+                try
+                {
+                    difficulty.allowViolentQuests = false;
+                    c.Step(LostLaterGuards.For(archDef, 3, site.Tile) == null, "with violent quests off a later Archotech site gets no guard");
+                    c.Step(LostChains.SiteSupply(archDef, 3) != null, "and the last-but-one site still gets its persona core");
+                    difficulty.allowViolentQuests = true;
+                    c.Step(LostLaterGuards.For(archDef, 3, site.Tile) != null, "with violent quests on it does");
+                }
+                finally { difficulty.allowViolentQuests = violent; }
                 var ancientDef = lost.Drawn.Select(t => t.Lost).First(d => d.flavour == LostFlavour.Ancient);
                 c.Step(LostLaterGuards.For(ancientDef, 2, later?.Tile ?? site.Tile) == null && LostLaterGuards.For(archDef, 4, site.Tile) == null, "an Ancient later site and an Archotech last fragment get no guard from it");
             }
