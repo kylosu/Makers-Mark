@@ -84,9 +84,9 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Work speed | | Clothing, Utility | `GeneralLaborSpeed` (check) | Agreed |
 | Better trade and recruiting | `NegotiationAbility` ×1.25, `TradePriceImprovement` ×1.25 | Headgear, Clothing | stat parts on the wearer's two stats; `NegotiationAbility` is what recruiting, enslaving and peace talks read (not `SocialImpact`), and `TradePriceImprovement` is capped at 0.395 after the parts | Built |
 | Rest or hunger | slower hunger or faster rest | Clothing | `RestRateMultiplier`, `HungerRateMultiplier` (check) | Agreed |
-| Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
 | Gas immunity | no toxic buildup or lung rot | Headgear | the wearer's `ToxicEnvironmentResistance` set to 1, a Core stat that also covers toxic fallout and rot stink, plus a patch on `GasUtility.IsAffectedByExposure` for Biotech's tox gas hediff. The def needs no DLC: the stat and method are in the base game, and only the gas itself comes from Biotech. | Built |
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability` set to 0; a flame weapon's own hit still damages | Built |
+| Deflects shots | a small chance to stop a projectile | Armour | 15% of ranged hits (not melee, blasts or armour-ignoring damage) do nothing; absorbed in the `Pawn.PreApplyDamage` prefix like a shield belt, one roll per hit | Built |
 | Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
 | Field medic | better tend quality away from a bed | Utility | the wearer's `MedicalTendQuality` (check) | Agreed |
 | Sure-footed | terrain doesn't slow the wearer | Utility | the terrain path cost in the pawn's move cost (check) | Agreed; no tradition uses it yet |
@@ -189,6 +189,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Marksman's First Draw | Bow | Aim time | Opening shot | Strong: every fight opens on an unhurt target |
 | Desert Hospital Linen | Clothing | Heat insulation | Faster healing | Middling: the trait is situational, so its range is 25–35%; wounds heal half again as fast and immunity builds 10% faster |
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
+| Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 
 ### Runic (Ideology only)
 
@@ -248,6 +249,7 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
 | Armour | Sharp armour | Deflects shots |
+| Armour | Heat armour | Fireproof |
 | Headgear | Sharp armour | Clear sight |
 | Clothing | Heat insulation | Faster healing |
 | Clothing | Cold insulation | Better trade and recruiting |

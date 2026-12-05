@@ -58,6 +58,8 @@ public enum LostEffect
     GasImmunity,
     /// <summary>The wounds the weapon makes give more pain for as long as they last.</summary>
     WoundPain,
+    /// <summary>A shot that hits the wearer has a small chance to do nothing.</summary>
+    DeflectsShots,
 }
 
 /// <summary>
@@ -99,6 +101,12 @@ public static class LostEffects
 
     /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
     public const int EmpStunTicks = 120;
+
+    /// <summary>
+    /// The chance a shot that hits a pawn with <see cref="LostEffect.DeflectsShots"/> does nothing: 15%. A field so a test can force
+    /// it; it is never changed in play. Lower it first if the effect proves too strong.
+    /// </summary>
+    public static float DeflectChance = 0.15f;
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
@@ -284,6 +292,8 @@ public static class LostEffects
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
                 return category == GearCategory.Headgear;
+            case LostEffect.DeflectsShots:
+                return category == GearCategory.Armour;
             default:
                 return false;
         }
@@ -315,6 +325,7 @@ public static class LostEffects
             case LostEffect.InsectoidDamage: share = InsectoidDamageFactor - 1f; break;
             case LostEffect.BigGameDamage: share = BigGameDamageFactor - 1f; break;
             case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
+            case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.NoFriendlyFire:
             case LostEffect.Fireproof:
             case LostEffect.GasImmunity:
@@ -381,20 +392,6 @@ public static class LostEffects
     }
 
     /// <summary>
-    /// Shows the player a lost effect landed on the pawn, with a short text mote over it. Does nothing for a pawn that is not
-    /// spawned on the viewed map or sits in fog, and shows at most one mote per pawn and effect each <see cref="MoteCooldownTicks"/>;
-    /// the cooldown starts only when a mote is thrown.
-    /// </summary>
-    public static void ShowLanded(Pawn target, LostEffect effect)
-    {
-        if (target == null || !target.Spawned) return;
-        var map = target.Map;
-        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
-        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return;
-        MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
-    }
-
-    /// <summary>
     /// Adds one stack of <see cref="LostEffect.Agony"/> pain to the target: a hit that wounded it, from the wielder's own weapon.
     /// The hediff def holds the numbers (pain per stack, the cap, the fade). Mechanoids and pawns that feel no pain get nothing.
     /// The mote shows on the first stack only.
@@ -419,21 +416,19 @@ public static class LostEffects
         return true;
     }
 
-    /// <summary>One lost effect mote per pawn and effect each this many ticks: 3 seconds at normal speed.</summary>
-    public const int MoteCooldownTicks = 180;
-
     /// <summary>
-    /// Shows the player a lost effect landed on the pawn, with a short text mote over it. Does nothing for a pawn that is not
-    /// spawned on the viewed map or sits in fog, and shows at most one mote per pawn and effect each <see cref="MoteCooldownTicks"/>;
-    /// the cooldown starts only when a mote is thrown.
+    /// Shows the effect's short text over the pawn it landed on, at most once per pawn and effect every
+    /// <see cref="MoteCooldownTicks"/>. Does nothing, and starts no cooldown, for a pawn that is not spawned, not on the map the
+    /// player is viewing or in a fogged cell. Returns true when a mote was thrown. Call it only after the effect did something.
     /// </summary>
-    public static void ShowLanded(Pawn target, LostEffect effect)
+    public static bool ShowLanded(Pawn target, LostEffect effect)
     {
-        if (target == null || !target.Spawned) return;
+        if (target == null || !target.Spawned) return false;
         var map = target.Map;
-        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
-        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return;
+        if (map != Find.CurrentMap || !target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return false;
+        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return false;
         MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+        return true;
     }
 
     public static void Repair(Thing thing, int ticks)
@@ -832,6 +827,25 @@ public static class Patch_Pawn_PreApplyDamage_NoFriendlyFire
         if (LostEffects.WeaponWith(dinfo, LostEffect.NoFriendlyFire) == null) return true;
         if (!LostEffects.Spares(((Pawn)dinfo.Instigator).Faction, __instance)) return true;
         absorbed = true;
+        return false;
+    }
+}
+
+/// <summary>
+/// Deflects shots: a ranged hit on a wearer with the effect has a chance to do nothing, absorbed like a shield belt's. One roll per
+/// hit and no state, so several deflecting pieces on one pawn give one chance. Melee, explosions and damage that ignores armour
+/// are left alone.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
+public static class Patch_Pawn_PreApplyDamage_DeflectsShots
+{
+    public static bool Prefix(Pawn __instance, DamageInfo dinfo, ref bool absorbed)
+    {
+        var def = dinfo.Def;
+        if (def == null || !def.isRanged || def.armorCategory == null) return true;
+        if (!LostEffects.Worn(__instance, LostEffect.DeflectsShots) || Rand.Value >= LostEffects.DeflectChance) return true;
+        absorbed = true;
+        LostEffects.ShowLanded(__instance, LostEffect.DeflectsShots);
         return false;
     }
 }

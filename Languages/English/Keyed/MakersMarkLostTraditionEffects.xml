@@ -121,6 +121,12 @@
   <MakersMark_LostEffect_GasImmunity_Desc>Whoever wears this item takes no toxic buildup from toxic fallout or tox gas and never gets lung rot from rot stink. Blind smoke still spoils the aim. A lost tradition's craft.</MakersMark_LostEffect_GasImmunity_Desc>
   <!-- A line in the Toxic environment resistance stat's breakdown: {0} is the lost tradition or traditions that give it. -->
   <MakersMark_LostEffect_GasImmunityPart>{0}: immune to toxic gas</MakersMark_LostEffect_GasImmunityPart>
+  <MakersMark_LostEffect_DeflectsShots_Label>Deflects shots</MakersMark_LostEffect_DeflectsShots_Label>
+  <!-- {0} is the whole percent of shots stopped, such as 15. -->
+  <MakersMark_LostEffect_DeflectsShots_Value>{0}% of shots do nothing</MakersMark_LostEffect_DeflectsShots_Value>
+  <MakersMark_LostEffect_DeflectsShots_Desc>A shot that hits the wearer has a small chance to glance off and do nothing. It stops bullets, arrows and beams; blades, blunt weapons and explosions land as usual, and so does damage that ignores armour. Two pieces with it still give one chance. A lost tradition's craft.</MakersMark_LostEffect_DeflectsShots_Desc>
+  <!-- A short text over a pawn when this effect lands. -->
+  <MakersMark_LostEffect_DeflectsShots_Mote>Deflected</MakersMark_LostEffect_DeflectsShots_Mote>
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>

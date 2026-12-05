@@ -34,3 +34,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 - [ ] At the shipped chance, about 15% of bullet hits on the wearer over many shots do nothing.
 - [ ] A deflected shot shows a mote.
 - [ ] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Built and compiled (1.6 and 1.7); not yet run in game. Criteria stay unticked until `makersmark-losttraditioneffects` passes (case `makersmark.losteffects.deflects-shots`). `LostEffects.ShowLanded` was not on the branch, so this ticket added it as lost-effect-rules/02 describes (with `TryStartMote` in `LostEffectsSweep`); Stagger is not yet wired to it.
