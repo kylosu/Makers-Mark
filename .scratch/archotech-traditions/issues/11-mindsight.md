@@ -1,6 +1,6 @@
 # 11: Mindsight
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, ancient-traditions 05 and 10 (the shot report postfix, with Ignores cover and Clear sight)
 
@@ -19,7 +19,11 @@
 
 ## Acceptance criteria
 
-- [ ] Against a human behind sandbags in rain, the weapon's shot report shows no cover or weather penalty.
-- [ ] Against a mechanoid or a psychically deaf pawn in the same spot, the report shows both penalties.
-- [ ] A shot through blind smoke at a pawn with a mind has no gas penalty.
-- [ ] The def loads without config errors, with and without DLCs, and the info card shows the effect.
+- [x] Against a human behind sandbags in rain, the weapon's shot report shows no cover or weather penalty.
+- [x] Against a mechanoid or a psychically deaf pawn in the same spot, the report shows both penalties.
+- [x] A shot through blind smoke at a pawn with a mind has no gas penalty.
+- [x] The def loads without config errors, with and without DLCs, and the info card shows the effect.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.

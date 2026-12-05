@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Numbers of Psychic attunement and Psychic ward (Archotech). Starting values, to tune after playtesting.
+       attunementOffset is added to the wearer's psychic sensitivity (0.25 is 25 points); a pawn with none stays deaf.
+       shockLengthFactor is the share of its usual length a vanilla psychic shock lasts on a ward wearer. -->
+  <MakersMark.LostPsychicDef>
+    <defName>MakersMark_LostPsychic</defName>
+    <attunementOffset>0.25</attunementOffset>
+    <shockLengthFactor>0.5</shockLengthFactor>
+  </MakersMark.LostPsychicDef>
+</Defs>

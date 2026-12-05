@@ -1,6 +1,6 @@
 # 05: Psychic daze
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -21,7 +21,11 @@
 
 ## Acceptance criteria
 
-- [ ] With the chance set to 1 in dev mode, a hit dazes a pawn that has psychic sensitivity; a mechanoid or a psychically deaf pawn gets nothing.
-- [ ] A second hit refreshes the daze and doesn't stack it.
-- [ ] A healthy pawn stays standing while dazed; the daze ends after its time.
-- [ ] The daze hediff survives a save and reload.
+- [x] With the chance set to 1 in dev mode, a hit dazes a pawn that has psychic sensitivity; a mechanoid or a psychically deaf pawn gets nothing.
+- [x] A second hit refreshes the daze and doesn't stack it.
+- [x] A healthy pawn stays standing while dazed; the daze ends after its time.
+- [x] The daze hediff survives a save and reload.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.

@@ -71,6 +71,21 @@ public sealed class Tradition : IExposable
     /// </summary>
     public int wornTicks;
 
+    /// <summary>
+    /// The game tick a tag with Otherworldly hunger goes hungry at unless a kill feeds it first. 0 is a tag not started yet, which
+    /// reads as fed. Belongs to this tag only, left out of <see cref="Copy"/> and <see cref="SameAs"/> like <see cref="deeds"/>.
+    /// </summary>
+    public int fedUntil;
+    /// Regrowth's Pull state (<see cref="LostPull"/>), on the tag it belongs to: the ticks the one pawn has worn the item toward
+    /// attachment, that pawn's <c>thingIDNumber</c> (-1 for none), whether it is attached, the ticks it has been without the item
+    /// since, and the ticks toward the next scar fading. Left out of <see cref="Copy"/> and <see cref="SameAs"/> like
+    /// <see cref="deeds"/>, so a new tag starts unattached and an attached tag still matches its tradition.
+    /// </summary>
+    public int pullTicks, pullPawnId = -1, pullAwayTicks, scarTicks;
+
+    /// <summary>True once the pawn in <see cref="pullPawnId"/> has worn the item long enough to be attached to it.</summary>
+    public bool pullAttached;
+
     /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
     public const int NoFaction = -1;
 
@@ -253,5 +268,11 @@ public sealed class Tradition : IExposable
         Scribe_Values.Look(ref awakened, "makersMarkAwakened", false);
         Scribe_Values.Look(ref runicName, "makersMarkRunicName", null);
         Scribe_Values.Look(ref wornTicks, "makersMarkWornTicks", 0);
+        Scribe_Values.Look(ref fedUntil, "makersMarkFedUntil", 0);
+        Scribe_Values.Look(ref pullTicks, "makersMarkPullTicks", 0);
+        Scribe_Values.Look(ref pullPawnId, "makersMarkPullPawn", -1);
+        Scribe_Values.Look(ref pullAttached, "makersMarkPullAttached", false);
+        Scribe_Values.Look(ref pullAwayTicks, "makersMarkPullAway", 0);
+        Scribe_Values.Look(ref scarTicks, "makersMarkScarTicks", 0);
     }
 }

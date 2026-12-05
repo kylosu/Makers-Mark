@@ -40,6 +40,10 @@ public enum LostEffect
     Agony,
     /// <summary>Void. The wearer's wounds heal much faster and old scars fade. Behaviour comes with its own ticket.</summary>
     Regrowth,
+    /// <summary>Void. Hostile invisible pawns near the wearer are made visible, on the gear sweep.</summary>
+    Unblinking,
+    /// <summary>Void. A target the weapon hits takes more damage from every attacker for a few seconds. Toll: Otherworldly hunger.</summary>
+    Marked,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
     /// <summary>The weapon does more damage to insectoids.</summary>
@@ -80,6 +84,10 @@ public enum LostEffect
     NoRevenge,
     /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
     ClearSight,
+    /// <summary>Archotech. The weapon's shots against a target with a mind are not spoilt by cover, weather, smoke or darkness.</summary>
+    Mindsight,
+    /// <summary>Void. Darkness never works against the wearer: no dark mood thought, no dark speed penalty, no harm from unnatural darkness.</summary>
+    Shroud,
 }
 
 /// <summary>
@@ -144,10 +152,13 @@ public static class LostEffects
     public const float AnimalDamageFactor = 1.25f;
 
     /// <summary>The share of the damage a hit with <see cref="LostEffect.Lifedrain"/> heals the wielder for: 20%. A starting value.</summary>
-    public const float LifedrainShare = 0.2f;
+    public static float LifedrainShare => LostHunger.Share;
 
     /// <summary>The most psychic pain a target can carry from hits with <see cref="LostEffect.Agony"/>: +30%. A starting value.</summary>
     public const float AgonyPainCap = 0.3f;
+
+    /// <summary>How far from the wearer <see cref="LostEffect.Unblinking"/> reveals hostile invisible pawns: 12 cells. A starting value.</summary>
+    public const float UnblinkingRadius = 12f;
 
     /// <summary>How much faster the wearer's wounds heal with <see cref="LostEffect.Regrowth"/>: three times as fast, so +200%. A starting value.</summary>
     public const float RegrowthHealFactor = 3f;
@@ -210,6 +221,14 @@ public static class LostEffects
         foreach (var tag in LostTags(thing))
             if (tag.Lost.lostEffect == effect) return true;
         return false;
+    }
+
+    /// <summary>The item's first tag in its slots that gives the effect, or null. For state saved on the tag.</summary>
+    public static Tradition TagWith(Thing thing, LostEffect effect)
+    {
+        foreach (var tag in LostTags(thing))
+            if (tag.Lost.lostEffect == effect) return tag;
+        return null;
     }
 
     /// <summary>True when the pawn wears a piece of apparel with the effect.</summary>
@@ -304,6 +323,8 @@ public static class LostEffects
                 return category == GearCategory.Bow || category == GearCategory.Rifle;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.Mindsight:
+                return category == GearCategory.Rifle;
             case LostEffect.WoundPain:
                 return category == GearCategory.Pistol || category == GearCategory.Bow;
             case LostEffect.ClearSight:
@@ -322,6 +343,12 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Unblinking:
+                return category == GearCategory.Headgear;
+            case LostEffect.Marked:
+                return category == GearCategory.Shotgun || category == GearCategory.Bow;
+            case LostEffect.Shroud:
+                return category == GearCategory.Utility;
             case LostEffect.Fireproof:
                 return category == GearCategory.Armour;
             case LostEffect.GasImmunity:
@@ -331,7 +358,7 @@ public static class LostEffects
             case LostEffect.PsychicDaze:
                 return category.IsWeapon();
             case LostEffect.PsychicPanic:
-                return category == GearCategory.Rifle || category == GearCategory.Blade;
+                return category == GearCategory.Rifle || category == GearCategory.Blade || category == GearCategory.Pistol;
             case LostEffect.PsychicAttunement:
             case LostEffect.PsychicWard:
                 return category.IsApparel();
@@ -347,11 +374,13 @@ public static class LostEffects
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
 
     /// <summary>The effect's size as the info card shows it, such as "-30% damage taken".</summary>
-    public static string Value(LostEffect effect)
+    public static string Value(LostEffect effect, Thing item = null)
     {
         float share;
         switch (effect)
         {
+            case LostEffect.PsychicPanic:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(PanicChance(item) * 100f).ToString("0")).Resolve();
             case LostEffect.SlowerWear: share = 1f - WearFactor; break;
             case LostEffect.SelfRepair: share = RepairPerHour; break;
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
@@ -373,8 +402,9 @@ public static class LostEffects
             case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
             case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.PsychicDaze:
-            case LostEffect.PsychicPanic:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((LostDaze.Settings?.chance ?? 0f) * 100f).ToString("0")).Resolve();
             case LostEffect.PsychicAttunement:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(LostPsychic.AttunementOffset * 100f).ToString("0")).Resolve();
             case LostEffect.CalmMind:
             case LostEffect.PsychicWard:
             case LostEffect.SootheAura:
@@ -385,18 +415,31 @@ public static class LostEffects
             case LostEffect.GasImmunity:
             case LostEffect.Merciful:
             case LostEffect.NoRevenge:
+            case LostEffect.Shroud:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
+            case LostEffect.Marked:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((MarkedFactor - 1f) * 100f).ToString("0"), MarkedTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.Unblinking:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(UnblinkingRadius.ToString("0")).Resolve();
             case LostEffect.ClearSight:
             case LostEffect.IgnoresCover:
+            case LostEffect.Mindsight:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
     }
+
+    /// <summary>
+    /// True when the thing has a mind for a psychic effect to reach: a pawn that is not a mechanoid and whose psychic sensitivity is
+    /// above zero. Mindsight uses it, and Psychic daze's immunity should too.
+    /// </summary>
+    public static bool HasMind(Thing thing) =>
+        thing is Pawn pawn && !pawn.RaceProps.IsMechanoid && pawn.GetStatValue(StatDefOf.PsychicSensitivity) > 0f;
 
     /// <summary>True when a shooter of this faction never harms the target: a pawn with a faction not hostile to the shooter's.</summary>
     public static bool Spares(Faction shooter, Pawn target) =>
@@ -425,6 +468,31 @@ public static class LostEffects
         if (!(dinfo.Instigator is Pawn attacker) || dinfo.Weapon == null) return null;
         var weapon = attacker.equipment?.Primary;
         return weapon != null && weapon.def == dinfo.Weapon ? weapon : null;
+    }
+
+    /// <summary>The Psychic panic chance of a hit with this item for a target of normal psychic sensitivity, from its def's XML; 0 without the effect.</summary>
+    public static float PanicChance(Thing item)
+    {
+        if (item == null) return 0f;
+        foreach (var tag in LostTags(item))
+            if (tag.Lost.lostEffect == LostEffect.PsychicPanic) return tag.Lost.panicChance;
+        return 0f;
+    }
+
+    /// <summary>
+    /// Rolls a Psychic panic against the target and, on success, puts it in the PanicFlee mental state. The chance is scaled by the
+    /// target's psychic sensitivity, so a mechanoid or a pawn with none is immune. A target already in a mental state, or one
+    /// that is downed or not on a map, is left alone. Returns true when the target started fleeing.
+    /// </summary>
+    public static bool TryPanic(Pawn target, float chance)
+    {
+        if (target == null || target.Dead || !target.Spawned || target.Downed || target.InMentalState) return false;
+        if (!HasMind(target) || target.mindState?.mentalStateHandler == null) return false;
+        float sensitivity = target.GetStatValue(StatDefOf.PsychicSensitivity);
+        if (!Rand.Chance(chance * sensitivity)) return false;
+        if (!target.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.PanicFlee)) return false;
+        ShowLanded(target, LostEffect.PsychicPanic);
+        return true;
     }
 
     /// <summary>The body size from which an animal counts as big game for this weapon: the def's XML threshold.</summary>
@@ -460,6 +528,51 @@ public static class LostEffects
         bool first = target.health.hediffSet.GetFirstHediffOfDef(def) == null;
         HealthUtility.AdjustSeverity(target, def, def.initialSeverity);
         if (first) ShowLanded(target, LostEffect.Agony);
+    }
+
+    /// <summary>
+    /// <see cref="LostEffect.Unblinking"/>: reveals every hostile invisible pawn within <see cref="UnblinkingRadius"/> of the wearer.
+    /// Only pawns hostile to the wearer, so a colonist hidden by an invisibility psycast stays hidden. Sightstealers and revenants hide
+    /// again on their own; the next sweep reveals them while they stay in range.
+    /// </summary>
+    public static void Unblink(Pawn wearer)
+    {
+        if (!wearer.Spawned || !Worn(wearer, LostEffect.Unblinking)) return;
+        var pawns = wearer.Map.mapPawns.AllPawnsSpawned;
+        for (int i = 0; i < pawns.Count; i++)
+        {
+            var other = pawns[i];
+            if (other == wearer || !other.Position.InHorDistOf(wearer.Position, UnblinkingRadius)) continue;
+            if (!other.HostileTo(wearer) || !other.IsPsychologicallyInvisible()) continue;
+            other.GetInvisibilityComp()?.BecomeVisible();
+        }
+    }
+
+    /// <summary>The damage factor of the mark, read from its hediff's stage so the number lives in XML only. 1.15 without Anomaly.</summary>
+    public static float MarkedFactor =>
+        LostVoidDefOf.MakersMark_LostMarked?.stages?.FirstOrDefault()?.statFactors?.FirstOrDefault(m => m.stat == StatDefOf.IncomingDamageFactor)?.value ?? 1.15f;
+
+    /// <summary>How long the mark lasts, read from the hediff's disappear comp. 300 ticks without Anomaly.</summary>
+    public static int MarkedTicks =>
+        LostVoidDefOf.MakersMark_LostMarked?.CompProps<HediffCompProperties_Disappears>()?.disappearsAfterTicks.min ?? 300;
+
+    /// <summary>
+    /// Marks the target: one hediff that raises its incoming damage, refreshed and never stacked by a second hit. Adding the same
+    /// hediff again merges without restarting the comp's timer, so an existing mark has its timer restarted instead. The mote shows
+    /// on the first mark only.
+    /// </summary>
+    public static void Mark(Pawn target)
+    {
+        var def = LostVoidDefOf.MakersMark_LostMarked;
+        if (def == null || target?.health == null) return;
+        var existing = target.health.hediffSet.GetFirstHediffOfDef(def);
+        if (existing != null)
+        {
+            existing.TryGetComp<HediffComp_Disappears>()?.ResetElapsedTicks();
+            return;
+        }
+        target.health.AddHediff(def);
+        ShowLanded(target, LostEffect.Marked);
     }
 
     /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
@@ -529,6 +642,8 @@ public sealed class LostEffectsSweep : GameComponent
         if (Find.TickManager.TicksGame % Interval != 0) return;
         Sweep(Interval);
         Wear(Interval);
+        Unblink();
+        LostPull.Sweep(Interval);
     }
 
     /// <summary>
@@ -545,6 +660,17 @@ public sealed class LostEffectsSweep : GameComponent
         // A caravan's colonists are not on a map; those on a map were counted above.
         foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists)
             if (!pawn.Spawned) WearOf(pawn, ticks);
+    }
+
+    /// <summary>Applies <see cref="LostEffect.Unblinking"/> for each colonist on a map who wears it.</summary>
+    public static void Unblink()
+    {
+        if (!ModsConfig.AnomalyActive) return;
+        foreach (var map in Find.Maps)
+        {
+            var pawns = map.mapPawns.FreeColonistsSpawned;
+            for (int i = 0; i < pawns.Count; i++) LostEffects.Unblink(pawns[i]);
+        }
     }
 
     private static void WearOf(Pawn pawn, int ticks)
@@ -591,7 +717,7 @@ public class CompLostEffects : ThingComp
         {
             string description = ("MakersMark_LostEffect_" + effect + "_Desc").Translate().Resolve()
                 + "\n\n" + "MakersMark_LostEffect_From".Translate(LostEffects.Sources(parent, effect)).Resolve();
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect), description, order--);
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect, parent), description, order--);
             // The effect's toll goes right under it.
             var toll = LostTolls.For(effect);
             if (toll == LostToll.None) continue;
@@ -638,6 +764,7 @@ public static class LostEffectComps
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
         AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
         AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor("InjuryHealingFactor", LostEffect.Regrowth, LostEffects.RegrowthHealFactor);
         AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
         AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
         var flammability = StatDefOf.Flammability;
@@ -646,6 +773,9 @@ public static class LostEffectComps
         var toxic = StatDefOf.ToxicEnvironmentResistance;
         toxic.parts ??= new List<StatPart>();
         if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
+        var sensitivity = StatDefOf.PsychicSensitivity;
+        sensitivity.parts ??= new List<StatPart>();
+        if (!sensitivity.parts.Any(p => p is StatPart_LostAttunement)) sensitivity.parts.Add(new StatPart_LostAttunement { parentStat = sensitivity });
         var stealth = StatDefOf.HuntingStealth;
         stealth.parts ??= new List<StatPart>();
         if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
@@ -900,20 +1030,26 @@ public static class Patch_ShotReport_HitReportFor
     private static readonly AccessTools.StructFieldRef<ShotReport, float> darknessOffset =
         AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
 
-    public static void Postfix(Verb verb, ref ShotReport __result)
+    public static void Postfix(Verb verb, LocalTargetInfo target, ref ShotReport __result)
     {
         if (verb == null) return;
-        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn);
+        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn, target.Thing);
     }
 
     /// <summary>
     /// Applies each report-changing effect the weapon carries, and each the shooter has on their person. The weapon or the shooter
-    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn.
+    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn. The target is only read by effects
+    /// that depend on what it is (Mindsight).
     /// </summary>
-    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null)
+    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null, Thing target = null)
     {
         if (weapon != null && LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
         if (shooter != null && LostEffects.Worn(shooter, LostEffect.ClearSight)) ClearSight(ref report);
+        if (weapon != null && LostEffects.HasMind(target) && LostEffects.Has(weapon, LostEffect.Mindsight))
+        {
+            IgnoreCover(ref report);
+            ClearSight(ref report);
+        }
     }
 
     /// <summary>
@@ -1000,7 +1136,32 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null && __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance)))
+            LostEffects.ShowLanded(__instance, LostEffect.Stagger);
+    }
+}
+
+/// <summary>Psychic panic: a wounding hit from the wielder's own weapon with the effect may send the target fleeing.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_PsychicPanic
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.PsychicPanic);
+        if (weapon != null) LostEffects.TryPanic(__instance, LostEffects.PanicChance(weapon));
+    }
+}
+
+/// <summary>Marked: a wounding hit from the wielder's own fed weapon with the effect marks the target. A hungry weapon marks nothing.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_Marked
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.Marked);
+        if (weapon != null && LostHunger.Fed(weapon, LostEffect.Marked)) LostEffects.Mark(__instance);
     }
 }
 

@@ -20,6 +20,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "images" / "workshop"
 ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
+FRAGMENT = ITEM_TEX / "MakersMark_LostFragment.png"
+RELIC_PART = ITEM_TEX / "MakersMark_RelicPart.png"
 # Vanilla sprites, faction icons and world-map textures, extracted from the game (never committed). Names are case
 # sensitive:
 #   python E:/Coding/Templates/tools/rimworld-textures/extract.py Things/Item/Equipment/WeaponMelee/Longsword \
@@ -28,7 +30,7 @@ ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
 #     World/WorldObjects/Expanding/Empire UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade \
 #     UI/Letters/LetterUnopened Things/Building/Misc/AncientTerminal/AncientTerminal_south \
 #     World/WorldObjects/Expanding/Sites/AncientComplex World/WorldObjects/Expanding/Sites/AncientRelic \
-#     Things/Item/Special/TechprintUltratech Things/Pawn/Humanlike/Apparel/FlakJacket/FlakJacket \
+#     Things/Pawn/Humanlike/Apparel/FlakJacket/FlakJacket \
 #     Things/Pawn/Humanlike/Apparel/PowerArmor/PowerArmor \
 #     World/Biomes/TemperateForest World/Biomes/TemperateSwamp World/Biomes/AridShrubland World/Biomes/Desert \
 #     World/Biomes/BorealForest World/Biomes/Tundra World/Biomes/Ocean \
@@ -510,14 +512,14 @@ ANCIENT = ((96, 84, 140), (26, 22, 44), (200, 184, 246), (146, 130, 196))
 
 
 def lost():
-    """A lost tradition: three fragments from a terminal, an ancient site and a settlement, studied at a bench. The
+    """A lost tradition: four fragments from a terminal, two ancient sites and a settlement, studied at a bench. The
     Ironclad Protocol is the spec's example name; its stat and effect are picked from the spec's candidates."""
     h, cy, r = 780, 220, 80
     xs = [W * (2 * i + 1) // 8 for i in range(4)]
     steps = [("Find", sprite("AncientTerminal_south"), ANCIENT, ["Hack an ancient terminal", "or open an ancient danger"]),
-             ("Search", sprite("AncientComplex"), ANCIENT, ["The quest leads to a", "guarded ancient site"]),
+             ("Search", sprite("AncientComplex"), ANCIENT, ["The quest leads to two", "guarded ancient sites"]),
              ("Reclaim", sprite("TownRough", TONA[2]), TONA, ["A settlement holds the", "last piece: raid or trade"]),
-             ("Study", sprite("TechprintUltratech"), ANCIENT, ["A researcher pieces", "the fragments together"])]
+             ("Study", sprite(FRAGMENT), ANCIENT, ["A researcher pieces", "the fragments together"])]
     im = card_map(W, h, [(x, cy + 40, s[2]) for x, s in zip(xs, steps)] + [(W // 2, 640, ANCIENT)])
     d = ImageDraw.Draw(im)
     title(d, W // 2, 36, "RECOVER A LOST TRADITION", 46, anchor="ma")
@@ -535,7 +537,8 @@ def lost():
             centred(d, x, y, row, body, TEXT)
             y += 34
         if i < 3:
-            centred(d, x, y + 6, f"FRAGMENT {i + 1} OF 3", font(20, "semibold"), ANCIENT[2])
+            tag = ["FRAGMENT 1 OF 4", "FRAGMENTS 2 AND 3", "FRAGMENT 4 OF 4"][i]
+            centred(d, x, y + 6, tag, font(20, "semibold"), ANCIENT[2])
 
     # The reward: one named tradition, as its info card would sum it up.
     top = 520
@@ -549,7 +552,7 @@ def lost():
     title(d, x, top + 30, "The Ironclad Protocol", 40)
     label(d, ANCIENT[2], x + 2, top + 86, "Armour  ·  one per world")
     d.text((x, top + 124), "+22% sharp armour", font=font(30, "bold"), fill=GOOD)
-    d.text((x + 330, top + 124), "Self-repairs over time", font=font(30, "bold"), fill=GOOD)
+    d.text((x + 330, top + 124), "Slower wear", font=font(30, "bold"), fill=GOOD)
     d.text((x, top + 170), "Stronger than any faction's craft, on gear of any era.", font=font(24), fill=MUTED)
     save(im, "lost-tradition.png")
 
@@ -564,10 +567,12 @@ def lost_reach():
     im = card_map(W, h, [(190, cy + 40, ANCIENT)] + [(x, cy + 40, ANCIENT) for x in xs])
     d = ImageDraw.Draw(im)
     title(d, W // 2, 36, "A TRADITION, NOT A SINGLE ITEM", 46, anchor="ma")
-    medallion(im, 190, cy, 104, ANCIENT[3], sprite("TechprintUltratech"), badge=("AncientRelic", ANCIENT[2]))
+    medallion(im, 190, cy, 104, ANCIENT[3], sprite(FRAGMENT), badge=("AncientRelic", ANCIENT[2]))
     for x, (_, _, art) in zip(xs, gear):
         medallion(im, x, cy, 84, ANCIENT[3], sprite(art), badge=("AncientRelic", ANCIENT[2]))
+    medallion(im, 405, cy + 70, 40, ANCIENT[3], sprite(RELIC_PART))
     d = ImageDraw.Draw(im)
+    centred(d, 405, cy + 122, "1 RELIC PART", font(20, "semibold"), ANCIENT[2])
     centred(d, 190, cy + 128, "The Ironclad Protocol", font(26, "semibold"), TEXT)
     centred(d, 190, cy + 164, "KNOWN BY YOUR COLONY", font(20, "semibold"), ANCIENT[2])
     d.polygon([(372, cy - 20), (412, cy), (372, cy + 20)], fill=MUTED)

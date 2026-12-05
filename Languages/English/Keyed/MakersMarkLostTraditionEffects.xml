@@ -26,6 +26,8 @@
   <!-- {0} is the stagger's length in seconds, such as 3. -->
   <MakersMark_LostEffect_Stagger_Value>{0} s stagger on hit</MakersMark_LostEffect_Stagger_Value>
   <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, even a target too big for an ordinary bullet to stagger. Creatures bigger than a person recover sooner. A lost tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
+  <!-- The text over a target the stagger hit. -->
+  <MakersMark_LostEffect_Stagger_Mote>Staggered</MakersMark_LostEffect_Stagger_Mote>
 
   <MakersMark_LostEffect_Bleed_Label>Bleeding wounds</MakersMark_LostEffect_Bleed_Label>
   <MakersMark_LostEffect_Bleed_Value>+{0}% bleeding</MakersMark_LostEffect_Bleed_Value>
@@ -82,20 +84,27 @@
 
   <!-- Archotech effects. Their behaviour comes in later tickets; the values are plain lines until then. -->
   <MakersMark_LostEffect_PsychicDaze_Label>Psychic daze</MakersMark_LostEffect_PsychicDaze_Label>
-  <MakersMark_LostEffect_PsychicDaze_Value>may daze on hit</MakersMark_LostEffect_PsychicDaze_Value>
-  <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for a few seconds, slowing its aim, movement and melee. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
+  <MakersMark_LostEffect_PsychicDaze_Value>{0}% chance to daze on hit</MakersMark_LostEffect_PsychicDaze_Value>
+  <MakersMark_LostEffect_PsychicDaze_Mote>Dazed</MakersMark_LostEffect_PsychicDaze_Mote>
+  <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for about 20 seconds (consciousness -25%), more likely the more psychically sensitive it is. A new daze only resets the timer. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
 
   <MakersMark_LostEffect_PsychicPanic_Label>Psychic panic</MakersMark_LostEffect_PsychicPanic_Label>
-  <MakersMark_LostEffect_PsychicPanic_Value>may panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
+  <MakersMark_LostEffect_PsychicPanic_Value>{0}% chance to panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
+  <MakersMark_LostEffect_PsychicPanic_Mote>Panic</MakersMark_LostEffect_PsychicPanic_Mote>
   <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
 
   <MakersMark_LostEffect_PsychicAttunement_Label>Psychic attunement</MakersMark_LostEffect_PsychicAttunement_Label>
-  <MakersMark_LostEffect_PsychicAttunement_Value>raises psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
+  <MakersMark_LostEffect_PsychicAttunement_Value>+{0}% psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
   <MakersMark_LostEffect_PsychicAttunement_Desc>Whoever wears this item is more sensitive to the psychic: psycasts and soothes work better, and so do the drones. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicAttunement_Desc>
+
+  <!-- A line in the psychic sensitivity breakdown: {0} is the amount, such as 25%; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_AttunementPart>{1}: +{0}</MakersMark_LostEffect_AttunementPart>
 
   <MakersMark_LostEffect_CalmMind_Label>Calm mind</MakersMark_LostEffect_CalmMind_Label>
   <MakersMark_LostEffect_CalmMind_Value>takes more to break</MakersMark_LostEffect_CalmMind_Value>
   <MakersMark_LostEffect_CalmMind_Desc>Whoever wears this item can stand worse moods before suffering a mental break. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_CalmMind_Desc>
+  <!-- A line in the mental break threshold stat's breakdown: {0} is how far it falls, such as 10%; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_CalmMindPart>{1}: -{0}</MakersMark_LostEffect_CalmMindPart>
 
   <MakersMark_LostEffect_PsychicWard_Label>Psychic ward</MakersMark_LostEffect_PsychicWard_Label>
   <MakersMark_LostEffect_PsychicWard_Value>shrugs off drones and dazes</MakersMark_LostEffect_PsychicWard_Value>
@@ -104,6 +113,10 @@
   <MakersMark_LostEffect_SootheAura_Label>Soothe aura</MakersMark_LostEffect_SootheAura_Label>
   <MakersMark_LostEffect_SootheAura_Value>calms colonists nearby</MakersMark_LostEffect_SootheAura_Value>
   <MakersMark_LostEffect_SootheAura_Desc>Colonists near whoever wears this item feel calmer, as near a psychic soother. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_SootheAura_Desc>
+
+  <MakersMark_LostEffect_Mindsight_Label>Mindsight</MakersMark_LostEffect_Mindsight_Label>
+  <MakersMark_LostEffect_Mindsight_Value>cover, weather and smoke don't spoil the aim at a mind</MakersMark_LostEffect_Mindsight_Value>
+  <MakersMark_LostEffect_Mindsight_Desc>This weapon aims at the target's mind. Against anything that has one, cover, weather, smoke and darkness don't spoil the shot, so a person behind sandbags in the rain is as easy to hit as one in the open. A mechanoid, a pawn deaf to the psychic, a turret or a building is shot at as with any rifle. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_Mindsight_Desc>
 
   <!-- Void effects (Anomaly). Their tolls and behaviour come in later tickets. -->
   <MakersMark_LostEffect_Lifedrain_Label>Lifedrain</MakersMark_LostEffect_Lifedrain_Label>
@@ -118,17 +131,44 @@
 
   <MakersMark_LostEffect_Agony_Mote>Agony</MakersMark_LostEffect_Agony_Mote>
 
+  <MakersMark_LostEffect_Marked_Label>Marked</MakersMark_LostEffect_Marked_Label>
+  <!-- {0} is the whole percent of extra damage taken, such as 15; {1} is how many seconds the mark lasts, such as 5. -->
+  <MakersMark_LostEffect_Marked_Value>target takes +{0}% damage for {1} s</MakersMark_LostEffect_Marked_Value>
+  <MakersMark_LostEffect_Marked_Desc>A target this weapon hits is marked, and takes extra damage from every attacker, not only the wielder, until the mark fades. A second hit renews the mark and does not stack it. It does not change fire or bleeding. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Marked_Desc>
+  <MakersMark_LostEffect_Marked_Mote>Marked</MakersMark_LostEffect_Marked_Mote>
+
   <!-- Tolls: the drawback that comes with a Void effect. {0} is the whole mood cost, such as 3. -->
+  <MakersMark_LostToll_OtherworldlyHunger_Label>Toll: Otherworldly hunger</MakersMark_LostToll_OtherworldlyHunger_Label>
+  <MakersMark_LostToll_OtherworldlyHunger_Value>must be fed a kill; -{0} mood while hungry</MakersMark_LostToll_OtherworldlyHunger_Value>
+  <MakersMark_LostToll_OtherworldlyHunger_Desc>This item must be fed a kill every few days, with any victim, an animal included. Unfed, its effect stops (its bonus stays) and whoever wields or wears it feels the lack until a kill with it feeds it again. It never gets worse and sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_OtherworldlyHunger_Desc>
+  <MakersMark_LostToll_OtherworldlyHunger_StateFed>Fed: {0} days left</MakersMark_LostToll_OtherworldlyHunger_StateFed>
+  <MakersMark_LostToll_OtherworldlyHunger_StateHungry>Hungry</MakersMark_LostToll_OtherworldlyHunger_StateHungry>
   <MakersMark_LostToll_Unease_Label>Toll: Unease</MakersMark_LostToll_Unease_Label>
   <MakersMark_LostToll_Unease_Value>-{0} mood while equipped</MakersMark_LostToll_Unease_Value>
   <MakersMark_LostToll_Unease_Desc>Whoever wields or wears this item feels uneasy for as long as it is equipped, however many such items they carry. It never gets worse and sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Unease_Desc>
   <MakersMark_LostToll_Unease_StateActive>Unease: {0}</MakersMark_LostToll_Unease_StateActive>
   <MakersMark_LostToll_Unease_StateIdle>Unease: none until equipped (then {0})</MakersMark_LostToll_Unease_StateIdle>
 
+  <!-- Pull, the toll of Regrowth and Shroud. {0} is the whole mood cost, {1} the days it lasts. State lines: {0} / {1} are days worn and days to attach. -->
+  <MakersMark_LostToll_Pull_Label>Toll: Pull</MakersMark_LostToll_Pull_Label>
+  <MakersMark_LostToll_Pull_Value>-{0} mood for {1} days if lost once attached</MakersMark_LostToll_Pull_Value>
+  <MakersMark_LostToll_Pull_Desc>Whoever wears this item for long enough grows attached to it. Once attached, losing it for more than a day, for any reason, brings a short low mood, once. Then the attachment is gone, and the next wearer starts again. It sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Pull_Desc>
+  <MakersMark_LostToll_Pull_StateAttached>Pull: Attached</MakersMark_LostToll_Pull_StateAttached>
+  <MakersMark_LostToll_Pull_StateAttaching>Pull: Attaching: {0} / {1} days</MakersMark_LostToll_Pull_StateAttaching>
+  <MakersMark_LostToll_Pull_StateIdle>Pull: not attached ({0} days of wear to attach)</MakersMark_LostToll_Pull_StateIdle>
+
   <MakersMark_LostEffect_Regrowth_Label>Regrowth</MakersMark_LostEffect_Regrowth_Label>
   <!-- {0} is the whole percent faster the wearer's wounds heal, such as 200. -->
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>
   <MakersMark_LostEffect_Regrowth_Desc>Whoever wears this item heals much faster, and old scars slowly fade. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Regrowth_Desc>
+
+  <MakersMark_LostEffect_Unblinking_Label>Unblinking</MakersMark_LostEffect_Unblinking_Label>
+  <!-- {0} is the radius in cells, such as 12. -->
+  <MakersMark_LostEffect_Unblinking_Value>unmasks hostile unseen within {0} cells</MakersMark_LostEffect_Unblinking_Value>
+  <MakersMark_LostEffect_Unblinking_Desc>Whoever wears this sees what hides from sight. Enemies that have made themselves invisible, such as sightstealers and revenants, are unmasked within a few paces and can be targeted. They hide again on their own and are unmasked again while they stay close. It does not reveal your own people. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Unblinking_Desc>
+  <MakersMark_LostEffect_Shroud_Label>Shroud</MakersMark_LostEffect_Shroud_Label>
+  <MakersMark_LostEffect_Shroud_Value>darkness never works against the wearer</MakersMark_LostEffect_Shroud_Value>
+  <MakersMark_LostEffect_Shroud_Desc>Whoever wears this item is unaffected by darkness in three ways. They get no mood penalty for being in the dark. They are not slowed in the dark, in moving, working, reading or surgery. And unnatural darkness does not expose them, so its wounds never touch them; one who puts the item on while exposed is freed at once. Aim is unchanged. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Shroud_Desc>
 
   <MakersMark_LostEffect_EmpOnHit_Label>EMP on hit</MakersMark_LostEffect_EmpOnHit_Label>
   <!-- {0} is the stun's length in seconds, such as 2. -->

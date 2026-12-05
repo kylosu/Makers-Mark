@@ -112,8 +112,8 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Agony | Unease | Pistol, Rifle | a psychic pain hediff (`MakersMark_LostAgony`, stacks by severity) added in `PostApplyDamage` | Built |
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
-| Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
-| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
+| Unblinking | Unease | Headgear | on the gear sweep (`LostEffects.Unblink`), `BecomeVisible` on hostile pawns within 12 cells of the wearer that are `IsPsychologicallyInvisible`; a hidden colonist is left alone | Built |
+| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff (`MakersMark_LostMarked`) whose stage sets `IncomingDamageFactor` 1.15, added in `PostApplyDamage`; a second hit restarts its `HediffComp_Disappears` timer and never stacks it; a hungry weapon marks nothing | Built |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
 
 ### Archotech
@@ -124,12 +124,12 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Effect | Fits | Hook | State |
 |---|---|---|---|
 | Psychic daze | weapons | a new mild consciousness hediff | Defined and on the card; behaviour ticketed |
-| Psychic attunement | apparel | `PsychicSensitivity` | Defined and on the card; behaviour ticketed |
-| Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
-| Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
-| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
-| Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |
-| Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Defined and on the card, behaviour ticketed; Archotech only, so no Ancient tradition repeats it |
+| Psychic attunement | apparel | `PsychicSensitivity` | Built |
+| Psychic ward | apparel | drone thought worker, daze immunity, psychic shock length | Built |
+| Mindsight | Rifle | ignores cover and clears weather, smoke and a darkness penalty against a pawn with a mind (not a mechanoid, `PsychicSensitivity` above 0; `LostEffects.HasMind`), in the shot report postfix Ignores cover and Clear sight share; a wall in the path still stops the shot | Built |
+| Psychic panic | Rifle, Blade, Pistol | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee`; the chance is the def's `panicChance` (8% on the Dread Monoedge, 5% on the Hushed Sidearm, which hits more often). Not rolled on a pawn already in a mental state | Built |
+| Soothe aura | Headgear, Armour, Utility | a +4 mood lift (scaled by psychic sensitivity) for colonists within 6 cells of the wearer, once however many wearers are near; a situational thought as the psychic soother uses, size in `ArchotechEffectDefs.xml` | Built |
+| Calm mind | Headgear | MentalBreakThreshold 0.10 lower (a StatPart on the stat) | Built; Archotech only, so no Ancient tradition repeats it |
 
 ### Rules for new effects
 
@@ -142,7 +142,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 - **A toll never escalates, costs at most -5 mood and sends no letter or alert.** `LostTolls.For` maps each Void effect to its
   toll in one place; the info card shows it under the effect and the item's inspect line shows its state. A toll counts once per
   pawn (`LostTolls.OnPawn`, yes or no across the weapon and apparel), so two items with the same toll cost it once.
-- **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did.
+- **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did. An effect that lands on a chance or changes the target's state shows a mote; a flat bonus on every qualifying hit does not, since the info card already names it.
 
 ### Not yet shaped
 
@@ -192,7 +192,10 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
+| Blindwalker's Harness | Utility | Move speed | Shroud | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
+| Augur's Scattergun (Void) | Shotgun | Accuracy | Marked, toll Otherworldly hunger | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
 
 ### Runic (Ideology only)
 
@@ -210,7 +213,7 @@ No effect: the tag starts at 10% and grows to 30% with the item's deeds, then th
 
 ### Void (Anomaly only)
 
-Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Seven defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
 Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
 
 A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
@@ -224,12 +227,14 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 | Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
 | Whispering Sidearm | Pistol | Damage | Agony |
 | Weeping Sight | Rifle | Range | Agony |
+| Augur's Scattergun | Shotgun | Accuracy | Marked |
 | Veinwork Plate | Armour | Heat armour | Regrowth |
 | Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
 
 ### Archotech (no DLC)
 
-Six defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
+Seven defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
 one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal
 (`FromLoot = false`; that source is a later ticket). An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
 guarded site between the first and last fragment to hold a persona core.
@@ -242,6 +247,8 @@ guarded site between the first and last fragment to hold a persona core.
 | Stillwater Crown | Headgear | Blunt armour | Calm mind | Strong: fewer mental breaks in every colony |
 | Warded Carapace | Armour | Sharp armour | Psychic ward | Middling: the ward rarely matters, but sharp armour does |
 | Lullwalker Harness | Utility | Move speed | Soothe aura | Strong: a core stat, and a mood lift for the colonists around it |
+| Mindseeker Rifle | Rifle | Aim time | Mindsight | Strong against raiders and animals, which is most fights, and plain against mechanoids and psychically deaf pawns |
+| Hushed Sidearm | Pistol | Accuracy | Psychic panic | Strong: a core combat stat and a panic that ends fights; its 5% chance is lower than the Monoedge's because a pistol hits often |
 
 ### Adding a flavour
 
@@ -259,8 +266,8 @@ Agreed with the user on 2026-12-05 and not built. They are ticketed in those fla
 
 | Flavour | Category | Effect |
 |---|---|---|
-| Void | Headgear | Unblinking |
 | Void | Shotgun | Marked |
+| Void | Headgear | Unblinking |
 | Void | Utility | Shroud |
 | Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

@@ -66,6 +66,12 @@ public class LostTraditionDef : Def
     public float minTargetBodySize = 0f;
 
     /// <summary>
+    /// The chance a hit gives a target of normal psychic sensitivity for the Psychic panic effect, before the target's own
+    /// sensitivity scales it. Set in XML, so a def on a faster weapon can carry a lower one.
+    /// </summary>
+    public float panicChance = 0f;
+
+    /// <summary>
     /// How many fragments it is split into, at least 2. The first lies in an ancient danger and the last is held by a settlement;
     /// each one between lies in its own ancient archive site, found one after another.
     /// </summary>
@@ -99,6 +105,7 @@ public class LostTraditionDef : Def
         else if (category != GearCategory.None && !LostEffects.Fits(lostEffect, category))
             yield return $"the effect {lostEffect} does nothing useful on {category} gear; see docs/lost-traditions.md"; // not translated
         if (lostEffect == LostEffect.BigGameDamage && minTargetBodySize <= 0f) yield return "no minTargetBodySize for Big game damage"; // not translated
+        if (lostEffect == LostEffect.PsychicPanic && (panicChance <= 0f || panicChance > 1f)) yield return "no panicChance between 0 and 1 for Psychic panic"; // not translated
         if (fragments < Rules.MinFragments) yield return $"fewer than {Rules.MinFragments} fragments"; // not translated
         if (Rules.RolledSize)
         {

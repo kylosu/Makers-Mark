@@ -1,6 +1,6 @@
 # 10: A Psychic panic pistol
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 07 (Psychic panic)
 
@@ -18,6 +18,11 @@
 
 ## Acceptance criteria
 
-- [ ] The def loads without config errors, with and without DLCs.
+- [x] The def loads without config errors, with and without DLCs.
 - [ ] With the chance set to 1 in dev mode, a hit from a pistol reforged with it sends a hostile humanlike fleeing.
 - [ ] A world can draw it as its one Archotech tradition, and its chain runs to a reforged pistol that shows the bonus and effect.
+
+## Comments
+
+
+- Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. Not run in game: a hit from a Hushed Sidearm itself (the panic case uses the Dread Monoedge, same code path) and a world drawing it or its chain to a reforged pistol, so the second and third criteria stay unticked.

@@ -2,7 +2,7 @@
 <Defs>
   <!-- Void lost traditions: crafts learned from the dark. Loaded only with Anomaly (this folder is a load folder gated on it, see
        LoadFolders.xml), and drawn only when the Anomaly playstyle enables Anomaly content. Each has a bespoke effect no other flavour
-       has (Lifedrain, Agony, Regrowth: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
+       has (Lifedrain, Agony, Regrowth, Unblinking: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
        Ancient ones. A world draws one or two of them, apart from its other flavours. Their first fragment never comes from loot or a
        terminal. Same rules as the Ancient set otherwise: read docs/lost-traditions.md first. -->
 
@@ -72,6 +72,19 @@
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_AugurScattergun</defName>
+    <label>Augur's Scattergun</label>
+    <description>A scattergun pattern from a cult of augurs who read the dark in the spread of the shot. A man struck by its pellets seemed to wear a sign that the eye slid off, and everything that struck him afterward struck harder. The augurs burned their workings, and the one who kept a copy was found sitting up in a locked room.</description>
+    <flavour>Void</flavour>
+    <category>Shotgun</category>
+    <bonus>MakersMark_Pistol_Accuracy</bonus>
+    <lostEffect>Marked</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
     <defName>MakersMark_Void_ClosingHandRobe</defName>
     <label>Robe of the Closing Hand</label>
     <description>The robe of a cult that prayed over its wounded and sewed the prayers into the cloth. A wound under one of these robes closed like a fist, and old scars faded out of the skin. The cult kept to cellars and caves, and its rites were never copied down.</description>
@@ -79,6 +92,32 @@
     <category>Clothing</category>
     <bonus>MakersMark_Clothing_HeatInsulation</bonus>
     <lostEffect>Regrowth</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_UnlidCowl</defName>
+    <label>Unlidded Cowl</label>
+    <description>A hood stitched by scholars who studied the things that hide in plain sight, and who cut the eyelids from their own cowls so they could never look away. Wearers saw what stood unseen beside them, and did not sleep well after. The scholars' notes ended in the middle of a sentence.</description>
+    <flavour>Void</flavour>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>Unblinking</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_BlindwalkerHarness</defName>
+    <label>Blindwalker's Harness</label>
+    <description>A carrying harness stitched by scholars who studied the dark until they could walk through it without a lamp. The stitching is a pattern of knots that the fingers read and the eyes cannot, and a wearer stopped fearing the dark. Their notes say only that the dark had learned to leave them alone, and not why.</description>
+    <flavour>Void</flavour>
+    <category>Utility</category>
+    <bonus>MakersMark_Utility_MoveSpeed</bonus>
+    <lostEffect>Shroud</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>

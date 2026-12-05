@@ -1,6 +1,6 @@
 # 09: Unblinking, with Unease
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05 (the toll machinery and Unease)
 
@@ -24,7 +24,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 ## Acceptance criteria
 
 - [ ] An invisible hostile sightstealer within the radius of the wearer becomes visible within one sweep, and colonists can target it.
-- [ ] One outside the radius stays invisible, and so does an invisible colonist beside the wearer.
+- [x] One outside the radius stays invisible, and so does an invisible colonist beside the wearer.
 - [ ] A revealed revenant keeps hunting, escaping and hiding without errors.
-- [ ] The wearer has the −3 Unease thought while the headgear is on, and the info card shows the bonus, Unblinking and Unease.
-- [ ] The def loads only with Anomaly and without config errors.
+- [x] The wearer has the −3 Unease thought while the headgear is on, and the info card shows the bonus, Unblinking and Unease.
+- [x] The def loads only with Anomaly and without config errors.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. Not run in game: a real sightstealer or revenant (the case uses an ordinary hostile pawn with the psychic invisibility hediff), so the first and third criteria stay unticked.

@@ -28,6 +28,7 @@
     <category>Blade</category>
     <bonus>MakersMark_Blade_AttackSpeed</bonus>
     <lostEffect>PsychicPanic</lostEffect>
+    <panicChance>0.08</panicChance>
     <fragments>4</fragments>
     <minPercent>25</minPercent>
     <maxPercent>30</maxPercent>
@@ -80,6 +81,33 @@
     <category>Utility</category>
     <bonus>MakersMark_Utility_MoveSpeed</bonus>
     <lostEffect>SootheAura</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_MindseekerRifle</defName>
+    <label>Mindseeker Rifle</label>
+    <description>A rifle whose sights were never meant for eyes, copied from the targeting lattice of a dead machine mind. It looks for the quiet glow of a thinking thing and lays the shot on it, and smoke and rain and sandbags matter very little. The gunsmiths who built it found that it fired as any rifle fires at a machine, and they did not like how plain that made it feel.</description>
+    <flavour>Archotech</flavour>
+    <category>Rifle</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>Mindsight</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_HushedSidearm</defName>
+    <label>Hushed Sidearm</label>
+    <description>A small pistol whose grip was grown, not carved, around a sliver of archotech crystal. Each shot left a stillness behind it, and a man struck by one forgot for a moment what he had come to do and wanted only to be elsewhere. It was made for a single hand, by someone who did not intend to be followed.</description>
+    <flavour>Archotech</flavour>
+    <category>Pistol</category>
+    <bonus>MakersMark_Pistol_Accuracy</bonus>
+    <lostEffect>PsychicPanic</lostEffect>
+    <panicChance>0.05</panicChance>
     <fragments>4</fragments>
     <minPercent>25</minPercent>
     <maxPercent>30</maxPercent>

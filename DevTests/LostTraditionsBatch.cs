@@ -77,14 +77,14 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(HitsNoDays, Levels.Mechanical, "worn days add nothing to the war-coat, while the Runic helmet still grows with days worn"),
         new PlannedCase(HitsCard, Levels.Mechanical, "the card shows \"18% of 30% (40 / 100 hits absorbed)\", a second wearer keeps the hits and adds more, and the 100th hit awakens it with one letter"),
         new PlannedCase(HitsReload, Levels.Mechanical, "after save and load the war-coat keeps its hits and bonus"),
-        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
+        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly at least nine Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth, Headgear Unblinking, Shotgun Marked, Utility Shroud) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
         new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
         new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part"),
         new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
-        new PlannedCase(ArchDefs, Levels.Mechanical, "the six Archotech defs (Rifle Psychic daze, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
+        new PlannedCase(ArchDefs, Levels.Mechanical, "at least eight Archotech defs (two Rifle: Psychic daze and Mindsight, Blade and Pistol Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
         new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
         new PlannedCase(ArchLoot, Levels.Mechanical, "with only the Archotech tradition unstarted nothing drops from loot or a terminal, and a long run of drops never starts an Archotech chain"),
         new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, it spends a persona core, and the info card shows its bonus and effect name"),
@@ -470,18 +470,21 @@ public sealed class LostTraditionsBatch : Batch
             var voidDefs = defs.Where(d => d.flavour == LostFlavour.Void).ToList();
             c.Observe("anomaly", ModsConfig.AnomalyActive).Observe("void", string.Join(", ", voidDefs.Select(d => d.defName)));
             c.Step(ModsConfig.AnomalyActive, "Anomaly is active in this mod set");
-            c.Step(voidDefs.Count == 6, "six Void defs loaded");
+            c.Step(voidDefs.Count >= 9, "at least nine Void defs loaded");
             c.Step(voidDefs.All(d => !d.ConfigErrors().Any()), "no Void def has a config error");
             var expected = new[] { (GearCategory.Blade, LostEffect.Lifedrain), (GearCategory.Blunt, LostEffect.Lifedrain), (GearCategory.Pistol, LostEffect.Agony),
-                (GearCategory.Rifle, LostEffect.Agony), (GearCategory.Armour, LostEffect.Regrowth), (GearCategory.Clothing, LostEffect.Regrowth) };
-            c.Step(expected.All(e => voidDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Blade and Blunt (Lifedrain), Pistol and Rifle (Agony), Armour and Clothing (Regrowth)");
+                (GearCategory.Rifle, LostEffect.Agony), (GearCategory.Armour, LostEffect.Regrowth), (GearCategory.Clothing, LostEffect.Regrowth), (GearCategory.Headgear, LostEffect.Unblinking), (GearCategory.Shotgun, LostEffect.Marked), (GearCategory.Utility, LostEffect.Shroud) };
+            c.Step(expected.All(e => voidDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Blade and Blunt (Lifedrain), Pistol and Rifle (Agony), Armour and Clothing (Regrowth), Headgear (Unblinking), Shotgun (Marked), Utility (Shroud)");
             c.Step(voidDefs.All(d => d.fragments == 3 && d.minPercent == 20 && d.maxPercent == 25), "each has 3 fragments and a 20-25% rolled size");
             c.Step(voidDefs.All(d => { int p = d.Roll().percent; return p >= 20 && p <= 25; }), "a rolled Void tradition lands inside its range");
             c.Step(voidDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
             var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
             c.Step(cats.All(g => LostEffects.Fits(LostEffect.Lifedrain, g) == (g == GearCategory.Blade || g == GearCategory.Blunt)
                 && LostEffects.Fits(LostEffect.Agony, g) == (g == GearCategory.Pistol || g == GearCategory.Rifle)
-                && LostEffects.Fits(LostEffect.Regrowth, g) == (g == GearCategory.Armour || g == GearCategory.Clothing)), "each Void effect fits only its own categories");
+                && LostEffects.Fits(LostEffect.Regrowth, g) == (g == GearCategory.Armour || g == GearCategory.Clothing)
+                && LostEffects.Fits(LostEffect.Unblinking, g) == (g == GearCategory.Headgear)
+                && LostEffects.Fits(LostEffect.Marked, g) == (g == GearCategory.Shotgun || g == GearCategory.Bow)
+                && LostEffects.Fits(LostEffect.Shroud, g) == (g == GearCategory.Utility)), "each Void effect fits only its own categories");
             var probe = new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Void, category = GearCategory.Rifle,
                 bonus = voidDefs.First(d => d.category == GearCategory.Rifle).bonus, lostEffect = LostEffect.Lifedrain, minPercent = 20, maxPercent = 25 };
             c.Step(probe.ConfigErrors().Any(), "a Void def with an effect that does not fit its category is a config error");
@@ -638,20 +641,21 @@ public sealed class LostTraditionsBatch : Batch
             var c = ctx.Begin(ArchDefs);
             var archDefs = defs.Where(d => d.flavour == LostFlavour.Archotech).ToList();
             c.Observe("archotech", string.Join(", ", archDefs.Select(d => d.defName)));
-            c.Step(archDefs.Count == 6, "six Archotech defs loaded");
+            c.Step(archDefs.Count >= 8, "at least eight Archotech defs loaded");
             c.Step(archDefs.All(d => !d.ConfigErrors().Any()), "no Archotech def has a config error");
-            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
-                (GearCategory.Headgear, LostEffect.CalmMind), (GearCategory.Armour, LostEffect.PsychicWard), (GearCategory.Utility, LostEffect.SootheAura) };
-            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze), Blade (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
+            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Rifle, LostEffect.Mindsight), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
+                (GearCategory.Headgear, LostEffect.CalmMind), (GearCategory.Armour, LostEffect.PsychicWard), (GearCategory.Utility, LostEffect.SootheAura), (GearCategory.Pistol, LostEffect.PsychicPanic) };
+            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze and mindsight), Blade and Pistol (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
             c.Step(archDefs.All(d => d.fragments == 4 && d.minPercent == 25 && d.maxPercent == 30), "each has 4 fragments and a 25-30% rolled size");
             c.Step(archDefs.All(d => { int p = d.Roll().percent; return p >= 25 && p <= 30; }), "a rolled Archotech tradition lands inside its range");
             c.Step(archDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
             c.Step(archDefs.Select(d => d.category + "/" + d.bonus.defName + "/" + d.lostEffect).Distinct().Count() == archDefs.Count, "no category repeats a trait and effect pair");
             var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
             c.Step(cats.All(g => LostEffects.Fits(LostEffect.PsychicDaze, g) == g.IsWeapon()
-                && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade)
+                && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade || g == GearCategory.Pistol)
                 && LostEffects.Fits(LostEffect.PsychicAttunement, g) == g.IsApparel() && LostEffects.Fits(LostEffect.PsychicWard, g) == g.IsApparel()
                 && LostEffects.Fits(LostEffect.SootheAura, g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
+                && LostEffects.Fits(LostEffect.Mindsight, g) == (g == GearCategory.Rifle)
                 && LostEffects.Fits(LostEffect.CalmMind, g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
             var first = archDefs[0];
             LostTraditionDef ArchProbe(int fragments) => new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Archotech, category = first.category,
