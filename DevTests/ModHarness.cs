@@ -22,7 +22,7 @@ public sealed class ModHarness : HarnessSettings
         new LogAllowance("could not find cell to generate at", "Verse.GenStep_Scatterer.TryFindScatterCell"),
     };
     // Keep equal to deploy.ps1's folders and devtests.json's runtimeFolders.
-    public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures" };
+    public override string[] RuntimeFolders => new[] { "About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures", "Extras" };
     public override string[] RuntimeFiles => new[] { "LoadFolders.xml", "LICENSE" };
 
     public override IEnumerable<Batch> CreateBatches() => new Batch[] { new StartupBatch(), new SpecialtiesBatch(), new TagsBatch(), new RostersBatch(), new TraditionsBatch(), new StackingBatch(), new LicensesBatch(), new LifecycleBatch(), new ReforgingBatch(), new ColonySpecialityBatch(), new ColonyQuestBatch(), new ColonySuccessorBatch(), new ColonyChangeBatch(), new JourneymanBatch(), new SelfMadeBatch(), new JudgeVisitBatch(), new ProvingRitualBatch(), new SealSourcesBatch(), new MasterOffersBatch(), new RemovalBatch(), new LostTraditionsBatch(), new LostFragmentsBatch(), new RelicPartsBatch(), new LostChainBatch(false), new LostChainBatch(true), new LostHolderBatch(), new LostChainLengthBatch(), new LostTraditionEffectsBatch(), new StaggerPlaytestBatch(), new PerfBatch() };
