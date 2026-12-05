@@ -133,6 +133,9 @@ public sealed class LostTraditionEffectsBatch : Batch
             var spared = Make(gun, "MakersMark_Lost_CloseSupportDiscipline");
             var plainGun = Make(gun);
             c.Step(LostEffects.Has(spared, LostEffect.NoFriendlyFire), "the tradition's weapon has the effect");
+            var breacher = Make(DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "MakersMark_Lost_BreachersSpread");
+            c.Step(LostEffects.Has(breacher, LostEffect.NoFriendlyFire) && !LostEffects.Has(breacher, LostEffect.Stagger), "a shotgun with Breacher's Spread has Shots never hit allies and not Stagger");
+            breacher.Destroy();
             var cell = area.CenterCell + new IntVec3(0, 0, 3);
             var ally = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer));
             var tame = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Muffalo"), Faction.OfPlayer));
@@ -184,7 +187,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         {
             var c = ctx.Begin(Stagger);
             var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
-            var staggering = Make(sword, "MakersMark_Lost_BreachersSpread");
+            var staggering = Make(sword, "MakersMark_Lost_QuietSidearmPattern");
             var plain = Make(sword);
             colonist.equipment.AddEquipment((ThingWithComps)plain);
             target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, plain.def));
@@ -359,7 +362,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             {
                 ("MakersMark_Lost_IroncladProtocol", vest, "Slower wear", "-30% damage taken and deterioration"),
                 ("MakersMark_Lost_CrownOfTheWatch", vest, "Self-repair", "1% of hit points an hour"),
-                ("MakersMark_Lost_BreachersSpread", sword, "Stagger", "3 s stagger on hit"),
+                ("MakersMark_Lost_QuietSidearmPattern", sword, "Stagger", "3 s stagger on hit"),
+                ("MakersMark_Lost_BreachersSpread", sword, "Shots spare allies", "never hits allies"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
                 ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "Mechanoid damage", "+25% damage to mechanoids"),

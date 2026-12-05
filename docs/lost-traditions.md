@@ -173,7 +173,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
-| Breacher's Spread | Shotgun | Damage | Stagger | Strong |
+| Breacher's Spread | Shotgun | Damage | Shots never hit allies | Strong: a breaching team fires past its own point man, with a damage trait on top |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 
@@ -186,7 +186,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Tradition | Change | Why |
 |---|---|---|
-| Breacher's Spread | Stagger becomes Shots never hit allies | Shotguns already stagger a human in vanilla |
 | Hullbreaker Cadence | Mechanoid damage becomes EMP on hit | Three of eight weapons had Mechanoid damage |
 | Windwright's Draw | Animal damage becomes Hunted animals don't turn on you | Useful on every hunt, not only in animal fights |
 | Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
