@@ -50,6 +50,10 @@
   <MakersMark_LostEffect_NoRevenge_Value>no revenge on a hit</MakersMark_LostEffect_NoRevenge_Value>
   <MakersMark_LostEffect_NoRevenge_Desc>While the wielder holds this weapon, no wild animal they hurt turns on them in revenge, whatever they hurt it with. It does not stop a herd fleeing, a predator already hunting them or a manhunter pack. A lost tradition's craft.</MakersMark_LostEffect_NoRevenge_Desc>
 
+  <MakersMark_LostEffect_ClearSight_Label>Clear sight</MakersMark_LostEffect_ClearSight_Label>
+  <MakersMark_LostEffect_ClearSight_Value>Weather and smoke don't spoil the aim</MakersMark_LostEffect_ClearSight_Value>
+  <MakersMark_LostEffect_ClearSight_Desc>Whoever wears this shoots with no accuracy penalty from weather or smoke, and none from darkness, which only some ideoligions and genes make a penalty. A bonus for shooting in the dark is kept. A lost tradition's craft.</MakersMark_LostEffect_ClearSight_Desc>
+
   <MakersMark_LostEffect_NoFriendlyFire_Label>Shots spare allies</MakersMark_LostEffect_NoFriendlyFire_Label>
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
   <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>

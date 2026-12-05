@@ -46,6 +46,8 @@ public enum LostEffect
     Merciful,
     /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
     NoRevenge,
+    /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
+    ClearSight,
 }
 
 /// <summary>
@@ -212,6 +214,8 @@ public static class LostEffects
             // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
             case LostEffect.MeleeDodge:
                 return category == GearCategory.Blade || category == GearCategory.Blunt;
+            case LostEffect.ClearSight:
+                return category == GearCategory.Headgear;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
             case LostEffect.NoRevenge:
@@ -260,6 +264,7 @@ public static class LostEffects
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.ClearSight:
             case LostEffect.IgnoresCover:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
@@ -554,17 +559,38 @@ public static class Patch_ShotReport_HitReportFor
     private static readonly AccessTools.StructFieldRef<ShotReport, List<CoverInfo>> covers =
         AccessTools.StructFieldRefAccess<ShotReport, List<CoverInfo>>("covers");
 
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> weatherFactor =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromWeather");
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> gasFactor =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromCoveringGas");
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> darknessOffset =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
+
     public static void Postfix(Verb verb, ref ShotReport __result)
     {
-        var weapon = verb?.EquipmentSource;
-        if (weapon == null) return;
-        Adjust(weapon, ref __result);
+        if (verb == null) return;
+        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn);
     }
 
-    /// <summary>Applies each report-changing effect the weapon carries.</summary>
-    public static void Adjust(Thing weapon, ref ShotReport report)
+    /// <summary>
+    /// Applies each report-changing effect the weapon carries, and each the shooter has on their person. The weapon or the shooter
+    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn.
+    /// </summary>
+    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null)
     {
-        if (LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+        if (weapon != null && LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+        if (shooter != null && LostEffects.Worn(shooter, LostEffect.ClearSight)) ClearSight(ref report);
+    }
+
+    /// <summary>
+    /// Clears the weather and smoke penalties, and a darkness penalty. A positive darkness offset stays so an ideoligion that
+    /// loves the dark keeps its bonus.
+    /// </summary>
+    private static void ClearSight(ref ShotReport report)
+    {
+        weatherFactor(ref report) = 1f;
+        gasFactor(ref report) = 1f;
+        if (darknessOffset(ref report) < 0f) darknessOffset(ref report) = 0f;
     }
 
     /// <summary>

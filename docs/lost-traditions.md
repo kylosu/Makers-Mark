@@ -87,7 +87,7 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
 | Gas immunity | | Headgear | the wearer's `ToxicEnvironmentResistance`, a Core stat that also covers toxic fallout and rot stink, plus `GasUtility.IsAffectedByExposure` for Biotech tox gas; no DLC needed | Agreed |
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability`, or the fire attach check (check) | Agreed |
-| Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
+| Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | postfix on `ShotReport.HitReportFor` that sets the weather and gas factors to 1 and raises a negative darkness offset to 0, leaving a positive one | Built |
 | Field medic | better tend quality away from a bed | Utility | the wearer's `MedicalTendQuality` (check) | Agreed |
 | Sure-footed | terrain doesn't slow the wearer | Utility | the terrain path cost in the pawn's move cost (check) | Agreed; no tradition uses it yet |
 
@@ -177,6 +177,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Breacher's Spread | Shotgun | Damage | Shots never hit allies | Strong: a breaching team fires past its own point man, with a damage trait on top |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
+| Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
