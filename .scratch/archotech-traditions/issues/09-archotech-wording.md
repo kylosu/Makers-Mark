@@ -15,3 +15,8 @@
 - [ ] An Archotech chain's letter, quest, sites, holder, fragments and study messages use the Archotech wording.
 - [ ] Ancient, Runic and Void wording is unchanged.
 - [ ] Every new line is a translation key, with no hard-coded English.
+
+## Comments
+
+- Built, not yet run in game: the new case `an-archotech-chain-speaks-of-signals-and-machine-minds` in the lost chain batch checks the first letter, quest, fragment item, next letter and study lines. The Source build and its translation check pass.
+- The site part's own name and text ("ancient archive") stay Ancient: the Archotech chain has no site part of its own yet. The guard ticket (04) adds `MakersMark_LostFragmentStash_Archotech`, and `LostWording.StashPart` picks it up; its label should speak of where the machine fell.

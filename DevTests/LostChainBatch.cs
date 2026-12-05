@@ -21,6 +21,7 @@ public sealed class LostChainBatch : Batch
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
         RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
+        ArchotechWording = P + "an-archotech-chain-speaks-of-signals-and-machine-minds",
         LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment",
         Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
         VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
@@ -52,7 +53,8 @@ public sealed class LostChainBatch : Batch
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
-            if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
+            plan.Add(new PlannedCase(ArchotechWording, Levels.PlayerWorkflow, "an Archotech chain's first letter, quest, fragment item, holder letters and study lines speak of records, an archotech signal and machine minds, and say nothing of ruins or archives"));
+            if (!coreOnly) plan.Add(new PlannedCase(Study,Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
             else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
@@ -337,6 +339,54 @@ public sealed class LostChainBatch : Batch
             c.Step(LostWording.Key("MakersMark_LostTraditionLearned", runic) == "MakersMark_LostTraditionLearned_Runic"
                 && LostWording.Own("StudyFragmentsReport", runic) == "reading carved stones.", "the study's learned message and job report are the Runic ones");
             firstRunic.Destroy();
+            chains.Clear();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchotechWording);
+            var arch = DefDatabase<LostTraditionDef>.AllDefs.FirstOrDefault(d => d.flavour == LostFlavour.Archotech);
+            if (!Kit.Require(ctx, ArchotechWording, (arch != null, "an Archotech def exists"))) yield break;
+            c.Step(LostWording.Key("MakersMark_FragmentFoundText", arch) == "MakersMark_FragmentFoundText_Archotech"
+                && LostWording.Key("MakersMark_QuestStudyFragments", arch) == "MakersMark_QuestStudyFragments_Archotech"
+                && LostWording.Key("MakersMark_LostTraditionLearned", arch) == "MakersMark_LostTraditionLearned_Archotech"
+                && LostWording.Own("StudyFragmentsReport", arch) == "decoding archotech records.", "the Archotech def has its own lines");
+
+            chains.Clear();
+            chains.LastDropTick = -1;
+            var firstArch = LostFragments.Make(arch, 1);
+            AddChain(chains, new LostChain { traditionDefName = arch.defName, step = ChainStep.Placed, firstFragment = firstArch });
+            int lettersBefore = Find.LetterStack.LettersListForReading.Count;
+            GenSpawn.Spawn(firstArch, near, map);
+            chains.Poll();
+            var archChain = chains.Of(arch);
+            c.Step(archChain?.step == ChainStep.Found, "the Archotech chain is found");
+            var letter = Find.LetterStack.LettersListForReading.Skip(lettersBefore).OfType<ChoiceLetter>().FirstOrDefault(l => l.Label.ToString().Contains(arch.LabelCap));
+            c.Observe("letter", letter?.Label.ToString() + " | " + letter?.Text.ToString());
+            c.Step(letter != null && letter.Label.ToString().StartsWith("An archotech signal") && letter.Text.ToString().Contains("machine mind") && !letter.Text.ToString().Contains("ruins") && !letter.Text.ToString().Contains("archive"), "the first letter speaks of an archotech signal and a machine mind");
+            var archQuest = archChain?.Quest;
+            c.Observe("quest", archQuest?.name + " | " + archQuest?.description.ToString());
+            c.Step(archQuest != null && archQuest.name.StartsWith("The archotech signal of", System.StringComparison.OrdinalIgnoreCase) && archQuest.description.ToString().Contains("machine mind") && !archQuest.description.ToString().Contains("ancient archive that"), "the quest is named and told in machine minds");
+            var archSite = LostSite(arch);
+            var record = archSite?.parts.Where(p => p.things != null).SelectMany(p => p.things.OfType<LostFragment>()).FirstOrDefault(f => f.TraditionDefName == arch.defName);
+            c.Observe("fragment", record?.LabelCap + " | " + record?.DescriptionDetailed);
+            c.Step(record != null && record.LabelCap.ToString().Contains("record 2") && record.DescriptionDetailed.Contains("machine mind"), "the fragment is a numbered record with its own description");
+            c.Step(archQuest != null && archQuest.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any(w => w.DescriptionPart != null && w.DescriptionPart.Contains("machine fell")), "the quest's line speaks of where the machine fell");
+            if (record != null)
+            {
+                archSite.parts.First(p => p.things != null && p.things.Contains(record)).things.Remove(record);
+                colonist.inventory.innerContainer.TryAdd(record);
+                int before = Find.LetterStack.LettersListForReading.Count;
+                chains.Poll();
+                var next = Find.LetterStack.LettersListForReading.Skip(before).OfType<ChoiceLetter>().Select(l => l.Label.ToString() + " | " + l.Text.ToString()).ToList();
+                c.Observe("after the second record", string.Join(" // ", next));
+                c.Step(next.Count > 0 && next.All(t => t.ToLowerInvariant().Contains("record")) && !next.Any(t => t.Contains("fragment")), "the next letter speaks of records, not fragments");
+                colonist.inventory.innerContainer.Remove(record);
+                record.Destroy();
+            }
+            // Ancient wording is untouched by the new lines.
+            c.Step(LostWording.Key("MakersMark_FragmentFoundText", foundDef) == "MakersMark_FragmentFoundText", "an Ancient def still reads the base lines");
+            firstArch.Destroy();
             chains.Clear();
             c.Conclude();
         }

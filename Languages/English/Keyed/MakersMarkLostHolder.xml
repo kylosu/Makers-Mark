@@ -49,4 +49,23 @@ Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOther
   <MakersMark_QuestLastAtHolder_Runic>{0} of {1} keeps stone {3}. Take it by force, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder_Runic>
   <MakersMark_QuestFragmentAt_Runic>Bring stone {0} home from {1}.</MakersMark_QuestFragmentAt_Runic>
   <MakersMark_QuestStudyFragments_Runic>Read the stones at a research bench.</MakersMark_QuestStudyFragments_Runic>
+
+  <!-- Archotech wording for the same lines: records of a machine mind's signal, kept by a settlement that salvaged them. -->
+  <MakersMark_HolderRevealedLabel_Archotech>The last record: {0}</MakersMark_HolderRevealedLabel_Archotech>
+  <MakersMark_HolderRevealedText_Archotech>The records of the {0} trace the signal to the last one: {1}, a settlement of {2}, has salvaged it.
+
+Take the record by force, or buy it from its trader for {3}.</MakersMark_HolderRevealedText_Archotech>
+  <MakersMark_FragmentMovedLabel_Archotech>Record moved: {0}</MakersMark_FragmentMovedLabel_Archotech>
+  <MakersMark_FragmentInRuinsText_Archotech>{1} has fallen. The last record of the {0} lies in its ruins. Carry it out before your people leave.</MakersMark_FragmentInRuinsText_Archotech>
+  <MakersMark_FragmentToOtherBaseText_Archotech>{1} is gone. Its people carried the last record of the {0} to {2}, another settlement of {3}.
+
+Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOtherBaseText_Archotech>
+  <MakersMark_FragmentToSiteHolderGoneText_Archotech>{1} is gone, and none of its people are left to keep the last record of the {0}. The signal has surfaced again where a machine fell on the world map.</MakersMark_FragmentToSiteHolderGoneText_Archotech>
+  <MakersMark_FragmentToSiteLostText_Archotech>Record {1} of the {0} was left behind. Each lost tradition exists only once, and its signal has surfaced again where a machine fell on the world map.</MakersMark_FragmentToSiteLostText_Archotech>
+  <MakersMark_FragmentToSiteNoHolderText_Archotech>The records of the {0} name a settlement that no longer stands. The signal of the last record comes from where a machine fell on the world map.</MakersMark_FragmentToSiteNoHolderText_Archotech>
+  <MakersMark_AllFragmentsLabel_Archotech>All records: {0}</MakersMark_AllFragmentsLabel_Archotech>
+  <MakersMark_AllFragmentsText_Archotech>Your colony holds all {1} records of the {0}. Bring them together at a research bench, where a researcher can decode the signal whole.</MakersMark_AllFragmentsText_Archotech>
+  <MakersMark_QuestLastAtHolder_Archotech>{0} of {1} holds record {3}. Take it by force, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder_Archotech>
+  <MakersMark_QuestFragmentAt_Archotech>Bring record {0} home from {1}.</MakersMark_QuestFragmentAt_Archotech>
+  <MakersMark_QuestStudyFragments_Archotech>Decode the records at a research bench.</MakersMark_QuestStudyFragments_Archotech>
 </LanguageData>

@@ -4,4 +4,6 @@
   <MakersMark_LostTraditionLearned>The colony has recovered the lost tradition {0} ({1}): {2}.</MakersMark_LostTraditionLearned>
   <!-- The same for a Runic tradition. -->
   <MakersMark_LostTraditionLearned_Runic>The colony has read the old way {0} ({1}) from its stones: {2}.</MakersMark_LostTraditionLearned_Runic>
+  <!-- The same for an Archotech tradition. -->
+  <MakersMark_LostTraditionLearned_Archotech>The colony has decoded the archotech tradition {0} ({1}): {2}.</MakersMark_LostTraditionLearned_Archotech>
 </LanguageData>
