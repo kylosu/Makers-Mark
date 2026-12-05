@@ -126,23 +126,16 @@ public static class LostTolls
     private static bool wasEnabled = true;
 
     /// <summary>
-    /// Run on each rare-tick sweep. While tolls are off it keeps every tag's toll state at its start, so switching them back on
-    /// begins Pull and hunger timers from that moment. On the sweep that sees the switch, it clears the Pull withdrawal memory and
-    /// dirties every pawn's situational thoughts, so the Unease and hunger thoughts go (or return) at once.
+    /// Run on each rare-tick sweep. It only compares the setting with the last sweep's; the work happens on the sweep that sees
+    /// it change, once. Every tag's toll state goes back to its start (so Pull and hunger timers begin from that moment when
+    /// tolls return, and a game saved with tolls off holds nothing stale), and every pawn's situational thoughts are dirtied so
+    /// the Unease and hunger thoughts go or return at once. Switching off also clears the Pull withdrawal memory.
     /// </summary>
     public static void Sweep()
     {
         bool enabled = Enabled;
-        bool changed = enabled != wasEnabled;
+        if (enabled == wasEnabled) return;
         wasEnabled = enabled;
-        if (changed)
-            foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive)
-            {
-                if (!enabled && LostVoidDefOf.MakersMark_LostPull != null)
-                    pawn.needs?.mood?.thoughts?.memories?.RemoveMemoriesOfDef(LostVoidDefOf.MakersMark_LostPull);
-                Refresh(pawn);
-            }
-        if (enabled) return;
         foreach (var map in Find.Maps)
         {
             Restart(map.listerThings.ThingsInGroup(ThingRequestGroup.Weapon));
@@ -153,6 +146,9 @@ public static class LostTolls
             if (pawn.equipment != null) Restart(pawn.equipment.AllEquipmentListForReading);
             if (pawn.apparel != null) Restart(pawn.apparel.WornApparel);
             if (pawn.inventory != null) Restart(pawn.inventory.innerContainer);
+            if (!enabled && LostVoidDefOf.MakersMark_LostPull != null)
+                pawn.needs?.mood?.thoughts?.memories?.RemoveMemoriesOfDef(LostVoidDefOf.MakersMark_LostPull);
+            Refresh(pawn);
         }
     }
 
