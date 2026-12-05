@@ -1167,6 +1167,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Agony).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Agony);
             var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
@@ -1518,6 +1520,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Unease).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Unease);
             var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
@@ -1555,6 +1559,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Unblink).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Unblink);
             var invis = DefDatabase<HediffDef>.GetNamedSilentFail("PsychicInvisibility");
@@ -1610,6 +1616,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Lifedrain).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Lifedrain);
             var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
@@ -1719,6 +1727,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Hunger).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Hunger);
             var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
@@ -1773,6 +1783,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Regrowth).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Regrowth);
             var pullThought = LostVoidDefOf.MakersMark_LostPull;
@@ -1871,6 +1883,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Shroud).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Shroud);
             var pullThought = LostVoidDefOf.MakersMark_LostPull;
@@ -1929,6 +1943,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(Marked).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(Marked);
             var markDef = LostVoidDefOf.MakersMark_LostMarked;
@@ -2067,6 +2083,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             };
             foreach (var (tradition, def, label, value) in expected)
             {
+                if (DefDatabase<LostTraditionDef>.GetNamedSilentFail(tradition) == null) continue; // a flavour whose DLC is not loaded
                 var item = Make(def, tradition);
                 var card = Fixtures.Card(item);
                 c.Observe(label, Fixtures.Line(card, label));
