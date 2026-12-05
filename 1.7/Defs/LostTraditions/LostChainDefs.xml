@@ -2,7 +2,9 @@
 <Defs>
   <!-- The numbers of the lost tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
        terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
-       an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. siteRelicPartChance, siteRelicPartCount: whether
+       an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. studyChancePerKnowledge: with Anomaly, the chance
+       per point of anomaly knowledge a study session gives that it turns up a Void first fragment, when one may drop (a starting
+       value to playtest). siteRelicPartChance, siteRelicPartCount: whether
        each chain site also holds relic parts, and how many. lastFragmentPrice: what the settlement holding the last fragment asks
        for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
        when no settlement is that near). holderHostileWeight: how much likelier a hostile faction's settlement is to be the holder. -->
@@ -10,6 +12,7 @@
     <defName>MakersMark_LostChainSettings</defName>
     <cooldownDays>30</cooldownDays>
     <terminalChance>0.5</terminalChance>
+    <studyChancePerKnowledge>0.02</studyChancePerKnowledge>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>
     <lastFragmentPrice>1500</lastFragmentPrice>

@@ -31,6 +31,12 @@ public class LostChainDef : Def
     /// <summary>The chance a hacked ancient complex terminal gives a first fragment, when one may drop.</summary>
     public float terminalChance = 0.5f;
 
+    /// <summary>
+    /// The chance, per point of anomaly knowledge a study session gives, that the session turns up a Void first fragment, when one
+    /// may drop. A starting value: 0.02 makes a fragment likely within a few weeks of steady study. Playtest it.
+    /// </summary>
+    public float studyChancePerKnowledge = 0.02f;
+
     /// <summary>The chance a chain site holds relic parts too, and how many.</summary>
     public float siteRelicPartChance = 0.5f;
     public IntRange siteRelicPartCount = new IntRange(1, 2);
