@@ -1,6 +1,6 @@
 # 08: Colony speciality counts
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -34,3 +34,6 @@ Built and checked by build, `rwtranslate check` and code reading only. Scribe ke
 - Crafting setting: the goal line and `SkillMet` follow it. Candidates are never filtered by skill when offered (the skill is a quest goal), so "not offered" means the goal is not met below the setting; at defaults nothing changes.
 - Existing DevTests at default settings.
 - Not changed: fixed prose that still says "Crafting 14" (quest description in `1.7/Defs/ColonyQuestDefs.xml`, `MakersMarkJourneyman.xml`, `MakersMarkSuccessor.xml`). These need a placeholder, which touches other files and the translations, so left for 09.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.
+- Known limit: a founding quest already running keeps the Crafting level in its description; its goal lines follow the setting.

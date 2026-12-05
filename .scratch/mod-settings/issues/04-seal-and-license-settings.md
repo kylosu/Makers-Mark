@@ -1,6 +1,6 @@
 # 04: Seal and license settings
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -41,3 +41,5 @@ Needs in-game checking:
 - 0% license frequency: no trader license, no quest reward license.
 - Reforging uses a seal off: a faction reforge completes with no seal on the map and none consumed; the window shows no seal line; a lost-tradition reforge still asks for its supply; an order placed before toggling still runs.
 - Settings window rows, tooltips and Reset to defaults; changing a value via Auto Mod Config without the window.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

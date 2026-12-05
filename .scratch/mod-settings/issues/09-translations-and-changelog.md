@@ -1,6 +1,6 @@
 # 09: Translations and changelog for the settings page
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 10
 
@@ -19,3 +19,7 @@
 - [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
 - [x] The changelog lists every setting and the new-worlds note.
 - [x] The README mentions the settings page.
+
+## Comments
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

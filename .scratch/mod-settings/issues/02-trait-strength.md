@@ -1,6 +1,6 @@
 # 02: Trait strength
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -48,3 +48,5 @@ Needs in-game checking:
 - Runic growth card line at 200% still reads raw progress toward its cap.
 - Settings row, tooltip and note on the page; clamping outside 0-300; Reset to defaults gives 100.
 - Every existing DevTest at default settings.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

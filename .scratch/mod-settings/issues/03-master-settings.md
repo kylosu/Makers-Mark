@@ -1,6 +1,6 @@
 # 03: Master settings
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -34,3 +34,5 @@ Needs in-game checking:
 - Kill a master with the days set to 10 and see the replacement about 10 days later.
 - The incident's real fire rate at 0% and 100% (only `BaseChanceThisGame` is asserted).
 - The LifecycleBatch cases themselves were not run.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

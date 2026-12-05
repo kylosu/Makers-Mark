@@ -1,6 +1,6 @@
 # 07: Void tolls toggle
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -34,3 +34,5 @@ Needs in-game checking:
 - The `tolls-off` DevTests case, and the existing Unease, Hunger and Regrowth cases at default settings.
 - The row is absent without Anomaly, persists across restart, and Reset to defaults turns it on; an Auto Mod Config preset with `voidTollsEnabled`.
 - Known gap: tags on items the sweep does not enumerate (off-map, non-pawn storage) keep stale timers until reached.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

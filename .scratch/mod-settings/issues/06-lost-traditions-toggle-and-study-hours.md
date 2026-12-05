@@ -1,6 +1,6 @@
 # 06: Lost traditions toggle and study hours
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -48,3 +48,5 @@ Needs in-game checking on the integration branch:
 - The page shows the Lost traditions checkbox with its tooltip and the hours row; both survive a restart; Reset gives on and 60.
 - Mid-save with the setting off: an in-progress chain reaches its site and tradition; held traditions keep their stat bonus and effect and still reforge.
 - A real study at the simple bench takes about 144 hours of work at a setting of 120.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

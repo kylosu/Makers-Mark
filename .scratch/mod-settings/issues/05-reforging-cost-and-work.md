@@ -1,6 +1,6 @@
 # 05: Reforging cost and work settings
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -32,3 +32,5 @@ Built (game and DevTests) and `rwtranslate check` only; the ticked criteria come
 - Place an order, change the settings, save and load: the order keeps its old cost and work.
 - The new DevTests step in `refused-without-seal-master-or-on-unique-and-above-tech`.
 - Settings page rows and the Auto Mod Config keys `reforgeMaterialPercent` and `reforgeWorkPercent`.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.

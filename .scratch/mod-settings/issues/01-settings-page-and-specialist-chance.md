@@ -1,6 +1,6 @@
 # 01: Settings page with the specialist chance
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** none
 
@@ -48,3 +48,5 @@ Built and checked by build, `rwtranslate check` and code reading only. Needs in-
 - With Auto Mod Config, a preset writing `specialistChancePercent` is read (lazy `Settings` property).
 
 Seams: `Source/Settings/MakersMarkSettings.<Section>.cs` per section, each with `Expose<S>`, `Clamp<S>`, `Reset<S>` and `Draw<S>(Listing_Standard)`; `MakersMarkSettings.cs` already calls all six. Row helper: `SettingsUi.NumericRow`. Strings in `Languages/English/Keyed/MakersMarkSettings.xml` under section comments.
+
+- 2026-12-05: merged on `mod-settings`. In-game results and the checks still pending are in `../acceptance.md`; criteria ticked earlier were ticked from builds and code reading.
