@@ -54,7 +54,7 @@ public sealed class LostChainBatch : Batch
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
             if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
-            else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
+            else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest, site, fragment and letters speak of whispers, shards and a sealed vault; its site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -540,8 +540,19 @@ public sealed class LostChainBatch : Batch
                 c.Observe("void site parts", string.Join(", ", site.parts.Select(p => p.def.defName)));
                 c.Step(guardPart != null, "the site is guarded by the entity guard part");
                 c.Step(!site.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat")), "and has no vanilla item stash threat");
-                var stash = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
-                c.Step(stash.things.OfType<LostFragment>().Any(f => f.Number == 2 && f.TraditionDefName == voidDef.defName), "the stash still holds fragment 2 of the tradition");
+                var stash = site.parts.FirstOrDefault(p => p.def.defName == "MakersMark_LostFragmentStash_Void");
+                c.Step(stash?.things != null && stash.things.OfType<LostFragment>().Any(f => f.Number == 2 && f.TraditionDefName == voidDef.defName), "the sealed vault holds fragment 2 of the tradition");
+                c.Step(stash?.def.label == "sealed vault" && !site.parts.Any(p => p.def.defName == "MakersMark_LostFragmentStash"), "and is the Void site, not the ancient archive");
+                var voidQuest = voidChain.Quest;
+                c.Observe("void quest", voidQuest?.name + " | " + voidQuest?.description.ToString());
+                c.Step(voidQuest != null && voidQuest.name.StartsWith("The whispers of", System.StringComparison.OrdinalIgnoreCase)
+                    && voidQuest.description.ToString().Contains("shard") && !voidQuest.description.ToString().Contains("ancient archive"), "the quest is named and told in whispers");
+                var shard = stash?.things.OfType<LostFragment>().FirstOrDefault();
+                c.Observe("fragment", shard?.LabelCap + " | " + shard?.DescriptionDetailed);
+                c.Step(shard != null && shard.LabelCap.ToString().Contains("shard 2") && shard.DescriptionDetailed.Contains("whispers"), "the fragment is a numbered shard with its own description");
+                c.Step(voidQuest != null && voidQuest.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any(w => w.DescriptionPart != null && w.DescriptionPart.Contains("sealed vault")), "the quest's line speaks of the sealed vault");
+                c.Step(LostWording.Key("MakersMark_FragmentFoundText", voidDef) == "MakersMark_FragmentFoundText_Void" && LostWording.Key("MakersMark_HolderRevealedText", voidDef) == "MakersMark_HolderRevealedText_Void"
+                    && LostWording.Key("MakersMark_LostTraditionLearned", voidDef) == "MakersMark_LostTraditionLearned_Void" && LostWording.Own("StudyFragmentsReport", voidDef) == "listening to whispering shards.", "the letters, holder, learned message and study report are the Void ones");
                 var kind = guardPart == null ? null : SitePartWorker_VoidGuard.KindFor(guardPart.parms);
                 c.Step(kind != null && SitePartWorker_VoidGuard.KindNames.Contains(kind.defName), "its guard kind is one of the listed groups: " + kind?.defName);
                 c.Step(guardPart != null && kind != null && guardPart.parms.threatPoints >= Faction.OfEntities.def.MinPointsToGeneratePawnGroup(kind), "its threat points can buy the group");

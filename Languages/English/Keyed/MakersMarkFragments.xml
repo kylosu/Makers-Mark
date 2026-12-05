@@ -11,4 +11,10 @@
   <MakersMark_FragmentDescription_Runic>A carved stone with a verse of an old saga, set down by a people long gone. Alone it tells little. With the rest of its stones, read at a research bench over several days, it lets the colony's masters work in the old way.</MakersMark_FragmentDescription_Runic>
   <!-- What a colonist is doing while they study the fragments of a Runic tradition. -->
   <MakersMark_StudyFragmentsReport_Runic>reading carved stones.</MakersMark_StudyFragmentsReport_Runic>
+
+  <!-- Void wording: the fragment is a whispering shard, and studying it is listening. -->
+  <MakersMark_FragmentLabel_Void>{0}, shard {1} of {2}</MakersMark_FragmentLabel_Void>
+  <MakersMark_FragmentStudied_Void>Listening: {0} done</MakersMark_FragmentStudied_Void>
+  <MakersMark_FragmentDescription_Void>A shard of dark glass that whispers when it is held. Alone it only murmurs. With the rest of its shards, listened to at a research bench over several days, it teaches the colony's masters what the dark taught the ones before.</MakersMark_FragmentDescription_Void>
+  <MakersMark_StudyFragmentsReport_Void>listening to whispering shards.</MakersMark_StudyFragmentsReport_Void>
 </LanguageData>

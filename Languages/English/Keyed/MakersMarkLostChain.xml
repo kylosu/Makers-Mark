@@ -20,6 +20,17 @@ It is one of {2} stones. Alone it tells only a verse of the saga, but it names t
   <MakersMark_QuestFindFragment_Runic>Bring stone {0} home from the old cairn.</MakersMark_QuestFindFragment_Runic>
   <MakersMark_NextFragmentLabel_Runic>The next stone: {0}</MakersMark_NextFragmentLabel_Runic>
   <MakersMark_NextFragmentText_Runic>The carving on stone {1} of the {0} tells of another cairn on the world map, where stone {2} lies.</MakersMark_NextFragmentText_Runic>
+  <!-- Void wording for the same lines: a Void tradition's fragments are whispering shards, and finding them is dark study. -->
+  <MakersMark_FragmentFoundLabel_Void>A whisper in the dark: {0}</MakersMark_FragmentFoundLabel_Void>
+  <MakersMark_FragmentFoundText_Void>A shard of the {0} has surfaced from the dark, and it whispers when it is held. {1}
+
+It is one of {2} shards. Alone it only murmurs, but it points to a sealed vault on the world map where something still watches over the second. The Quests tab has the way.</MakersMark_FragmentFoundText_Void>
+  <MakersMark_FragmentFoundTextHolder_Void>A shard of the {0} has surfaced from the dark, and it whispers when it is held. {1}
+
+It is one of {2} shards. Alone it only murmurs, but it names the settlement that keeps the other. The Quests tab has the way.</MakersMark_FragmentFoundTextHolder_Void>
+  <MakersMark_QuestFindFragment_Void>Bring shard {0} home from the sealed vault.</MakersMark_QuestFindFragment_Void>
+  <MakersMark_NextFragmentLabel_Void>The whisper moves on: {0}</MakersMark_NextFragmentLabel_Void>
+  <MakersMark_NextFragmentText_Void>The whispers of shard {1} of the {0} turn toward another sealed vault on the world map, where shard {2} lies.</MakersMark_NextFragmentText_Void>
 
   <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
   <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>
