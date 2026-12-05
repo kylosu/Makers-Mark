@@ -1,3 +1,4 @@
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -95,18 +96,42 @@ public static class RunicGrowth
 [HarmonyPatch(typeof(Pawn), nameof(Pawn.Kill))]
 public static class Patch_Pawn_Kill_RunicGrowth
 {
-    public static void Prefix(Pawn __instance, DamageInfo? dinfo, out ThingWithComps __state)
+    /// <summary>What the prefix saw for the postfix: the weapon, and which deeds the kill counts for.</summary>
+    public struct Kill
     {
-        __state = null;
-        if (!dinfo.HasValue || __instance.Dead) return;
-        var weapon = LostEffects.WieldedWeapon(dinfo.Value);
-        if (weapon == null || CompMakerTags.Of(weapon)?.GrowsBy(GrowthDeed.Kills) != true) return;
-        if (Counts(__instance, dinfo.Value)) __state = weapon;
+        public ThingWithComps weapon;
+        public bool kill, longRange;
     }
 
-    public static void Postfix(Pawn __instance, ThingWithComps __state)
+    public static void Prefix(Pawn __instance, DamageInfo? dinfo, out Kill __state)
     {
-        if (__state != null && __instance.Dead) CompMakerTags.Of(__state)?.Grow(GrowthDeed.Kills);
+        __state = default;
+        if (!dinfo.HasValue || __instance.Dead) return;
+        var weapon = LostEffects.WieldedWeapon(dinfo.Value);
+        var comp = weapon == null ? null : CompMakerTags.Of(weapon);
+        if (comp == null || !Counts(__instance, dinfo.Value)) return;
+        __state.weapon = weapon;
+        __state.kill = comp.GrowsBy(GrowthDeed.Kills);
+        // Measured now, while the victim is still where the player sees it fall.
+        __state.longRange = comp.GrowsBy(GrowthDeed.LongRangeKills) && dinfo.Value.Instigator is Pawn killer && FarEnough(killer, __instance, weapon, comp);
+    }
+
+    public static void Postfix(Pawn __instance, Kill __state)
+    {
+        if (__state.weapon == null || !__instance.Dead) return;
+        var comp = CompMakerTags.Of(__state.weapon);
+        if (__state.kill) comp?.Grow(GrowthDeed.Kills);
+        if (__state.longRange) comp?.Grow(GrowthDeed.LongRangeKills);
+    }
+
+    /// <summary>True when the killer stood at least the def's share of the weapon's own range (its first verb's) from the victim.</summary>
+    public static bool FarEnough(Pawn killer, Pawn victim, Thing weapon, CompMakerTags comp)
+    {
+        float range = weapon.def.Verbs.FirstOrDefault()?.range ?? 0f;
+        float share = 0.75f;
+        foreach (var tag in comp.Tags)
+            if (tag.Lost is { } def && def.Grows && def.Deed == GrowthDeed.LongRangeKills) { share = def.rangeShare; break; }
+        return range > 0f && (killer.Position - victim.PositionHeld).LengthHorizontal >= range * share;
     }
 
     /// <summary>True when killing the victim this way counts: a hostile humanlike or mechanoid, not a prisoner, not executed.</summary>
