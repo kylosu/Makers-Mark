@@ -21,7 +21,7 @@
   </MakersMark.LostChainDef>
 
   <!-- A chain site: an ancient cache on the world map holding a fragment between the first and the last. Its stash is placed by the worker (Source/LostChainQuest.cs),
-       and it is guarded by the vanilla item stash threat parts. -->
+       and it is guarded by the vanilla item stash threat parts (a Void chain's by entities, see 1.7/Anomaly). -->
   <SitePartDef>
     <defName>MakersMark_LostFragmentStash</defName>
     <label>ancient archive</label>
@@ -98,35 +98,22 @@
                 </elseNode>
               </li>
 
-              <!-- Each flavour with a site of its own gets a branch here (its slate flag is set in Source/LostChainQuest.cs, its part def
+              <!-- The archive, and the threat that guards it (the flavour names the guard tag: LostFlavourRules.GuardTag, Core's item stash threat unless it has its own).
+                   Each flavour with a site of its own gets a branch here (its slate flag is set in Source/LostChainQuest.cs, its part def
                    is in that flavour's load folder). Any other flavour uses the ancient archive. -->
               <li Class="QuestNode_IsTrue">
                 <value>$lostStashRunic</value>
-                <node Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+                <node Class="MakersMark.QuestNode_GetLostSiteParts">
                   <storeAs>sitePartDefs</storeAs>
                   <storeFactionAs>siteFaction</storeFactionAs>
-                  <sitePartsTags>
-                    <li>
-                      <tag>MakersMarkLostStashRunic</tag>
-                    </li>
-                    <li>
-                      <tag>ItemStashQuestThreat</tag>
-                      <chance>$siteThreatChance</chance>
-                    </li>
-                  </sitePartsTags>
+                  <stashTag>MakersMarkLostStashRunic</stashTag>
+                  <guardChance>$siteThreatChance</guardChance>
                 </node>
-                <elseNode Class="QuestNode_GetSitePartDefsByTagsAndFaction">
+                <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
                   <storeAs>sitePartDefs</storeAs>
                   <storeFactionAs>siteFaction</storeFactionAs>
-                  <sitePartsTags>
-                    <li>
-                      <tag>MakersMarkLostStash</tag>
-                    </li>
-                    <li>
-                      <tag>ItemStashQuestThreat</tag>
-                      <chance>$siteThreatChance</chance>
-                    </li>
-                  </sitePartsTags>
+                  <stashTag>MakersMarkLostStash</stashTag>
+                  <guardChance>$siteThreatChance</guardChance>
                 </elseNode>
               </li>
 

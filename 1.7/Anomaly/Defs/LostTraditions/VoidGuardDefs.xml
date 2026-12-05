@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The guard of a Void chain's archive site: a group of Anomaly's Entities faction, one kind of shamblers, fleshbeasts,
+       sightstealers, noctols or gorehulks per site, as many as its threat points buy (Source/LostGuard.cs). Loaded only with Anomaly
+       (this folder is a load folder gated on it, see LoadFolders.xml). The lost chain quest picks it by this tag for a Void
+       tradition in place of the item stash threat (LostFlavourRules.GuardTag); no vanilla site part spawns Entities outside its own
+       quest, so this is Maker's Mark's own. Its tag is on no vanilla quest's list. -->
+  <SitePartDef>
+    <defName>MakersMark_VoidGuard</defName>
+    <label>dark entities</label>
+    <description>Dark entities lurk around the archive.</description>
+    <workerClass>MakersMark.SitePartWorker_VoidGuard</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/Manhunters</expandingIconTexture>
+    <arrivedLetter>Something that is not alive is moving around the archive.</arrivedLetter>
+    <arrivedLetterDef>NegativeEvent</arrivedLetterDef>
+    <wantsThreatPoints>true</wantsThreatPoints>
+    <tags>
+      <li>MakersMarkVoidGuard</li>
+    </tags>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>MakersMark_VoidGuard</defName>
+    <linkWithSite>MakersMark_VoidGuard</linkWithSite>
+    <order>1600</order>
+    <genStep Class="MakersMark.GenStep_VoidGuard" />
+  </GenStepDef>
+</Defs>
