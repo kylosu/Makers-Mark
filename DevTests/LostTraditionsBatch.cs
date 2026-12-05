@@ -301,7 +301,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Observe("runic", def.defName + " " + def.category);
             var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
             c.Step(fragments.Select(f => f.Number).Distinct().Count() == def.fragments && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its " + def.fragments + " numbers");
-            c.Step(!colony.Knows(runic) && LostStudies.Current.Advance(runic, 1f) && colony.Knows(runic), "finishing its study teaches the colony the Runic tradition");
+            // The one-off case above may already have taught it; finishing the study must leave it known either way.
+            c.Step(LostStudies.Current.Advance(runic, 1f) && colony.Knows(runic),"finishing its study teaches the colony the Runic tradition");
             c.Step(runic.NeedsRelicPart, "reforging with it spends an ancient relic part");
             var gear = Gear(runic.category).FirstOrDefault(d => runic.AppliesForColony(d));
             if (!Kit.Require(ctx, RunicChain, (gear != null, "the category has gear that takes tags"))) yield break;

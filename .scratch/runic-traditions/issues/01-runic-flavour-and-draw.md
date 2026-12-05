@@ -1,6 +1,6 @@
 # 01: Runic traditions exist with Ideology
 
-**Status:** in-progress (built, not yet verified in game: lease busy)
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -21,9 +21,9 @@ This ticket doesn't change the first-fragment sources (that's 04), so test the c
 
 ## Acceptance criteria
 
-- [ ] With Ideology, the six Runic defs load without config errors. Without it, none load and the Ancient defs are unchanged.
-- [ ] A new world with Ideology draws 1–2 Runic and 2–4 Ancient traditions, no def twice. Without Ideology it draws only Ancient ones.
-- [ ] A save that already drew its Ancient traditions draws Runic ones on its first load with Ideology, once.
-- [ ] Through dev actions, a Runic tradition runs from first fragment to a reforged item, which shows its start bonus on the info card.
-- [ ] A save with Runic tags loads without errors after Ideology is turned off.
-- [ ] Drawn Runic traditions survive a save and reload.
+- [x] With Ideology, the six Runic defs load without config errors. Without it, none load and the Ancient defs are unchanged.
+- [x] A new world with Ideology draws 1–2 Runic and 2–4 Ancient traditions, no def twice. Without Ideology it draws only Ancient ones.
+- [x] A save that already drew its Ancient traditions draws Runic ones on its first load with Ideology, once.
+- [x] Through dev actions, a Runic tradition runs from first fragment to a reforged item, which shows its start bonus on the info card.
+- [x] A save with Runic tags loads without errors after Ideology is turned off.
+- [x] Drawn Runic traditions survive a save and reload.
