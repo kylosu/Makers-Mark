@@ -28,6 +28,8 @@ public enum LostEffect
     Bleed,
     /// <summary>The weapon does more damage to animals.</summary>
     AnimalDamage,
+    /// <summary>The weapon's shots and blasts never harm a pawn whose faction is not hostile to the shooter's.</summary>
+    NoFriendlyFire,
 }
 
 /// <summary>
@@ -150,6 +152,8 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            case LostEffect.NoFriendlyFire:
+                return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
             default:
                 return false;
         }
@@ -169,12 +173,18 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.NoFriendlyFire:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
     }
+
+    /// <summary>True when a shooter of this faction never harms the target: a pawn with a faction not hostile to the shooter's.</summary>
+    public static bool Spares(Faction shooter, Pawn target) =>
+        shooter != null && target?.Faction != null && !target.Faction.HostileTo(shooter);
 
     /// <summary>
     /// Mends the item by the share of its hit points the elapsed ticks earn, rounded randomly so a short sweep still adds up over
@@ -370,6 +380,42 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
         {
             if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
         }
+    }
+}
+
+/// <summary>
+/// Shots never hit allies, bullets: <c>Projectile.CanHit</c> gates the free intercept, the intended target and the landing cell,
+/// so a shot from a weapon with the effect cannot touch a pawn whose faction is not hostile to the launcher's, stray or aimed.
+/// </summary>
+[HarmonyPatch(typeof(Projectile), "CanHit")]
+public static class Patch_Projectile_CanHit_NoFriendlyFire
+{
+    private static readonly AccessTools.FieldRef<Projectile, Thing> weapon = AccessTools.FieldRefAccess<Projectile, Thing>("equipment");
+
+    public static void Postfix(Projectile __instance, Thing thing, ref bool __result)
+    {
+        if (!__result || !(thing is Pawn pawn) || pawn.Faction == null) return;
+        var gun = weapon(__instance);
+        if (gun == null || !LostEffects.Has(gun, LostEffect.NoFriendlyFire)) return;
+        if (LostEffects.Spares(__instance.Launcher?.Faction, pawn)) __result = false;
+    }
+}
+
+/// <summary>
+/// Shots never hit allies, blasts: an explosion keeps only its instigator and weapon def and never asks CanHit, so the damage
+/// itself is absorbed. Walls, gear and turrets are not pawns and still take it.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
+public static class Patch_Pawn_PreApplyDamage_NoFriendlyFire
+{
+    public static bool Prefix(Pawn __instance, DamageInfo dinfo, out bool absorbed)
+    {
+        absorbed = false;
+        if (__instance.Faction == null || dinfo.Def == null || !(dinfo.Def.isRanged || dinfo.Def.isExplosive)) return true;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.NoFriendlyFire) == null) return true;
+        if (!LostEffects.Spares(((Pawn)dinfo.Instigator).Faction, __instance)) return true;
+        absorbed = true;
+        return false;
     }
 }
 
