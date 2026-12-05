@@ -61,6 +61,9 @@ public sealed class LostFlavourRules
     /// <summary>True when a successful relic hunt gives the flavour's first fragment (Runic only).</summary>
     public bool FromRelicHunt;
 
+    /// <summary>True when destroying an archotech device on a home map gives the flavour's first fragment (Archotech only).</summary>
+    public bool FromDevice;
+
     /// <summary>What one reforge with a tradition of the flavour uses up. Flavours may share one (Ancient and Runic both use relic parts).</summary>
     public ReforgeSupply Supply = ReforgeSupplies.RelicPart;
 
@@ -185,7 +188,7 @@ public static class LostFlavours
         {
             // Exactly one per world, and no DLC gates it, so every save draws one on its next load.
             Flavour = LostFlavour.Archotech, Active = () => true, Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
-            BespokeEffect = true, RolledSize = true, MinFragments = 3,
+            BespokeEffect = true, RolledSize = true, FromDevice = true, MinFragments = 3,
         },
     };
 

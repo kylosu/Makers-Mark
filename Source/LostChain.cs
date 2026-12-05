@@ -37,6 +37,12 @@ public class LostChainDef : Def
     /// </summary>
     public float studyChancePerKnowledge = 0.02f;
 
+    /// <summary>
+    /// The archotech devices whose destruction on a home map drops an Archotech first fragment. Other mods add theirs in XML; an
+    /// entry with <c>MayRequire</c> is dropped when its mod is not loaded.
+    /// </summary>
+    public List<ThingDef> archotechDevices = new List<ThingDef>();
+
     /// <summary>The chance a chain site holds relic parts too, and how many.</summary>
     public float siteRelicPartChance = 0.5f;
     public IntRange siteRelicPartCount = new IntRange(1, 2);

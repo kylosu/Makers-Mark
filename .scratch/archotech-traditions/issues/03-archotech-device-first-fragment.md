@@ -1,6 +1,6 @@
 # 03: Archotech first fragments from destroyed archotech devices
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 **Blocked by:** 01
 
@@ -25,3 +25,7 @@
 - [ ] Deconstructing a device, killing one off a home map, a started Archotech chain or the shared cooldown means no drop, and nothing errors.
 - [ ] Without Royalty, the device list loads without errors and ship parts still drop the fragment.
 - [ ] The source never drops a fragment of another flavour.
+
+## Comments
+
+Built and compiling (1.7 and 1.6); criteria stay unticked until the in-game run of makersmark-lostchain and makersmark-lostchain-core. Killed = DestroyMode.KillFinalize/KillFinalizeLeavingsOnly on Building.Destroy (confirmed in 1.7 GenLeaving.DoLeavingsFor). Device list is archotechDevices in LostChainDefs.xml; Defoliator and auto-mortar problem causers are not listed (ticket names Buildings_ConditionCausers.xml only). The off-home-map case is guarded by map.IsPlayerHome but not tested.
