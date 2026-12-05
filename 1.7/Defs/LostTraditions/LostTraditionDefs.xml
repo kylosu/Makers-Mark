@@ -174,4 +174,41 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_HivecleanerCharge</defName>
+    <label>Hivecleaner Charge</label>
+    <description>A shell load for the crews who burned out the chitin hives that spread over the old farmlands. The shot was packed to open at the muzzle in a wide, fast spray that tore through a carapace and the soft body under it. The hives were cleared, and the crews' loading tables with them.</description>
+    <category>Shotgun</category>
+    <bonus>MakersMark_Ranged_FireRate</bonus>
+    <lostEffect>InsectoidDamage</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_MegafaunaBore</defName>
+    <label>Megafauna Bore</label>
+    <description>A rifle bore cut for the herd-wardens, who kept the great beasts of the plains from the grain stores. The long, heavy round was made to stop an animal the size of a hut, and the wardens trained to settle the sight in an instant. The herds thinned, and the wardens went with them.</description>
+    <category>Rifle</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>BigGameDamage</lostEffect>
+    <minTargetBodySize>2</minTargetBodySize>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_MarksmansFirstDraw</defName>
+    <label>Marksman's First Draw</label>
+    <description>A discipline of the old range-masters, who held that the first arrow loosed at an unwary target was the only one that mattered. They drilled a still, patient draw and a clean release. Those who learned it have died, and the range-masters left no school.</description>
+    <category>Bow</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>OpeningShot</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

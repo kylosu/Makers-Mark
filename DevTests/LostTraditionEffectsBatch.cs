@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -36,6 +36,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
+        new PlannedCase(Insect, Levels.Mechanical, "a wielded weapon with insectoid damage does 25% more to an insectoid, and no more to a person, a deer or a mechanoid"),
+        new PlannedCase(BigGame, Levels.Mechanical, "a wielded weapon with big game damage does 35% more to a muffalo and a thrumbo (body size 2 and over), and no more to a deer, a person or a mechanoid; with animal damage as well, a muffalo takes both"),
+        new PlannedCase(Opening, Levels.Mechanical, "a wielded weapon with opening shot does 30% more to a target with no injuries, the same hit after a wound does the usual damage, an old scar does not count as a wound, and an untagged weapon gets no bonus"),
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
@@ -63,7 +66,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -126,6 +129,97 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(onPerson - without) < 0.01f, "a hit on a person is not boosted");
             colonist.equipment.DestroyAllEquipment();
             animal.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Insect);
+            var scarab = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Megascarab"), null));
+            var deer = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Deer"), null));
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, Insect, (kind != null, "the game has a mechanoid kind"), (scarab.RaceProps.Insect, "a megascarab is an insect"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            var tagged = Make(sword, "MakersMark_Lost_HivecleanerCharge");
+            var plain = Make(sword);
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float insect = HitAmount(scarab, colonist, tagged), onDeer = HitAmount(deer, colonist, tagged), onMech = HitAmount(mech, colonist, tagged), onPerson = HitAmount(colonist, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float without = HitAmount(scarab, colonist, plain);
+            c.Observe("on an insect", insect).Observe("untagged on an insect", without).Observe("on a deer", onDeer).Observe("on a mechanoid", onMech).Observe("on a person", onPerson);
+            c.Step(without > 0f && System.Math.Abs(insect / without - 1.25f) < 0.01f, "a hit from the weapon with insectoid damage does 1.25 times the damage of the untagged one to an insectoid");
+            c.Step(System.Math.Abs(onDeer - without) < 0.01f && System.Math.Abs(onMech - without) < 0.01f && System.Math.Abs(onPerson - without) < 0.01f, "a hit on a deer, a mechanoid or a person is not boosted");
+            colonist.equipment.DestroyAllEquipment();
+            scarab.Destroy();
+            deer.Destroy();
+            mech.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(BigGame);
+            var rifle = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var muffalo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Muffalo"), null));
+            var thrumbo = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Thrumbo"), null));
+            var deer = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Deer"), null));
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, BigGame, (kind != null, "the game has a mechanoid kind"), (muffalo.BodySize >= 2f && deer.BodySize < 2f, "an adult muffalo is size 2 or more and a deer is under 2"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            var tagged = Make(rifle, "MakersMark_Lost_MegafaunaBore");
+            var both = Make(rifle, "MakersMark_Lost_MegafaunaBore", "MakersMark_Lost_WindwrightDraw");
+            var plain = Make(rifle);
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float usualMuffalo = HitAmount(muffalo, colonist, plain), usualThrumbo = HitAmount(thrumbo, colonist, plain), usualDeer = HitAmount(deer, colonist, plain);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float onMuffalo = HitAmount(muffalo, colonist, tagged), onThrumbo = HitAmount(thrumbo, colonist, tagged), onDeer = HitAmount(deer, colonist, tagged),
+                onMech = HitAmount(mech, colonist, tagged), onPerson = HitAmount(colonist, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)both);
+            float stacked = HitAmount(muffalo, colonist, both);
+            colonist.equipment.DestroyAllEquipment();
+            c.Observe("muffalo size", muffalo.BodySize).Observe("deer size", deer.BodySize).Observe("on a muffalo (usual / with)", $"{usualMuffalo} / {onMuffalo}")
+             .Observe("on a thrumbo (usual / with)", $"{usualThrumbo} / {onThrumbo}").Observe("on a deer (usual / with)", $"{usualDeer} / {onDeer}").Observe("stacked on a muffalo", stacked);
+            c.Step(usualMuffalo > 0f && System.Math.Abs(onMuffalo / usualMuffalo - 1.35f) < 0.01f, "a hit on a muffalo does 1.35 times the usual damage");
+            c.Step(usualThrumbo > 0f && System.Math.Abs(onThrumbo / usualThrumbo - 1.35f) < 0.01f, "a hit on a thrumbo does 1.35 times the usual damage");
+            c.Step(System.Math.Abs(onDeer - usualDeer) < 0.01f, "a hit on a deer is not boosted");
+            c.Step(System.Math.Abs(onMech - usualMuffalo) < 0.01f && System.Math.Abs(onPerson - usualMuffalo) < 0.01f, "a hit on a mechanoid or a person is not boosted");
+            c.Step(usualMuffalo > 0f && System.Math.Abs(stacked / usualMuffalo - 1.35f * 1.25f) < 0.01f, "with animal damage too, a muffalo takes both bonuses: 1.35 times 1.25");
+            muffalo.Destroy();
+            thrumbo.Destroy();
+            deer.Destroy();
+            mech.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Opening);
+            var bow = DefDatabase<ThingDef>.GetNamed("Bow_Short");
+            var tagged = Make(bow, "MakersMark_Lost_MarksmansFirstDraw");
+            var plain = Make(bow);
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, -2));
+            foreach (var old in target.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) target.health.RemoveHediff(old);
+            colonist.equipment.AddEquipment((ThingWithComps)plain);
+            float usual = HitAmount(target, colonist, plain);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)tagged);
+            float unhurt = HitAmount(target, colonist, tagged);
+            // A scar is a permanent injury: it is not a wound the target still has.
+            var scar = HediffMaker.MakeHediff(HediffDef.Named("Scar"),target, target.RaceProps.body.corePart);
+            scar.Severity = 1f;
+            target.health.AddHediff(scar);
+            float scarred = HitAmount(target, colonist, tagged);
+            c.Observe("scar permanent", ((Hediff_Injury)scar).IsPermanent());
+            target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 0f, -1f, colonist, null, bow));
+            float wounded = HitAmount(target, colonist, tagged);
+            colonist.equipment.DestroyAllEquipment();
+            c.Observe("usual", usual).Observe("unhurt with the effect", unhurt).Observe("scarred", scarred).Observe("wounded", wounded);
+            c.Step(usual > 0f && System.Math.Abs(unhurt / usual - 1.3f) < 0.01f, "a hit on an unhurt target does 1.3 times the usual damage");
+            c.Step(System.Math.Abs(scarred / usual - 1.3f) < 0.01f, "a target with only an old scar still counts as unhurt");
+            c.Step(System.Math.Abs(wounded - usual) < 0.01f, "a hit on a wounded target does the usual damage");
+            target.Destroy();
             c.Conclude();
         }
 
@@ -443,6 +537,9 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
+                ("MakersMark_Lost_HivecleanerCharge", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Insectoid damage", "+25% damage to insectoids"),
+                ("MakersMark_Lost_MegafaunaBore", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Big game damage", "+35% damage to big animals"),
+                ("MakersMark_Lost_MarksmansFirstDraw", DefDatabase<ThingDef>.GetNamed("Bow_Short"), "Opening shot", "+30% damage to an unhurt target"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {

@@ -54,8 +54,8 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Animal damage | +25% | any weapon | | Built |
 | Stagger | 180 ticks | any weapon | `StaggerHandler.StaggerFor` | Built |
 | Bleed | +50% bleed rate | any weapon | | Built |
-| Big game damage | +35% against big animals | Rifle | as Animal damage, limited by body size, with the threshold in XML (check) | Agreed |
-| Insectoid damage | +25% | Blade, Blunt, Shotgun, Heavy | as Mechanoid damage (check) | Agreed |
+| Big game damage | +35% against big animals | Rifle | as Animal damage, for an animal whose `BodySize` is at least the def's `minTargetBodySize` (2 in XML) | Built |
+| Insectoid damage | +25% | Blade, Blunt, Shotgun, Heavy | as Animal damage, for a target with `RaceProps.Insect`; it stacks with Animal damage | Built |
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
@@ -66,7 +66,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
 | Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
-| Opening shot | bonus damage against an unhurt target | Bow, Rifle | as Mechanoid damage, limited to a target with no injuries (check) | Agreed |
+| Opening shot | +30% against an unhurt target | Bow, Rifle | as Mechanoid damage, for a target with no `Hediff_Injury`; a permanent injury such as an old scar doesn't count, so only the first hit of a burst gets it | Built |
 
 Big game damage stacks with Animal damage: they are different effects, so a big animal hit by a weapon with both takes both.
 
@@ -177,6 +177,9 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Hivecleaner Charge | Shotgun | Fire rate | Insectoid damage | Middling: insectoids are only some fights, but fire rate always helps |
+| Megafauna Bore | Rifle | Aim time | Big game damage | Middling: big animals are only some fights, but aim time always helps |
+| Marksman's First Draw | Bow | Aim time | Opening shot | Strong: every fight opens on an unhurt target |
 
 ### Runic (Ideology only)
 
@@ -218,10 +221,7 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 |---|---|---|
 | Blade | Attack speed | Wielder melee dodge |
 | Blunt | Armour penetration | Merciful |
-| Bow | Aim time | Opening shot |
 | Pistol | Fire rate | Wounds hurt more |
-| Rifle | Aim time | Big game damage |
-| Shotgun | Fire rate | Insectoid damage |
 | Armour | Heat armour | Fireproof |
 | Armour | Sharp armour | Deflects shots |
 | Headgear | Sharp armour | Clear sight |

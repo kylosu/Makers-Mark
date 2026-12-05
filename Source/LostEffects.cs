@@ -34,6 +34,12 @@ public enum LostEffect
     NoFriendlyFire,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>The weapon does more damage to insectoids.</summary>
+    InsectoidDamage,
+    /// <summary>The weapon does more damage to a big animal, one at or above the def's body size threshold.</summary>
+    BigGameDamage,
+    /// <summary>The weapon's hit does more damage to a target with no injuries, which is the first hit of a burst.</summary>
+    OpeningShot,
 }
 
 /// <summary>
@@ -81,6 +87,21 @@ public static class LostEffects
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
+
+    /// <summary>Weapon damage to an insectoid with <see cref="LostEffect.InsectoidDamage"/>: 25% more.</summary>
+    public const float InsectoidDamageFactor = 1.25f;
+
+    /// <summary>
+    /// Weapon damage to a big animal with <see cref="LostEffect.BigGameDamage"/>: 35% more. It stacks with Animal damage. The body
+    /// size that counts as big is <see cref="LostTraditionDef.minTargetBodySize"/>, set in XML.
+    /// </summary>
+    public const float BigGameDamageFactor = 1.35f;
+
+    /// <summary>Weapon damage to an unhurt target with <see cref="LostEffect.OpeningShot"/>: 30% more.</summary>
+    public const float OpeningShotFactor = 1.3f;
+
+    /// <summary>Ticks before the same effect shows another text mote over the same pawn: 3 seconds at normal speed.</summary>
+    public const int MoteCooldownTicks = 180;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -165,6 +186,12 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            case LostEffect.InsectoidDamage:
+                return category == GearCategory.Blade || category == GearCategory.Blunt || category == GearCategory.Shotgun || category == GearCategory.Heavy;
+            case LostEffect.BigGameDamage:
+                return category == GearCategory.Rifle;
+            case LostEffect.OpeningShot:
+                return category == GearCategory.Bow || category == GearCategory.Rifle;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
             case LostEffect.EmpOnHit:
@@ -190,6 +217,9 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.InsectoidDamage: share = InsectoidDamageFactor - 1f; break;
+            case LostEffect.BigGameDamage: share = BigGameDamageFactor - 1f; break;
+            case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
@@ -223,6 +253,41 @@ public static class LostEffects
         return Has(weapon, effect) ? weapon : null;
     }
 
+    /// <summary>The body size from which an animal counts as big game for this weapon: the def's XML threshold.</summary>
+    public static float BigGameSize(Thing weapon)
+    {
+        foreach (var tag in LostTags(weapon))
+            if (tag.Lost.lostEffect == LostEffect.BigGameDamage) return tag.Lost.minTargetBodySize;
+        return float.MaxValue;
+    }
+
+    /// <summary>
+    /// True when the pawn has no injury that is still a wound. A permanent injury (an old scar, a missing part's stump) does not
+    /// count against it, nor does a scar, so a scarred veteran is still unhurt; a tended wound does count.
+    /// </summary>
+    public static bool Unhurt(Pawn pawn)
+    {
+        var hediffs = pawn.health?.hediffSet?.hediffs;
+        if (hediffs == null) return true;
+        for (int i = 0; i < hediffs.Count; i++)
+            if (hediffs[i] is Hediff_Injury injury && !injury.IsPermanent() && injury.def.defName != "Scar") return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Shows the player a lost effect landed on the pawn, with a short text mote over it. Does nothing for a pawn that is not
+    /// spawned on the viewed map or sits in fog, and shows at most one mote per pawn and effect each <see cref="MoteCooldownTicks"/>;
+    /// the cooldown starts only when a mote is thrown.
+    /// </summary>
+    public static void ShowLanded(Pawn target, LostEffect effect)
+    {
+        if (target == null || !target.Spawned) return;
+        var map = target.Map;
+        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
+        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return;
+        MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+    }
+
     public static void Repair(Thing thing, int ticks)
     {
         if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
@@ -244,6 +309,21 @@ public sealed class LostEffectsSweep : GameComponent
     public const int Interval = 250;
 
     public LostEffectsSweep(Game game) { }
+
+    // The tick each pawn last showed each effect's mote. Not saved: a loaded game starts empty.
+    private readonly Dictionary<(int pawn, LostEffect effect), int> lastMote = new Dictionary<(int, LostEffect), int>();
+
+    /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote within the cooldown.</summary>
+    public static bool ClaimMote(int pawnId, LostEffect effect)
+    {
+        var self = Current.Game?.GetComponent<LostEffectsSweep>();
+        if (self == null) return true;
+        int now = Find.TickManager.TicksGame;
+        var key = (pawnId, effect);
+        if (self.lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks) return false;
+        self.lastMote[key] = now;
+        return true;
+    }
 
     public override void GameComponentTick()
     {
@@ -392,6 +472,8 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
 {
     public static void Prefix(Pawn __instance, ref DamageInfo dinfo)
     {
+        // Every effect here needs the wielder's own weapon; skip the rest of the work for any other hit.
+        if (dinfo.Weapon == null || !(dinfo.Instigator is Pawn)) return;
         var race = __instance.RaceProps;
         if (race.IsMechanoid)
         {
@@ -400,6 +482,15 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
         else if (race.Animal)
         {
             if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
+            if (race.Insect && LostEffects.WeaponWith(dinfo, LostEffect.InsectoidDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.InsectoidDamageFactor);
+            var bigGame = LostEffects.WeaponWith(dinfo, LostEffect.BigGameDamage);
+            if (bigGame != null && __instance.BodySize >= LostEffects.BigGameSize(bigGame)) dinfo.SetAmount(dinfo.Amount * LostEffects.BigGameDamageFactor);
+        }
+        // Read before the hit lands, so only the first hit of a burst finds the target unhurt.
+        if (LostEffects.WeaponWith(dinfo, LostEffect.OpeningShot) != null && LostEffects.Unhurt(__instance))
+        {
+            dinfo.SetAmount(dinfo.Amount * LostEffects.OpeningShotFactor);
+            LostEffects.ShowLanded(__instance, LostEffect.OpeningShot);
         }
     }
 }
