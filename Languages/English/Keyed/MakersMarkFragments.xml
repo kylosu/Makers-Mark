@@ -17,4 +17,10 @@
   <MakersMark_FragmentStudied_Void>Listening: {0} done</MakersMark_FragmentStudied_Void>
   <MakersMark_FragmentDescription_Void>A shard of dark glass that whispers when it is held. Alone it only murmurs. With the rest of its shards, listened to at a research bench over several days, it teaches the colony's masters what the dark taught the ones before.</MakersMark_FragmentDescription_Void>
   <MakersMark_StudyFragmentsReport_Void>listening to whispering shards.</MakersMark_StudyFragmentsReport_Void>
+  <!-- Archotech wording: the fragment is a signal record of a machine mind, and studying it is decoding it. -->
+  <MakersMark_FragmentLabel_Archotech>{0}, record {1} of {2}</MakersMark_FragmentLabel_Archotech>
+  <MakersMark_FragmentStudied_Archotech>Decoding: {0} done</MakersMark_FragmentStudied_Archotech>
+  <MakersMark_FragmentDescription_Archotech>A record of the signal of a machine mind, salvaged from a place where it fell from orbit. Alone it decodes to little. With the rest of its records, decoded at a research bench over several days, it lets the colony's masters work as the machine did.</MakersMark_FragmentDescription_Archotech>
+  <!-- What a colonist is doing while they study the fragments of an Archotech tradition. -->
+  <MakersMark_StudyFragmentsReport_Archotech>decoding archotech records.</MakersMark_StudyFragmentsReport_Archotech>
 </LanguageData>

@@ -31,6 +31,17 @@ It is one of {2} shards. Alone it only murmurs, but it names the settlement that
   <MakersMark_QuestFindFragment_Void>Bring shard {0} home from the sealed vault.</MakersMark_QuestFindFragment_Void>
   <MakersMark_NextFragmentLabel_Void>The whisper moves on: {0}</MakersMark_NextFragmentLabel_Void>
   <MakersMark_NextFragmentText_Void>The whispers of shard {1} of the {0} turn toward another sealed vault on the world map, where shard {2} lies.</MakersMark_NextFragmentText_Void>
+  <!-- Archotech wording for the same lines: an Archotech tradition's fragments are signal records of machine minds that fell from orbit. -->
+  <MakersMark_FragmentFoundLabel_Archotech>An archotech signal: {0}</MakersMark_FragmentFoundLabel_Archotech>
+  <MakersMark_FragmentFoundText_Archotech>A signal record of the {0} has come into your hands, left behind by a machine mind. {1}
+
+It is one of {2} records. Alone it holds only a thread of the signal, but it marks a place on the world map where another piece of the machine fell from orbit. The Quests tab has the way.</MakersMark_FragmentFoundText_Archotech>
+  <MakersMark_FragmentFoundTextHolder_Archotech>A signal record of the {0} has come into your hands, left behind by a machine mind. {1}
+
+It is one of {2} records. Alone it holds only a thread of the signal, but it names the settlement that holds the other. The Quests tab has the way.</MakersMark_FragmentFoundTextHolder_Archotech>
+  <MakersMark_QuestFindFragment_Archotech>Bring record {0} home from where the machine fell.</MakersMark_QuestFindFragment_Archotech>
+  <MakersMark_NextFragmentLabel_Archotech>The next record: {0}</MakersMark_NextFragmentLabel_Archotech>
+  <MakersMark_NextFragmentText_Archotech>Record {1} of the {0} carries the signal on to another place on the world map where a machine fell, and holds record {2}.</MakersMark_NextFragmentText_Archotech>
 
   <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
   <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>

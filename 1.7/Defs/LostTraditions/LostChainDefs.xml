@@ -101,6 +101,7 @@
         <!-- A flavour's own wording: rules that test lostFlavour, with a higher priority so they win over the Ancient ones. -->
         <li>questName(lostFlavour==Runic,p=2)->The old way of [traditionLabel]</li>
         <li>questName(lostFlavour==Void,p=2)->The whispers of [traditionLabel]</li>
+        <li>questName(lostFlavour==Archotech,p=2)->The archotech signal of [traditionLabel]</li>
       </rulesStrings>
     </questNameRules>
     <questDescriptionRules>
@@ -111,6 +112,8 @@
         <li>questDescription(lostNext==holder,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names the settlement whose keepers hold the other stone.</li>
         <li>questDescription(lostNext==site,lostFlavour==Void,p=2)->The shard you found is one of [fragmentCount] that whisper of the [traditionLabel]. [traditionLore]\n\nIt turns toward a sealed vault on the world map that holds the second shard, and something still watches over it: [allSitePartsDescriptionsExceptFirst]</li>
         <li>questDescription(lostNext==holder,lostFlavour==Void,p=2)->The shard you found is one of [fragmentCount] that whisper of the [traditionLabel]. [traditionLore]\n\nIt names the settlement that keeps the other shard.</li>
+        <li>questDescription(lostNext==site,lostFlavour==Archotech,p=2)->The record you found is one of [fragmentCount] that carry the signal of the [traditionLabel], left by a machine mind. [traditionLore]\n\nIt marks a place on the world map where another piece of the machine fell from orbit, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==holder,lostFlavour==Archotech,p=2)->The record you found is one of [fragmentCount] that carry the signal of the [traditionLabel], left by a machine mind. [traditionLore]\n\nIt names the settlement that holds the other record.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
