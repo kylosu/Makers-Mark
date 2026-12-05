@@ -1,6 +1,6 @@
 # 08: Void wording
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, runic-traditions 05 (picking wording by flavour)
 
@@ -17,5 +17,9 @@ Chinese and Russian translations are a later pass. Add the English keys only.
 ## Acceptance criteria
 
 - [ ] A Void chain shows Void wording at each step, from the first letter to the end of the study.
-- [ ] Ancient and Runic chains' wording is unchanged.
-- [ ] Every new line is a translation key, with no hard-coded English.
+- [x] Ancient and Runic chains' wording is unchanged.
+- [x] Every new line is a translation key, with no hard-coded English.
+
+## Comments
+
+The first criterion is built and the build and translation check pass, but it stays unticked until the in-game `makersmark-lostchain` run (its Void guard case now asserts the Void wording).

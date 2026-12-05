@@ -100,6 +100,7 @@
         <li>questName->The lost [traditionLabel]</li>
         <!-- A flavour's own wording: rules that test lostFlavour, with a higher priority so they win over the Ancient ones. -->
         <li>questName(lostFlavour==Runic,p=2)->The old way of [traditionLabel]</li>
+        <li>questName(lostFlavour==Void,p=2)->The whispers of [traditionLabel]</li>
       </rulesStrings>
     </questNameRules>
     <questDescriptionRules>
@@ -108,6 +109,8 @@
         <li>questDescription(lostNext==holder)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt names the settlement that holds the other piece.</li>
         <li>questDescription(lostNext==site,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names a cairn of the old peoples on the world map that keeps the second stone, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
         <li>questDescription(lostNext==holder,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names the settlement whose keepers hold the other stone.</li>
+        <li>questDescription(lostNext==site,lostFlavour==Void,p=2)->The shard you found is one of [fragmentCount] that whisper of the [traditionLabel]. [traditionLore]\n\nIt turns toward a sealed vault on the world map that holds the second shard, and something still watches over it: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==holder,lostFlavour==Void,p=2)->The shard you found is one of [fragmentCount] that whisper of the [traditionLabel]. [traditionLore]\n\nIt names the settlement that keeps the other shard.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
@@ -157,12 +160,21 @@
                     <stashTag>MakersMarkLostStashArchotech</stashTag>
                     <guardChance>$siteThreatChance</guardChance>
                   </node>
-                  <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
-                    <storeAs>sitePartDefs</storeAs>
-                    <storeFactionAs>siteFaction</storeFactionAs>
-                    <stashTag>MakersMarkLostStash</stashTag>
-                    <guardChance>$siteThreatChance</guardChance>
-                  </node>
+                  <elseNode Class="QuestNode_IsTrue">
+                    <value>$lostStashVoid</value>
+                    <node Class="MakersMark.QuestNode_GetLostSiteParts">
+                      <storeAs>sitePartDefs</storeAs>
+                      <storeFactionAs>siteFaction</storeFactionAs>
+                      <stashTag>MakersMarkLostStashVoid</stashTag>
+                      <guardChance>$siteThreatChance</guardChance>
+                    </node>
+                    <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
+                      <storeAs>sitePartDefs</storeAs>
+                      <storeFactionAs>siteFaction</storeFactionAs>
+                      <stashTag>MakersMarkLostStash</stashTag>
+                      <guardChance>$siteThreatChance</guardChance>
+                    </elseNode>
+                  </elseNode>
                 </elseNode>
               </li>
 

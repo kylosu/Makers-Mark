@@ -4,4 +4,6 @@
   <MakersMark_LostTraditionLearned>The colony has recovered the lost tradition {0} ({1}): {2}.</MakersMark_LostTraditionLearned>
   <!-- The same for a Runic tradition. -->
   <MakersMark_LostTraditionLearned_Runic>The colony has read the old way {0} ({1}) from its stones: {2}.</MakersMark_LostTraditionLearned_Runic>
+  <!-- The same for a Void tradition. -->
+  <MakersMark_LostTraditionLearned_Void>The colony has learned the dark craft {0} ({1}) from its shards: {2}.</MakersMark_LostTraditionLearned_Void>
 </LanguageData>

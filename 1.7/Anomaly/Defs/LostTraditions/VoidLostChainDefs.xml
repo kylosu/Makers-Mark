@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The chain site of a Void tradition: a sealed vault in place of the ancient archive. The same worker and gen step as the Ancient
+       site (Defs/LostTraditions/LostChainDefs.xml); only the words and the tag differ. The def is named MakersMark_LostFragmentStash_ and
+       the flavour, which is how the chain finds it (Source/LostFlavour.cs). Loaded only with Anomaly, like the Void defs. The entities
+       that guard it are the separate MakersMark_VoidGuard part. -->
+  <SitePartDef>
+    <defName>MakersMark_LostFragmentStash_Void</defName>
+    <label>sealed vault</label>
+    <description>A vault sealed against something that still whispers behind its door.</description>
+    <workerClass>MakersMark.SitePartWorker_LostFragmentStash</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/ItemStash</expandingIconTexture>
+    <gravShipsCanLandOn>true</gravShipsCanLandOn>
+    <tags>
+      <li>MakersMarkLostStashVoid</li>
+    </tags>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>MakersMark_LostFragmentStash_Void</defName>
+    <linkWithSite>MakersMark_LostFragmentStash_Void</linkWithSite>
+    <order>400</order>
+    <genStep Class="GenStep_ItemStash">
+      <count>1</count>
+      <nearMapCenter>true</nearMapCenter>
+    </genStep>
+  </GenStepDef>
+</Defs>

@@ -45,6 +45,7 @@ public class QuestNode_LostChainSetup : QuestNode
         // The quest def picks the flavour's site part by this (one branch for each flavour that has its own site).
         slate.Set("lostStashRunic", def.flavour == LostFlavour.Runic);
         slate.Set("lostStashArchotech", def.flavour == LostFlavour.Archotech);
+        slate.Set("lostStashVoid", def.flavour == LostFlavour.Void);
     }
 }
 

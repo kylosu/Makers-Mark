@@ -49,4 +49,23 @@ Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOther
   <MakersMark_QuestLastAtHolder_Runic>{0} of {1} keeps stone {3}. Take it by force, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder_Runic>
   <MakersMark_QuestFragmentAt_Runic>Bring stone {0} home from {1}.</MakersMark_QuestFragmentAt_Runic>
   <MakersMark_QuestStudyFragments_Runic>Read the stones at a research bench.</MakersMark_QuestStudyFragments_Runic>
+
+  <!-- Void wording for the same lines, with the same placeholders: a Void tradition's fragments are whispering shards. -->
+  <MakersMark_HolderRevealedLabel_Void>The last shard: {0}</MakersMark_HolderRevealedLabel_Void>
+  <MakersMark_HolderRevealedText_Void>The whispers of the {0} tell who keeps the last shard: {1}, a settlement of {2}.
+
+Take the shard from them by force, or buy it from their trader for {3}.</MakersMark_HolderRevealedText_Void>
+  <MakersMark_FragmentMovedLabel_Void>The shard has moved: {0}</MakersMark_FragmentMovedLabel_Void>
+  <MakersMark_FragmentInRuinsText_Void>{1} has fallen. The last shard of the {0} lies in its ruins, still whispering. Carry it out before your people leave.</MakersMark_FragmentInRuinsText_Void>
+  <MakersMark_FragmentToOtherBaseText_Void>{1} is gone. Its people carried the last shard of the {0} to {2}, another settlement of {3}.
+
+Take it by force, or buy it from their trader for {4}.</MakersMark_FragmentToOtherBaseText_Void>
+  <MakersMark_FragmentToSiteHolderGoneText_Void>{1} is gone, and none of its people are left to keep the last shard of the {0}. The whispering has led it to a sealed vault on the world map.</MakersMark_FragmentToSiteHolderGoneText_Void>
+  <MakersMark_FragmentToSiteLostText_Void>Shard {1} of the {0} was left behind. Each lost tradition exists only once, and the whispering has drawn the shard to a sealed vault on the world map.</MakersMark_FragmentToSiteLostText_Void>
+  <MakersMark_FragmentToSiteNoHolderText_Void>The whispers of the {0} name a settlement that no longer stands. The last shard lies in a sealed vault on the world map.</MakersMark_FragmentToSiteNoHolderText_Void>
+  <MakersMark_AllFragmentsLabel_Void>All shards: {0}</MakersMark_AllFragmentsLabel_Void>
+  <MakersMark_AllFragmentsText_Void>Your colony holds all {1} shards of the {0}. Bring them together at a research bench, where a researcher can listen to what they say.</MakersMark_AllFragmentsText_Void>
+  <MakersMark_QuestLastAtHolder_Void>{0} of {1} keeps shard {3}. Take it by force, or buy it from their trader for {2}.</MakersMark_QuestLastAtHolder_Void>
+  <MakersMark_QuestFragmentAt_Void>Bring shard {0} home from {1}.</MakersMark_QuestFragmentAt_Void>
+  <MakersMark_QuestStudyFragments_Void>Listen to the shards at a research bench.</MakersMark_QuestStudyFragments_Void>
 </LanguageData>
