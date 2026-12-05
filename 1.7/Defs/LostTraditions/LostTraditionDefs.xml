@@ -46,10 +46,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_WindwrightDraw</defName>
     <label>Windwright's Draw</label>
-    <description>A bow-making craft from a mountain guild of hunters who lived on what they could bring down. Limbs of laminated fibre gave a long, flat flight and a heavy arrow that dropped game where it stood. The guild's pass was lost to a rockfall, and so were its makers.</description>
+    <description>A bow-making craft from a mountain guild of hunters who lived on what they could bring down. Limbs of laminated fibre gave a long, flat flight, and the guild taught its hunters to move so that game never knew them for the hand that struck it. The guild's pass was lost to a rockfall, and so were its makers.</description>
     <category>Bow</category>
     <bonus>MakersMark_Bow_Range</bonus>
-    <lostEffect>AnimalDamage</lostEffect>
+    <lostEffect>NoRevenge</lostEffect>
     <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
@@ -82,10 +82,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_BreachersSpread</defName>
     <label>Breacher's Spread</label>
-    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and whoever stood behind the hatch was thrown back reeling.</description>
+    <description>The loading of a shotgun made for clearing sealed corridors. Its shells were packed to blow a hatch from its frame, and the teams who carried it drilled to fire past their own point man in the doorway without a pellet touching him.</description>
     <category>Shotgun</category>
     <bonus>MakersMark_Gun_Damage</bonus>
-    <lostEffect>Stagger</lostEffect>
+    <lostEffect>NoFriendlyFire</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
@@ -181,6 +181,29 @@
     <category>Heavy</category>
     <bonus>MakersMark_Gun_Damage</bonus>
     <lostEffect>NoFriendlyFire</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_GaolersMercy</defName>
+    <label>Gaoler's Mercy</label>
+    <description>The cudgel pattern of the old prison wardens, who were paid for every prisoner they brought in alive. The heads were weighted to stun and never to break, and a warden was trained to put a man down without finishing him. The pattern outlived the prisons.</description>
+    <category>Blunt</category>
+    <bonus>MakersMark_Blunt_Penetration</bonus>
+    <lostEffect>Merciful</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_StormwatchVisor</defName>
+    <label>Stormwatch Visor</label>
+    <description>The visor of the weather-station sentries, who kept watch through dust, rain and smoke. Its glass was ground to clear a line of sight when no one else could see one. The stations went dark, and the grinding patterns went with them.</description>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>ClearSight</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>

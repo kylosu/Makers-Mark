@@ -1,6 +1,6 @@
 # 10: Clear sight
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05 (the shot report postfix it joins)
 
@@ -28,7 +28,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] In rain or fog, the wearer's shot report has a weather factor of 1, and the same pawn without the headgear has the weather's penalty.
-- [ ] A shot through blind smoke has no gas penalty for the wearer.
-- [ ] A negative darkness offset becomes 0 for the wearer and a positive one is unchanged.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] In rain or fog, the wearer's shot report has a weather factor of 1, and the same pawn without the headgear has the weather's penalty.
+- [x] A shot through blind smoke has no gas penalty for the wearer.
+- [x] A negative darkness offset becomes 0 for the wearer and a positive one is unchanged.
+- [x] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Verified in game (verify-batch-1, seed 1): makersmark.losttraditioneffects passed 19 of 19. The hit chance step compares with >= because both reports sit at the 100% cap at test range; the weather factor step (0.999 without, 1 with) is the real check.

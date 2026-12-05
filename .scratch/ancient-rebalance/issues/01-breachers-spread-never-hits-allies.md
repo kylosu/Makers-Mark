@@ -1,6 +1,6 @@
 # 01: Breacher's Spread never hits allies
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** ancient-traditions 06 (Shots never hit allies)
 
@@ -20,6 +20,10 @@ in vanilla (stopping power 3), so the lost Stagger added little to it; firing pa
 
 ## Acceptance criteria
 
-- [ ] A shotgun reforged with Breacher's Spread never hits a colonist in its line of fire, and no longer gives the long stagger.
-- [ ] Its info card shows Shots never hit allies.
-- [ ] The def loads without config errors and the effects batch still passes.
+- [x] A shotgun reforged with Breacher's Spread never hits a colonist in its line of fire, and no longer gives the long stagger.
+- [x] Its info card shows Shots never hit allies.
+- [x] The def loads without config errors and the effects batch still passes.
+
+## Comments
+
+Verified in game (verify-batch-1, seed 1): makersmark.losttraditioneffects passed 19 of 19 and makersmark-staggerplay 4 of 4, covering the shots-never-hit-allies and info card cases.
