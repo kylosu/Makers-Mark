@@ -1,6 +1,6 @@
 # 02: Recapture the Reforge window image
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** none
 
@@ -17,6 +17,10 @@
 
 ## Acceptance criteria
 
-- [ ] The new capture shows the wax seal everywhere a seal icon appears.
-- [ ] It shows the same window states as the current image.
-- [ ] Nothing is pushed or published without the user's approval.
+- [x] The new capture shows the wax seal everywhere a seal icon appears.
+- [x] It shows the same window states as the current image.
+- [x] Nothing is pushed or published without the user's approval.
+
+## Comments
+
+Recaptured in game (masterwork steel longsword, one trait filled, two being added, grouped by stat, result and requirements). The seal icon reads as a wax seal with ribbon tails at 1272 px wide. Slot 3 is the selected slot where the old image had slot 2; every other window state matches.
