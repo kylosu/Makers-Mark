@@ -46,10 +46,10 @@
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_WindwrightDraw</defName>
     <label>Windwright's Draw</label>
-    <description>A bow-making craft from a mountain guild of hunters who lived on what they could bring down. Limbs of laminated fibre gave a long, flat flight and a heavy arrow that dropped game where it stood. The guild's pass was lost to a rockfall, and so were its makers.</description>
+    <description>A bow-making craft from a mountain guild of hunters who lived on what they could bring down. Limbs of laminated fibre gave a long, flat flight, and the guild taught its hunters to move so that game never knew them for the hand that struck it. The guild's pass was lost to a rockfall, and so were its makers.</description>
     <category>Bow</category>
     <bonus>MakersMark_Bow_Range</bonus>
-    <lostEffect>AnimalDamage</lostEffect>
+    <lostEffect>NoRevenge</lostEffect>
     <fragments>2</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>

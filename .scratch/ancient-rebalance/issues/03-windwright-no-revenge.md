@@ -36,3 +36,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XM
 - [ ] With an animal's revenge chance forced to 1 in a test, a hit from the bow's wielder doesn't turn it manhunter; a hit from another pawn does.
 - [ ] Windwright's Draw no longer adds animal damage, and its info card shows the new effect.
 - [ ] The def loads without config errors and the effects batch passes with its canary loosened.
+
+## Comments
+
+Built for 1.7 and 1.6. Criteria are covered by the case makersmark.losttraditioneffects.hunted-animals-stay-calm plus the canary and card changes, but none is ticked and the status stays open until the game run passes.

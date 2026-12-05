@@ -32,6 +32,8 @@ public enum LostEffect
     NoFriendlyFire,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
+    NoRevenge,
 }
 
 /// <summary>
@@ -163,6 +165,8 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            case LostEffect.NoRevenge:
+                return category == GearCategory.Bow;
             case LostEffect.EmpOnHit:
                 return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
@@ -187,6 +191,7 @@ public static class LostEffects
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
+            case LostEffect.NoRevenge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
@@ -298,6 +303,9 @@ public static class LostEffectComps
         var carry = StatDefOf.CarryingCapacity;
         carry.parts ??= new List<StatPart>();
         if (!carry.parts.Any(p => p is StatPart_LostCarry)) carry.parts.Add(new StatPart_LostCarry { parentStat = carry });
+        var stealth = StatDefOf.HuntingStealth;
+        stealth.parts ??= new List<StatPart>();
+        if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -332,6 +340,23 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Total hunting stealth for a pawn with <see cref="LostEffect.NoRevenge"/>. The game multiplies a hurt wild animal's chance of
+/// turning manhunter by one minus its attacker's HuntingStealth, so at 1 the chance is zero. Added to the stat at startup by
+/// <see cref="LostEffectComps"/>.
+/// </summary>
+public class StatPart_LostStealth : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)) val = 1f;
+    }
+
+    public override string ExplanationPart(StatRequest req) =>
+        req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)
+            ? "MakersMark_LostEffect_StealthPart".Translate().Resolve() : null;
 }
 
 /// <summary>
