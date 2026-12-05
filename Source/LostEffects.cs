@@ -30,6 +30,8 @@ public enum LostEffect
     AnimalDamage,
     /// <summary>The weapon's shots and blasts never harm a pawn whose faction is not hostile to the shooter's.</summary>
     NoFriendlyFire,
+    /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
+    EmpOnHit,
 }
 
 /// <summary>
@@ -62,6 +64,15 @@ public static class LostEffects
     /// them; the playtest batch makersmark-staggerplay showed it.
     /// </summary>
     public static int StaggerTicksFor(Pawn target) => UnityEngine.Mathf.RoundToInt(StaggerTicks / Math.Max(1f, target.BodySize));
+
+    /// <summary>
+    /// The EMP damage of the extra hit from <see cref="LostEffect.EmpOnHit"/>. The game's StunHandler stuns 30 ticks for each point,
+    /// so 4 is a 2-second stun. Machines then adapt to EMP for about 37 seconds (the def's stunAdaptationTicks), so it cannot stunlock.
+    /// </summary>
+    public const float EmpDamage = 4f;
+
+    /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
+    public const int EmpStunTicks = 120;
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
@@ -152,6 +163,8 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            case LostEffect.EmpOnHit:
+                return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
             default:
@@ -175,6 +188,8 @@ public static class LostEffects
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
+            case LostEffect.EmpOnHit:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
             default: return "";
@@ -427,6 +442,21 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>
+/// EMP on hit: a wounding hit from the wielder's own weapon with the effect adds a separate EMP hit on the same target. It has the
+/// attacker as instigator and no weapon, so WeaponWith never matches it and it cannot trigger this or any other hit effect.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_EmpOnHit
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.EmpOnHit) == null) return;
+        __instance.TakeDamage(new DamageInfo(DamageDefOf.EMP, LostEffects.EmpDamage, 0f, -1f, dinfo.Instigator));
     }
 }
 
