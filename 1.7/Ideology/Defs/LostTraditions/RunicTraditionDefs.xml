@@ -79,5 +79,10 @@
     <fragments>3</fragments>
     <startPercent>10</startPercent>
     <capPercent>30</capPercent>
+    <!-- Grows with hostile hits its own armour turns aside or halves, in place of days worn. Needs a playtest: about ten raids in
+         60 days at about ten absorbed hits each on a front-line fighter. A hit counts only if at least minHitDamage reaches the coat. -->
+    <deed>HitsAbsorbed</deed>
+    <deedCount>100</deedCount>
+    <minHitDamage>5</minHitDamage>
   </MakersMark.LostTraditionDef>
 </Defs>
