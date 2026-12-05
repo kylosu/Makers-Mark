@@ -9,6 +9,18 @@ It is one of {2} pieces. Alone it says little, but it points to an ancient archi
   <MakersMark_FragmentFoundTextHolder>Among the ruins you found a fragment of the {0}. {1}
 
 It is one of {2} pieces. Alone it says little, but it names the settlement that holds the other. The Quests tab has the way.</MakersMark_FragmentFoundTextHolder>
+  <!-- Runic wording for the same lines: a Runic tradition's fragments are carved stones. Same placeholders as the lines above. -->
+  <MakersMark_FragmentFoundLabel_Runic>An old way: {0}</MakersMark_FragmentFoundLabel_Runic>
+  <MakersMark_FragmentFoundText_Runic>A carved stone of the {0} has come into your hands. {1}
+
+It is one of {2} stones. Alone it tells only a verse of the saga, but it names a cairn of the old peoples on the world map that keeps the second. The Quests tab has the way.</MakersMark_FragmentFoundText_Runic>
+  <MakersMark_FragmentFoundTextHolder_Runic>A carved stone of the {0} has come into your hands. {1}
+
+It is one of {2} stones. Alone it tells only a verse of the saga, but it names the settlement whose keepers hold the other. The Quests tab has the way.</MakersMark_FragmentFoundTextHolder_Runic>
+  <MakersMark_QuestFindFragment_Runic>Bring stone {0} home from the old cairn.</MakersMark_QuestFindFragment_Runic>
+  <MakersMark_NextFragmentLabel_Runic>The next stone: {0}</MakersMark_NextFragmentLabel_Runic>
+  <MakersMark_NextFragmentText_Runic>The carving on stone {1} of the {0} tells of another cairn on the world map, where stone {2} lies.</MakersMark_NextFragmentText_Runic>
+
   <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
   <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>
   <!-- The letter when a fragment between the first and the last points to the next one's ancient site. {0} the tradition, {1} the fragment found, {2} the next. -->

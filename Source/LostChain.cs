@@ -218,9 +218,9 @@ public sealed partial class LostChains : WorldComponent
         chain.questId = quest?.id ?? -1;
         // With only two fragments there is no site between: the first names the holder of the last straight away.
         bool site = def.fragments > 2;
-        var text = site ? "MakersMark_FragmentFoundText".Translate(def.LabelCap, def.LoreLine(), def.fragments)
-            : "MakersMark_FragmentFoundTextHolder".Translate(def.LabelCap, def.LoreLine(), def.fragments);
-        Find.LetterStack.ReceiveLetter("MakersMark_FragmentFoundLabel".Translate(def.LabelCap), text,
+        var text = site ? LostWording.Key("MakersMark_FragmentFoundText", def).Translate(def.LabelCap, def.LoreLine(), def.fragments)
+            : LostWording.Key("MakersMark_FragmentFoundTextHolder", def).Translate(def.LabelCap, def.LoreLine(), def.fragments);
+        Find.LetterStack.ReceiveLetter(LostWording.Key("MakersMark_FragmentFoundLabel", def).Translate(def.LabelCap), text,
             LetterDefOf.PositiveEvent, fragment != null && !fragment.Destroyed ? new LookTargets(fragment) : LookTargets.Invalid, null, quest);
         if (!site) RevealHolder(chain);
     }
@@ -262,8 +262,8 @@ public sealed partial class LostChains : WorldComponent
             return;
         }
         chain.next = number + 1;
-        MoveToNewSite(chain, chain.next, "MakersMark_NextFragmentLabel".Translate(def.LabelCap),
-            "MakersMark_NextFragmentText".Translate(def.LabelCap, number, chain.next));
+        MoveToNewSite(chain, chain.next, LostWording.Key("MakersMark_NextFragmentLabel", def).Translate(def.LabelCap),
+            LostWording.Key("MakersMark_NextFragmentText", def).Translate(def.LabelCap, number, chain.next));
     }
 
     /// <summary>

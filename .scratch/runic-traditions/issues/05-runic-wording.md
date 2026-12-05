@@ -17,3 +17,7 @@ Chinese and Russian translations are a later pass, as they were for the Ancient 
 - [ ] A Runic chain shows Runic wording at each step, from the first letter to the end of the study.
 - [ ] An Ancient chain's wording is unchanged.
 - [ ] Every new line is a translation key, with no hard-coded English.
+
+## Comments
+
+Built (C# wording, Keyed lines, Runic site def, quest rules) with a case in makersmark-lostchain; not yet run in game, so no criterion is ticked and the status stays open.

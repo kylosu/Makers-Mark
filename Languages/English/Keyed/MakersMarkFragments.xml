@@ -4,4 +4,11 @@
   <MakersMark_FragmentLabel>{0}, fragment {1} of {2}</MakersMark_FragmentLabel>
   <!-- On a fragment of a tradition being studied. {0} the share of the study done, such as 40%. -->
   <MakersMark_FragmentStudied>Study: {0} done</MakersMark_FragmentStudied>
+
+  <!-- Runic wording: the fragment is a carved stone, and studying it is reading it. -->
+  <MakersMark_FragmentLabel_Runic>{0}, stone {1} of {2}</MakersMark_FragmentLabel_Runic>
+  <MakersMark_FragmentStudied_Runic>Reading: {0} done</MakersMark_FragmentStudied_Runic>
+  <MakersMark_FragmentDescription_Runic>A carved stone with a verse of an old saga, set down by a people long gone. Alone it tells little. With the rest of its stones, read at a research bench over several days, it lets the colony's masters work in the old way.</MakersMark_FragmentDescription_Runic>
+  <!-- What a colonist is doing while they study the fragments of a Runic tradition. -->
+  <MakersMark_StudyFragmentsReport_Runic>reading carved stones.</MakersMark_StudyFragmentsReport_Runic>
 </LanguageData>

@@ -41,7 +41,7 @@ public sealed class ColonyTraditions : WorldComponent
         if (tradition == null || Knows(tradition)) return false;
         known.Add(tradition.Copy());
         if (Verse.Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null)
-            Messages.Message((tradition.IsLost ? "MakersMark_LostTraditionLearned" : "MakersMark_TraditionLearned")
+            Messages.Message((tradition.IsLost ? LostWording.Key("MakersMark_LostTraditionLearned", tradition.Lost) : "MakersMark_TraditionLearned")
                 .Translate(tradition.DisplayName, tradition.category.Label(), tradition.Describe()),
                 MessageTypeDefOf.PositiveEvent, historical: false);
         return true;

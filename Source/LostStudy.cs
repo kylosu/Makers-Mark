@@ -133,6 +133,9 @@ public class JobDriver_StudyFragments : JobDriver
         }
     }
 
+    // Only a flavour that words the job has its own report; the def's is the Ancient one.
+    public override string GetReport() => LostWording.Own("StudyFragmentsReport", Studying?.Lost) ?? base.GetReport();
+
     public override bool TryMakePreToilReservations(bool errorOnFailed)
     {
         if (!pawn.Reserve(Bench, job, 1, -1, null, errorOnFailed)) return false;

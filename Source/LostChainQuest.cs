@@ -33,13 +33,17 @@ public class QuestNode_LostChainSetup : QuestNode
             slate.Set("secondFragmentFoundSignal", found);
         }
         quest.AddPart(new QuestPart_LostHolder { traditionDefName = def.defName });
+        // lostFlavour picks a flavour's own quest name and description rules in the quest def; the Ancient rules are the default.
         QuestGen.AddQuestNameRules(new List<Rule> { new Rule_String("traditionLabel", def.LabelCap) });
+        QuestGen.AddQuestNameConstants(new Dictionary<string, string> { { "lostFlavour", def.flavour.ToString() } });
         QuestGen.AddQuestDescriptionRules(new List<Rule>
         {
             new Rule_String("traditionLabel", def.LabelCap), new Rule_String("traditionLore", def.LoreLine()),
             new Rule_String("fragmentCount", def.fragments.ToString()),
         });
-        QuestGen.AddQuestDescriptionConstants(new Dictionary<string, string> { { "lostNext", site ? "site" : "holder" } });
+        QuestGen.AddQuestDescriptionConstants(new Dictionary<string, string> { { "lostNext", site ? "site" : "holder" }, { "lostFlavour", def.flavour.ToString() } });
+        // The quest def picks the flavour's site part by this (one branch for each flavour that has its own site).
+        slate.Set("lostStashRunic", def.flavour == LostFlavour.Runic);
     }
 }
 
@@ -58,7 +62,7 @@ public class QuestPart_LostFragmentWatch : QuestPart
     public bool Fired => fired;
     public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
 
-    public override string DescriptionPart => fired ? null : "MakersMark_QuestFindFragment".Translate(number).Resolve();
+    public override string DescriptionPart => fired ? null : LostWording.Key("MakersMark_QuestFindFragment", TraditionDef).Translate(number).Resolve();
 
     public void Check()
     {
