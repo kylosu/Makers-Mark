@@ -127,6 +127,14 @@ public static class ReforgeSupplies
         NoneKey = "MakersMark_ReforgeNoShard", ShortKey = "MakersMark_ReforgeShortNoShard",
         NotEnoughKey = "MakersMark_ReforgeNotEnoughShards", CostKey = "MakersMark_ReforgeCostShard", HintKey = "MakersMark_ShardHint",
     };
+
+    /// <summary>The vanilla persona core.</summary>
+    public static readonly ReforgeSupply PersonaCore = new ReforgeSupply
+    {
+        Def = () => DefDatabase<ThingDef>.GetNamedSilentFail("AIPersonaCore"),
+        NoneKey = "MakersMark_ReforgeNoPersonaCore", ShortKey = "MakersMark_ReforgeShortNoPersonaCore",
+        NotEnoughKey = "MakersMark_ReforgeNotEnoughPersonaCores", CostKey = "MakersMark_ReforgeCostPersonaCore", HintKey = "MakersMark_PersonaCoreHint",
+    };
 }
 
 /// <summary>
@@ -185,7 +193,7 @@ public static class LostFlavours
         {
             // Exactly one per world, and no DLC gates it, so every save draws one on its next load.
             Flavour = LostFlavour.Archotech, Active = () => true, Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
-            BespokeEffect = true, RolledSize = true, MinFragments = 3,
+            BespokeEffect = true, RolledSize = true, MinFragments = 3, Supply = ReforgeSupplies.PersonaCore,
         },
     };
 

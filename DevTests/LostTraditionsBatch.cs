@@ -29,7 +29,7 @@ public sealed class LostTraditionsBatch : Batch
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
         VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard",
         ArchDefs = P + "archotech-defs-load-without-a-dlc", ArchDraw = P + "world-draws-exactly-one-archotech", ArchLoot = P + "archotech-never-drops-from-loot-or-terminals",
-        ArchChain = P + "archotech-chain-reaches-a-reforged-item", ArchLate = P + "save-without-archotech-draws-one-once-and-keeps-the-rest",
+        ArchChain = P + "archotech-chain-reaches-a-reforged-item", ArchCore = P + "archotech-reforge-spends-a-persona-core",ArchLate = P + "save-without-archotech-draws-one-once-and-keeps-the-rest",
         ArchReload = P + "archotech-draw-survives-a-reload";
 
     public override string Id => "makersmark-losttraditions";
@@ -74,7 +74,8 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(ArchDefs, Levels.Mechanical, "the six Archotech defs (Rifle Psychic daze, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
         new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
         new PlannedCase(ArchLoot, Levels.Mechanical, "with only the Archotech tradition unstarted nothing drops from loot or a terminal, and a long run of drops never starts an Archotech chain"),
-        new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, it spends a persona core, and the info card shows its bonus and effect name"),
+        new PlannedCase(ArchCore, Levels.Mechanical, "an Archotech reforge is refused with no persona core in reach (a relic part, a shard and seals do not help) and the reason and hint name the persona core; it shares no count with an Ancient pick; completing it uses up one persona core and leaves the relic part"),
         new PlannedCase(ArchLate, Levels.Mechanical, "a save with an Ancient chain in progress and no Archotech tradition draws exactly one on its first load, and its Ancient traditions and chain are as they were"),
         new PlannedCase(ArchReload, Levels.Mechanical, "after save and load the world still has the same single Archotech tradition, marked drawn"),
     };
@@ -693,7 +694,7 @@ public sealed class LostTraditionsBatch : Batch
             var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
             c.Step(def.fragments == 4 && fragments.Select(f => f.Number).Distinct().Count() == 4 && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its 4 numbers");
             c.Step(LostStudies.Current.Advance(archTradition, 1f) && colony.Knows(archTradition), "finishing its study teaches the colony the Archotech tradition");
-            c.Step(archTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the persona core ticket)");
+            c.Step(archTradition.SupplyDef?.defName == "AIPersonaCore" && !archTradition.NeedsRelicPart, "reforging with it spends a persona core, not a relic part");
             var gear = Gear(archTradition.category).FirstOrDefault(d => archTradition.AppliesForColony(d));
             if (!Kit.Require(ctx, ArchChain, (gear != null, "the category has gear that takes tags"))) yield break;
             var item = Make(gear);
@@ -706,6 +707,54 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
             foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
             c.Step(stats.Count > 0, "the info card reads without error");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchCore);
+            var archTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Archotech);
+            var ancient = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Ancient);
+            if (!Kit.Require(ctx, ArchCore, (archTradition != null && ancient != null, "the world drew an Archotech and an Ancient tradition"))) yield break;
+            colony.Learn(archTradition);
+            var coreDef = DefDatabase<ThingDef>.GetNamedSilentFail("AIPersonaCore");
+            var partDef = DefDatabase<ThingDef>.GetNamedSilentFail("MakersMark_RelicPart");
+            var smith = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, -2), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var gearDef = Gear(archTradition.category).FirstOrDefault(d => archTradition.AppliesForColony(d) && typeof(ThingWithComps).IsAssignableFrom(d.thingClass));
+            if (!Kit.Require(ctx, ArchCore, (coreDef != null && partDef != null && gearDef != null, "the persona core and gear of the tradition's category exist"))) yield break;
+            var item = ThingMaker.MakeThing(gearDef, gearDef.MadeFromStuff ? GenStuff.DefaultStuffFor(gearDef) : null);
+            MakerRecords.Stamp(item, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
+            GenSpawn.Spawn(item, area.CenterCell + new IntVec3(-3, 0, -2), map);
+            var cost = Reforging.Cost(item);
+            var materials = ThingMaker.MakeThing(cost.thingDef);
+            materials.stackCount = System.Math.Min(cost.count * 3, cost.thingDef.stackLimit);
+            GenSpawn.Spawn(materials, area.CenterCell + new IntVec3(-3, 0, -3), map);
+            // A relic part and a seal of every faction stand on the map: neither may stand in for the persona core.
+            var part = ThingMaker.MakeThing(partDef);
+            GenSpawn.Spawn(part, area.CenterCell + new IntVec3(-2, 0, -3), map);
+            foreach (var f in Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer))
+                GenSpawn.Spawn(FactionSeals.Make(f, 1), area.CenterCell + new IntVec3(-1, 0, -3), map);
+
+            var report = Reforging.CheckSupplies(item, archTradition, map);
+            c.Observe("report", report.Accepted ? "accepted" : report.Reason);
+            c.Step(!report.Accepted && report.Reason == "MakersMark_ReforgeNoPersonaCore".Translate().Resolve(), "with no persona core in reach the reforge is refused and the reason says a persona core is missing");
+            c.Step(Reforging.CheckAll(item, archTradition, -1, map).Accepted == false, "the window's check refuses it as well");
+            c.Step(report.Reason != Reforging.NoSupplyReason(ancient).Resolve() && "MakersMark_PersonaCoreHint".Translate().Resolve().Contains("persona core"), "the reason and hint name the persona core, not the relic part");
+            c.Step(!archTradition.SharesSupplyWith(ancient), "an Archotech pick does not share its supply count with an Ancient one");
+
+            var core = ThingMaker.MakeThing(coreDef);
+            GenSpawn.Spawn(core, area.CenterCell + new IntVec3(-2, 0, -2), map);
+            c.Step(archTradition.SupplyCount(map) == core.stackCount && ancient.SupplyCount(map) == RelicParts.Count(map) && ancient.SupplyCount(map) >= 1, "the Archotech supply counts persona cores and the Ancient one still counts relic parts");
+            c.Step(Reforging.CheckSupplies(item, archTradition, map).Accepted, "with a persona core in reach the supplies are enough");
+
+            var order = ReforgeOrders.Current;
+            order.Place(item, archTradition, -1);
+            var pack = smith.inventory.innerContainer;
+            pack.TryAdd(core.SplitOff(1), 1);
+            pack.TryAdd(part.SplitOff(1), 1);
+            pack.TryAdd(materials.SplitOff(cost.count), cost.count);
+            bool done = Reforging.Complete(smith, item, null);
+            c.Step(done && CompMakerTags.Of(item).Has(archTradition), "completing the reforge writes the Archotech tag");
+            c.Step(!pack.Any(t => t.def == coreDef) && pack.Any(t => t.def == partDef), "it used up the persona core and left the relic part");
             c.Conclude();
         }
 

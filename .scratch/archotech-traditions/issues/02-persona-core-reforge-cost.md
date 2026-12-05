@@ -19,3 +19,7 @@
 - [ ] Reforging with the Archotech tradition uses up one persona core and no relic part or seal.
 - [ ] With no persona core in reach, the reforge can't start, and the window says a persona core is missing.
 - [ ] Ancient, Runic, Void and faction traditions still spend what they did before.
+
+## Comments
+
+Built and compiling (Source and DevTests). Criteria stay unticked until `makersmark-losttraditions` (new case `archotech-reforge-spends-a-persona-core`) has run in game.

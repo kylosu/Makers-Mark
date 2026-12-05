@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Reforging an Archotech tradition uses one persona core in place of an ancient relic part. -->
+  <MakersMark_ReforgeNoPersonaCore>The colony has no persona core.</MakersMark_ReforgeNoPersonaCore>
+  <MakersMark_ReforgeNotEnoughPersonaCores>Not enough persona cores ({0} needed).</MakersMark_ReforgeNotEnoughPersonaCores>
+  <MakersMark_ReforgeShortNoPersonaCore>No persona core</MakersMark_ReforgeShortNoPersonaCore>
+  <!-- {0} how many persona cores the picks need, {1} how many the colony has. -->
+  <MakersMark_ReforgeCostPersonaCore>{0} persona core (have {1})</MakersMark_ReforgeCostPersonaCore>
+  <MakersMark_PersonaCoreHint>Persona cores come from exotic traders, quest rewards, and the guarded site at the end of an Archotech chain.</MakersMark_PersonaCoreHint>
+</LanguageData>
