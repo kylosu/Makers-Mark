@@ -95,6 +95,12 @@ public sealed class LostChainBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         yield return Wait.Ticks(2);
+        // The full batch tests Runic and Void chains and the Ideology terminal; a set without those DLCs belongs to the core variant.
+        if (!coreOnly && !(ModsConfig.IdeologyActive && ModsConfig.AnomalyActive))
+        {
+            Kit.SkipRemaining(ctx, this, "needs Ideology and Anomaly; makersmark-lostchain-core covers a set without them", CoverageReasons.NotApplicable);
+            yield break;
+        }
         // These cases follow a three-fragment chain, whatever the XML gives each tradition; chain lengths have their own batch.
         LostFragmentCounts.SetAll(3);
         var map = ctx.Map;

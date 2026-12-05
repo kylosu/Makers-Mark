@@ -112,10 +112,12 @@ public sealed class LostTraditionsBatch : Batch
             var item = ById(ctx.Recall("lostItem"));
             var tag = item == null ? null : CompMakerTags.Of(item)?.Tags.FirstOrDefault(t => t.IsLost);
             c.Step(tag != null && tag.SameAs(taught) && tag.Bonus != null && tag.percent == taught.percent, "the tagged item still carries the lost tradition at its size");
-            c.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Runic), "the drawn Runic traditions are still there after the reload");
+            if (ModsConfig.IdeologyActive) c.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Runic), "the drawn Runic traditions are still there after the reload");
             c.Step(tag != null && tag.CurrentPercent == taught.percent, "the Ancient tag's bonus is still its rolled size");
             c.Conclude();
 
+            if (!ModsConfig.IdeologyActive) ctx.Begin(GrowthReload).NotApplicable("needs Ideology");
+            else
             {
                 var g = ctx.Begin(GrowthReload);
                 var grown = ById(ctx.Recall("grownItem"));
@@ -135,6 +137,8 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
+            if (!ModsConfig.IdeologyActive) ctx.Begin(WornReload).NotApplicable("needs Ideology");
+            else
             {
                 var g = ctx.Begin(WornReload);
                 var worn = ById(ctx.Recall("wornItem"));
@@ -145,6 +149,8 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
+            if (!ModsConfig.IdeologyActive) ctx.Begin(HitsReload).NotApplicable("needs Ideology");
+            else
             {
                 var g = ctx.Begin(HitsReload);
                 var coat = ById(ctx.Recall("coatItem"));
@@ -181,7 +187,7 @@ public sealed class LostTraditionsBatch : Batch
             {
                 var g = ctx.Begin(VoidGone);
                 var ghost = lost.Drawn.FirstOrDefault(t => t.lostDefName == GhostVoid);
-                g.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void) && lost.HasDrawnFlavour(LostFlavour.Void), "the drawn Void traditions are still there after the reload");
+                if (ModsConfig.AnomalyActive) g.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void) && lost.HasDrawnFlavour(LostFlavour.Void), "the drawn Void traditions are still there after the reload");
                 g.Step(ghost != null && ghost.IsLost && ghost.Lost == null, "the drawn Void tradition with no def loaded and kept its name");
                 var ghostItem = ById(ctx.Recall("voidGhostItem"));
                 var ghostTag = ghostItem == null ? null : CompMakerTags.Of(ghostItem)?.Tags.FirstOrDefault(t => t.lostDefName == GhostVoid);
@@ -249,26 +255,33 @@ public sealed class LostTraditionsBatch : Batch
 
         if (index == 3)
         {
-            var c = ctx.Begin(RunicLate);
-            c.Step(lost != null && lost.HasDrawnFlavour(LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Ancient), "the world has drawn both flavours");
-            if (lost == null) yield break;
+            if (lost == null) { ctx.Begin(RunicLate).Step(false, "the lost traditions component exists"); yield break; }
             var ancient = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Ancient).ToList();
-            var runic = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Runic).ToList();
-            c.Observe("drawn", Fingerprint(lost.Drawn));
-            c.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are the ones drawn before");
-            c.Step(runic.Count >= 1 && runic.Count <= 2 && runic.Count == runic.Select(t => t.lostDefName).Distinct().Count(), "1-2 Runic traditions were drawn, no def twice");
-            c.Step(runic.All(t => t.percent == 10), "each starts at 10%");
-            string once = Fingerprint(lost.Drawn);
-            ctx.Remember("lateDrawn", once);
-            c.Conclude();
+            if (!ModsConfig.IdeologyActive) ctx.Begin(RunicLate).NotApplicable("needs Ideology");
+            else
+            {
+                var c = ctx.Begin(RunicLate);
+                c.Step(lost.HasDrawnFlavour(LostFlavour.Runic) && lost.HasDrawnFlavour(LostFlavour.Ancient), "the world has drawn both flavours");
+                var runic = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Runic).ToList();
+                c.Observe("drawn", Fingerprint(lost.Drawn));
+                c.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are the ones drawn before");
+                c.Step(runic.Count >= 1 && runic.Count <= 2 && runic.Count == runic.Select(t => t.lostDefName).Distinct().Count(), "1-2 Runic traditions were drawn, no def twice");
+                c.Step(runic.All(t => t.percent == 10), "each starts at 10%");
+                c.Conclude();
+            }
+            ctx.Remember("lateDrawn", Fingerprint(lost.Drawn));
 
-            var v = ctx.Begin(VoidLate);
-            var voids = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Void).ToList();
-            v.Step(lost.HasDrawnFlavour(LostFlavour.Void), "the world has drawn the Void flavour");
-            v.Step(voids.Count >= 1 && voids.Count <= 2 && voids.Count == voids.Select(t => t.lostDefName).Distinct().Count(), "1-2 Void traditions were drawn, no def twice");
-            v.Step(voids.All(t => t.percent >= t.Lost.minPercent && t.percent <= t.Lost.maxPercent), "each rolled a size inside its def's range");
-            v.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
-            v.Conclude();
+            if (!ModsConfig.AnomalyActive) ctx.Begin(VoidLate).NotApplicable("needs Anomaly");
+            else
+            {
+                var v = ctx.Begin(VoidLate);
+                var voids = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Void).ToList();
+                v.Step(lost.HasDrawnFlavour(LostFlavour.Void), "the world has drawn the Void flavour");
+                v.Step(voids.Count >= 1 && voids.Count <= 2 && voids.Count == voids.Select(t => t.lostDefName).Distinct().Count(), "1-2 Void traditions were drawn, no def twice");
+                v.Step(voids.All(t => t.percent >= t.Lost.minPercent && t.percent <= t.Lost.maxPercent), "each rolled a size inside its def's range");
+                v.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
+                v.Conclude();
+            }
 
             var a = ctx.Begin(ArchLate);
             var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
@@ -383,18 +396,23 @@ public sealed class LostTraditionsBatch : Batch
             var oneOffs = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => GearClassifier.Classify(d) != GearCategory.None && GearClassifier.IsOneOff(d)
                 && typeof(ThingWithComps).IsAssignableFrom(d.thingClass)).ToList();
             c.Observe("oneOffDefs", string.Join(", ", oneOffs.Select(d => d.defName)));
-            c.Step(oneOffs.Count > 0, "the game has unique or persona weapons to check");
-            foreach (var def in oneOffs)
+            // Unique and persona weapons come with DLC (Royalty, Ideology relics); a mod set with none has nothing to check.
+            if (oneOffs.Count == 0) c.NotApplicable("this mod set has no unique or persona weapons");
+            else
             {
-                var weapon = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
-                c.Step(CompMakerTags.Of(weapon) == null, def.defName + " has no tag comp");
-                // A known lost tradition of the weapon's own category, so only the exclusion can keep it off.
-                var known = lost.Drawn.FirstOrDefault(t => t.category == GearClassifier.Classify(def));
-                if (known == null) continue;
-                colony.Learn(known);
-                c.Step(!LostTraditionsDebug.Tag(weapon, known).Accepted, def.defName + " is refused by the tagging dev action for the known " + known.lostDefName);
+                c.Step(oneOffs.Count > 0, "the game has unique or persona weapons to check");
+                foreach (var def in oneOffs)
+                {
+                    var weapon = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
+                    c.Step(CompMakerTags.Of(weapon) == null, def.defName + " has no tag comp");
+                    // A known lost tradition of the weapon's own category, so only the exclusion can keep it off.
+                    var known = lost.Drawn.FirstOrDefault(t => t.category == GearClassifier.Classify(def));
+                    if (known == null) continue;
+                    colony.Learn(known);
+                    c.Step(!LostTraditionsDebug.Tag(weapon, known).Accepted, def.defName + " is refused by the tagging dev action for the known " + known.lostDefName);
+                }
+                c.Conclude();
             }
-            c.Conclude();
         }
 
         {
@@ -409,6 +427,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.IdeologyActive) ctx.Begin(RunicDefs).NotApplicable("needs Ideology");
+        else
         {
             var c = ctx.Begin(RunicDefs);
             var runicDefs = defs.Where(d => d.flavour == LostFlavour.Runic).ToList();
@@ -438,6 +458,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.IdeologyActive) ctx.Begin(RunicChain).NotApplicable("needs Ideology");
+        else
         {
             var c = ctx.Begin(RunicChain);
             var runic = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Runic);
@@ -460,11 +482,21 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
-        RunicGrowthCases(ctx, area, defs);
-        WornGrowthCases(ctx, area);
-        LongRangeCases(ctx);
-        WarCoatCases(ctx, area);
+        if (ModsConfig.IdeologyActive)
+        {
+            RunicGrowthCases(ctx, area, defs);
+            WornGrowthCases(ctx, area);
+            LongRangeCases(ctx);
+            WarCoatCases(ctx, area);
+        }
+        else
+        {
+            foreach (var id in new[] { Deeds, Kills, Transfer, GrowthCard, Cap, Named, NameReforged, NameRelic, Others, WornDays, WornCap, LongRange, HitsReduced, HitsNotCounted, HitsOuter, HitsNoDays, HitsCard })
+                ctx.Begin(id).NotApplicable("needs Ideology");
+        }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidDefs).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(VoidDefs);
             var voidDefs = defs.Where(d => d.flavour == LostFlavour.Void).ToList();
@@ -492,6 +524,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidDraw).NotApplicable("needs Anomaly");
+        else
         {
             // The draw above has already run at world creation under the standard playstyle. Switch to the playstyle with no Anomaly
             // content and load as a save would: nothing is drawn and the flavour is not marked, then switching back draws it, once.
@@ -523,6 +557,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidLoot).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(VoidLoot);
             var chains = LostChains.Current;
@@ -561,6 +597,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidChain).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(VoidChain);
             var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
@@ -584,6 +622,8 @@ public sealed class LostTraditionsBatch : Batch
             c.Conclude();
         }
 
+        if (!ModsConfig.AnomalyActive) ctx.Begin(VoidShard).NotApplicable("needs Anomaly");
+        else
         {
             var c = ctx.Begin(VoidShard);
             var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
@@ -808,7 +848,7 @@ public sealed class LostTraditionsBatch : Batch
             ReforgeOrders.Current.Place(orderItem, specialty, -1);
             c.Step(colony.Knows(specialty) && ReforgeOrders.Current.OrderFor(orderItem) != null, "the colony knows the faction tradition and a reforge order names it");
             // A drawn Runic tradition and a tagged item whose def will be gone, as after removing Ideology from a save.
-            var runicDef = defs.First(d => d.flavour == LostFlavour.Runic);
+            var runicDef = defs.FirstOrDefault(d => d.flavour == LostFlavour.Runic) ?? defs.First(d => d.flavour == LostFlavour.Ancient); // without Ideology an Ancient def stands in: only the missing def matters
             var ghost = runicDef.Roll();
             ghost.lostDefName = Ghost;
             ((List<Tradition>)lost.Drawn).Add(ghost);
@@ -817,7 +857,7 @@ public sealed class LostTraditionsBatch : Batch
             GenSpawn.Spawn(ghostItem, area.CenterCell + new IntVec3(1, 0, 2), map);
             c.Step(CompMakerTags.Of(ghostItem)?.Add(ghost) == true, "an item carries a Runic tag whose def is not loaded");
             // The same for a Void tradition, as after removing Anomaly.
-            var voidDef = defs.First(d => d.flavour == LostFlavour.Void);
+            var voidDef = defs.FirstOrDefault(d => d.flavour == LostFlavour.Void) ?? defs.First(d => d.flavour == LostFlavour.Ancient); // likewise without Anomaly
             var voidGhost = voidDef.Roll();
             voidGhost.lostDefName = GhostVoid;
             ((List<Tradition>)lost.Drawn).Add(voidGhost);
@@ -826,29 +866,32 @@ public sealed class LostTraditionsBatch : Batch
             GenSpawn.Spawn(voidGhostItem, area.CenterCell + new IntVec3(2, 0, 2), map);
             c.Step(CompMakerTags.Of(voidGhostItem)?.Add(voidGhost) == true, "an item carries a Void tag whose def is not loaded");
             c.Observe("drawn", Fingerprint(lost.Drawn));
-            // Grown Runic weapons for the reload: one on the ground at 22 kills, one wielded and fully awakened.
-            var grown = RunicWeapon(out var grownTag);
-            grownTag.deeds = 22;
-            GenSpawn.Spawn(grown, area.CenterCell + new IntVec3(2, 0, -2), map);
-            var wielder = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, -2), WorkTypeDefOf.Crafting);
-            wielder.equipment.DestroyAllEquipment();
-            var awake = RunicWeapon(out var awakeTag);
-            awakeTag.deeds = RunicDef.DeedCount - 1;
-            wielder.equipment.AddEquipment(awake);
-            Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
-            c.Step(awakeTag.awakened && awakeTag.deeds == 50 && !awakeTag.runicName.NullOrEmpty(), "a wielded Runic weapon is fully awakened and named before the save");
-            ctx.Remember("awakeName", awakeTag.runicName);
-            var worn = RunicHelm(out var wornTag);
-            wornTag.deeds = 22;
-            wornTag.wornTicks = 12345;
-            GenSpawn.Spawn(worn, area.CenterCell + new IntVec3(3, 0, -2), map);
-            ctx.Remember("wornItem", worn.thingIDNumber.ToString());
-            var coatForReload = RunicCoat(out var coatTag);
-            coatTag.deeds = 40;
-            GenSpawn.Spawn(coatForReload, area.CenterCell + new IntVec3(4, 0, -2), map);
-            ctx.Remember("coatItem", coatForReload.thingIDNumber.ToString());
-            ctx.Remember("grownItem", grown.thingIDNumber.ToString());
-            ctx.Remember("wielder", wielder.thingIDNumber.ToString());
+            if (ModsConfig.IdeologyActive)
+            {
+                // Grown Runic weapons for the reload: one on the ground at 22 kills, one wielded and fully awakened.
+                var grown = RunicWeapon(out var grownTag);
+                grownTag.deeds = 22;
+                GenSpawn.Spawn(grown, area.CenterCell + new IntVec3(2, 0, -2), map);
+                var wielder = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, -2), WorkTypeDefOf.Crafting);
+                wielder.equipment.DestroyAllEquipment();
+                var awake = RunicWeapon(out var awakeTag);
+                awakeTag.deeds = RunicDef.DeedCount - 1;
+                wielder.equipment.AddEquipment(awake);
+                Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
+                c.Step(awakeTag.awakened && awakeTag.deeds == 50 && !awakeTag.runicName.NullOrEmpty(), "a wielded Runic weapon is fully awakened and named before the save");
+                ctx.Remember("awakeName", awakeTag.runicName);
+                var worn = RunicHelm(out var wornTag);
+                wornTag.deeds = 22;
+                wornTag.wornTicks = 12345;
+                GenSpawn.Spawn(worn, area.CenterCell + new IntVec3(3, 0, -2), map);
+                ctx.Remember("wornItem", worn.thingIDNumber.ToString());
+                var coatForReload = RunicCoat(out var coatTag);
+                coatTag.deeds = 40;
+                GenSpawn.Spawn(coatForReload, area.CenterCell + new IntVec3(4, 0, -2), map);
+                ctx.Remember("coatItem", coatForReload.thingIDNumber.ToString());
+                ctx.Remember("grownItem", grown.thingIDNumber.ToString());
+                ctx.Remember("wielder", wielder.thingIDNumber.ToString());
+            }
             c.Conclude();
             ctx.Remember("voidGhostItem", voidGhostItem.thingIDNumber.ToString());
             ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());

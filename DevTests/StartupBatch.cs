@@ -9,7 +9,7 @@ namespace MakersMark.DevTests;
 // Startup errors. The runner counts errors only from the first batch on; this batch reads the game's whole in-memory log.
 public sealed class StartupBatch : Batch
 {
-    private const string Clean = "makersmark.startup.startup-log-clean", NoRunic = "makersmark.startup.no-runic-without-ideology";
+    private const string Clean = "makersmark.startup.startup-log-clean", NoRunic = "makersmark.startup.flavours-follow-their-dlc";
 
     public override string Id => "makersmark-startup";
     public override int SegmentCount => 1;
@@ -17,7 +17,7 @@ public sealed class StartupBatch : Batch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Clean, Levels.Mechanical, "the log from startup to this batch holds no error naming the mod or its namespace, and the mod logged that it loaded"),
-        new PlannedCase(NoRunic, Levels.Mechanical, "without Ideology no Runic def loads, every def is Ancient with no config error, and the world drew only Ancient traditions"),
+        new PlannedCase(NoRunic, Levels.Mechanical, "Runic defs load and draw only with Ideology, Void ones only with Anomaly (content enabled to draw), Archotech always, with no config error and nothing marked drawn for a missing DLC"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -45,13 +45,17 @@ public sealed class StartupBatch : Batch
         var defs = DefDatabase<LostTraditionDef>.AllDefsListForReading;
         var lost = LostTraditions.Current;
         n.Observe("ideology", ModsConfig.IdeologyActive).Observe("defs", defs.Count);
-        n.Step(!ModsConfig.IdeologyActive, "Ideology is not active in this mod set");
-        n.Step(defs.Count > 0 && defs.All(d => (d.flavour == LostFlavour.Ancient || d.flavour == LostFlavour.Archotech) && !d.ConfigErrors().Any()), "every lost tradition def is Ancient or Archotech and has no config error");
+        bool ideology = ModsConfig.IdeologyActive, anomaly = ModsConfig.AnomalyActive;
+        n.Observe("anomaly", anomaly);
+        n.Step(defs.Count > 0 && defs.All(d => !d.ConfigErrors().Any()), "every lost tradition def has no config error");
+        n.Step(defs.All(d => d.flavour == LostFlavour.Ancient || d.flavour == LostFlavour.Archotech || d.flavour == LostFlavour.Runic && ideology || d.flavour == LostFlavour.Void && anomaly), "no def of a flavour whose DLC is missing loads");
         n.Step(defs.Count(d => d.flavour == LostFlavour.Archotech) >= 8, "at least eight Archotech defs load without any DLC");
-        n.Step(lost != null && lost.Drawn.Count >= 3 && lost.Drawn.All(t => t.Lost?.flavour == LostFlavour.Ancient || t.Lost?.flavour == LostFlavour.Archotech), "the world drew only Ancient and Archotech traditions");
+        n.Step(ideology == defs.Any(d => d.flavour == LostFlavour.Runic), "Runic defs load exactly when Ideology is active");
+        n.Step(anomaly == defs.Any(d => d.flavour == LostFlavour.Void), "Void defs load exactly when Anomaly is active");
+        n.Step(lost != null && lost.Drawn.Count >= 3 && lost.Drawn.All(t => t.Lost != null), "the world drew its traditions, every one with a def");
         n.Step(lost != null && lost.Drawn.Count(t => t.Lost?.flavour == LostFlavour.Archotech) == 1 && lost.HasDrawnFlavour(LostFlavour.Archotech), "the world drew exactly one Archotech tradition without any DLC");
-        n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Runic), "it did not mark Runic as drawn, so a later load with Ideology draws it");
-        n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Void) && !ModsConfig.AnomalyActive, "without Anomaly no Void def loads or is drawn, and the flavour is not marked drawn");
+        n.Step(lost != null && lost.HasDrawnFlavour(LostFlavour.Runic) == ideology && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Runic) == ideology, "Runic is drawn, and marked drawn, only with Ideology");
+        n.Step(lost != null && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void) == LostFlavours.AnomalyContentEnabled && (anomaly || !lost.HasDrawnFlavour(LostFlavour.Void)), "Void is drawn only with Anomaly content enabled, and never marked drawn without Anomaly");
         n.Conclude();
     }
 }
