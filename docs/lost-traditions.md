@@ -109,7 +109,7 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 
 | Effect | Toll | Fits | Hook | State |
 |---|---|---|---|---|
-| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Defined and on the card; behaviour ticketed |
+| Agony | Unease | Pistol, Rifle | a psychic pain hediff (`MakersMark_LostAgony`, stacks by severity) added in `PostApplyDamage` | Built |
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
@@ -139,6 +139,9 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 - **A wielder and a wearer variant of one stat are one `LostEffect` value,** named for the stat and not the slot (`MeleeDodge`,
   `PainThreshold`), with `Fits` accepting it on both the weapon and the apparel categories. The effect pool keeps a row per
   side, since the rows record which categories fit.
+- **A toll never escalates, costs at most -5 mood and sends no letter or alert.** `LostTolls.For` maps each Void effect to its
+  toll in one place; the info card shows it under the effect and the item's inspect line shows its state. A toll counts once per
+  pawn (`LostTolls.OnPawn`, yes or no across the weapon and apparel), so two items with the same toll cost it once.
 - **A hit effect shows when it lands,** with a mote or a combat log line, so the player sees what the tradition did.
 
 ### Not yet shaped

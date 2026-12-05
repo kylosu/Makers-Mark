@@ -277,6 +277,48 @@ public static class LostEffects
         return Has(weapon, effect) ? weapon : null;
     }
 
+    /// <summary>
+    /// Adds one stack of <see cref="LostEffect.Agony"/> pain to the target: a hit that wounded it, from the wielder's own weapon.
+    /// The hediff def holds the numbers (pain per stack, the cap, the fade). Mechanoids and pawns that feel no pain get nothing.
+    /// The mote shows on the first stack only.
+    /// </summary>
+    public static void Agonise(Pawn target)
+    {
+        var def = LostVoidDefOf.MakersMark_LostAgony;
+        if (def == null || target?.health == null || !FeelsPain(target)) return;
+        bool first = target.health.hediffSet.GetFirstHediffOfDef(def) == null;
+        HealthUtility.AdjustSeverity(target, def, def.initialSeverity);
+        if (first) ShowLanded(target, LostEffect.Agony);
+    }
+
+    /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
+    public static bool FeelsPain(Pawn pawn)
+    {
+        if (pawn.RaceProps.IsMechanoid || !pawn.RaceProps.IsFlesh) return false;
+        if (pawn.genes != null && pawn.genes.PainFactor <= 0f) return false;
+        var hediffs = pawn.health.hediffSet.hediffs;
+        for (int i = 0; i < hediffs.Count; i++)
+            if (hediffs[i].PainFactor <= 0f) return false;
+        return true;
+    }
+
+    /// <summary>One lost effect mote per pawn and effect each this many ticks: 3 seconds at normal speed.</summary>
+    public const int MoteCooldownTicks = 180;
+
+    /// <summary>
+    /// Shows the player a lost effect landed on the pawn, with a short text mote over it. Does nothing for a pawn that is not
+    /// spawned on the viewed map or sits in fog, and shows at most one mote per pawn and effect each <see cref="MoteCooldownTicks"/>;
+    /// the cooldown starts only when a mote is thrown.
+    /// </summary>
+    public static void ShowLanded(Pawn target, LostEffect effect)
+    {
+        if (target == null || !target.Spawned) return;
+        var map = target.Map;
+        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
+        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return;
+        MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+    }
+
     public static void Repair(Thing thing, int ticks)
     {
         if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
@@ -298,6 +340,21 @@ public sealed class LostEffectsSweep : GameComponent
     public const int Interval = 250;
 
     public LostEffectsSweep(Game game) { }
+
+    // The tick each pawn last showed each effect's mote. Not saved: a loaded game starts empty.
+    private readonly Dictionary<(int pawn, LostEffect effect), int> lastMote = new Dictionary<(int, LostEffect), int>();
+
+    /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote within the cooldown.</summary>
+    public static bool ClaimMote(int pawnId, LostEffect effect)
+    {
+        var self = Current.Game?.GetComponent<LostEffectsSweep>();
+        if (self == null) return true;
+        int now = Find.TickManager.TicksGame;
+        var key = (pawnId, effect);
+        if (self.lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks) return false;
+        self.lastMote[key] = now;
+        return true;
+    }
 
     public override void GameComponentTick()
     {
@@ -342,7 +399,24 @@ public class CompLostEffects : ThingComp
             string description = ("MakersMark_LostEffect_" + effect + "_Desc").Translate().Resolve()
                 + "\n\n" + "MakersMark_LostEffect_From".Translate(LostEffects.Sources(parent, effect)).Resolve();
             yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect), description, order--);
+            // The effect's toll goes right under it.
+            var toll = LostTolls.For(effect);
+            if (toll == LostToll.None) continue;
+            string tollDescription = ("MakersMark_LostToll_" + toll + "_Desc").Translate().Resolve();
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostTolls.Label(toll), LostTolls.Value(toll), tollDescription, order--);
         }
+    }
+
+    /// <summary>The state of each toll the item carries, one line each. Tolls send no letters or alerts: this line is where they show.</summary>
+    public override string CompInspectStringExtra()
+    {
+        var lines = new List<string>();
+        foreach (var toll in LostTolls.Of(parent))
+        {
+            var state = LostTolls.State(parent, toll);
+            if (state != null) lines.Add(state);
+        }
+        return lines.Count == 0 ? null : string.Join("\n", lines);
     }
 }
 
@@ -561,6 +635,17 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>Agony: a wounding hit from the wielder's own weapon with the effect adds a stack of psychic pain to the target.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_Agony
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Agony) != null) LostEffects.Agonise(__instance);
     }
 }
 

@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Agony = P + "agony", Unease = P + "unease-toll";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -46,6 +46,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
         new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
+        new PlannedCase(Agony, Levels.Mechanical, "a wounding hit from a wielded weapon with Agony adds psychic pain to a person that grows with each hit up to +0.30 and no further, fades to nothing after about an hour, and adds none to a mechanoid or a person who feels no pain; an untagged weapon adds none"),
+        new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -64,7 +66,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.Agony }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -454,6 +456,94 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Agony);
+            var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var agonyGun = Make(gun, "MakersMark_Void_WhisperingSidearm");
+            var plainGun = Make(gun);
+            var agonyDef = LostVoidDefOf.MakersMark_LostAgony;
+            if (!Kit.Require(ctx, Agony, (agonyDef != null, "the agony hediff loads with Anomaly"))) yield break;
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 0f, -1f, colonist, null, gun);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plainGun);
+            target.TakeDamage(Shot());
+            c.Step(target.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "an untagged weapon adds no agony");
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)agonyGun);
+            target.TakeDamage(Shot());
+            var pain = target.health.hediffSet.GetFirstHediffOfDef(agonyDef);
+            float one = pain?.PainOffset ?? 0f;
+            c.Observe("pain after one hit", one);
+            c.Step(pain != null && one > 0.04f && one < 0.06f, "one hit adds about +0.05 pain");
+            target.TakeDamage(Shot());
+            float two = pain.PainOffset;
+            c.Step(two > one, "a second hit adds more pain: " + two);
+            for (int i = 0; i < 10; i++) target.TakeDamage(Shot());
+            float capped = pain.PainOffset;
+            c.Observe("pain after twelve hits", capped);
+            c.Step(System.Math.Abs(capped - 0.3f) < 0.001f, "pain stops at +0.30 however many hits");
+            // About an hour of ticks at one stack fades it to nothing: 24 severity a day is a full stack an hour.
+            pain.Severity = 0.1667f;
+            for (int i = 0; i < 2600; i++) pain.Tick();
+            c.Step(pain.Severity <= 0.001f, "the pain fades to nothing in about an hour: severity " + pain.Severity);
+            target.Destroy();
+
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, Agony, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+            mech.TakeDamage(Shot());
+            c.Step(mech.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "a mechanoid takes no agony");
+            mech.Destroy();
+
+            var numb = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
+            HealthUtility.AdjustSeverity(numb, DefDatabase<HediffDef>.GetNamed("Anesthetic"), 0.9f);
+            numb.TakeDamage(Shot());
+            c.Step(numb.health.hediffSet.GetFirstHediffOfDef(agonyDef) == null, "a sedated pawn who feels no pain takes no agony");
+            numb.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Unease);
+            var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var thought = LostVoidDefOf.MakersMark_LostUnease;
+            if (!Kit.Require(ctx, Unease, (thought != null, "the unease thought loads with Anomaly"))) yield break;
+            var agonyGun = Make(gun, "MakersMark_Void_WhisperingSidearm");
+            var agonyVest = Make(vest, "MakersMark_Void_WhisperingSidearm");
+            colonist.equipment.DestroyAllEquipment();
+            colonist.apparel.DestroyAll();
+            (int count, float mood, string label) Unease_() 
+            {
+                var list = new List<Thought>();
+                colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+                var mine = list.Where(t => t.def == thought).ToList();
+                return (mine.Count, mine.Sum(t => t.MoodOffset()), mine.Select(t => t.LabelCap.ToString()).FirstOrDefault());
+            }
+            c.Step(Unease_().count == 0, "no unease before anything is equipped");
+            c.Step(LostTolls.Holder(agonyGun) == null && agonyGun.GetInspectString().Contains("until equipped"), "the idle weapon's inspect line says the toll waits for it to be equipped: " + agonyGun.GetInspectString());
+            int letters = Find.LetterStack.LettersListForReading.Count;
+            colonist.equipment.AddEquipment((ThingWithComps)agonyGun);
+            var one = Unease_();
+            c.Observe("unease", one.count + " thought, " + one.mood + ", " + one.label);
+            c.Step(one.count == 1 && System.Math.Abs(one.mood + 3f) < 0.001f, "wielding an Agony weapon gives one -3 thought");
+            c.Step(one.label != null && one.label.Contains(agonyGun.LabelShort), "the thought names the weapon");
+            c.Step(agonyGun.GetInspectString().Contains("Unease: -3 mood while equipped"), "the equipped weapon's inspect line shows the toll active: " + agonyGun.GetInspectString());
+            colonist.apparel.Wear((Apparel)agonyVest, false);
+            var two = Unease_();
+            c.Step(two.count == 1 && System.Math.Abs(two.mood + 3f) < 0.001f, "a second item with the toll adds no second thought");
+            c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
+            colonist.equipment.DestroyAllEquipment();
+            c.Step(Unease_().count == 1, "wearing the toll item alone still gives the thought");
+            colonist.apparel.DestroyAll();
+            c.Step(Unease_().count == 0, "the thought ends when the last item is unequipped");
+            c.Step(System.Math.Abs(LostTolls.MaxMoodCost - 5f) < 0.001f && thought.stages.All(s => s.baseMoodEffect >= -LostTolls.MaxMoodCost), "no toll thought costs more than -5");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -467,6 +557,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
                 ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "Dodges like 6 Melee levels better"),
+                ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Agony", "up to +30% pain on hit"),
+                ("MakersMark_Void_WhisperingSidearm", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Toll: Unease", "-3 mood while equipped"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {
