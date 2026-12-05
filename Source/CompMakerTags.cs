@@ -271,7 +271,31 @@ public class CompMakerTags : ThingComp
         {
             tags ??= new List<Tradition>();
             resolved = null;
+            foreach (var tag in tags) RunicGrowth.NameOnLoad(parent, tag);
         }
+    }
+
+    /// <summary>The name a fully awakened Runic tag in the item's slots gave it, or null when it has none.</summary>
+    public string RunicName
+    {
+        get
+        {
+            int count = Math.Min(tags.Count, SlotCapacity);
+            for (int i = 0; i < count; i++)
+                if (tags[i].awakened && !tags[i].runicName.NullOrEmpty()) return tags[i].runicName;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Puts an awakened item's name in its label. A relic keeps its own label (its precept replaces the label with the relic's name):
+    /// it shows the Runic name on its info card only. This comp is added last, so it sees the label after the style comp's change.
+    /// </summary>
+    public override string TransformLabel(string label)
+    {
+        string name = RunicName;
+        if (name == null || parent.StyleSourcePrecept is Precept_Relic) return label;
+        return RunicGrowth.Labelled(name, label);
     }
 
     public override IEnumerable<Gizmo> CompGetGizmosExtra() => Reforging.Gizmos(parent);
@@ -303,6 +327,11 @@ public class CompMakerTags : ThingComp
         // One line per growing tag, under the Traits line: its size now, its cap and how far it has come.
         for (int i = 0; i < count; i++)
             if (tags[i].Grows) yield return RunicGrowth.CardLine(tags[i]);
+        // The name of an awakened item, which a relic does not show in its label.
+        string name = RunicName;
+        if (name != null)
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, "MakersMark_RunicName_CardLabel".Translate(), name,
+                "MakersMark_RunicName_CardDesc".Translate(name).Resolve(), 4897);
     }
 
     // Hover tooltip, shown in a pawn's Gear tab among other places: the same one line as the info card. Some tag effects are
@@ -324,6 +353,7 @@ public class CompMakerTags : ThingComp
         string value = "MakersMark_TagValue".Translate(tag.DisplayName, tag.category.Label(), tag.Describe()).Resolve();
         float share = ShareOf(slot);
         if (share < 1f) value += " " + "MakersMark_TagShare".Translate(SharePercent(share)).Resolve();
+        if (tag.awakened && !tag.runicName.NullOrEmpty()) value += " " + "MakersMark_TagNamed".Translate(tag.runicName).Resolve();
         return value;
     }
 

@@ -23,6 +23,15 @@ public enum GrowthDeed
     HitsAbsorbed,
 }
 
+/// <summary>The rule pack the names of awakened Runic items come from (1.7/Defs/LostTraditions/RunicNameRules.xml).</summary>
+[DefOf]
+public static class RunicNameDefOf
+{
+    public static RulePackDef MakersMark_RunicName;
+
+    static RunicNameDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(RunicNameDefOf)); }
+}
+
 /// <summary>
 /// Growth: a Runic tag's bonus climbs from its def's start to its cap as its item does its deed. The count is saved on the tag
 /// (<see cref="Tradition.deeds"/>), so it stays with the item whoever carries it.
@@ -66,11 +75,39 @@ public static class RunicGrowth
         if (tag.awakened) return;
         tag.awakened = true;
         var def = tag.Lost;
-        if (def == null || Find.LetterStack == null) return;
+        if (def == null) return;
+        // The item's label before it takes the name, so the letter can set the name in front of it whether or not the item shows it
+        // (a relic keeps its own label).
+        string plainLabel = item.LabelCap;
+        tag.runicName = MakeName();
+        if (Find.LetterStack == null) return;
         var target = item.SpawnedParentOrMe;
         Find.LetterStack.ReceiveLetter("MakersMark_RunicAwakened_Label".Translate(),
-            "MakersMark_RunicAwakened_Text".Translate(item.LabelCap, tag.DisplayName, def.capPercent), LetterDefOf.PositiveEvent,
+            "MakersMark_RunicAwakened_Text".Translate(Labelled(tag.runicName, plainLabel), tag.DisplayName, def.capPercent), LetterDefOf.PositiveEvent,
             target != null ? new LookTargets(target) : LookTargets.Invalid);
+    }
+
+    /// <summary>A new name for an awakened item, from the mod's rule pack. Never empty.</summary>
+    public static string MakeName()
+    {
+        var pack = RunicNameDefOf.MakersMark_RunicName;
+        string name = pack == null ? null : NameGenerator.GenerateName(pack, s => !s.NullOrEmpty());
+        return name.NullOrEmpty() ? "MakersMark_RunicName_Fallback".Translate().Resolve() : name;
+    }
+
+    /// <summary>The item's label with its awakened name set in front, such as "Oathbreaker (steel longsword)". The format is translated so a language can place the name as it needs.</summary>
+    public static string Labelled(string name, string label) => "MakersMark_RunicName_Label".Translate(name, label).Resolve();
+
+    /// <summary>
+    /// Gives a tag that is already awakened, in a save from before names, the name it would have been given. Seeded by the item, so the
+    /// name does not change if the load is repeated.
+    /// </summary>
+    public static void NameOnLoad(Thing item, Tradition tag)
+    {
+        if (!tag.awakened || !tag.runicName.NullOrEmpty() || !tag.Grows) return;
+        Rand.PushState(Gen.HashCombineInt(item.thingIDNumber, 0x52756E6E));
+        try { tag.runicName = MakeName(); }
+        finally { Rand.PopState(); }
     }
 
     /// <summary>The info card line for a growing tag: its size now, its cap and its progress, or that it is fully awakened.</summary>
