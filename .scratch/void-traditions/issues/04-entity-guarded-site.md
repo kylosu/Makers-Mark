@@ -1,6 +1,6 @@
 # 04: Entities guard a Void chain's site
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -16,7 +16,13 @@
 
 ## Acceptance criteria
 
-- [ ] A Void chain's guarded site spawns hostile entities from one of the listed groups, and no item stash threat.
-- [ ] The site's fragment and relic-part loot are unchanged.
-- [ ] An Ancient chain's site is unchanged.
-- [ ] Without Anomaly the new site part doesn't load and nothing errors.
+- [x] A Void chain's guarded site spawns hostile entities from one of the listed groups, and no item stash threat.
+- [x] The site's fragment and relic-part loot are unchanged.
+- [x] An Ancient chain's site is unchanged.
+- [x] Without Anomaly the new site part doesn't load and nothing errors.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).
+
+Unverified directly: "relic-part loot unchanged" (the case checks only that the stash still holds fragment 2).

@@ -1,6 +1,6 @@
 # 05: Runic wording
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -14,10 +14,12 @@ Chinese and Russian translations are a later pass, as they were for the Ancient 
 
 ## Acceptance criteria
 
-- [ ] A Runic chain shows Runic wording at each step, from the first letter to the end of the study.
-- [ ] An Ancient chain's wording is unchanged.
-- [ ] Every new line is a translation key, with no hard-coded English.
+- [x] A Runic chain shows Runic wording at each step, from the first letter to the end of the study.
+- [x] An Ancient chain's wording is unchanged.
+- [x] Every new line is a translation key, with no hard-coded English.
 
 ## Comments
 
 Built (C# wording, Keyed lines, Runic site def, quest rules) with a case in makersmark-lostchain; not yet run in game, so no criterion is ticked and the status stays open.
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).
