@@ -1,6 +1,6 @@
 # 01: Regenerate the Workshop panels with the new item art
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** none
 
@@ -19,7 +19,11 @@
 
 ## Acceptance criteria
 
-- [ ] `reforge.png` shows the wax seal.
-- [ ] `lost-tradition.png` and `lost-tradition-reach.png` use the mod's fragment art, and their text matches the defs.
-- [ ] Every other regenerated panel was looked at and has no unintended change.
-- [ ] Nothing is pushed or published without the user's approval: `steam-description.md` loads these images from GitHub `main`.
+- [x] `reforge.png` shows the wax seal.
+- [x] `lost-tradition.png` and `lost-tradition-reach.png` use the mod's fragment art, and their text matches the defs.
+- [x] Every other regenerated panel was looked at and has no unintended change.
+- [x] Nothing is pushed or published without the user's approval: `steam-description.md` loads these images from GitHub `main`.
+
+## Comments
+
+- Nothing was pushed. Speciality, traits, masters, license and founding re-rendered byte-identical, so they are unchanged. The lost-tradition panel now reads "Fragments 2 and 3" for the two ancient sites, since the Ironclad def has four fragments.
