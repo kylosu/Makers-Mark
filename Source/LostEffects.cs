@@ -310,7 +310,32 @@ public sealed class LostEffectsSweep : GameComponent
 
     public override void GameComponentTick()
     {
-        if (Find.TickManager.TicksGame % Interval == 0) Sweep(Interval);
+        if (Find.TickManager.TicksGame % Interval != 0) return;
+        Sweep(Interval);
+        Wear(Interval);
+    }
+
+    /// <summary>
+    /// Credits each piece of apparel on a pawn with <paramref name="ticks"/> of being worn, for Runic gear that grows by days worn.
+    /// Anyone's wear counts (a colonist, a guest, a raider); apparel lying on the ground or in storage is not on a pawn, so does not.
+    /// </summary>
+    public static void Wear(int ticks)
+    {
+        foreach (var map in Find.Maps)
+        {
+            var pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++) WearOf(pawns[i], ticks);
+        }
+        // A caravan's colonists are not on a map; those on a map were counted above.
+        foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists)
+            if (!pawn.Spawned) WearOf(pawn, ticks);
+    }
+
+    private static void WearOf(Pawn pawn, int ticks)
+    {
+        var worn = pawn.apparel?.WornApparel;
+        if (worn == null) return;
+        for (int i = 0; i < worn.Count; i++) CompMakerTags.Of(worn[i])?.Wear(ticks);
     }
 
     /// <summary>One sweep, crediting each item with <paramref name="ticks"/> of mending.</summary>

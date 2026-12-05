@@ -59,6 +59,12 @@ public sealed class Tradition : IExposable
     /// <summary>True once a growing tag reached its cap and its awakening letter was sent, so it is never sent again.</summary>
     public bool awakened;
 
+    /// <summary>
+    /// Ticks of the day an apparel tag growing by days worn has not yet finished, below one day. Belongs to this tag only, left out of
+    /// <see cref="Copy"/> and <see cref="SameAs"/> like <see cref="deeds"/>.
+    /// </summary>
+    public int wornTicks;
+
     /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
     public const int NoFaction = -1;
 
@@ -236,5 +242,6 @@ public sealed class Tradition : IExposable
         // Defaults for every tag that does not grow, so those save as before and older saves load ungrown.
         Scribe_Values.Look(ref deeds, "makersMarkDeeds", 0);
         Scribe_Values.Look(ref awakened, "makersMarkAwakened", false);
+        Scribe_Values.Look(ref wornTicks, "makersMarkWornTicks", 0);
     }
 }
