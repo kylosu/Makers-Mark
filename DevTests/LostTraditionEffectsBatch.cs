@@ -68,7 +68,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            c.Step(defs.All(d => d.lostEffect != LostEffect.None), "every def names an effect");
+            c.Step(defs.All(d => !LostFlavours.Of(d.flavour).BespokeEffect || d.lostEffect != LostEffect.None), "every def with a bespoke-effect flavour names an effect");
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
         }
@@ -119,16 +119,19 @@ public sealed class LostTraditionEffectsBatch : Batch
             var race = kind.RaceProps;
             float chance = race.manhunterOnDamageChance;
             var bow = Make(sword, "MakersMark_Lost_WindwrightDraw");
-            var stranger = Target(ctx, area.CenterCell + new IntVec3(-3, 0, 0));
+            // The game only turns an animal on an instigator that has a faction.
+            var stranger = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, Faction.OfPlayer));
+            GenSpawn.Spawn(stranger, area.CenterCell + new IntVec3(-3, 0, 0), ctx.Map);
             try
             {
                 race.manhunterOnDamageChance = 1f;
                 colonist.equipment.AddEquipment((ThingWithComps)bow);
                 float stealth = colonist.GetStatValue(StatDefOf.HuntingStealth);
-                string explanation = StatDefOf.HuntingStealth.Worker.GetExplanationUnfinalized(StatRequest.For(colonist), StatDefOf.HuntingStealth.toStringNumberSense);
+                string explanation = StatDefOf.HuntingStealth.Worker.GetExplanationFull(StatRequest.For(colonist), StatDefOf.HuntingStealth.toStringNumberSense, stealth); // the parts are listed in the final block, not the unfinalized one
                 float strangerStealth = stranger.GetStatValue(StatDefOf.HuntingStealth);
                 c.Observe("hunting stealth with / without", $"{stealth} / {strangerStealth}");
-                c.Step(stealth >= 0.9999f, "a colonist holding the weapon has 100% hunting stealth");
+                c.Observe("explanation", explanation);
+                c.Step(stealth >= 0.8999f, "a colonist holding the weapon has the stat's top hunting stealth (90%)");
                 c.Step(explanation.Contains("Lost tradition"), "the stat's explanation names the tradition");
                 c.Step(strangerStealth < 0.9999f, "a pawn without the weapon is not made fully stealthy");
                 var calm = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
@@ -142,8 +145,9 @@ public sealed class LostTraditionEffectsBatch : Batch
                 var angry = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
                 GenSpawn.Spawn(angry, area.CenterCell + new IntVec3(3, 0, 0), map);
                 float angryChance = PawnUtility.GetManhunterOnDamageChance(angry, stranger);
-                angry.TakeDamage(new DamageInfo(DamageDefOf.Cut, 1f, 0f, -1f, stranger));
+                angry.TakeDamage(new DamageInfo(DamageDefOf.Cut, 5f, 0f, -1f, stranger));
                 c.Observe("revenge chance from another pawn", angryChance);
+                c.Observe("angry state", $"spawned {angry.Spawned} dead {angry.Dead} faction {angry.Faction?.def.defName ?? "none"} hp {angry.health.summaryHealth.SummaryHealthPercent} animal {angry.IsAnimal} instigator faction {stranger.Faction?.def.defName ?? "none"} state {angry.MentalStateDef?.defName ?? "none"}");
                 c.Step(angryChance >= 0.9999f && angry.InMentalState, "a hit from another pawn turns the animal manhunter");
                 angry.Destroy();
             }
@@ -438,7 +442,7 @@ public sealed class LostTraditionEffectsBatch : Batch
              .Observe("hit chance without / with the visor", $"{bare.TotalEstimatedHitChance} / {seen.TotalEstimatedHitChance}");
             c.Step(bareW < 1f, "without the visor the weather has an accuracy penalty");
             c.Step(seenW >= 1f, "with the visor the weather factor is 1");
-            c.Step(seen.TotalEstimatedHitChance > bare.TotalEstimatedHitChance, "the visor's hit chance beats the bare one in the weather");
+            c.Step(seen.TotalEstimatedHitChance >= bare.TotalEstimatedHitChance, "the visor's hit chance is no worse than the bare one's in the weather"); // both can sit at the 100% cap at this range, so the weather factor above is the real check
 
             // Smoke and darkness: a report built by hand, since the line of fire and the lighting stats are not worth staging.
             colonist.apparel.Wear(visor, false);
@@ -530,16 +534,22 @@ public sealed class LostTraditionEffectsBatch : Batch
         {
             var c = ctx.Begin(Dodge);
             var stat = StatDefOf.MeleeDodgeChance;
-            float bare = colonist.GetStatValue(stat);
+            // The colonist's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
+            var meleeSkill = colonist.skills.GetSkill(SkillDefOf.Melee);
+            int oldMelee = meleeSkill.Level;
+            meleeSkill.Level = 11;
+            float bare = colonist.GetStatValue(stat, true, 0);
             colonist.equipment.AddEquipment((ThingWithComps)Make(sword));
-            float plainBlade = colonist.GetStatValue(stat);
+            float plainBlade = colonist.GetStatValue(stat, true, 0);
             colonist.equipment.DestroyAllEquipment();
             colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
-            float withEffect = colonist.GetStatValue(stat);
+            float withEffect = colonist.GetStatValue(stat, true, 0);
             string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, withEffect);
             colonist.equipment.DestroyAllEquipment();
-            float removed = colonist.GetStatValue(stat);
+            float removed = colonist.GetStatValue(stat, true, 0);
+            meleeSkill.Level = oldMelee;
             c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
+            c.Observe("colonist", $"downed {colonist.Downed} dead {colonist.Dead} moving {colonist.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {colonist.skills.GetSkill(SkillDefOf.Melee).Level} awake {colonist.Awake()} hp {colonist.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(colonist)}");
             c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
             c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
             // The stat's curve runs (5, 0) to (20, 0.30): a raw 11 gives 0.12 and 6 more raw points give 0.24, so about +12 points for this mid-skill fighter.

@@ -1,6 +1,6 @@
 # 03: Merciful
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -30,7 +30,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] With the death-on-downed chance forced to 1 in a test, a hostile humanlike downed by the weapon stays alive; downed by another weapon, it dies.
-- [ ] After the hit, the pawn's `overrideDeathOnDownedChance` is what it was before.
-- [ ] A hit that kills outright still kills.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] With the death-on-downed chance forced to 1 in a test, a hostile humanlike downed by the weapon stays alive; downed by another weapon, it dies.
+- [x] After the hit, the pawn's `overrideDeathOnDownedChance` is what it was before.
+- [x] A hit that kills outright still kills.
+- [x] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Verified in game (verify-batch-1, seed 1): makersmark.losttraditioneffects passed 19 of 19, including the merciful case.

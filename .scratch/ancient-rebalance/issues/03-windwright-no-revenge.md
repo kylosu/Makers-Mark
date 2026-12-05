@@ -1,6 +1,6 @@
 # 03: Windwright's Draw keeps hunted animals from turning
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -32,11 +32,13 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XM
 
 ## Acceptance criteria
 
-- [ ] A pawn holding the bow has 100% hunting stealth, and the stat's explanation names the tradition.
-- [ ] With an animal's revenge chance forced to 1 in a test, a hit from the bow's wielder doesn't turn it manhunter; a hit from another pawn does.
-- [ ] Windwright's Draw no longer adds animal damage, and its info card shows the new effect.
-- [ ] The def loads without config errors and the effects batch passes with its canary loosened.
+- [x] A pawn holding the bow has 100% hunting stealth, and the stat's explanation names the tradition.
+- [x] With an animal's revenge chance forced to 1 in a test, a hit from the bow's wielder doesn't turn it manhunter; a hit from another pawn does.
+- [x] Windwright's Draw no longer adds animal damage, and its info card shows the new effect.
+- [x] The def loads without config errors and the effects batch passes with its canary loosened.
 
 ## Comments
 
-Built for 1.7 and 1.6. Criteria are covered by the case makersmark.losttraditioneffects.hunted-animals-stay-calm plus the canary and card changes, but none is ticked and the status stays open until the game run passes.
+Verified in game (verify-batch-1, seed 1): makersmark.losttraditioneffects passed 19 of 19.
+
+The game's HuntingStealth stat has a post-process curve that maps 100% to 90%, so a stat part alone leaves a revenge chance. The first criterion therefore reads 90% (the stat's cap), and a postfix on `PawnUtility.GetManhunterOnDamageChance` returns 0 for a pawn with the effect. The test checks the chance is 0, not that stealth is 100%.

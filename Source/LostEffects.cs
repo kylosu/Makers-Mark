@@ -513,6 +513,19 @@ public class StatPart_LostDeterioration : StatPart
             ? "MakersMark_LostEffect_DeteriorationPart".Translate(LostEffects.WearFactor.ToString("0.###")).Resolve() : null;
 }
 
+/// <summary>
+/// Hunted animals stay calm: the hunting stealth stat tops out at 90% (its post-process curve maps 100% to 90%), so the stat alone
+/// leaves a revenge chance. This zeroes the chance for an instigator with the effect.
+/// </summary>
+[HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.GetManhunterOnDamageChance), new[] { typeof(Pawn), typeof(Thing), typeof(float) })]
+public static class Patch_PawnUtility_GetManhunterOnDamageChance_NoRevenge
+{
+    public static void Postfix(Thing instigator, ref float __result)
+    {
+        if (instigator is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.NoRevenge)) __result = 0f;
+    }
+}
+
 /// <summary>Slower wear: the item takes less damage to its hit points, whether a weapon or apparel.</summary>
 [HarmonyPatch(typeof(Thing), nameof(Thing.TakeDamage))]
 public static class Patch_Thing_TakeDamage_SlowerWear
