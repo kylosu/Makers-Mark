@@ -22,7 +22,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking",
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
-        Medic = P + "field-medic",
+        Medic = P + "field-medic", Daze = P + "psychic-daze",
+        Attune = P + "psychic-attunement", Ward = P + "psychic-ward",
         Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight", Mind = P + "mindsight",
         Soothe = P + "soothe-aura", CalmMind = P + "calm-mind";
     public const string Perf = "perf.lost-effects";
@@ -73,6 +74,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Soothe, Levels.Mechanical, "a colonist near a Soothe aura wearer, and the wearer, has one +4 mood thought (scaled by psychic sensitivity) however many wearers are near; it ends when they move out of range or the item comes off, and a colonist far away never has it"),
         new PlannedCase(CalmMind, Levels.Mechanical, "a colonist wearing headgear with Calm mind has a MentalBreakThreshold 0.10 lower, the explanation names the tradition, an untagged helmet changes nothing, and taking it off restores the value"),
+        new PlannedCase(Daze, Levels.Mechanical, "with the chance forced to 1, a wounding hit from a wielded weapon with psychic daze gives a person a daze that offsets consciousness by -0.25 without downing them, a second hit refreshes its timer and leaves one daze, it ends after 20 seconds and survives a save and load, and a mechanoid, a psychically deaf person and a hit from an untagged weapon get nothing; the chance is 0.15 times psychic sensitivity"),
+        new PlannedCase(Attune, Levels.Mechanical, "a colonist wearing headgear with psychic attunement has 0.25 more PsychicSensitivity, a second attuned piece adds nothing, the explanation names the tradition once, taking them off restores the old value, and a psychically deaf wearer stays at none"),
+        new PlannedCase(Ward, Levels.Mechanical, "a colonist wearing armour with psychic ward has no psychic drone thought while an unwarded colonist under the same drone has one, the ward does not lower their psychic sensitivity, they cannot be dazed (immune, chance 0, a forced daze does nothing), a psychic shock added to them lasts half as long as on an unwarded colonist, and taking the armour off ends all of it"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -1152,6 +1156,181 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Daze);
+            var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var dazeRifle = Make(rifleDef, "MakersMark_Archotech_HaloedMarksman");
+            var plainRifle = Make(rifleDef);
+            var dazeDef = LostArchotechDefOf.MakersMark_LostDaze;
+            var settings = LostDaze.Settings;
+            if (!Kit.Require(ctx, Daze, (dazeDef != null && settings != null, "the daze hediff and its settings load"))) yield break;
+            float shipped = settings.chance;
+            DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, null, rifleDef);
+            var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            target.story.traits.allTraits.Clear();
+            target.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
+            c.Step(System.Math.Abs(shipped - 0.15f) < 0.0001f, "the shipped chance is 0.15");
+            c.Step(System.Math.Abs(LostDaze.ChanceFor(target) - 0.15f * target.GetStatValue(StatDefOf.PsychicSensitivity, true, 0)) < 0.0001f, "a person's chance is 0.15 times their psychic sensitivity");
+            settings.chance = 1f;
+            try
+            {
+                c.Step(LostDaze.ChanceFor(target) > 0.99f * target.GetStatValue(StatDefOf.PsychicSensitivity), "with the chance set to 1 a person's chance is their sensitivity");
+                // The same pawn at 1 sensitivity would be a sure daze; make it so for the rolls below.
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)plainRifle);
+                target.TakeDamage(Shot());
+                c.Step(target.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null, "an untagged weapon gives no daze");
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)dazeRifle);
+                float conscious = target.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness);
+                for (int i = 0; i < 8 && target.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null; i++) target.TakeDamage(Shot());
+                var daze = target.health.hediffSet.GetFirstHediffOfDef(dazeDef);
+                c.Step(daze != null, "a hit with the weapon dazes a person with psychic sensitivity");
+                if (daze != null)
+                {
+                    target.health.capacities.Notify_CapacityLevelsDirty();
+                    float after = target.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness);
+                    c.Observe("consciousness before / after", $"{conscious} / {after}");
+                    c.Step(after < conscious - 0.2f && after > 0.3f && !target.Downed, "consciousness drops about 0.25 and the person stays standing");
+                    var timer = daze.TryGetComp<HediffComp_Disappears>();
+                    c.Step(timer != null && timer.ticksToDisappear > 1100 && timer.ticksToDisappear <= 1200, "the daze lasts about 20 seconds");
+                    timer.ticksToDisappear = 100;
+                    target.TakeDamage(Shot());
+                    c.Step(target.health.hediffSet.hediffs.Count(h => h.def == dazeDef) == 1, "a second hit leaves one daze");
+                    c.Step(timer.ticksToDisappear > 1100, "a second hit refreshes the timer: " + timer.ticksToDisappear);
+
+                    string path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "MakersMarkTest-daze.xml");
+                    Scribe.saver.InitSaving(path, "savegame");
+                    Hediff toSave = daze;
+                    Scribe_Deep.Look(ref toSave, "daze");
+                    Scribe.saver.FinalizeSaving();
+                    Hediff loaded = null;
+                    Scribe.loader.InitLoading(path);
+                    Scribe_Deep.Look(ref loaded, "daze");
+                    Scribe.loader.FinalizeLoading();
+                    System.IO.File.Delete(path);
+                    var loadedTimer = loaded?.TryGetComp<HediffComp_Disappears>();
+                    c.Step(loaded != null && loaded.def == dazeDef && loadedTimer != null && loadedTimer.ticksToDisappear == timer.ticksToDisappear, "a saved and loaded daze keeps its timer");
+
+                    for (int i = 0; i < 7; i++) { daze.TickInterval(200); daze.PostTickInterval(200); }
+                    c.Step(daze.ShouldRemove, "the daze ends after its time");
+                }
+                target.Destroy();
+
+                var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                    ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+                if (!Kit.Require(ctx, Daze, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+                var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+                GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+                for (int i = 0; i < 5; i++) mech.TakeDamage(Shot());
+                c.Step(mech.health.hediffSet.GetFirstHediffOfDef(dazeDef) == null, "a mechanoid is never dazed");
+                mech.Destroy();
+
+                var deaf = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
+                var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
+                deaf.story.traits.allTraits.Clear();
+                deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
+                c.Step(!LostDaze.Immune(deaf), "a person with normal psychic sensitivity is not immune");
+                deaf.story.traits.GainTrait(new Trait(deafTrait, -2, true));
+                deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
+                c.Observe("deaf sensitivity", deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0));
+                c.Step(LostDaze.Immune(deaf) && LostDaze.ChanceFor(deaf) == 0f, "a psychically deaf person is immune");
+                deaf.Destroy();
+            }
+            finally { settings.chance = shipped; }
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Attune);
+            var sensitivity = StatDefOf.PsychicSensitivity;
+            var hat = DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat");
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            colonist.apparel.DestroyAll();
+            colonist.story.traits.allTraits.Clear();
+            float bare = colonist.GetStatValue(sensitivity, true, 0);
+            c.Observe("bare sensitivity", bare);
+            c.Step(bare > 0f, "the colonist has psychic sensitivity to start with");
+            colonist.apparel.Wear((Apparel)Make(hat, "MakersMark_Archotech_ResonantCirclet"), false);
+            float one = colonist.GetStatValue(sensitivity, true, 0);
+            c.Observe("with one piece", one);
+            c.Step(System.Math.Abs(one - (bare + 0.25f)) < 0.001f, "one attuned piece raises psychic sensitivity by 0.25");
+            colonist.apparel.Wear((Apparel)Make(shirt, "MakersMark_Archotech_ResonantCirclet"), false);
+            float two = colonist.GetStatValue(sensitivity, true, 0);
+            c.Step(System.Math.Abs(two - one) < 0.001f, "a second attuned piece adds nothing");
+            string text = sensitivity.Worker.GetExplanationFull(StatRequest.For(colonist), sensitivity.toStringNumberSense, two);
+            c.Step(text.Contains("Resonant Circlet") && System.Text.RegularExpressions.Regex.Matches(text, "Resonant Circlet").Count == 1, "the explanation names the tradition once");
+            colonist.apparel.DestroyAll();
+            c.Step(System.Math.Abs(colonist.GetStatValue(sensitivity, true, 0) - bare) < 0.001f, "taking the pieces off restores the old value");
+            colonist.story.traits.GainTrait(new Trait(DefDatabase<TraitDef>.GetNamed("PsychicSensitivity"), -2, true));
+            float deafBare = colonist.GetStatValue(sensitivity, true, 0);
+            colonist.apparel.Wear((Apparel)Make(hat, "MakersMark_Archotech_ResonantCirclet"), false);
+            float deafWorn = colonist.GetStatValue(sensitivity, true, 0);
+            c.Observe("deaf bare / worn", deafBare + " / " + deafWorn);
+            c.Step(deafBare <= 0f && deafWorn <= 0f, "a psychically deaf wearer stays at no sensitivity");
+            colonist.apparel.DestroyAll();
+            colonist.story.traits.allTraits.Clear();
+            colonist.GetStatValue(sensitivity, true, 0);
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Ward);
+            var sensitivity = StatDefOf.PsychicSensitivity;
+            colonist.apparel.DestroyAll();
+            colonist.story.traits.allTraits.Clear();
+            var other = Target(ctx, area.CenterCell + new IntVec3(-3, 0, 1));
+            other.story.traits.allTraits.Clear();
+            var droneThought = DefDatabase<ThoughtDef>.GetNamed("PsychicDrone");
+            var condition = (GameCondition_PsychicEmanation)GameConditionMaker.MakeCondition(GameConditionDefOf.PsychicDrone, 60000);
+            condition.gender = colonist.gender;
+            condition.level = PsychicDroneLevel.BadMedium;
+            var otherCondition = (GameCondition_PsychicEmanation)GameConditionMaker.MakeCondition(GameConditionDefOf.PsychicDrone, 60000);
+            otherCondition.gender = other.gender;
+            otherCondition.level = PsychicDroneLevel.BadMedium;
+            map.gameConditionManager.RegisterCondition(condition);
+            if (otherCondition.gender != condition.gender) map.gameConditionManager.RegisterCondition(otherCondition);
+            try
+            {
+                bool Droned(Pawn p) => droneThought.Worker.CurrentState(p).Active;
+                c.Step(Droned(colonist) && Droned(other), "under the drone both colonists get the drone thought");
+                float bare = colonist.GetStatValue(sensitivity, true, 0);
+                colonist.apparel.Wear((Apparel)Make(vest, "MakersMark_Archotech_WardedCarapace"), false);
+                c.Step(!Droned(colonist), "a ward wearer gets no drone thought");
+                c.Step(Droned(other), "an unwarded colonist under the same drone still gets it");
+                c.Step(System.Math.Abs(colonist.GetStatValue(sensitivity, true, 0) - bare) < 0.001f, "the ward leaves psychic sensitivity alone");
+
+                c.Step(LostDaze.Immune(colonist) && LostDaze.ChanceFor(colonist) == 0f, "a ward wearer is immune to daze with no chance of it");
+                c.Step(!LostDaze.Daze(colonist) && colonist.health.hediffSet.GetFirstHediffOfDef(LostArchotechDefOf.MakersMark_LostDaze) == null, "a forced daze does nothing to a ward wearer");
+                c.Step(!LostDaze.Immune(other), "an unwarded colonist is not immune to daze");
+
+                var shockDef = HediffDefOf.PsychicShock;
+                int Shock(Pawn p)
+                {
+                    var shock = HediffMaker.MakeHediff(shockDef, p);
+                    p.health.AddHediff(shock);
+                    return shock.TryGetComp<HediffComp_Disappears>().ticksToDisappear;
+                }
+                int plainShock = Shock(other), wardShock = Shock(colonist);
+                c.Observe("shock ticks plain / ward", plainShock + " / " + wardShock);
+                c.Step(plainShock == 7500, "a psychic shock on an unwarded colonist lasts 7500 ticks");
+                c.Step(wardShock == 3750, "a psychic shock on a ward wearer lasts half as long");
+
+                colonist.apparel.DestroyAll();
+                c.Step(Droned(colonist) && !LostDaze.Immune(colonist), "taking the armour off brings back the drone thought and the daze");
+                c.Step(Shock(colonist) == 7500, "and a shock lasts its full time again");
+            }
+            finally
+            {
+                condition.End();
+                otherCondition.End();
+                colonist.apparel.DestroyAll();
+                other.Destroy();
+            }
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Trade);
             // A pawn who can do social work: the random colonist may have Social disabled, which zeroes the trade price stat.
             var trader = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, -2), WorkTypeDefOf.Warden, SkillDefOf.Social);
@@ -1364,6 +1543,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
                 ("MakersMark_Archotech_StillwaterCrown", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Calm mind", "takes more to break"),
                 ("MakersMark_Archotech_LullwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Soothe aura", "calms colonists nearby"),
+                ("MakersMark_Archotech_ResonantCirclet", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Psychic attunement", "+25% psychic sensitivity"),
+                ("MakersMark_Archotech_WardedCarapace", vest, "Psychic ward", "shrugs off drones and dazes"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {

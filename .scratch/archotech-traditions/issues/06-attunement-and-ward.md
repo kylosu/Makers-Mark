@@ -26,3 +26,7 @@
 - [ ] Under a psychic drone, a ward wearer gets no drone mood thought; others still do.
 - [ ] A ward wearer can't be dazed, and psychic shock on them lasts half as long.
 - [ ] The info card shows each effect.
+
+## Comments
+
+Built and compiling on 1.7 and 1.6; criteria stay unticked until the in-game run of makersmark-losttraditioneffects passes (cases psychic-attunement, psychic-ward, info-card-lines). Drone immunity is a postfix on ThoughtWorker_PsychicDrone.CurrentStateInternal, so sensitivity is untouched.
