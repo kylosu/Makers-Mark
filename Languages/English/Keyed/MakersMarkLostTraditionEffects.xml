@@ -1,140 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- Lost tradition effects, one line each on the info card: a label, a value and the text shown when the line is clicked. -->
-  <!-- {0} is the lost tradition or traditions that give the effect. -->
+  <!-- Legendary tradition effects, one line each on the info card: a label, a value and the text shown when the line is clicked. -->
+  <!-- {0} is the legendary tradition or traditions that give the effect. -->
   <MakersMark_LostEffect_From>From: {0}</MakersMark_LostEffect_From>
 
   <MakersMark_LostEffect_SlowerWear_Label>Slower wear</MakersMark_LostEffect_SlowerWear_Label>
   <!-- {0} is the whole percent, such as 30. -->
   <MakersMark_LostEffect_SlowerWear_Value>-{0}% damage taken and deterioration</MakersMark_LostEffect_SlowerWear_Value>
-  <MakersMark_LostEffect_SlowerWear_Desc>This item loses hit points more slowly when it is hit, and rots or weathers more slowly when it lies outside. A lost tradition's craft.</MakersMark_LostEffect_SlowerWear_Desc>
+  <MakersMark_LostEffect_SlowerWear_Desc>This item loses hit points more slowly when it is hit, and rots or weathers more slowly when it lies outside. A legendary tradition's craft.</MakersMark_LostEffect_SlowerWear_Desc>
 
   <MakersMark_LostEffect_SelfRepair_Label>Self-repair</MakersMark_LostEffect_SelfRepair_Label>
   <!-- {0} is the whole percent of the item's hit points mended each hour, such as 1. -->
   <MakersMark_LostEffect_SelfRepair_Value>{0}% of hit points an hour</MakersMark_LostEffect_SelfRepair_Value>
-  <MakersMark_LostEffect_SelfRepair_Desc>This item slowly mends its own damage, whether it is carried, worn or lying on the ground. A lost tradition's craft.</MakersMark_LostEffect_SelfRepair_Desc>
+  <MakersMark_LostEffect_SelfRepair_Desc>This item slowly mends its own damage, whether it is carried, worn or lying on the ground. A legendary tradition's craft.</MakersMark_LostEffect_SelfRepair_Desc>
 
   <MakersMark_LostEffect_MechanoidDamage_Label>Mechanoid damage</MakersMark_LostEffect_MechanoidDamage_Label>
   <MakersMark_LostEffect_MechanoidDamage_Value>+{0}% damage to mechanoids</MakersMark_LostEffect_MechanoidDamage_Value>
-  <MakersMark_LostEffect_MechanoidDamage_Desc>Hits from this weapon do more damage to mechanoids. A lost tradition's craft.</MakersMark_LostEffect_MechanoidDamage_Desc>
+  <MakersMark_LostEffect_MechanoidDamage_Desc>Hits from this weapon do more damage to mechanoids. A legendary tradition's craft.</MakersMark_LostEffect_MechanoidDamage_Desc>
 
   <MakersMark_LostEffect_MoreCarry_Label>More carrying</MakersMark_LostEffect_MoreCarry_Label>
   <MakersMark_LostEffect_MoreCarry_Value>+{0}% carrying</MakersMark_LostEffect_MoreCarry_Value>
-  <MakersMark_LostEffect_MoreCarry_Desc>Whoever wears this item carries more: a bigger load on each hauling trip, and more in their inventory and on a caravan. A lost tradition's craft.</MakersMark_LostEffect_MoreCarry_Desc>
+  <MakersMark_LostEffect_MoreCarry_Desc>Whoever wears this item carries more: a bigger load on each hauling trip, and more in their inventory and on a caravan. A legendary tradition's craft.</MakersMark_LostEffect_MoreCarry_Desc>
 
   <MakersMark_LostEffect_Stagger_Label>Stagger</MakersMark_LostEffect_Stagger_Label>
   <!-- {0} is the stagger's length in seconds, such as 3. -->
   <MakersMark_LostEffect_Stagger_Value>{0} s stagger on hit</MakersMark_LostEffect_Stagger_Value>
-  <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, even a target too big for an ordinary bullet to stagger. Creatures bigger than a person recover sooner. A lost tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
+  <MakersMark_LostEffect_Stagger_Desc>A hit from this weapon that wounds the target slows it down for a while, even a target too big for an ordinary bullet to stagger. Creatures bigger than a person recover sooner. A legendary tradition's craft.</MakersMark_LostEffect_Stagger_Desc>
   <!-- The text over a target the stagger hit. -->
   <MakersMark_LostEffect_Stagger_Mote>Staggered</MakersMark_LostEffect_Stagger_Mote>
 
   <MakersMark_LostEffect_Bleed_Label>Bleeding wounds</MakersMark_LostEffect_Bleed_Label>
   <MakersMark_LostEffect_Bleed_Value>+{0}% bleeding</MakersMark_LostEffect_Bleed_Value>
-  <MakersMark_LostEffect_Bleed_Desc>Wounds made by this weapon bleed more until they are tended. A lost tradition's craft.</MakersMark_LostEffect_Bleed_Desc>
+  <MakersMark_LostEffect_Bleed_Desc>Wounds made by this weapon bleed more until they are tended. A legendary tradition's craft.</MakersMark_LostEffect_Bleed_Desc>
 
   <MakersMark_LostEffect_WoundPain_Label>Wounds hurt more</MakersMark_LostEffect_WoundPain_Label>
   <MakersMark_LostEffect_WoundPain_Value>+{0}% pain from wounds</MakersMark_LostEffect_WoundPain_Value>
-  <MakersMark_LostEffect_WoundPain_Desc>Wounds made by this weapon give more pain for as long as they last, so targets go down to pain sooner and more of them live. A lost tradition's craft.</MakersMark_LostEffect_WoundPain_Desc>
+  <MakersMark_LostEffect_WoundPain_Desc>Wounds made by this weapon give more pain for as long as they last, so targets go down to pain sooner and more of them live. A legendary tradition's craft.</MakersMark_LostEffect_WoundPain_Desc>
 
   <MakersMark_LostEffect_AnimalDamage_Label>Animal damage</MakersMark_LostEffect_AnimalDamage_Label>
   <MakersMark_LostEffect_AnimalDamage_Value>+{0}% damage to animals</MakersMark_LostEffect_AnimalDamage_Value>
-  <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A lost tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>
+  <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A legendary tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>
 
   <MakersMark_LostEffect_MeleeDodge_Label>Melee dodge</MakersMark_LostEffect_MeleeDodge_Label>
   <!-- {0} is the percentage points of dodge chance, such as 12. -->
   <MakersMark_LostEffect_MeleeDodge_Value>+{0}% melee dodge chance</MakersMark_LostEffect_MeleeDodge_Value>
-  <MakersMark_LostEffect_MeleeDodge_Desc>Whoever holds this item gets a flat 12 percentage points added to their melee dodge chance, whatever their Melee skill. It does not help while aiming a ranged weapon. A lost tradition's craft.</MakersMark_LostEffect_MeleeDodge_Desc>
+  <MakersMark_LostEffect_MeleeDodge_Desc>Whoever holds this item gets a flat 12 percentage points added to their melee dodge chance, whatever their Melee skill. It does not help while aiming a ranged weapon. A legendary tradition's craft.</MakersMark_LostEffect_MeleeDodge_Desc>
 
-  <!-- A line in the Melee dodge chance stat's breakdown: {0} is the percentage points of dodge chance, such as 12; {1} is the lost tradition or traditions. -->
+  <!-- A line in the Melee dodge chance stat's breakdown: {0} is the percentage points of dodge chance, such as 12; {1} is the legendary tradition or traditions. -->
   <MakersMark_LostEffect_MeleeDodgePart>{1}: +{0}% melee dodge chance</MakersMark_LostEffect_MeleeDodgePart>
   <MakersMark_LostEffect_InsectoidDamage_Label>Insectoid damage</MakersMark_LostEffect_InsectoidDamage_Label>
   <MakersMark_LostEffect_InsectoidDamage_Value>+{0}% damage to insectoids</MakersMark_LostEffect_InsectoidDamage_Value>
-  <MakersMark_LostEffect_InsectoidDamage_Desc>Hits from this weapon do more damage to insectoids. A lost tradition's craft.</MakersMark_LostEffect_InsectoidDamage_Desc>
+  <MakersMark_LostEffect_InsectoidDamage_Desc>Hits from this weapon do more damage to insectoids. A legendary tradition's craft.</MakersMark_LostEffect_InsectoidDamage_Desc>
 
   <MakersMark_LostEffect_BigGameDamage_Label>Big game damage</MakersMark_LostEffect_BigGameDamage_Label>
   <MakersMark_LostEffect_BigGameDamage_Value>+{0}% damage to big animals</MakersMark_LostEffect_BigGameDamage_Value>
-  <MakersMark_LostEffect_BigGameDamage_Desc>Hits from this weapon do more damage to a big animal: body size 2 or more, such as a bear, a muffalo or a thrumbo. It adds to Animal damage when the weapon has both. A lost tradition's craft.</MakersMark_LostEffect_BigGameDamage_Desc>
+  <MakersMark_LostEffect_BigGameDamage_Desc>Hits from this weapon do more damage to a big animal: body size 2 or more, such as a bear, a muffalo or a thrumbo. It adds to Animal damage when the weapon has both. A legendary tradition's craft.</MakersMark_LostEffect_BigGameDamage_Desc>
 
   <MakersMark_LostEffect_OpeningShot_Label>Opening shot</MakersMark_LostEffect_OpeningShot_Label>
   <MakersMark_LostEffect_OpeningShot_Value>+{0}% damage to an unhurt target</MakersMark_LostEffect_OpeningShot_Value>
-  <MakersMark_LostEffect_OpeningShot_Desc>A hit from this weapon does more damage to a target with no wounds, so only the first hit of a burst gets it. Old scars don't count as wounds. A lost tradition's craft.</MakersMark_LostEffect_OpeningShot_Desc>
+  <MakersMark_LostEffect_OpeningShot_Desc>A hit from this weapon does more damage to a target with no wounds, so only the first hit of a burst gets it. Old scars don't count as wounds. A legendary tradition's craft.</MakersMark_LostEffect_OpeningShot_Desc>
   <!-- The text over a target the opening shot hit. -->
   <MakersMark_LostEffect_OpeningShot_Mote>Opening shot</MakersMark_LostEffect_OpeningShot_Mote>
 
   <MakersMark_LostEffect_FieldMedic_Label>Field medic</MakersMark_LostEffect_FieldMedic_Label>
   <!-- {0} is the tend quality added, such as 10. -->
   <MakersMark_LostEffect_FieldMedic_Value>+{0}% tend quality away from a bed</MakersMark_LostEffect_FieldMedic_Value>
-  <MakersMark_LostEffect_FieldMedic_Desc>A doctor wearing this item tends a patient who is not in a bed as well as if they lay in a good one, themselves included. It adds nothing for a patient already in a bed, and never lifts a tend above what the medicine allows. A lost tradition's craft.</MakersMark_LostEffect_FieldMedic_Desc>
+  <MakersMark_LostEffect_FieldMedic_Desc>A doctor wearing this item tends a patient who is not in a bed as well as if they lay in a good one, themselves included. It adds nothing for a patient already in a bed, and never lifts a tend above what the medicine allows. A legendary tradition's craft.</MakersMark_LostEffect_FieldMedic_Desc>
 
   <MakersMark_LostEffect_IgnoresCover_Label>Ignores cover</MakersMark_LostEffect_IgnoresCover_Label>
   <MakersMark_LostEffect_IgnoresCover_Value>Cover doesn't spoil the aim</MakersMark_LostEffect_IgnoresCover_Value>
-  <MakersMark_LostEffect_IgnoresCover_Desc>Shots from this weapon are never thrown off by the target's cover, so a target behind sandbags or a low wall is as easy to hit as one in the open. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft.</MakersMark_LostEffect_IgnoresCover_Desc>
+  <MakersMark_LostEffect_IgnoresCover_Desc>Shots from this weapon are never thrown off by the target's cover, so a target behind sandbags or a low wall is as easy to hit as one in the open. A wall or sandbag standing in the line of fire can still stop the shot. A legendary tradition's craft.</MakersMark_LostEffect_IgnoresCover_Desc>
   <MakersMark_LostEffect_NoRevenge_Label>Hunted animals rarely turn on you</MakersMark_LostEffect_NoRevenge_Label>
   <MakersMark_LostEffect_NoRevenge_Value>rare revenge on a hit</MakersMark_LostEffect_NoRevenge_Value>
-  <MakersMark_LostEffect_NoRevenge_Desc>While the wielder holds this weapon, a wild animal they hurt only rarely turns on them in revenge, whatever they hurt it with. It does not stop a herd fleeing, a predator already hunting them or a manhunter pack. A lost tradition's craft.</MakersMark_LostEffect_NoRevenge_Desc>
+  <MakersMark_LostEffect_NoRevenge_Desc>While the wielder holds this weapon, a wild animal they hurt only rarely turns on them in revenge, whatever they hurt it with. It does not stop a herd fleeing, a predator already hunting them or a manhunter pack. A legendary tradition's craft.</MakersMark_LostEffect_NoRevenge_Desc>
 
   <MakersMark_LostEffect_ClearSight_Label>Clear sight</MakersMark_LostEffect_ClearSight_Label>
   <MakersMark_LostEffect_ClearSight_Value>Weather and smoke don't spoil the aim</MakersMark_LostEffect_ClearSight_Value>
-  <MakersMark_LostEffect_ClearSight_Desc>Whoever wears this shoots with no accuracy penalty from weather or smoke, and none from darkness, which only some ideoligions and genes make a penalty. A bonus for shooting in the dark is kept. A lost tradition's craft.</MakersMark_LostEffect_ClearSight_Desc>
+  <MakersMark_LostEffect_ClearSight_Desc>Whoever wears this shoots with no accuracy penalty from weather or smoke, and none from darkness, which only some ideoligions and genes make a penalty. A bonus for shooting in the dark is kept. A legendary tradition's craft.</MakersMark_LostEffect_ClearSight_Desc>
 
   <MakersMark_LostEffect_NoFriendlyFire_Label>Shots spare allies</MakersMark_LostEffect_NoFriendlyFire_Label>
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
-  <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>
+  <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A legendary tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>
 
   <!-- Archotech effects. Their behaviour comes in later tickets; the values are plain lines until then. -->
   <MakersMark_LostEffect_PsychicDaze_Label>Psychic daze</MakersMark_LostEffect_PsychicDaze_Label>
   <MakersMark_LostEffect_PsychicDaze_Value>{0}% chance to daze on hit</MakersMark_LostEffect_PsychicDaze_Value>
   <MakersMark_LostEffect_PsychicDaze_Mote>Dazed</MakersMark_LostEffect_PsychicDaze_Mote>
-  <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for about 20 seconds (consciousness -25%), more likely the more psychically sensitive it is. A new daze only resets the timer. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
+  <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for about 20 seconds (consciousness -25%), more likely the more psychically sensitive it is. A new daze only resets the timer. Machines and pawns deaf to the psychic are immune. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
 
   <MakersMark_LostEffect_PsychicPanic_Label>Psychic panic</MakersMark_LostEffect_PsychicPanic_Label>
   <MakersMark_LostEffect_PsychicPanic_Value>{0}% chance to panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
   <MakersMark_LostEffect_PsychicPanic_Mote>Panic</MakersMark_LostEffect_PsychicPanic_Mote>
-  <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
+  <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
 
   <MakersMark_LostEffect_PsychicAttunement_Label>Psychic attunement</MakersMark_LostEffect_PsychicAttunement_Label>
   <MakersMark_LostEffect_PsychicAttunement_Value>+{0}% psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
-  <MakersMark_LostEffect_PsychicAttunement_Desc>Whoever wears this item is more sensitive to the psychic: psycasts and soothes work better, and so do the drones. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicAttunement_Desc>
+  <MakersMark_LostEffect_PsychicAttunement_Desc>Whoever wears this item is more sensitive to the psychic: psycasts and soothes work better, and so do the drones. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicAttunement_Desc>
 
-  <!-- A line in the psychic sensitivity breakdown: {0} is the amount, such as 25%; {1} is the lost tradition or traditions. -->
+  <!-- A line in the psychic sensitivity breakdown: {0} is the amount, such as 25%; {1} is the legendary tradition or traditions. -->
   <MakersMark_LostEffect_AttunementPart>{1}: +{0}</MakersMark_LostEffect_AttunementPart>
 
   <MakersMark_LostEffect_CalmMind_Label>Calm mind</MakersMark_LostEffect_CalmMind_Label>
   <MakersMark_LostEffect_CalmMind_Value>takes more to break</MakersMark_LostEffect_CalmMind_Value>
-  <MakersMark_LostEffect_CalmMind_Desc>Whoever wears this item can stand worse moods before suffering a mental break. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_CalmMind_Desc>
-  <!-- A line in the mental break threshold stat's breakdown: {0} is how far it falls, such as 10%; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_CalmMind_Desc>Whoever wears this item can stand worse moods before suffering a mental break. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_CalmMind_Desc>
+  <!-- A line in the mental break threshold stat's breakdown: {0} is how far it falls, such as 10%; {1} is the legendary tradition or traditions. -->
   <MakersMark_LostEffect_CalmMindPart>{1}: -{0}</MakersMark_LostEffect_CalmMindPart>
 
   <MakersMark_LostEffect_PsychicWard_Label>Psychic ward</MakersMark_LostEffect_PsychicWard_Label>
   <MakersMark_LostEffect_PsychicWard_Value>shrugs off drones and dazes</MakersMark_LostEffect_PsychicWard_Value>
-  <MakersMark_LostEffect_PsychicWard_Desc>Whoever wears this item is unmoved by psychic drones and dazes, and recovers from psychic shock sooner. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicWard_Desc>
+  <MakersMark_LostEffect_PsychicWard_Desc>Whoever wears this item is unmoved by psychic drones and dazes, and recovers from psychic shock sooner. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicWard_Desc>
 
   <MakersMark_LostEffect_SootheAura_Label>Soothe aura</MakersMark_LostEffect_SootheAura_Label>
   <MakersMark_LostEffect_SootheAura_Value>calms colonists nearby</MakersMark_LostEffect_SootheAura_Value>
-  <MakersMark_LostEffect_SootheAura_Desc>Colonists near whoever wears this item feel calmer, as near a psychic soother. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_SootheAura_Desc>
+  <MakersMark_LostEffect_SootheAura_Desc>Colonists near whoever wears this item feel calmer, as near a psychic soother. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_SootheAura_Desc>
 
   <MakersMark_LostEffect_Mindsight_Label>Mindsight</MakersMark_LostEffect_Mindsight_Label>
   <MakersMark_LostEffect_Mindsight_Value>cover, weather and smoke don't spoil the aim at a mind</MakersMark_LostEffect_Mindsight_Value>
-  <MakersMark_LostEffect_Mindsight_Desc>This weapon aims at the target's mind. Against anything that has one, cover, weather, smoke and darkness don't spoil the shot, so a person behind sandbags in the rain is as easy to hit as one in the open. A mechanoid, a pawn deaf to the psychic, a turret or a building is shot at as with any rifle. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_Mindsight_Desc>
+  <MakersMark_LostEffect_Mindsight_Desc>This weapon aims at the target's mind. Against anything that has one, cover, weather, smoke and darkness don't spoil the shot, so a person behind sandbags in the rain is as easy to hit as one in the open. A mechanoid, a pawn deaf to the psychic, a turret or a building is shot at as with any rifle. A wall or sandbag standing in the line of fire can still stop the shot. A legendary tradition's craft, from archotech design.</MakersMark_LostEffect_Mindsight_Desc>
 
   <!-- Void effects (Anomaly). Their tolls and behaviour come in later tickets. -->
   <MakersMark_LostEffect_Lifedrain_Label>Lifedrain</MakersMark_LostEffect_Lifedrain_Label>
   <!-- {0} is the whole percent of the damage dealt that heals the wielder, such as 20. -->
   <MakersMark_LostEffect_Lifedrain_Value>heals {0}% of damage dealt</MakersMark_LostEffect_Lifedrain_Value>
-  <MakersMark_LostEffect_Lifedrain_Desc>Each hit from this weapon heals the wielder's wounds for part of the damage it deals. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Lifedrain_Desc>
+  <MakersMark_LostEffect_Lifedrain_Desc>Each hit from this weapon heals the wielder's wounds for part of the damage it deals. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Lifedrain_Desc>
 
   <MakersMark_LostEffect_Agony_Label>Agony</MakersMark_LostEffect_Agony_Label>
   <!-- {0} is the whole percent of extra pain, such as 30. -->
   <MakersMark_LostEffect_Agony_Value>up to +{0}% pain on hit</MakersMark_LostEffect_Agony_Value>
-  <MakersMark_LostEffect_Agony_Desc>Hits from this weapon add psychic pain to the target that fades after a while, so it goes down sooner. It deals no extra damage. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Agony_Desc>
+  <MakersMark_LostEffect_Agony_Desc>Hits from this weapon add psychic pain to the target that fades after a while, so it goes down sooner. It deals no extra damage. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Agony_Desc>
 
   <MakersMark_LostEffect_Agony_Mote>Agony</MakersMark_LostEffect_Agony_Mote>
 
   <MakersMark_LostEffect_Marked_Label>Marked</MakersMark_LostEffect_Marked_Label>
   <!-- {0} is the whole percent of extra damage taken, such as 15; {1} is how many seconds the mark lasts, such as 5. -->
   <MakersMark_LostEffect_Marked_Value>target takes +{0}% damage for {1} s</MakersMark_LostEffect_Marked_Value>
-  <MakersMark_LostEffect_Marked_Desc>A target this weapon hits is marked, and takes extra damage from every attacker, not only the wielder, until the mark fades. A second hit renews the mark and does not stack it. It does not change fire or bleeding. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Marked_Desc>
+  <MakersMark_LostEffect_Marked_Desc>A target this weapon hits is marked, and takes extra damage from every attacker, not only the wielder, until the mark fades. A second hit renews the mark and does not stack it. It does not change fire or bleeding. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Marked_Desc>
   <MakersMark_LostEffect_Marked_Mote>Marked</MakersMark_LostEffect_Marked_Mote>
 
   <!-- Tolls: the drawback that comes with a Void effect. {0} is the whole mood cost, such as 3. -->
@@ -160,59 +160,59 @@
   <MakersMark_LostEffect_Regrowth_Label>Regrowth</MakersMark_LostEffect_Regrowth_Label>
   <!-- {0} is the whole percent faster the wearer's wounds heal, such as 200. -->
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>
-  <MakersMark_LostEffect_Regrowth_Desc>Whoever wears this item heals much faster, and old scars slowly fade. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Regrowth_Desc>
+  <MakersMark_LostEffect_Regrowth_Desc>Whoever wears this item heals much faster, and old scars slowly fade. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Regrowth_Desc>
 
   <MakersMark_LostEffect_Unblinking_Label>Unblinking</MakersMark_LostEffect_Unblinking_Label>
   <!-- {0} is the radius in cells, such as 12. -->
   <MakersMark_LostEffect_Unblinking_Value>unmasks hostile unseen within {0} cells</MakersMark_LostEffect_Unblinking_Value>
-  <MakersMark_LostEffect_Unblinking_Desc>Whoever wears this sees what hides from sight. Enemies that have made themselves invisible, such as sightstealers and revenants, are unmasked within a few paces and can be targeted. They hide again on their own and are unmasked again while they stay close. It does not reveal your own people. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Unblinking_Desc>
+  <MakersMark_LostEffect_Unblinking_Desc>Whoever wears this sees what hides from sight. Enemies that have made themselves invisible, such as sightstealers and revenants, are unmasked within a few paces and can be targeted. They hide again on their own and are unmasked again while they stay close. It does not reveal your own people. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Unblinking_Desc>
   <MakersMark_LostEffect_Shroud_Label>Shroud</MakersMark_LostEffect_Shroud_Label>
   <MakersMark_LostEffect_Shroud_Value>darkness never works against the wearer</MakersMark_LostEffect_Shroud_Value>
-  <MakersMark_LostEffect_Shroud_Desc>Whoever wears this item is unaffected by darkness in three ways. They get no mood penalty for being in the dark. They are not slowed in the dark, in moving, working, reading or surgery. And unnatural darkness does not expose them, so its wounds never touch them; one who puts the item on while exposed is freed at once. Aim is unchanged. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Shroud_Desc>
+  <MakersMark_LostEffect_Shroud_Desc>Whoever wears this item is unaffected by darkness in three ways. They get no mood penalty for being in the dark. They are not slowed in the dark, in moving, working, reading or surgery. And unnatural darkness does not expose them, so its wounds never touch them; one who puts the item on while exposed is freed at once. Aim is unchanged. A legendary tradition's craft, learned in the dark.</MakersMark_LostEffect_Shroud_Desc>
 
   <MakersMark_LostEffect_EmpOnHit_Label>EMP on hit</MakersMark_LostEffect_EmpOnHit_Label>
   <!-- {0} is the stun's length in seconds, such as 2. -->
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
-  <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
+  <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A legendary tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
   <MakersMark_LostEffect_Merciful_Label>Merciful</MakersMark_LostEffect_Merciful_Label>
   <MakersMark_LostEffect_Merciful_Value>never kills when it downs</MakersMark_LostEffect_Merciful_Value>
-  <MakersMark_LostEffect_Merciful_Desc>An enemy this weapon brings down never dies from the chance a downed enemy has of dying, so it can be captured. It does not save a pawn the hit kills outright, one that bleeds out afterwards, or a kind that always dies when downed. A lost tradition's craft.</MakersMark_LostEffect_Merciful_Desc>
+  <MakersMark_LostEffect_Merciful_Desc>An enemy this weapon brings down never dies from the chance a downed enemy has of dying, so it can be captured. It does not save a pawn the hit kills outright, one that bleeds out afterwards, or a kind that always dies when downed. A legendary tradition's craft.</MakersMark_LostEffect_Merciful_Desc>
   <MakersMark_LostEffect_Merciful_Mote>Spared</MakersMark_LostEffect_Merciful_Mote>
 
   <MakersMark_LostEffect_FasterHealing_Label>Faster healing</MakersMark_LostEffect_FasterHealing_Label>
   <!-- {0} is the whole percent faster wounds heal, such as 50; {1} is the whole percent faster the body gains immunity, such as 10. -->
   <MakersMark_LostEffect_FasterHealing_Value>wounds heal +{0}% faster, immunity +{1}%</MakersMark_LostEffect_FasterHealing_Value>
-  <MakersMark_LostEffect_FasterHealing_Desc>Whoever wears this item recovers from injuries more quickly and builds up immunity to disease a little faster. A lost tradition's craft.</MakersMark_LostEffect_FasterHealing_Desc>
+  <MakersMark_LostEffect_FasterHealing_Desc>Whoever wears this item recovers from injuries more quickly and builds up immunity to disease a little faster. A legendary tradition's craft.</MakersMark_LostEffect_FasterHealing_Desc>
 
   <MakersMark_LostEffect_BetterTrade_Label>Better trade and recruiting</MakersMark_LostEffect_BetterTrade_Label>
   <!-- {0} is the whole percent, such as 25. -->
   <MakersMark_LostEffect_BetterTrade_Value>+{0}% negotiation and trade prices</MakersMark_LostEffect_BetterTrade_Value>
-  <MakersMark_LostEffect_BetterTrade_Desc>Whoever wears this item negotiates better: more persuasive when recruiting, enslaving or making peace, and a better price at a trader. A trader's price improvement has a limit, so a very skilled negotiator gains nothing there. A lost tradition's craft.</MakersMark_LostEffect_BetterTrade_Desc>
+  <MakersMark_LostEffect_BetterTrade_Desc>Whoever wears this item negotiates better: more persuasive when recruiting, enslaving or making peace, and a better price at a trader. A trader's price improvement has a limit, so a very skilled negotiator gains nothing there. A legendary tradition's craft.</MakersMark_LostEffect_BetterTrade_Desc>
 
-  <!-- A line in a pawn stat's breakdown: {0} is the factor, such as 1.5; {1} is the lost tradition or traditions. -->
+  <!-- A line in a pawn stat's breakdown: {0} is the factor, such as 1.5; {1} is the legendary tradition or traditions. -->
   <MakersMark_LostEffect_FactorPart>{1}: x{0}</MakersMark_LostEffect_FactorPart>
   <MakersMark_LostEffect_Fireproof_Label>Fireproof</MakersMark_LostEffect_Fireproof_Label>
   <MakersMark_LostEffect_Fireproof_Value>Can't be set alight</MakersMark_LostEffect_Fireproof_Value>
-  <MakersMark_LostEffect_Fireproof_Desc>Whoever wears this item can't catch fire and takes no harm from standing in flames, and a fire already on them goes out. A flame weapon's own hit still does its damage. A lost tradition's craft.</MakersMark_LostEffect_Fireproof_Desc>
-  <!-- A line in the Flammability stat's breakdown: {0} is the lost tradition or traditions that give it. -->
+  <MakersMark_LostEffect_Fireproof_Desc>Whoever wears this item can't catch fire and takes no harm from standing in flames, and a fire already on them goes out. A flame weapon's own hit still does its damage. A legendary tradition's craft.</MakersMark_LostEffect_Fireproof_Desc>
+  <!-- A line in the Flammability stat's breakdown: {0} is the legendary tradition or traditions that give it. -->
   <MakersMark_LostEffect_FireproofPart>{0}: can't burn</MakersMark_LostEffect_FireproofPart>
 
   <MakersMark_LostEffect_GasImmunity_Label>Gas immunity</MakersMark_LostEffect_GasImmunity_Label>
   <MakersMark_LostEffect_GasImmunity_Value>Immune to toxic gas and fallout</MakersMark_LostEffect_GasImmunity_Value>
-  <MakersMark_LostEffect_GasImmunity_Desc>Whoever wears this item takes no toxic buildup from toxic fallout or tox gas and never gets lung rot from rot stink. Blind smoke still spoils the aim. A lost tradition's craft.</MakersMark_LostEffect_GasImmunity_Desc>
-  <!-- A line in the Toxic environment resistance stat's breakdown: {0} is the lost tradition or traditions that give it. -->
+  <MakersMark_LostEffect_GasImmunity_Desc>Whoever wears this item takes no toxic buildup from toxic fallout or tox gas and never gets lung rot from rot stink. Blind smoke still spoils the aim. A legendary tradition's craft.</MakersMark_LostEffect_GasImmunity_Desc>
+  <!-- A line in the Toxic environment resistance stat's breakdown: {0} is the legendary tradition or traditions that give it. -->
   <MakersMark_LostEffect_GasImmunityPart>{0}: immune to toxic gas</MakersMark_LostEffect_GasImmunityPart>
   <MakersMark_LostEffect_DeflectsShots_Label>Deflects shots</MakersMark_LostEffect_DeflectsShots_Label>
   <!-- {0} is the whole percent of shots stopped, such as 15. -->
   <MakersMark_LostEffect_DeflectsShots_Value>{0}% of shots do nothing</MakersMark_LostEffect_DeflectsShots_Value>
-  <MakersMark_LostEffect_DeflectsShots_Desc>A shot that hits the wearer has a small chance to glance off and do nothing. It stops bullets, arrows and beams; blades, blunt weapons and explosions land as usual, and so does damage that ignores armour. Two pieces with it still give one chance. A lost tradition's craft.</MakersMark_LostEffect_DeflectsShots_Desc>
+  <MakersMark_LostEffect_DeflectsShots_Desc>A shot that hits the wearer has a small chance to glance off and do nothing. It stops bullets, arrows and beams; blades, blunt weapons and explosions land as usual, and so does damage that ignores armour. Two pieces with it still give one chance. A legendary tradition's craft.</MakersMark_LostEffect_DeflectsShots_Desc>
   <!-- A short text over a pawn when this effect lands. -->
   <MakersMark_LostEffect_DeflectsShots_Mote>Deflected</MakersMark_LostEffect_DeflectsShots_Mote>
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
-  <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
+  <MakersMark_LostEffect_CarryPart>Legendary tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Hunting stealth stat's breakdown. -->
-  <MakersMark_LostEffect_StealthPart>Lost tradition: hunted animals rarely turn on them</MakersMark_LostEffect_StealthPart>
+  <MakersMark_LostEffect_StealthPart>Legendary tradition: hunted animals rarely turn on them</MakersMark_LostEffect_StealthPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->
-  <MakersMark_LostEffect_DeteriorationPart>Lost tradition: x{0}</MakersMark_LostEffect_DeteriorationPart>
+  <MakersMark_LostEffect_DeteriorationPart>Legendary tradition: x{0}</MakersMark_LostEffect_DeteriorationPart>
 </LanguageData>

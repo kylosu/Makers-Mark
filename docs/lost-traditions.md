@@ -1,7 +1,7 @@
-# Designing lost traditions
+# Designing legendary traditions
 
-Read this before adding a lost tradition or changing one's category, trait, effect or percent range in
-`1.7/Defs/LostTraditions/LostTraditionDefs.xml`. A lost tradition is a rare reward, so every one should be worth chasing.
+Read this before adding a legendary tradition or changing one's category, trait, effect or percent range in
+`1.7/Defs/LostTraditions/LostTraditionDefs.xml`. A legendary tradition is a rare reward, so every one should be worth chasing.
 The first set was built for lore and an even spread of effects, and 7 of its 12 traditions had to be rebalanced.
 
 ## Rules
@@ -38,13 +38,13 @@ These were checked against the 1.7 game code. The Templates repository's
 
 ## Effect pool
 
-The effects a lost tradition def can name, agreed with the user on 2026-12-05. A def picks one from its flavour's pool and its
+The effects a legendary tradition def can name, agreed with the user on 2026-12-05. A def picks one from its flavour's pool and its
 category's fit. Effects marked "built" exist in `LostEffect`. The rest are agreed but not built yet: each hook marked "check"
 must be read in the 1.7 game code before its ticket is written. Runic traditions have no bespoke effect.
 
 An effect is left out of the pool when it only raises a stat a faction trait already rolls (`Defs/CraftBonusDefs.xml`):
 damage, armour penetration, accuracy, cooldown, warmup, range, the three armour types, insulation, carrying capacity and move
-speed. A lost tradition must do something factions can't, not the same thing at a bigger size.
+speed. A legendary tradition must do something factions can't, not the same thing at a bigger size.
 
 ### Ancient weapons
 

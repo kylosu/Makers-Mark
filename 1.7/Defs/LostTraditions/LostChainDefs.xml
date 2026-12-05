@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- The numbers of the lost tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
+  <!-- The numbers of the legendary tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
        terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
        an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. studyChancePerKnowledge: with Anomaly, the chance
        per point of anomaly knowledge a study session gives that it turns up a Void first fragment, when one may drop (a starting

@@ -17,14 +17,14 @@ Attack it and take the fragment, or buy it from its trader for {4}.</MakersMark_
   <!-- {1} the lost settlement. -->
   <MakersMark_FragmentToSiteHolderGoneText>{1} is gone, and none of its people are left to keep the last fragment of the {0}. The fragment has turned up in an ancient archive on the world map.</MakersMark_FragmentToSiteHolderGoneText>
   <!-- {1} which fragment. -->
-  <MakersMark_FragmentToSiteLostText>Fragment {1} of the {0} was left behind. Each lost tradition exists only once, and the fragment has turned up again in an ancient archive on the world map.</MakersMark_FragmentToSiteLostText>
+  <MakersMark_FragmentToSiteLostText>Fragment {1} of the {0} was left behind. Each legendary tradition exists only once, and the fragment has turned up again in an ancient archive on the world map.</MakersMark_FragmentToSiteLostText>
   <MakersMark_FragmentToSiteNoHolderText>The fragments of the {0} name a settlement that no longer stands. The last fragment lies in an ancient archive on the world map.</MakersMark_FragmentToSiteNoHolderText>
 
   <!-- The letter when the colony has every fragment. {0} the tradition, {1} how many fragments it has. -->
   <MakersMark_AllFragmentsLabel>All fragments: {0}</MakersMark_AllFragmentsLabel>
   <MakersMark_AllFragmentsText>Your colony holds all {1} fragments of the {0}. Bring them together at a research bench, where a researcher can study them.</MakersMark_AllFragmentsText>
 
-  <!-- Lines in the lost tradition quest. {0} the holder settlement, {1} its faction, {2} the price in silver, {3} the last fragment's number. -->
+  <!-- Lines in the legendary tradition quest. {0} the holder settlement, {1} its faction, {2} the price in silver, {3} the last fragment's number. -->
   <MakersMark_QuestLastAtHolder>{0} of {1} holds fragment {3}. Attack it and take the fragment, or buy it from its trader for {2}.</MakersMark_QuestLastAtHolder>
   <!-- {0} which fragment, {1} the place. -->
   <MakersMark_QuestFragmentAt>Bring fragment {0} home from {1}.</MakersMark_QuestFragmentAt>
@@ -42,7 +42,7 @@ Take the stone from its keepers by force, or buy it from its trader for {3}.</Ma
 
 Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOtherBaseText_Runic>
   <MakersMark_FragmentToSiteHolderGoneText_Runic>{1} is gone, and none of its people are left to keep the last stone of the {0}. It has turned up in an old cairn on the world map.</MakersMark_FragmentToSiteHolderGoneText_Runic>
-  <MakersMark_FragmentToSiteLostText_Runic>Stone {1} of the {0} was left behind. Each lost tradition exists only once, and the stone has turned up again in an old cairn on the world map.</MakersMark_FragmentToSiteLostText_Runic>
+  <MakersMark_FragmentToSiteLostText_Runic>Stone {1} of the {0} was left behind. Each legendary tradition exists only once, and the stone has turned up again in an old cairn on the world map.</MakersMark_FragmentToSiteLostText_Runic>
   <MakersMark_FragmentToSiteNoHolderText_Runic>The stones of the {0} name a settlement that no longer stands. The last stone lies in an old cairn on the world map.</MakersMark_FragmentToSiteNoHolderText_Runic>
   <MakersMark_AllFragmentsLabel_Runic>All stones: {0}</MakersMark_AllFragmentsLabel_Runic>
   <MakersMark_AllFragmentsText_Runic>Your colony holds all {1} stones of the {0}. Lay them together at a research bench, where a researcher can read the saga whole.</MakersMark_AllFragmentsText_Runic>
@@ -61,7 +61,7 @@ Take the shard from them by force, or buy it from their trader for {3}.</MakersM
 
 Take it by force, or buy it from their trader for {4}.</MakersMark_FragmentToOtherBaseText_Void>
   <MakersMark_FragmentToSiteHolderGoneText_Void>{1} is gone, and none of its people are left to keep the last shard of the {0}. The whispering has led it to a sealed vault on the world map.</MakersMark_FragmentToSiteHolderGoneText_Void>
-  <MakersMark_FragmentToSiteLostText_Void>Shard {1} of the {0} was left behind. Each lost tradition exists only once, and the whispering has drawn the shard to a sealed vault on the world map.</MakersMark_FragmentToSiteLostText_Void>
+  <MakersMark_FragmentToSiteLostText_Void>Shard {1} of the {0} was left behind. Each legendary tradition exists only once, and the whispering has drawn the shard to a sealed vault on the world map.</MakersMark_FragmentToSiteLostText_Void>
   <MakersMark_FragmentToSiteNoHolderText_Void>The whispers of the {0} name a settlement that no longer stands. The last shard lies in a sealed vault on the world map.</MakersMark_FragmentToSiteNoHolderText_Void>
   <MakersMark_AllFragmentsLabel_Void>All shards: {0}</MakersMark_AllFragmentsLabel_Void>
   <MakersMark_AllFragmentsText_Void>Your colony holds all {1} shards of the {0}. Bring them together at a research bench, where a researcher can listen to what they say.</MakersMark_AllFragmentsText_Void>
@@ -79,7 +79,7 @@ Take the record by force, or buy it from its trader for {3}.</MakersMark_HolderR
 
 Take it by force, or buy it from its trader for {4}.</MakersMark_FragmentToOtherBaseText_Archotech>
   <MakersMark_FragmentToSiteHolderGoneText_Archotech>{1} is gone, and none of its people are left to keep the last record of the {0}. The signal has surfaced again where a machine fell on the world map.</MakersMark_FragmentToSiteHolderGoneText_Archotech>
-  <MakersMark_FragmentToSiteLostText_Archotech>Record {1} of the {0} was left behind. Each lost tradition exists only once, and its signal has surfaced again where a machine fell on the world map.</MakersMark_FragmentToSiteLostText_Archotech>
+  <MakersMark_FragmentToSiteLostText_Archotech>Record {1} of the {0} was left behind. Each legendary tradition exists only once, and its signal has surfaced again where a machine fell on the world map.</MakersMark_FragmentToSiteLostText_Archotech>
   <MakersMark_FragmentToSiteNoHolderText_Archotech>The records of the {0} name a settlement that no longer stands. The signal of the last record comes from where a machine fell on the world map.</MakersMark_FragmentToSiteNoHolderText_Archotech>
   <MakersMark_AllFragmentsLabel_Archotech>All records: {0}</MakersMark_AllFragmentsLabel_Archotech>
   <MakersMark_AllFragmentsText_Archotech>Your colony holds all {1} records of the {0}. Bring them together at a research bench, where a researcher can decode the signal whole.</MakersMark_AllFragmentsText_Archotech>

@@ -46,11 +46,11 @@ Select a weapon or piece of apparel and press Reforge to have a colony master re
 
 Seals come from a friendly faction's traders, its quest rewards, gifts from allies, and from hostile masters, raid leaders and attacked settlements. A faction that is always hostile can only be reached through the last of these.
 
-[h2]Lost traditions[/h2]
+[h2]Legendary traditions[/h2]
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition.png[/img]
 
-Some crafts no faction teaches any more. A lost tradition is split into two to four fragments, and finding the first starts a quest for the rest. The settlement holding the last sells it for 1,500 silver. A colonist studies the full set at a research bench.
+Some crafts no faction teaches any more. A legendary tradition is split into two to four fragments, and finding the first starts a quest for the rest. The settlement holding the last sells it for 1,500 silver. A colonist studies the full set at a research bench.
 
 Your masters can then reforge it onto any gear in its category, whatever its era. Each reforge costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and the quest's sites.
 
@@ -62,7 +62,7 @@ Each tradition's effect shows on the item's info card. The first Void shard turn
 
 [list]
 [*]Requires Harmony and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850181130]Maker Record[/url].
-[*]Lost traditions need RimWorld 1.7. Ideology and Anomaly each add a set of them, but no DLC is required.
+[*]Legendary traditions need RimWorld 1.7. Ideology and Anomaly each add a set of them, but no DLC is required.
 [*]Safe to add to an existing save. Factions roll their specialities and masters when the save loads.
 [*]Removing it from a save is not supported. The save still loads, but traits and seals stop working and the game logs errors.
 [*]Modded factions specialise if they are humanlike and declare a tech level. Modded gear sorts into categories from its stats.

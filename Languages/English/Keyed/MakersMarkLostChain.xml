@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- The letter sent when the colony gets the first fragment of a lost tradition. {0} the tradition's name, {1} a line of its lore, {2} how many fragments it has. -->
-  <MakersMark_FragmentFoundLabel>A lost tradition: {0}</MakersMark_FragmentFoundLabel>
+  <!-- The letter sent when the colony gets the first fragment of a legendary tradition. {0} the tradition's name, {1} a line of its lore, {2} how many fragments it has. -->
+  <MakersMark_FragmentFoundLabel>A legendary tradition: {0}</MakersMark_FragmentFoundLabel>
   <MakersMark_FragmentFoundText>Among the ruins you found a fragment of the {0}. {1}
 
 It is one of {2} pieces. Alone it says little, but it points to an ancient archive on the world map that holds the second. The Quests tab has the way.</MakersMark_FragmentFoundText>
@@ -43,7 +43,7 @@ It is one of {2} records. Alone it holds only a thread of the signal, but it nam
   <MakersMark_NextFragmentLabel_Archotech>The next record: {0}</MakersMark_NextFragmentLabel_Archotech>
   <MakersMark_NextFragmentText_Archotech>Record {1} of the {0} carries the signal on to another place on the world map where a machine fell, and holds record {2}.</MakersMark_NextFragmentText_Archotech>
 
-  <!-- A line in the lost tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
+  <!-- A line in the legendary tradition quest while the second fragment is not yet in the colony's hands. {0} which fragment. -->
   <MakersMark_QuestFindFragment>Bring fragment {0} home from the ancient archive.</MakersMark_QuestFindFragment>
   <!-- The letter when a fragment between the first and the last points to the next one's ancient site. {0} the tradition, {1} the fragment found, {2} the next. -->
   <MakersMark_NextFragmentLabel>The next fragment: {0}</MakersMark_NextFragmentLabel>

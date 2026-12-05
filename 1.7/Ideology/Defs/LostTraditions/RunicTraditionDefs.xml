@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Runic lost traditions: the old ways of peoples who carved their deeds into what they carried. Loaded only with Ideology (this
+  <!-- Runic legendary traditions: the old ways of peoples who carved their deeds into what they carried. Loaded only with Ideology (this
        folder is a load folder gated on it, see LoadFolders.xml). A Runic def has no bespoke effect (lostEffect is left out) and no
        rolled size: a tag starts at startPercent and grows to capPercent (the growth is built in later tickets). A world draws one
        or two of them, apart from its Ancient ones. Same rules as the Ancient set otherwise: read docs/lost-traditions.md first. -->

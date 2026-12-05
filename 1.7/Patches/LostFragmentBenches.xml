@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-  <!-- The benches that take the study of lost tradition fragments, and its length at each: studyHours is hours of work by a
+  <!-- The benches that take the study of legendary tradition fragments, and its length at each: studyHours is hours of work by a
        researcher with a research speed of 1. The hi-tech bench is the faster. For a bench from another mod, copy an operation
        with its defName. -->
   <Operation Class="PatchOperationAddModExtension">

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Archotech lost traditions: crafts that were never human, shaped by the machine minds that fell from orbit. Base game, so these
+  <!-- Archotech legendary traditions: crafts that were never human, shaped by the machine minds that fell from orbit. Base game, so these
        load with no DLC. Each has a psychic effect no other flavour has (their behaviour comes in later tickets) and a trait size
        rolled once per world, larger than an Ancient one: 25-30%. A world draws exactly one of them, apart from its other flavours.
        Their first fragment never comes from loot or a terminal. A chain has at least 3 fragments (a def with fewer is a config

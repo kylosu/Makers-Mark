@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-  <!-- Every trader kind can sell the last fragment of a lost tradition, but only at the settlement the chain picked to hold it,
+  <!-- Every trader kind can sell the last fragment of a legendary tradition, but only at the settlement the chain picked to hold it,
        and only while no copy is in the world (Source/LostHolder.cs). Its price is lastFragmentPrice in
        Defs/LostTraditions/LostChainDefs.xml. -->
   <Operation Class="PatchOperationAdd">

@@ -10,7 +10,7 @@
 
 攻下它夺取残片，或者向其商人以{4}购买。</MakersMark_FragmentToOtherBaseText>
 	<MakersMark_FragmentToSiteHolderGoneText>{1}已经不复存在，没有留下任何人来保管{0}的最后一块残片。这块残片重新出现在了世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteHolderGoneText>
-	<MakersMark_FragmentToSiteLostText>{0}的第{1}块残片被遗落了。每一项失传技艺都只存在一份，这块残片已重新出现在世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteLostText>
+	<MakersMark_FragmentToSiteLostText>{0}的第{1}块残片被遗落了。每一项传奇技艺都只存在一份，这块残片已重新出现在世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteLostText>
 	<MakersMark_FragmentToSiteNoHolderText>{0}的残片所指的定居点已不复存在。最后一块残片位于世界地图上的一座远古档案库中。</MakersMark_FragmentToSiteNoHolderText>
 	<MakersMark_AllFragmentsLabel>残片已齐：{0}</MakersMark_AllFragmentsLabel>
 	<MakersMark_AllFragmentsText>你的殖民地已集齐{0}的全部{1}块残片。把它们带到研究台，由研究员来研究。</MakersMark_AllFragmentsText>
@@ -27,7 +27,7 @@
 
 攻下它夺取刻石，或者向其商人以{4}购买。</MakersMark_FragmentToOtherBaseText_Runic>
 	<MakersMark_FragmentToSiteHolderGoneText_Runic>{1}已经消失，没有留下任何人来保管{0}的最后一块刻石。它重新出现在世界地图上的一座古老石冢中。</MakersMark_FragmentToSiteHolderGoneText_Runic>
-	<MakersMark_FragmentToSiteLostText_Runic>{0}的第{1}块刻石被遗落了。每一项失传技艺都只存在一份，这块刻石又重新出现在世界地图上的一座古老石冢中。</MakersMark_FragmentToSiteLostText_Runic>
+	<MakersMark_FragmentToSiteLostText_Runic>{0}的第{1}块刻石被遗落了。每一项传奇技艺都只存在一份，这块刻石又重新出现在世界地图上的一座古老石冢中。</MakersMark_FragmentToSiteLostText_Runic>
 	<MakersMark_FragmentToSiteNoHolderText_Runic>{0}的刻石所指的定居点已不复存在。最后一块刻石躺在世界地图上的一座古老石冢中。</MakersMark_FragmentToSiteNoHolderText_Runic>
 	<MakersMark_AllFragmentsLabel_Runic>全部刻石：{0}</MakersMark_AllFragmentsLabel_Runic>
 	<MakersMark_AllFragmentsText_Runic>你的殖民地已集齐{0}的全部{1}块刻石。把它们摆在研究台上，研究员便能读完整部萨迦。</MakersMark_AllFragmentsText_Runic>
@@ -44,7 +44,7 @@
 
 攻下它夺取碎片，或者向其商人以{4}购买。</MakersMark_FragmentToOtherBaseText_Void>
 	<MakersMark_FragmentToSiteHolderGoneText_Void>{1}已经消失，没有留下任何人来保管{0}的最后一块碎片。低语把它引向了世界地图上的一处封印的地窖。</MakersMark_FragmentToSiteHolderGoneText_Void>
-	<MakersMark_FragmentToSiteLostText_Void>{0}的第{1}块碎片被遗落了。每一项失传技艺都只存在一份，低语把这块碎片引向了世界地图上的一处封印的地窖。</MakersMark_FragmentToSiteLostText_Void>
+	<MakersMark_FragmentToSiteLostText_Void>{0}的第{1}块碎片被遗落了。每一项传奇技艺都只存在一份，低语把这块碎片引向了世界地图上的一处封印的地窖。</MakersMark_FragmentToSiteLostText_Void>
 	<MakersMark_FragmentToSiteNoHolderText_Void>{0}的低语所指的定居点已不复存在。最后一块碎片躺在世界地图上的一处封印的地窖中。</MakersMark_FragmentToSiteNoHolderText_Void>
 	<MakersMark_AllFragmentsLabel_Void>全部碎片：{0}</MakersMark_AllFragmentsLabel_Void>
 	<MakersMark_AllFragmentsText_Void>你的殖民地已集齐{0}的全部{1}块碎片。把它们摆在研究台上，研究员便能聆听它们说了什么。</MakersMark_AllFragmentsText_Void>
@@ -61,7 +61,7 @@
 
 攻下它夺取记录，或者向其商人以{4}购买。</MakersMark_FragmentToOtherBaseText_Archotech>
 	<MakersMark_FragmentToSiteHolderGoneText_Archotech>{1}已经消失，没有留下任何人来保管{0}的最后一条记录。信号在世界地图上一处机器坠落之地重新浮现。</MakersMark_FragmentToSiteHolderGoneText_Archotech>
-	<MakersMark_FragmentToSiteLostText_Archotech>{0}的第{1}条记录被遗落了。每一项失传技艺都只存在一份，它的信号在世界地图上一处机器坠落之地重新浮现。</MakersMark_FragmentToSiteLostText_Archotech>
+	<MakersMark_FragmentToSiteLostText_Archotech>{0}的第{1}条记录被遗落了。每一项传奇技艺都只存在一份，它的信号在世界地图上一处机器坠落之地重新浮现。</MakersMark_FragmentToSiteLostText_Archotech>
 	<MakersMark_FragmentToSiteNoHolderText_Archotech>{0}的记录所指的定居点已不复存在。最后一条记录的信号来自世界地图上一处机器坠落之地。</MakersMark_FragmentToSiteNoHolderText_Archotech>
 	<MakersMark_AllFragmentsLabel_Archotech>全部记录：{0}</MakersMark_AllFragmentsLabel_Archotech>
 	<MakersMark_AllFragmentsText_Archotech>你的殖民地已集齐{0}的全部{1}条记录。把它们摆在研究台上，研究员便能完整解码这段信号。</MakersMark_AllFragmentsText_Archotech>

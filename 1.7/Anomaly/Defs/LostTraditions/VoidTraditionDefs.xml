@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Void lost traditions: crafts learned from the dark. Loaded only with Anomaly (this folder is a load folder gated on it, see
+  <!-- Void legendary traditions: crafts learned from the dark. Loaded only with Anomaly (this folder is a load folder gated on it, see
        LoadFolders.xml), and drawn only when the Anomaly playstyle enables Anomaly content. Each has a bespoke effect no other flavour
        has (Lifedrain, Agony, Regrowth, Unblinking: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
        Ancient ones. A world draws one or two of them, apart from its other flavours. Their first fragment never comes from loot or a

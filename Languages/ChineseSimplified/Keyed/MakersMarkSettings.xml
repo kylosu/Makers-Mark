@@ -7,7 +7,7 @@
 	<MakersMark_Settings_SpecialistChance>派系拥有专长的几率（%）</MakersMark_Settings_SpecialistChance>
 	<MakersMark_Settings_SpecialistChanceTip>生成世界时选择专长的派系所占比例，范围 0 到 100。已存在的世界保持不变。</MakersMark_Settings_SpecialistChanceTip>
 	<MakersMark_Settings_TraitStrength>特质强度（%）</MakersMark_Settings_TraitStrength>
-	<MakersMark_Settings_TraitStrengthTip>缩放装备上所有特质的属性加成，范围 0 到 300。200 时，+15% 的特质变为 +30%；0 时特质仍留在物品上，但不再产生任何效果。失传技艺的效果不受缩放。</MakersMark_Settings_TraitStrengthTip>
+	<MakersMark_Settings_TraitStrengthTip>缩放装备上所有特质的属性加成，范围 0 到 300。200 时，+15% 的特质变为 +30%；0 时特质仍留在物品上，但不再产生任何效果。传奇技艺的效果不受缩放。</MakersMark_Settings_TraitStrengthTip>
 	<MakersMark_Settings_TraitStrengthNote>立即生效，对你已有的装备同样有效。</MakersMark_Settings_TraitStrengthNote>
 	<MakersMark_Settings_SectionMasters>大师</MakersMark_Settings_SectionMasters>
 	<MakersMark_Settings_FewestMasters>每个派系的最少大师数</MakersMark_Settings_FewestMasters>
@@ -24,18 +24,18 @@
 	<MakersMark_Settings_LicenseFrequency>许可证出现频率（%）</MakersMark_Settings_LicenseFrequency>
 	<MakersMark_Settings_LicenseFrequencyTip>倍增商人进货许可证以及任务奖励包含许可证的几率。100 为正常频率，0 为关闭许可证，任何几率都不会超过 100%。范围 0 到 1000。</MakersMark_Settings_LicenseFrequencyTip>
 	<MakersMark_Settings_ReforgeUsesSeal>重铸需要印章</MakersMark_Settings_ReforgeUsesSeal>
-	<MakersMark_Settings_ReforgeUsesSealTip>关闭后，使用派系技艺重铸只需要材料和工时。失传技艺仍然需要其遗物零件、碎片或人格核心。</MakersMark_Settings_ReforgeUsesSealTip>
+	<MakersMark_Settings_ReforgeUsesSealTip>关闭后，使用派系技艺重铸只需要材料和工时。传奇技艺仍然需要其遗物零件、碎片或人格核心。</MakersMark_Settings_ReforgeUsesSealTip>
 	<MakersMark_Settings_SectionReforging>重铸</MakersMark_Settings_SectionReforging>
 	<MakersMark_Settings_AppliesToNewOrders>对新订单生效。已下的订单保持原有的花费和工时。</MakersMark_Settings_AppliesToNewOrders>
 	<MakersMark_Settings_ReforgeMaterial>材料花费（占物品价值的%）</MakersMark_Settings_ReforgeMaterial>
 	<MakersMark_Settings_ReforgeMaterialTip>重铸花在材料上的费用占装备市场价值的比例，范围 0 到 200。为 0 时重铸不需要材料。</MakersMark_Settings_ReforgeMaterialTip>
 	<MakersMark_Settings_ReforgeWork>工时（%）</MakersMark_Settings_ReforgeWork>
 	<MakersMark_Settings_ReforgeWorkTip>重铸所需时间相对于标准时间的比例，范围 10 到 1000。</MakersMark_Settings_ReforgeWorkTip>
-	<MakersMark_Settings_SectionLostTraditions>失传技艺</MakersMark_Settings_SectionLostTraditions>
-	<MakersMark_Settings_LostTraditions>失传技艺</MakersMark_Settings_LostTraditions>
+	<MakersMark_Settings_SectionLostTraditions>传奇技艺</MakersMark_Settings_SectionLostTraditions>
+	<MakersMark_Settings_LostTraditions>传奇技艺</MakersMark_Settings_LostTraditions>
 	<MakersMark_Settings_LostTraditionsTip>关闭后：不再出现新的第一块残片，也不会开启新的链条。殖民地已掌握的技艺、带有这些技艺的装备、已找到的残片以及进行中的链条都照常有效。重新开启后会从原来的进度继续。</MakersMark_Settings_LostTraditionsTip>
 	<MakersMark_Settings_FragmentStudyHours>研究一块残片所需小时数</MakersMark_Settings_FragmentStudyHours>
-	<MakersMark_Settings_FragmentStudyHoursTip>研究速度为 100% 时，研究失传技艺残片所需的研究小时数，范围 1 到 600。自带研究时间的工作台按相同比例缩放：高级工作台依然更快。</MakersMark_Settings_FragmentStudyHoursTip>
+	<MakersMark_Settings_FragmentStudyHoursTip>研究速度为 100% 时，研究传奇技艺残片所需的研究小时数，范围 1 到 600。自带研究时间的工作台按相同比例缩放：高级工作台依然更快。</MakersMark_Settings_FragmentStudyHoursTip>
 	<MakersMark_Settings_VoidTolls>虚空代价</MakersMark_Settings_VoidTolls>
 	<MakersMark_Settings_VoidTollsTip>虚空效果会给使用者带来负面影响：不安、牵引和异界饥饿。关闭后效果照常生效，负面影响不再出现。已给予的想法会在片刻内消失，重新开启则会重新开始计算牵引和饥饿的计时。</MakersMark_Settings_VoidTollsTip>
 	<MakersMark_Settings_SectionColonySpeciality>殖民地专长</MakersMark_Settings_SectionColonySpeciality>

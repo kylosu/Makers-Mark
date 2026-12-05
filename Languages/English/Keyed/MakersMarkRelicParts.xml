@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <!-- Reforging a lost tradition uses one ancient relic part in place of a faction seal. -->
+  <!-- Reforging a legendary tradition uses one ancient relic part in place of a faction seal. -->
   <MakersMark_ReforgeNoRelicPart>The colony has no ancient relic part.</MakersMark_ReforgeNoRelicPart>
   <MakersMark_ReforgeNotEnoughRelicParts>Not enough ancient relic parts ({0} needed).</MakersMark_ReforgeNotEnoughRelicParts>
   <MakersMark_ReforgeShortNoRelicPart>No relic part</MakersMark_ReforgeShortNoRelicPart>

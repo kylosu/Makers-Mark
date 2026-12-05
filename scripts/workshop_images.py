@@ -513,7 +513,7 @@ ANCIENT = ((96, 84, 140), (26, 22, 44), (200, 184, 246), (146, 130, 196))
 
 
 def lost():
-    """A lost tradition: four fragments from a terminal, two ancient sites and a settlement, studied at a bench. The
+    """A legendary tradition: four fragments from a terminal, two ancient sites and a settlement, studied at a bench. The
     Ironclad Protocol is the spec's example name; its stat and effect are picked from the spec's candidates."""
     h, cy, r = 780, 220, 80
     xs = [W * (2 * i + 1) // 8 for i in range(4)]
@@ -523,7 +523,7 @@ def lost():
              ("Study", sprite(FRAGMENT), ANCIENT, ["A researcher pieces", "the fragments together"])]
     im = card_map(W, h, [(x, cy + 40, s[2]) for x, s in zip(xs, steps)] + [(W // 2, 640, ANCIENT)])
     d = ImageDraw.Draw(im)
-    title(d, W // 2, 36, "RECOVER A LOST TRADITION", 46, anchor="ma")
+    title(d, W // 2, 36, "RECOVER A LEGENDARY TRADITION", 46, anchor="ma")
     for x, (name, art, colours, _) in zip(xs, steps):
         medallion(im, x, cy, r, colours[3], art)
     d = ImageDraw.Draw(im)
@@ -559,7 +559,7 @@ def lost():
 
 
 # --------------------------------------------------------------------------------------------------------------------
-# The four kinds of lost tradition
+# The four kinds of legendary tradition
 
 DEFS = ROOT / "1.7" / "Defs" / "LostTraditions"
 LOST_FILES = {
@@ -574,7 +574,7 @@ WEAPONS = {"Blade", "Blunt", "Bow", "Pistol", "Rifle", "Shotgun", "Heavy"}
 
 
 def lost_defs(flavour):
-    """The shipped lost tradition defs of one flavour, by defName: name, category, trait, size range and the rest."""
+    """The shipped legendary tradition defs of one flavour, by defName: name, category, trait, size range and the rest."""
     from xml.etree import ElementTree as ET
     bonuses = {b.findtext("defName"): b.findtext("label") for b in ET.parse(ROOT / "Defs" / "CraftBonusDefs.xml").getroot()}
     out = {}
@@ -639,7 +639,7 @@ def more_tile(im, x, y, w, h, colours, count):
 
 
 def lost_kinds():
-    """The four kinds of lost tradition in one image: how many a world draws, two traditions of each, and a tile for
+    """The four kinds of legendary tradition in one image: how many a world draws, two traditions of each, and a tile for
     the rest. Effect and toll lines follow the English Keyed values, with the numbers from the defs."""
     hunger, pull = "Toll: must be fed a kill", "Toll: -5 mood for 3 days if lost"
     kinds = [("ancient", ANCIENT, "2-4", None,

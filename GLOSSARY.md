@@ -2,18 +2,18 @@
 
 Crafting traditions that factions, the colony and the lost past stamp onto gear, and how a colony learns and applies them.
 
-## Lost traditions
+## Legendary traditions
 
-**Lost tradition**:
-A named tradition that no living faction practises, recovered by piecing together its fragments. Each exists once per world.
-_Avoid_: legendary tradition, ancient tradition (when meaning all of them)
+**Legendary tradition**:
+A named tradition that no living faction practises, recovered by piecing together its fragments. Each exists once per world. Code, defNames and keys still say `Lost` (`LostTraditionDef`); the player-facing name changed on 2026-12-05.
+_Avoid_: lost tradition (in player-facing text), ancient tradition (when meaning all of them)
 
 **Flavour**:
-The kind of past a lost tradition comes from, which decides where its fragments turn up and what it does beyond its stat bonus. Ancient, Runic, Archotech and Void so far.
+The kind of past a legendary tradition comes from, which decides where its fragments turn up and what it does beyond its stat bonus. Ancient, Runic, Archotech and Void so far.
 _Avoid_: type, family
 
 **Effect**:
-The bespoke behaviour a lost tradition gives its item on top of its stat bonus, working only while the item is wielded or worn, or where it makes sense lying on the map. Two traditions with the same effect on one item, or on one pawn's gear, give it once.
+The bespoke behaviour a legendary tradition gives its item on top of its stat bonus, working only while the item is wielded or worn, or where it makes sense lying on the map. Two traditions with the same effect on one item, or on one pawn's gear, give it once.
 _Avoid_: ability, power, perk
 
 **Hit effect**:
@@ -21,18 +21,18 @@ An effect that acts when a wounding hit from the wielder's own weapon lands, suc
 _Avoid_: on-hit proc, trigger
 
 **Ancient tradition**:
-A lost tradition of the Ancient flavour: a fixed stat bonus plus one bespoke effect, found through ancient terminals and dangers.
+A legendary tradition of the Ancient flavour: a fixed stat bonus plus one bespoke effect, found through ancient terminals and dangers.
 
 **Runic tradition**:
-A lost tradition of the Runic flavour, loaded only with Ideology: its stat bonus grows on each item, with no bespoke effect, and it is found through relic hunts and ancient dangers.
+A legendary tradition of the Runic flavour, loaded only with Ideology: its stat bonus grows on each item, with no bespoke effect, and it is found through relic hunts and ancient dangers.
 _Avoid_: relic tradition
 
 **Archotech tradition**:
-A lost tradition of the Archotech flavour, in the base game: exactly one per world, found by destroying an archotech device that fell with the mechanoids, such as a crashed ship part.
+A legendary tradition of the Archotech flavour, in the base game: exactly one per world, found by destroying an archotech device that fell with the mechanoids, such as a crashed ship part.
 _Avoid_: archite tradition
 
 **Void tradition**:
-A lost tradition of the Void flavour, loaded only with Anomaly and drawn only when the playstyle enables Anomaly content: a stat bonus plus one bespoke effect that comes with a toll.
+A legendary tradition of the Void flavour, loaded only with Anomaly and drawn only when the playstyle enables Anomaly content: a stat bonus plus one bespoke effect that comes with a toll.
 _Avoid_: void-touched tradition (vanilla's void-touched is a hediff), Anomaly tradition
 
 **Toll**:

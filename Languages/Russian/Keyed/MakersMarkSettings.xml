@@ -7,7 +7,7 @@
 	<MakersMark_Settings_SpecialistChance>Шанс специализации фракции (%)</MakersMark_Settings_SpecialistChance>
 	<MakersMark_Settings_SpecialistChanceTip>Доля фракций, которые получают специализацию при создании мира, от 0 до 100. Уже существующие миры остаются прежними.</MakersMark_Settings_SpecialistChanceTip>
 	<MakersMark_Settings_TraitStrength>Сила черт (%)</MakersMark_Settings_TraitStrength>
-	<MakersMark_Settings_TraitStrengthTip>Масштабирует бонус к характеристикам от каждой черты на снаряжении, от 0 до 300. При 200 черта +15% даёт +30%; при 0 черты остаются на предметах, но ничего не меняют. Эффекты утраченных традиций не масштабируются.</MakersMark_Settings_TraitStrengthTip>
+	<MakersMark_Settings_TraitStrengthTip>Масштабирует бонус к характеристикам от каждой черты на снаряжении, от 0 до 300. При 200 черта +15% даёт +30%; при 0 черты остаются на предметах, но ничего не меняют. Эффекты легендарных традиций не масштабируются.</MakersMark_Settings_TraitStrengthTip>
 	<MakersMark_Settings_TraitStrengthNote>Действует сразу, в том числе на снаряжение, которое у вас уже есть.</MakersMark_Settings_TraitStrengthNote>
 	<MakersMark_Settings_SectionMasters>Мастера</MakersMark_Settings_SectionMasters>
 	<MakersMark_Settings_FewestMasters>Минимум мастеров на фракцию</MakersMark_Settings_FewestMasters>
@@ -24,18 +24,18 @@
 	<MakersMark_Settings_LicenseFrequency>Частота лицензий (%)</MakersMark_Settings_LicenseFrequency>
 	<MakersMark_Settings_LicenseFrequencyTip>Умножает шанс того, что торговец привезёт лицензию, а награда за задание её содержит. 100 — обычная частота, 0 отключает лицензии, ни один шанс не превышает 100%. От 0 до 1000.</MakersMark_Settings_LicenseFrequencyTip>
 	<MakersMark_Settings_ReforgeUsesSeal>Для перековки нужна печать</MakersMark_Settings_ReforgeUsesSeal>
-	<MakersMark_Settings_ReforgeUsesSealTip>Если выключено, для перековки с традицией фракции нужны только материалы и работа. Утраченные традиции по-прежнему требуют реликтовые детали, осколки или ядра ИИ.</MakersMark_Settings_ReforgeUsesSealTip>
+	<MakersMark_Settings_ReforgeUsesSealTip>Если выключено, для перековки с традицией фракции нужны только материалы и работа. Легендарные традиции по-прежнему требуют реликтовые детали, осколки или ядра ИИ.</MakersMark_Settings_ReforgeUsesSealTip>
 	<MakersMark_Settings_SectionReforging>Перековка</MakersMark_Settings_SectionReforging>
 	<MakersMark_Settings_AppliesToNewOrders>Действует для новых заказов. Уже размещённые заказы сохраняют свою стоимость и объём работы.</MakersMark_Settings_AppliesToNewOrders>
 	<MakersMark_Settings_ReforgeMaterial>Стоимость материалов (% от цены предмета)</MakersMark_Settings_ReforgeMaterial>
 	<MakersMark_Settings_ReforgeMaterialTip>Доля рыночной цены снаряжения, которую перековка тратит на материалы, от 0 до 200. При 0 перековка не требует материалов.</MakersMark_Settings_ReforgeMaterialTip>
 	<MakersMark_Settings_ReforgeWork>Время работы (%)</MakersMark_Settings_ReforgeWork>
 	<MakersMark_Settings_ReforgeWorkTip>Сколько длится перековка по сравнению со стандартным временем, от 10 до 1000.</MakersMark_Settings_ReforgeWorkTip>
-	<MakersMark_Settings_SectionLostTraditions>Утраченные традиции</MakersMark_Settings_SectionLostTraditions>
-	<MakersMark_Settings_LostTraditions>Утраченные традиции</MakersMark_Settings_LostTraditions>
+	<MakersMark_Settings_SectionLostTraditions>Легендарные традиции</MakersMark_Settings_SectionLostTraditions>
+	<MakersMark_Settings_LostTraditions>Легендарные традиции</MakersMark_Settings_LostTraditions>
 	<MakersMark_Settings_LostTraditionsTip>Выключено: новые первые фрагменты не появляются и новые цепочки не начинаются. Традиции, известные колонии, снаряжение с ними, уже найденные фрагменты и цепочки в процессе продолжают работать. После повторного включения всё продолжится с того же места.</MakersMark_Settings_LostTraditionsTip>
 	<MakersMark_Settings_FragmentStudyHours>Часов на изучение фрагмента</MakersMark_Settings_FragmentStudyHours>
-	<MakersMark_Settings_FragmentStudyHoursTip>Часов исследования при скорости исследований 100% на изучение фрагментов утраченной традиции, от 1 до 600. Стол со своим временем изучения масштабируется в том же отношении: высокотехнологичный стол остаётся быстрее.</MakersMark_Settings_FragmentStudyHoursTip>
+	<MakersMark_Settings_FragmentStudyHoursTip>Часов исследования при скорости исследований 100% на изучение фрагментов легендарной традиции, от 1 до 600. Стол со своим временем изучения масштабируется в том же отношении: высокотехнологичный стол остаётся быстрее.</MakersMark_Settings_FragmentStudyHoursTip>
 	<MakersMark_Settings_VoidTolls>Цена Пустоты</MakersMark_Settings_VoidTolls>
 	<MakersMark_Settings_VoidTollsTip>Эффекты Пустоты накладывают на пользователя недостаток: тревогу, притяжение и потусторонний голод. Если выключить, эффекты продолжат работать, а недостатки исчезнут. Уже выданные мысли пропадают через несколько мгновений, а при повторном включении таймеры притяжения и голода начинаются заново.</MakersMark_Settings_VoidTollsTip>
 	<MakersMark_Settings_SectionColonySpeciality>Специализация колонии</MakersMark_Settings_SectionColonySpeciality>

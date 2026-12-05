@@ -10,7 +10,7 @@
   <MakersMark_Settings_SpecialistChance>Chance a faction specialises (%)</MakersMark_Settings_SpecialistChance>
   <MakersMark_Settings_SpecialistChanceTip>The share of factions that take a speciality when a world is generated, from 0 to 100. Worlds that already exist keep theirs.</MakersMark_Settings_SpecialistChanceTip>
   <MakersMark_Settings_TraitStrength>Trait strength (%)</MakersMark_Settings_TraitStrength>
-  <MakersMark_Settings_TraitStrengthTip>Scales the stat bonus of every trait on gear, from 0 to 300. At 200 a +15% trait gives +30%; at 0 traits stay on items but change nothing. Effects of lost traditions are not scaled.</MakersMark_Settings_TraitStrengthTip>
+  <MakersMark_Settings_TraitStrengthTip>Scales the stat bonus of every trait on gear, from 0 to 300. At 200 a +15% trait gives +30%; at 0 traits stay on items but change nothing. Effects of legendary traditions are not scaled.</MakersMark_Settings_TraitStrengthTip>
   <MakersMark_Settings_TraitStrengthNote>Applies at once, to gear you already have.</MakersMark_Settings_TraitStrengthNote>
 
   <!-- Section: Masters. -->
@@ -31,7 +31,7 @@
   <MakersMark_Settings_LicenseFrequency>License frequency (%)</MakersMark_Settings_LicenseFrequency>
   <MakersMark_Settings_LicenseFrequencyTip>Multiplies the chance a trader stocks a license and a quest reward holds one. 100 is the normal rate, 0 turns licenses off, and no chance goes above 100%. From 0 to 1000.</MakersMark_Settings_LicenseFrequencyTip>
   <MakersMark_Settings_ReforgeUsesSeal>Reforging uses a seal</MakersMark_Settings_ReforgeUsesSeal>
-  <MakersMark_Settings_ReforgeUsesSealTip>When off, reforging with a faction's tradition needs materials and work only. Lost traditions still need their relic parts, shards or persona cores.</MakersMark_Settings_ReforgeUsesSealTip>
+  <MakersMark_Settings_ReforgeUsesSealTip>When off, reforging with a faction's tradition needs materials and work only. Legendary traditions still need their relic parts, shards or persona cores.</MakersMark_Settings_ReforgeUsesSealTip>
 
   <!-- Section: Reforging. -->
   <MakersMark_Settings_SectionReforging>Reforging</MakersMark_Settings_SectionReforging>
@@ -41,12 +41,12 @@
   <MakersMark_Settings_ReforgeWork>Work time (%)</MakersMark_Settings_ReforgeWork>
   <MakersMark_Settings_ReforgeWorkTip>How long a reforge takes compared with the standard time, from 10 to 1000.</MakersMark_Settings_ReforgeWorkTip>
 
-  <!-- Section: Lost traditions. -->
-  <MakersMark_Settings_SectionLostTraditions>Lost traditions</MakersMark_Settings_SectionLostTraditions>
-  <MakersMark_Settings_LostTraditions>Lost traditions</MakersMark_Settings_LostTraditions>
+  <!-- Section: Legendary traditions. -->
+  <MakersMark_Settings_SectionLostTraditions>Legendary traditions</MakersMark_Settings_SectionLostTraditions>
+  <MakersMark_Settings_LostTraditions>Legendary traditions</MakersMark_Settings_LostTraditions>
   <MakersMark_Settings_LostTraditionsTip>Off: no new first fragments turn up and no new chains start. Traditions the colony knows, gear carrying them, fragments already found and chains in progress all keep working. Turning it back on carries on from where things stood.</MakersMark_Settings_LostTraditionsTip>
   <MakersMark_Settings_FragmentStudyHours>Hours to study a fragment</MakersMark_Settings_FragmentStudyHours>
-  <MakersMark_Settings_FragmentStudyHoursTip>Hours of research, at a research speed of 100%, to study a lost tradition's fragments, from 1 to 600. A bench with its own study time is scaled by the same ratio: the hi-tech bench stays faster.</MakersMark_Settings_FragmentStudyHoursTip>
+  <MakersMark_Settings_FragmentStudyHoursTip>Hours of research, at a research speed of 100%, to study a legendary tradition's fragments, from 1 to 600. A bench with its own study time is scaled by the same ratio: the hi-tech bench stays faster.</MakersMark_Settings_FragmentStudyHoursTip>
   <MakersMark_Settings_VoidTolls>Void tolls</MakersMark_Settings_VoidTolls>
   <MakersMark_Settings_VoidTollsTip>Void effects carry a drawback for whoever uses them: Unease, Pull and Otherworldly hunger. Turn this off and the effects keep working while the drawbacks stop. Thoughts already given clear within moments, and turning it back on starts Pull and hunger timers fresh.</MakersMark_Settings_VoidTollsTip>
 

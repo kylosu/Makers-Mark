@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Before adding a lost tradition or changing one's category, trait, effect or percent range, read docs/lost-traditions.md. -->
-  <!-- Lost traditions: named crafts from before the collapse. Each has a fixed category and trait (a CraftBonusDef rolled in
+  <!-- Before adding a legendary tradition or changing one's category, trait, effect or percent range, read docs/lost-traditions.md. -->
+  <!-- Legendary traditions: named crafts from before the collapse. Each has a fixed category and trait (a CraftBonusDef rolled in
        that category), a bespoke effect no faction can roll (see Source/LostEffects.cs), how many fragments it is split into (2 or more: the first in
        an ancient danger, one ancient site for each in between, the last held by a settlement) and its lore as the description; only the
        trait's size is rolled, once per world, between minPercent and maxPercent. A world draws two to four of them. 1.7 only, so

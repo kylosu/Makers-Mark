@@ -14,7 +14,7 @@ Learned specialities, traits and item records stay when a faction is destroyed o
 
 ## Settings
 
-The mod's settings page covers how many factions specialise, trait strength, masters per faction, seal and license rates, reforge cost, lost traditions, Void tolls and the colony speciality quests. The defaults play like earlier versions.
+The mod's settings page covers how many factions specialise, trait strength, masters per faction, seal and license rates, reforge cost, legendary traditions, Void tolls and the colony speciality quests. The defaults play like earlier versions.
 
 ## Installation
 
