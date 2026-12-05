@@ -463,6 +463,10 @@ public static class LostEffects
         if (first) ShowLanded(target, LostEffect.Agony);
     }
 
+    /// <summary>True for a pawn that is not a mechanoid and has psychic sensitivity above 0.</summary>
+    public static bool HasMind(Thing thing) =>
+        thing is Pawn pawn && !pawn.RaceProps.IsMechanoid && pawn.GetStatValue(StatDefOf.PsychicSensitivity) > 0f;
+
     /// <summary>False for a mechanoid or other non-flesh pawn, and for one whose pain factor is zero, from a gene or a hediff.</summary>
     public static bool FeelsPain(Pawn pawn)
     {

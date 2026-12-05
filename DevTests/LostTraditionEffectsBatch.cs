@@ -1083,6 +1083,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             DamageInfo Shot() => new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, null, rifleDef);
             var target = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
             target.story.traits.allTraits.Clear();
+            target.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
             c.Step(System.Math.Abs(shipped - 0.15f) < 0.0001f, "the shipped chance is 0.15");
             c.Step(System.Math.Abs(LostDaze.ChanceFor(target) - 0.15f * target.GetStatValue(StatDefOf.PsychicSensitivity, true, 0)) < 0.0001f, "a person's chance is 0.15 times their psychic sensitivity");
             settings.chance = 1f;
@@ -1143,9 +1144,11 @@ public sealed class LostTraditionEffectsBatch : Batch
                 var deaf = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
                 var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
                 deaf.story.traits.allTraits.Clear();
+                deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
                 c.Step(!LostDaze.Immune(deaf), "a person with normal psychic sensitivity is not immune");
                 deaf.story.traits.GainTrait(new Trait(deafTrait, -2, true));
-                c.Observe("deaf sensitivity", deaf.GetStatValue(StatDefOf.PsychicSensitivity));
+                deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0);
+                c.Observe("deaf sensitivity", deaf.GetStatValue(StatDefOf.PsychicSensitivity, true, 0));
                 c.Step(LostDaze.Immune(deaf) && LostDaze.ChanceFor(deaf) == 0f, "a psychically deaf person is immune");
                 deaf.Destroy();
             }

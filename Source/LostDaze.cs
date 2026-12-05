@@ -34,8 +34,7 @@ public static class LostDaze
     /// </summary>
     public static bool Immune(Pawn pawn)
     {
-        if (pawn?.health == null || pawn.RaceProps.IsMechanoid) return true;
-        return pawn.GetStatValue(StatDefOf.PsychicSensitivity, true, 0) <= 0f;
+        return pawn?.health == null || !LostEffects.HasMind(pawn);
     }
 
     /// <summary>The chance a hit dazes this pawn: the base chance times its psychic sensitivity, 0 when it is immune.</summary>
