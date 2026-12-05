@@ -31,6 +31,10 @@
   <MakersMark_LostEffect_Bleed_Value>+{0}% bleeding</MakersMark_LostEffect_Bleed_Value>
   <MakersMark_LostEffect_Bleed_Desc>Wounds made by this weapon bleed more until they are tended. A lost tradition's craft.</MakersMark_LostEffect_Bleed_Desc>
 
+  <MakersMark_LostEffect_WoundPain_Label>Wounds hurt more</MakersMark_LostEffect_WoundPain_Label>
+  <MakersMark_LostEffect_WoundPain_Value>+{0}% pain from wounds</MakersMark_LostEffect_WoundPain_Value>
+  <MakersMark_LostEffect_WoundPain_Desc>Wounds made by this weapon give more pain for as long as they last, so targets go down to pain sooner and more of them live. A lost tradition's craft.</MakersMark_LostEffect_WoundPain_Desc>
+
   <MakersMark_LostEffect_AnimalDamage_Label>Animal damage</MakersMark_LostEffect_AnimalDamage_Label>
   <MakersMark_LostEffect_AnimalDamage_Value>+{0}% damage to animals</MakersMark_LostEffect_AnimalDamage_Value>
   <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A lost tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>

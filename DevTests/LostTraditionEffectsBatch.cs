@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Pain = P + "wounds-hurt-more";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -40,6 +40,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
+        new PlannedCase(Pain, Levels.Mechanical, "a wound from a wielded pistol with wounds-hurt-more has 1.5 times the pain of the same wound unmarked and a wound from an untagged pistol is not marked; a marked hit merging into an unmarked wound leaves the survivor marked for pain, and a bleeding hit does the same for bleed; both marks survive a save and load"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
@@ -64,7 +65,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.WoundPain }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -291,6 +292,77 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Pain);
+            var pistolDef = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var plainWound = Wound(ctx, colonist, Make(pistolDef), area.CenterCell + new IntVec3(-2, 0, 3));
+            var wound = Wound(ctx, colonist, Make(pistolDef, "MakersMark_Lost_InterrogatorsLoad"), area.CenterCell + new IntVec3(-3, 0, 3));
+            var plainMark = plainWound?.TryGetComp<HediffComp_LostBleed>();
+            var mark = wound?.TryGetComp<HediffComp_LostBleed>();
+            c.Step(plainMark != null && !plainMark.painful, "a wound from the untagged pistol is not marked for pain");
+            c.Step(mark != null && mark.painful && !mark.boosted, "a wound from the pistol with wounds-hurt-more is marked for pain and not for bleed");
+            if (mark != null)
+            {
+                float pain = wound.PainOffset;
+                mark.painful = false;
+                float unmarked = wound.PainOffset;
+                mark.painful = true;
+                c.Observe("pain", pain).Observe("same wound unmarked", unmarked);
+                c.Step(unmarked > 0f && System.Math.Abs(pain / unmarked - LostEffects.WoundPainFactor) < 0.01f, "the marked wound gives 1.5 times the pain of the same wound unmarked");
+                c.Step(System.Math.Abs(wound.pawn.health.hediffSet.PainTotal - pain) < 0.001f, "the pawn's total pain reads the marked wound");
+            }
+
+            // A marked hit folded into an unmarked wound on the same part: the survivor takes the marks, for pain and for bleed.
+            foreach (var (label, weapon) in new[] { ("pain", Make(pistolDef, "MakersMark_Lost_InterrogatorsLoad")), ("bleed", Make(sword, "MakersMark_Lost_LastFoundryEdge")) })
+            {
+                var victim = Target(ctx, area.CenterCell + new IntVec3(-4, 0, 3));
+                foreach (var old in victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) victim.health.RemoveHediff(old);
+                var body = victim.RaceProps.body.corePart;
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 4f, 999f, -1f, colonist, body, sword));
+                int before = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Count(h => h.Part == body);
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)weapon);
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 4f, 999f, -1f, colonist, body, weapon.def));
+                colonist.equipment.DestroyAllEquipment();
+                var onBody = victim.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h => h.Part == body).ToList();
+                var marks = onBody.Select(h => h.TryGetComp<HediffComp_LostBleed>()).Where(m => m != null).ToList();
+                c.Observe("merge " + label, $"wounds on the torso {before} then {onBody.Count}");
+                c.Step(onBody.Count == 1 && before == 1, label + ": the second hit merged into the first wound, leaving one");
+                c.Step(marks.Count == 1 && (label == "pain" ? marks[0].painful : marks[0].boosted), label + ": the surviving wound is marked");
+                if (label == "pain" && onBody.Count == 1)
+                {
+                    float rate = onBody[0].PainOffset;
+                    marks[0].painful = false;
+                    c.Step(rate > 0f && System.Math.Abs(rate / onBody[0].PainOffset - LostEffects.WoundPainFactor) < 0.01f, "the merged wound gives 1.5 times its unmarked pain");
+                    marks[0].painful = true;
+                }
+
+                // Save and load the wound: both marks come back.
+                if (onBody.Count == 1)
+                {
+                    marks[0].painful = true;
+                    marks[0].boosted = true;
+                    string path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "MakersMarkTest-wound.xml");
+                    Scribe.saver.InitSaving(path, "savegame");
+                    Hediff toSave = onBody[0];
+                    Scribe_Deep.Look(ref toSave, "wound");
+                    Scribe.saver.FinalizeSaving();
+                    Hediff loaded = null;
+                    Scribe.loader.InitLoading(path);
+                    Scribe_Deep.Look(ref loaded, "wound");
+                    Scribe.loader.FinalizeLoading();
+                    System.IO.File.Delete(path);
+                    var loadedMark = loaded?.TryGetComp<HediffComp_LostBleed>();
+                    c.Step(loadedMark != null && loadedMark.painful && loadedMark.boosted, label + ": a saved and loaded wound keeps both marks");
+                }
+                victim.Destroy();
+            }
+            wound?.pawn.Destroy();
+            plainWound?.pawn.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Cover);
             var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
             var sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
@@ -461,6 +533,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_CrownOfTheWatch", vest, "Self-repair", "1% of hit points an hour"),
                 ("MakersMark_Lost_BreachersSpread", sword, "Stagger", "3 s stagger on hit"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
+                ("MakersMark_Lost_InterrogatorsLoad", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Wounds hurt more", "+50% pain from wounds"),
                 ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "EMP on hit", "2 s stun on hit"),
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),

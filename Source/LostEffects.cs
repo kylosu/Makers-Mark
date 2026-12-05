@@ -42,6 +42,8 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>The wounds the weapon makes give more pain for as long as they last.</summary>
+    WoundPain,
 }
 
 /// <summary>
@@ -86,6 +88,9 @@ public static class LostEffects
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
+
+    /// <summary>The pain of a wound made by a weapon with <see cref="LostEffect.WoundPain"/>: 50% more.</summary>
+    public const float WoundPainFactor = 1.5f;
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
@@ -210,6 +215,8 @@ public static class LostEffects
                 return category == GearCategory.Blade || category == GearCategory.Blunt;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.WoundPain:
+                return category == GearCategory.Pistol || category == GearCategory.Bow;
             case LostEffect.EmpOnHit:
                 return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
@@ -238,6 +245,7 @@ public static class LostEffects
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
+            case LostEffect.WoundPain: share = WoundPainFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.MeleeDodge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
@@ -598,9 +606,12 @@ public static class Patch_Pawn_HealthTracker_AddHediff_Bleed
     public static void Prefix(Hediff hediff, DamageInfo? dinfo)
     {
         if (!dinfo.HasValue || !(hediff is Hediff_Injury injury)) return;
-        if (LostEffects.WeaponWith(dinfo.Value, LostEffect.Bleed) == null) return;
+        var weapon = LostEffects.WieldedWeapon(dinfo.Value);
+        if (weapon == null) return;
         var mark = injury.TryGetComp<HediffComp_LostBleed>();
-        if (mark != null) mark.boosted = true;
+        if (mark == null) return;
+        if (LostEffects.Has(weapon, LostEffect.Bleed)) mark.boosted = true;
+        if (LostEffects.Has(weapon, LostEffect.WoundPain)) mark.painful = true;
     }
 }
 
@@ -615,15 +626,48 @@ public static class Patch_Hediff_Injury_BleedRate
     }
 }
 
+/// <summary>
+/// Wounds hurt more: the pain of a wound marked by <see cref="LostEffect.WoundPain"/>. HediffSet caches total pain and dirties
+/// the cache when a hediff is added, after the mark is set in the AddHediff prefix, so no cache call is needed here.
+/// </summary>
+[HarmonyPatch(typeof(Hediff_Injury), nameof(Hediff_Injury.PainOffset), MethodType.Getter)]
+public static class Patch_Hediff_Injury_PainOffset
+{
+    public static void Postfix(Hediff_Injury __instance, ref float __result)
+    {
+        if (__result <= 0f) return;
+        var mark = __instance.TryGetComp<HediffComp_LostBleed>();
+        if (mark != null && mark.painful) __result *= LostEffects.WoundPainFactor;
+    }
+}
+
 public class HediffCompProperties_LostBleed : HediffCompProperties
 {
     public HediffCompProperties_LostBleed() { compClass = typeof(HediffComp_LostBleed); }
 }
 
-/// <summary>Marks a wound made by a weapon with <see cref="LostEffect.Bleed"/>. Added to every injury def at startup.</summary>
+/// <summary>
+/// Marks a wound made by a weapon with <see cref="LostEffect.Bleed"/> or <see cref="LostEffect.WoundPain"/>. Added to every injury def at startup.</summary>
 public class HediffComp_LostBleed : HediffComp
 {
     public bool boosted;
+    public bool painful;
 
-    public override void CompExposeData() => Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
+    public override void CompExposeData()
+    {
+        Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
+        Scribe_Values.Look(ref painful, "makersMarkLostPain", false);
+    }
+
+    /// <summary>
+    /// The game folds a new untended wound into an existing one of the same kind and part, then throws the new one away. The
+    /// survivor takes both marks, so the effect is not lost with the discarded wound.
+    /// </summary>
+    public override void CompPostMerged(Hediff other)
+    {
+        var mark = other.TryGetComp<HediffComp_LostBleed>();
+        if (mark == null) return;
+        boosted |= mark.boosted;
+        painful |= mark.painful;
+    }
 }
