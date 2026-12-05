@@ -927,7 +927,8 @@ public static class Patch_StatWorker_FinalizeValue_MeleeDodge
 {
     public static void Postfix(StatDef ___stat, StatRequest req, ref float val, bool applyPostProcess)
     {
-        if (!applyPostProcess || ___stat != StatDefOf.MeleeDodgeChance) return;
+        // A pawn that cannot dodge at all (no Moving capacity) stays at 0 rather than gaining the flat bonus.
+        if (!applyPostProcess || ___stat != StatDefOf.MeleeDodgeChance || val <= 0f) return;
         if (req.HasThing && req.Thing is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) val += LostEffects.MeleeDodgeBonus;
     }
 }
