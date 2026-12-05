@@ -37,6 +37,30 @@
     </tags>
   </SitePartDef>
 
+  <!-- An Archotech chain's site: where the machine fell. The same worker and gen step; found by name (LostWording.StashPart). -->
+  <SitePartDef>
+    <defName>MakersMark_LostFragmentStash_Archotech</defName>
+    <label>fallen machine</label>
+    <description>The place where a machine from orbit fell, its mind still humming in the wreck.</description>
+    <workerClass>MakersMark.SitePartWorker_LostFragmentStash</workerClass>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/ItemStash</expandingIconTexture>
+    <gravShipsCanLandOn>true</gravShipsCanLandOn>
+    <tags>
+      <li>MakersMarkLostStashArchotech</li>
+    </tags>
+  </SitePartDef>
+
+  <GenStepDef>
+    <defName>MakersMark_LostFragmentStash_Archotech</defName>
+    <linkWithSite>MakersMark_LostFragmentStash_Archotech</linkWithSite>
+    <order>400</order>
+    <genStep Class="GenStep_ItemStash">
+      <count>1</count>
+      <nearMapCenter>true</nearMapCenter>
+    </genStep>
+  </GenStepDef>
+
   <GenStepDef>
     <defName>MakersMark_LostFragmentStash</defName>
     <linkWithSite>MakersMark_LostFragmentStash</linkWithSite>
@@ -111,11 +135,20 @@
                   <stashTag>MakersMarkLostStashRunic</stashTag>
                   <guardChance>$siteThreatChance</guardChance>
                 </node>
-                <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
-                  <storeAs>sitePartDefs</storeAs>
-                  <storeFactionAs>siteFaction</storeFactionAs>
-                  <stashTag>MakersMarkLostStash</stashTag>
-                  <guardChance>$siteThreatChance</guardChance>
+                <elseNode Class="QuestNode_IsTrue">
+                  <value>$lostStashArchotech</value>
+                  <node Class="MakersMark.QuestNode_GetLostSiteParts">
+                    <storeAs>sitePartDefs</storeAs>
+                    <storeFactionAs>siteFaction</storeFactionAs>
+                    <stashTag>MakersMarkLostStashArchotech</stashTag>
+                    <guardChance>$siteThreatChance</guardChance>
+                  </node>
+                  <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
+                    <storeAs>sitePartDefs</storeAs>
+                    <storeFactionAs>siteFaction</storeFactionAs>
+                    <stashTag>MakersMarkLostStash</stashTag>
+                    <guardChance>$siteThreatChance</guardChance>
+                  </node>
                 </elseNode>
               </li>
 

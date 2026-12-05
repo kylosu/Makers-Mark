@@ -602,7 +602,9 @@ public sealed class LostChainBatch : Batch
                 site = LostSite(archDef);
                 if (!Kit.Require(ctx, ArchotechGuard, (site != null, "the Archotech quest's site is on the world map"))) yield break;
                 c.Observe("site parts", string.Join(", ", site.parts.Select(p => p.def.defName)));
-                var stash = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
+                var stash = site.parts.FirstOrDefault(p => p.def.defName == "MakersMark_LostFragmentStash_Archotech");
+                c.Step(stash != null && stash.def.label == "fallen machine" && LostWording.StashPart(LostFlavour.Archotech) == stash.def, "the site is the fallen machine part, not the ancient archive");
+                if (stash == null) yield break;
                 c.Observe("stash", string.Join(", ", stash.things.Select(t => t.LabelCap + " x" + t.stackCount)));
                 c.Step(stash.things.OfType<LostFragment>().Any(f => f.Number == 2), "the stash holds fragment 2");
                 c.Step(stash.things.Count(t => t.def.defName == "AIPersonaCore") == 1, "and exactly one persona core");
