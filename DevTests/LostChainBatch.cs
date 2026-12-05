@@ -19,9 +19,9 @@ public sealed class LostChainBatch : Batch
         Gate = P + "no-drop-for-a-started-chain-or-within-the-cooldown", Sealed = P + "a-fragment-is-found-when-the-colony-has-it",
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
-        Reload = P + "reload-keeps-the-chain-and-the-cooldown",
         RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
-        LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment";
+        LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment",
+        Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown";
 
     private readonly bool coreOnly;
 
@@ -50,6 +50,7 @@ public sealed class LostChainBatch : Batch
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
+            if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -425,6 +426,63 @@ public sealed class LostChainBatch : Batch
             c.Step(chains.CooldownElapsed && chains.Unstarted().Any(d => d.flavour == LostFlavour.Runic) && !chains.CanDropAtTerminal && !chains.TryDropAtTerminal(null, null), "with only Runic traditions unstarted a terminal drops nothing");
             chains.Clear();
             c.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(Study);
+            var studiableDef = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.defName == "GoldenCube" && d.GetCompProperties<CompProperties_Studiable>() != null)
+                ?? DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.category == ThingCategory.Building && d.GetCompProperties<CompProperties_Studiable>() != null);
+            if (!Kit.Require(ctx, Study, (ModsConfig.AnomalyActive && studiableDef != null && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void), "Anomaly's studiable thing exists and the world drew a Void tradition"))) yield break;
+            float chance = settings.studyChancePerKnowledge;
+            var difficulty = Find.Storyteller.difficulty;
+            var playstyle = difficulty.AnomalyPlaystyleDef;
+            var off = DefDatabase<AnomalyPlaystyleDef>.AllDefsListForReading.FirstOrDefault(d => !d.enableAnomalyContent);
+            if (!Kit.Require(ctx, Study, (off != null, "a playstyle without Anomaly content exists"))) yield break;
+            Thing studied = null;
+            try
+            {
+                var comp = (studied = GenSpawn.Spawn(ThingMaker.MakeThing(studiableDef), near + new IntVec3(-4, 0, 3), map)).TryGetComp<CompStudiable>();
+                c.Step(chance > 0f && chance <= 1f, "the chance per knowledge point is in XML");
+                chains.Clear();
+                settings.studyChancePerKnowledge = 1f;
+                comp.Study(colonist, 0.87f, 0f);
+                c.Step(chains.Chains.Count == 0, "a session that gives no knowledge never rolls");
+                settings.studyChancePerKnowledge = 0f;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 0, "at a chance of 0 a session drops nothing");
+                settings.studyChancePerKnowledge = 1f;
+                int quests = Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain);
+                comp.Study(colonist, 0.87f, 1f);
+                var chain = chains.Chains.SingleOrDefault();
+                c.Step(chain != null && chain.TraditionDef?.flavour == LostFlavour.Void && chain.step == ChainStep.Found, "with the chance at 1 a session drops a Void first fragment, found at once");
+                c.Step(Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain) == quests + 1, "its quest started");
+                var lying = LostFragments.All().FirstOrDefault(f => f.TraditionDefName == chain?.traditionDefName && f.Number == 1);
+                c.Step(lying != null && lying.Spawned && lying.Position.DistanceTo(colonist.Position) < 6f, "the fragment lies next to the studier");
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 1, "a second session inside the shared cooldown drops nothing");
+                chains.Clear();
+                chains.LastDropTick = Find.TickManager.TicksGame;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 0, "the cooldown a loot drop started holds study back too");
+                chains.LastDropTick = -1;
+                difficulty.AnomalyPlaystyleDef = off;
+                comp.Study(colonist, 0.87f, 1f);
+                difficulty.AnomalyPlaystyleDef = playstyle;
+                c.Step(chains.Chains.Count == 0, "under the playstyle with no Anomaly content study drops nothing");
+                foreach (var v in chains.UnstartedVoid()) AddChain(chains, new LostChain { traditionDefName = v.defName, step = ChainStep.AllFound });
+                int started = chains.Chains.Count;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.UnstartedVoid().Count == 0 && chains.Chains.Count == started && chains.Chains.All(x => x.TraditionDef?.flavour == LostFlavour.Void), "with every Void tradition started study drops nothing, and never an Ancient, Runic or Archotech fragment");
+                c.Conclude();
+            }
+            finally
+            {
+                settings.studyChancePerKnowledge = chance;
+                difficulty.AnomalyPlaystyleDef = playstyle;
+                studied?.Destroy();
+                chains.Clear();
+            }
         }
 
         // The reload case: one chain found (its quest and site already exist), one placed in a sealed casket, and a running cooldown.
