@@ -185,7 +185,7 @@ public sealed class Tradition : IExposable
     }
 
     /// <summary>The trait as shown to the player, such as "+12% damage". Empty when its def is gone.</summary>
-    public string Describe() => Bonus?.Describe(percent) ?? string.Empty;
+    public string Describe() => IsLost && Lost == null ? string.Empty : Bonus?.Describe(percent) ?? string.Empty;
 
     public void ExposeData()
     {
