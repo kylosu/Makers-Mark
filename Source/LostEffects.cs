@@ -28,7 +28,7 @@ public enum LostEffect
     Bleed,
     /// <summary>The weapon does more damage to animals.</summary>
     AnimalDamage,
-    /// <summary>The pawn dodges melee attacks like a fighter with more Melee levels, from the weapon it wields or apparel it wears.</summary>
+    /// <summary>The pawn gets +12 points of melee dodge chance, from the weapon it wields or apparel it wears.</summary>
     MeleeDodge,
     /// <summary>The weapon's shots are never thrown off by the target's cover.</summary>
     IgnoresCover,
@@ -171,11 +171,10 @@ public static class LostEffects
     public const float RegrowthHealFactor = 3f;
 
     /// <summary>
-    /// The raw points <see cref="LostEffect.MeleeDodge"/> adds to the MeleeDodgeChance stat before its curve: 6, about six Melee
-    /// levels (the stat gains 1 raw point a level). The curve makes that about +12 points of dodge for a mid-skill fighter and +3
-    /// for a master near its cap.
+    /// The dodge chance <see cref="LostEffect.MeleeDodge"/> adds to the MeleeDodgeChance stat after its curve: 12 percentage
+    /// points, the same for every fighter (a raw bonus before the curve gave a weak fighter four times what a master got).
     /// </summary>
-    public const float MeleeDodgeBonus = 6f;
+    public const float MeleeDodgeBonus = 0.12f;
     /// <summary>Weapon damage to an insectoid with <see cref="LostEffect.InsectoidDamage"/>: 25% more.</summary>
     public const float InsectoidDamageFactor = 1.25f;
 
@@ -415,7 +414,7 @@ public static class LostEffects
             case LostEffect.FieldMedic: share = FieldMedicBonus; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.MeleeDodge:
-                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(MeleeDodgeBonus * 100f).ToString("0")).Resolve();
             case LostEffect.FasterHealing:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((HealingFactor - 1f) * 100f).ToString("0"), Math.Round((ImmunityFactor - 1f) * 100f).ToString("0")).Resolve();
             case LostEffect.BetterTrade: share = TradeFactor - 1f; break;
@@ -904,21 +903,32 @@ public static class Patch_GasUtility_IsAffectedByExposure
 }
 
 /// <summary>
-/// Dodges melee like a fighter <see cref="LostEffects.MeleeDodgeBonus"/> Melee levels better, for a pawn with
-/// <see cref="LostEffect.MeleeDodge"/>. The stat's raw value is changed before its curve, so a skilled fighter gains less than a
-/// middling one. Vanilla already denies dodging to a pawn aiming a ranged weapon, downed or surprised; this does not touch that.
+/// Explains the <see cref="LostEffect.MeleeDodge"/> bonus on the MeleeDodgeChance stat. The bonus itself is added after the
+/// stat's curve by <see cref="Patch_StatWorker_FinalizeValue_MeleeDodge"/>, since a stat part only runs before it. Vanilla
+/// already denies dodging to a pawn aiming a ranged weapon, downed or surprised; this does not touch that.
 /// </summary>
 public class StatPart_LostMeleeDodge : StatPart
 {
-    public override void TransformValue(StatRequest req, ref float val)
-    {
-        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MeleeDodge)) val += LostEffects.MeleeDodgeBonus;
-    }
+    public override void TransformValue(StatRequest req, ref float val) { }
 
     public override string ExplanationPart(StatRequest req)
     {
         if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) return null;
-        return "MakersMark_LostEffect_MeleeDodgePart".Translate(LostEffects.MeleeDodgeBonus.ToString("0"), LostEffects.SourcesOnPawn(pawn, LostEffect.MeleeDodge)).Resolve();
+        return "MakersMark_LostEffect_MeleeDodgePart".Translate(Math.Round(LostEffects.MeleeDodgeBonus * 100f).ToString("0"), LostEffects.SourcesOnPawn(pawn, LostEffect.MeleeDodge)).Resolve();
+    }
+}
+
+/// <summary>
+/// Adds <see cref="LostEffects.MeleeDodgeBonus"/> to the finished MeleeDodgeChance, after the game's post-process curve, so every
+/// fighter gains the same. Once per pawn, however many items carry the effect.
+/// </summary>
+[HarmonyPatch(typeof(StatWorker), nameof(StatWorker.FinalizeValue))]
+public static class Patch_StatWorker_FinalizeValue_MeleeDodge
+{
+    public static void Postfix(StatDef ___stat, StatRequest req, ref float val, bool applyPostProcess)
+    {
+        if (!applyPostProcess || ___stat != StatDefOf.MeleeDodgeChance) return;
+        if (req.HasThing && req.Thing is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) val += LostEffects.MeleeDodgeBonus;
     }
 }
 

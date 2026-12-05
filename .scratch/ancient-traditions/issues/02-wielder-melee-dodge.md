@@ -32,3 +32,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 - [x] A pawn wielding the weapon has a higher `MeleeDodgeChance` than the same pawn without it, and the stat's explanation names the tradition.
 - [x] Unequipping the weapon removes the bonus at once.
 - [x] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Changed after the first build: the effect is now a flat +12 percentage points added after the stat's curve (a Harmony postfix on `StatWorker.FinalizeValue`, once per pawn), the same for every fighter. It was +6 raw points before the curve, which gave a weak fighter about +12 and a healthy skilled one about +3. The effects batch dodge case asserts +12 at Melee 0 and Melee 20.

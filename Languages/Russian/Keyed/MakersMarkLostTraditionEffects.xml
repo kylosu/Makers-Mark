@@ -28,9 +28,9 @@
 	<MakersMark_LostEffect_WoundPain_Value>+{0}% боли от ран</MakersMark_LostEffect_WoundPain_Value>
 	<MakersMark_LostEffect_WoundPain_Desc>Раны от этого оружия причиняют больше боли, пока не заживут, поэтому цели раньше падают от боли, и больше из них выживает. Мастерство утраченной традиции.</MakersMark_LostEffect_WoundPain_Desc>
 	<MakersMark_LostEffect_MeleeDodge_Label>Уклонение в ближнем бою</MakersMark_LostEffect_MeleeDodge_Label>
-	<MakersMark_LostEffect_MeleeDodge_Value>Уклоняется как при навыке ближнего боя выше на {0}</MakersMark_LostEffect_MeleeDodge_Value>
-	<MakersMark_LostEffect_MeleeDodge_Desc>Тот, кто держит этот предмет, уклоняется от атак в ближнем бою как боец с более высоким уровнем навыка «Ближний бой». Больше всего это помогает середнякам и меньше всего мастерам, а при прицеливании из дальнобойного оружия не действует. Мастерство утраченной традиции.</MakersMark_LostEffect_MeleeDodge_Desc>
-	<MakersMark_LostEffect_MeleeDodgePart>{1}: уклоняется как боец с навыком ближнего боя выше на {0}</MakersMark_LostEffect_MeleeDodgePart>
+	<MakersMark_LostEffect_MeleeDodge_Value>+{0}% к шансу уклонения в ближнем бою</MakersMark_LostEffect_MeleeDodge_Value>
+	<MakersMark_LostEffect_MeleeDodge_Desc>Тот, кто держит этот предмет, получает ровно 12 процентных пунктов к шансу уклониться от удара в ближнем бою, каким бы ни был его навык ближнего боя. Не помогает, пока он целится из оружия дальнего боя. Мастерство утраченной традиции.</MakersMark_LostEffect_MeleeDodge_Desc>
+	<MakersMark_LostEffect_MeleeDodgePart>{1}: +{0}% к шансу уклонения в ближнем бою</MakersMark_LostEffect_MeleeDodgePart>
 	<MakersMark_LostEffect_InsectoidDamage_Label>Урон по инсектоидам</MakersMark_LostEffect_InsectoidDamage_Label>
 	<MakersMark_LostEffect_InsectoidDamage_Value>+{0}% урона по инсектоидам</MakersMark_LostEffect_InsectoidDamage_Value>
 	<MakersMark_LostEffect_InsectoidDamage_Desc>Удары этого оружия наносят инсектоидам больше урона. Мастерство утраченной традиции.</MakersMark_LostEffect_InsectoidDamage_Desc>

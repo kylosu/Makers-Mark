@@ -13,7 +13,7 @@
 - Added item art for lost tradition fragments, a torn piece of an old diagram, and for ancient relic parts, a worn blue-green hinge.
 - Fifteen more Ancient lost traditions, which makes 27 so that two worlds rarely match. A world still draws two to four. The new weapon traditions are:
   - Overwatch Geometry (rifle range) ignores cover when aiming.
-  - Duellist's Measure (blade attack speed) dodges melee like a fighter six Melee levels better.
+  - Duellist's Measure (blade attack speed) adds 12 points to the wielder's melee dodge chance, the same for every fighter.
   - Close Support Discipline (heavy damage) never hits allies.
   - Gaoler's Mercy (blunt armour penetration) never kills an enemy it downs, so you can capture them. It shows "Spared".
   - Hivecleaner Charge (shotgun fire rate) does 25% more damage to insectoids.

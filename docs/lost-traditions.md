@@ -62,7 +62,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Hunted animals don't turn on you | no revenge on a hit | Bow | `StatPart_LostStealth` sets the wielder's `HuntingStealth` to 1, so the game's manhunter-on-damage chance is zero | Built |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
-| Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
+| Wielder melee dodge | +12 percentage points of melee dodge chance, flat for every fighter | Blade, Blunt | a Harmony postfix on `StatWorker.FinalizeValue` for `MeleeDodgeChance`, after the stat's curve (a stat part only runs before it) | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
 | Opening shot | +30% against an unhurt target | Bow, Rifle | as Mechanoid damage, for a target with no `Hediff_Injury`; a permanent injury such as an old scar doesn't count, so only the first hit of a burst gets it | Built |

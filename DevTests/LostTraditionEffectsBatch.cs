@@ -64,7 +64,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
-        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
+        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds a flat 12 points of dodge chance after the stat's curve, the same for a Melee 0 and a Melee 20 fighter, the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
         new PlannedCase(Heal, Levels.Mechanical, "a colonist wearing clothing with faster healing has 1.5 times the InjuryHealingFactor and 1.1 times the ImmunityGainSpeed, each explanation names the tradition, an untagged shirt changes neither, and taking it off removes both"),
         new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
         new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
@@ -921,32 +921,34 @@ public sealed class LostTraditionEffectsBatch : Batch
             // A fighter who is capable of violence: the random colonist may be unable to fight, and then its Melee level is fixed at 0.
             var fighter = Kit.Worker(ctx, area.CenterCell + new IntVec3(2, 0, -2), WorkTypeDefOf.Hunting, SkillDefOf.Melee);
             var stat = StatDefOf.MeleeDodgeChance;
-            // The fighter's Melee level is random per run, and the curve depends on it; pin a mid-skill fighter and put it back after.
+            // The effect is flat, so it must add the same 12 points to a weak and to a skilled fighter; pin both Melee levels and put it back after.
             var meleeSkill = fighter.skills.GetSkill(SkillDefOf.Melee);
             int oldMelee = meleeSkill.Level;
-            meleeSkill.Level = 11;
-            float rawBare = stat.Worker.GetValueUnfinalized(StatRequest.For(fighter), true);
-            float bare = fighter.GetStatValue(stat, true, 0);
-            fighter.equipment.AddEquipment((ThingWithComps)Make(sword));
-            float plainBlade = fighter.GetStatValue(stat, true, 0);
-            fighter.equipment.DestroyAllEquipment();
-            fighter.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
-            float withEffect = fighter.GetStatValue(stat, true, 0);
-            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(fighter), stat.toStringNumberSense, withEffect);
-            fighter.equipment.DestroyAllEquipment();
-            float removed = fighter.GetStatValue(stat, true, 0);
+            var gains = new System.Collections.Generic.List<float>();
+            string explanation = "";
+            bool plainUnchanged = true, removedOk = true;
+            foreach (int level in new[] { 0, 20 })
+            {
+                meleeSkill.Level = level;
+                float bare = fighter.GetStatValue(stat, true, 0);
+                fighter.equipment.AddEquipment((ThingWithComps)Make(sword));
+                plainUnchanged &= System.Math.Abs(fighter.GetStatValue(stat, true, 0) - bare) < 0.0001f;
+                fighter.equipment.DestroyAllEquipment();
+                fighter.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
+                float withEffect = fighter.GetStatValue(stat, true, 0);
+                explanation = stat.Worker.GetExplanationFull(StatRequest.For(fighter), stat.toStringNumberSense, withEffect);
+                fighter.equipment.DestroyAllEquipment();
+                removedOk &= System.Math.Abs(fighter.GetStatValue(stat, true, 0) - bare) < 0.0001f && !LostEffects.OnPawn(fighter, LostEffect.MeleeDodge);
+                c.Observe($"melee {level}: dodge bare / with the effect", $"{bare} / {withEffect}");
+                gains.Add(withEffect - bare);
+            }
             meleeSkill.Level = oldMelee;
-            c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
-            c.Observe("fighter", $"downed {fighter.Downed} dead {fighter.Dead} moving {fighter.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} melee {fighter.skills.GetSkill(SkillDefOf.Melee).Level} awake {fighter.Awake()} hp {fighter.health.summaryHealth.SummaryHealthPercent} stat disabled {stat.Worker.IsDisabledFor(fighter)}");
-            c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
-            c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
-            // The raw value also takes 18 per point of Moving and 8 per point of Sight, so where the fighter sits on the curve varies with its health;
-            // the effect must add exactly what six more raw points are worth there.
-            float expected = stat.postProcessCurve.Evaluate(rawBare + LostEffects.MeleeDodgeBonus) - stat.postProcessCurve.Evaluate(rawBare);
-            c.Observe("raw bare / expected gain", $"{rawBare} / {expected}");
-            c.Step(expected > 0f && System.Math.Abs(withEffect - bare - expected) < 0.001f, "the effect adds six raw points before the stat's curve");
+            c.Observe("fighter", $"downed {fighter.Downed} dead {fighter.Dead} moving {fighter.health.capacities.GetLevel(PawnCapacityDefOf.Moving)} awake {fighter.Awake()} stat disabled {stat.Worker.IsDisabledFor(fighter)}");
+            c.Step(plainUnchanged, "an untagged sword changes nothing");
+            c.Step(System.Math.Abs(gains[0] - 0.12f) < 0.001f, "a weak fighter (Melee 0) gains 12 points of dodge chance");
+            c.Step(System.Math.Abs(gains[1] - 0.12f) < 0.001f, "a skilled fighter (Melee 20) gains the same 12 points");
             c.Step(explanation.Contains("Duellist's Measure"), "the explanation names the tradition");
-            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(fighter, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
+            c.Step(removedOk, "unequipping the weapon removes the bonus at once");
             c.Conclude();
         }
 
@@ -2025,7 +2027,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_GaolersMercy", mace, "Merciful", "never kills when it downs"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
-                ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "Dodges like 6 Melee levels better"),
+                ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "+12% melee dodge chance"),
                 ("MakersMark_Lost_HivecleanerCharge", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Insectoid damage", "+25% damage to insectoids"),
                 ("MakersMark_Lost_MegafaunaBore", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Big game damage", "+35% damage to big animals"),
                 ("MakersMark_Lost_MarksmansFirstDraw", DefDatabase<ThingDef>.GetNamed("Bow_Short"), "Opening shot", "+30% damage to an unhurt target"),

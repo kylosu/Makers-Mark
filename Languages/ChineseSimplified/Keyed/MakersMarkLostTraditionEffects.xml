@@ -28,9 +28,9 @@
 	<MakersMark_LostEffect_WoundPain_Value>伤口疼痛+{0}%</MakersMark_LostEffect_WoundPain_Value>
 	<MakersMark_LostEffect_WoundPain_Desc>这件武器造成的伤口在存续期间会带来更多疼痛，目标更快因剧痛倒下，也就有更多目标能活下来。出自失传技艺。</MakersMark_LostEffect_WoundPain_Desc>
 	<MakersMark_LostEffect_MeleeDodge_Label>近战闪避</MakersMark_LostEffect_MeleeDodge_Label>
-	<MakersMark_LostEffect_MeleeDodge_Value>闪避如同近战等级高出{0}级</MakersMark_LostEffect_MeleeDodge_Value>
-	<MakersMark_LostEffect_MeleeDodge_Desc>持有这件物品的人闪避近战攻击时，如同近战等级更高的战士。对中等水平的战士帮助最大，对大师帮助最小，瞄准远程武器时无效。出自失传技艺。</MakersMark_LostEffect_MeleeDodge_Desc>
-	<MakersMark_LostEffect_MeleeDodgePart>{1}：闪避如同近战等级高出{0}级的战士</MakersMark_LostEffect_MeleeDodgePart>
+	<MakersMark_LostEffect_MeleeDodge_Value>近战闪避率+{0}%</MakersMark_LostEffect_MeleeDodge_Value>
+	<MakersMark_LostEffect_MeleeDodge_Desc>持有这件物品的人，近战闪避率固定增加12个百分点，与近战技能高低无关。瞄准远程武器时无效。出自失传技艺。</MakersMark_LostEffect_MeleeDodge_Desc>
+	<MakersMark_LostEffect_MeleeDodgePart>{1}：近战闪避率+{0}%</MakersMark_LostEffect_MeleeDodgePart>
 	<MakersMark_LostEffect_InsectoidDamage_Label>对虫族伤害</MakersMark_LostEffect_InsectoidDamage_Label>
 	<MakersMark_LostEffect_InsectoidDamage_Value>对虫族伤害+{0}%</MakersMark_LostEffect_InsectoidDamage_Value>
 	<MakersMark_LostEffect_InsectoidDamage_Desc>这件武器的攻击对虫族造成更多伤害。出自失传技艺。</MakersMark_LostEffect_InsectoidDamage_Desc>
