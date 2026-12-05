@@ -17,6 +17,11 @@
   <!-- Section: Reforging. -->
 
   <!-- Section: Lost traditions. -->
+  <MakersMark_Settings_SectionLostTraditions>Lost traditions</MakersMark_Settings_SectionLostTraditions>
+  <MakersMark_Settings_LostTraditions>Lost traditions</MakersMark_Settings_LostTraditions>
+  <MakersMark_Settings_LostTraditionsTip>Off: no new first fragments turn up and no new chains start. Traditions the colony knows, gear carrying them, fragments already found and chains in progress all keep working. Turning it back on carries on from where things stood.</MakersMark_Settings_LostTraditionsTip>
+  <MakersMark_Settings_FragmentStudyHours>Hours to study a fragment</MakersMark_Settings_FragmentStudyHours>
+  <MakersMark_Settings_FragmentStudyHoursTip>Hours of research, at a research speed of 100%, to study a lost tradition's fragments, from 1 to 600. A bench with its own study time is scaled by the same ratio: the hi-tech bench stays faster.</MakersMark_Settings_FragmentStudyHoursTip>
 
   <!-- Section: Colony speciality. -->
 </LanguageData>

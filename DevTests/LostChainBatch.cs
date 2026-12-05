@@ -26,7 +26,8 @@ public sealed class LostChainBatch : Batch
         Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment",
         Device = P + "destroying-an-archotech-device-drops-an-archotech-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
         VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", ArchotechGuard = P + "an-archotech-chains-site-is-guarded-by-mechanoids-and-the-last-but-one-holds-a-persona-core",
-        NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
+        NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat",
+        SettingOff = P + "with-lost-traditions-off-no-source-starts-a-chain-and-a-placed-one-carries-on";
 
     private readonly bool coreOnly;
 
@@ -58,6 +59,7 @@ public sealed class LostChainBatch : Batch
             plan.Add(new PlannedCase(ArchotechWording, Levels.PlayerWorkflow, "an Archotech chain's first letter, quest, fragment item, holder letters and study lines speak of records, an archotech signal and machine minds, and say nothing of ruins or archives"));
             if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
             plan.Add(new PlannedCase(Device, Levels.PlayerWorkflow, "killing a crashed ship part (and with Royalty a condition causer, a defoliator or an auto-mortar) on the home map drops one Archotech first fragment with its leavings, placed then found by the colony with its quest; deconstructing it, a started chain or the cooldown drops nothing; the device list loads without Royalty; it is never another flavour's"));
+            plan.Add(new PlannedCase(SettingOff, Levels.PlayerWorkflow, "with the Lost traditions setting off, loot, a hacked terminal, a relic hunt, anomaly study and a destroyed archotech device start no chain; a fragment placed before the switch is still found with its quest; turned back on, loot drops one again, once"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
             else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest, site, fragment and letters speak of whispers, shards and a sealed vault; its site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(ArchotechGuard, Levels.PlayerWorkflow, "an Archotech chain's quest site holds fragment 2 and a persona core (three fragments), is guarded by sleeping mechanoids (a mech cluster only with Royalty and its chance) and has no other stash threat; the guard tag is on the mechanoid parts, a site of fragment 1 or another flavour holds no persona core"));
@@ -621,6 +623,71 @@ public sealed class LostChainBatch : Batch
             foreach (var f in LostFragments.All().ToList()) if (f.Spawned) f.Destroy();
             chains.Clear();
             c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(SettingOff);
+            var modSettings = MakersMarkSettingsMod.Settings;
+            bool wasOn = modSettings.lostTraditionsEnabled;
+            Thing studied = null;
+            float studyChance = settings.studyChancePerKnowledge, terminalChance = settings.terminalChance;
+            try
+            {
+                chains.Clear();
+                modSettings.lostTraditionsEnabled = false;
+                c.Step(!option.thingSetMaker.CanGenerate(default) && Drop(option) == null && !chains.CanDropFirst, "with the setting off, ancient danger loot makes no first fragment");
+                if (!coreOnly && ThingDefOf.AncientTerminal != null)
+                {
+                    settings.terminalChance = 1f;
+                    var terminal = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.AncientTerminal), near + new IntVec3(6, 0, 0), map);
+                    terminal.TryGetComp<CompHackable>().Hack(1000000f, colonist);
+                    c.Step(chains.Chains.Count == 0, "a hacked ancient terminal gives none");
+                    var hunt = DefDatabase<HistoryEventDef>.GetNamedSilentFail("RelicHuntSuccess");
+                    if (hunt != null) Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+                    c.Step(chains.Chains.Count == 0 && !chains.CanDropFromRelicHunt, "a successful relic hunt gives none");
+                }
+                var studiableDef = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.defName == "GoldenCube" && d.GetCompProperties<CompProperties_Studiable>() != null);
+                if (ModsConfig.AnomalyActive && studiableDef != null)
+                {
+                    settings.studyChancePerKnowledge = 1f;
+                    var comp = (studied = GenSpawn.Spawn(ThingMaker.MakeThing(studiableDef), near + new IntVec3(-4, 0, 3), map)).TryGetComp<CompStudiable>();
+                    comp.Study(colonist, 0.87f, 1f);
+                    c.Step(chains.Chains.Count == 0 && !chains.CanDropFromStudy, "studying an anomaly turns up none");
+                }
+                if (lost.HasDrawnFlavour(LostFlavour.Archotech))
+                {
+                    GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("PsychicDronerShipPart")), near + new IntVec3(0, 0, 3), map).Destroy(DestroyMode.KillFinalize);
+                    c.Step(chains.Chains.Count == 0 && LostFragments.All().All(f => f.TraditionDef?.flavour != LostFlavour.Archotech), "destroying an archotech device drops none");
+                }
+                // A placed first fragment from before the switch is a chain already begun: the colony getting it still starts its quest.
+                var placedDef = chains.Unstarted().FirstOrDefault(d => d.flavour == LostFlavour.Ancient);
+                if (placedDef != null)
+                {
+                    var placed = LostFragments.Make(placedDef, 1);
+                    GenSpawn.Spawn(placed, near + new IntVec3(2, 0, -2), map);
+                    AddChain(chains, new LostChain { traditionDefName = placedDef.defName, step = ChainStep.Placed, firstFragment = placed });
+                    chains.Poll();
+                    var placedChain = chains.Of(placedDef);
+                    c.Step(placedChain?.step == ChainStep.Found && placedChain.Quest != null, "a fragment placed before the switch is still found and its quest starts");
+                    placed.Destroy();
+                }
+                chains.Clear();
+                modSettings.lostTraditionsEnabled = true;
+                var again = Drop(option);
+                c.Step(again != null && chains.Chains.Count == 1, "turned back on, loot drops a first fragment again");
+                c.Step(Drop(option) == null, "and only one, as the cooldown still spaces drops");
+                again?.Destroy();
+                c.Conclude();
+            }
+            finally
+            {
+                modSettings.lostTraditionsEnabled = wasOn;
+                settings.studyChancePerKnowledge = studyChance;
+                settings.terminalChance = terminalChance;
+                studied?.Destroy();
+                foreach (var f in LostFragments.All().ToList()) if (f.Spawned) f.Destroy();
+                chains.Clear();
+            }
         }
 
         // The sites' guards. The Ancient chain's site (the quest of the Found case) is guarded by a vanilla item stash threat; a Void

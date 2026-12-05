@@ -184,6 +184,14 @@ public sealed partial class LostChains : WorldComponent
     /// <summary>True when a first fragment has not dropped within the cooldown.</summary>
     public bool CooldownElapsed => lastDropTick < 0 || Now - lastDropTick >= Settings.CooldownTicks;
 
+    /// <summary>
+    /// The one check every first fragment source goes through (loot, terminal, relic hunt, archotech device, anomaly study): the
+    /// Lost traditions setting is on and the cooldown is over. Chains already started, placed fragments included, are not gated,
+    /// so turning the setting off never strands progress, and turning it on again drops at the usual rate, as the cooldown still
+    /// spaces drops.
+    /// </summary>
+    public bool MayStartChain => MakersMarkSettingsMod.Settings.lostTraditionsEnabled && CooldownElapsed;
+
     /// <summary>The world's lost traditions whose chains have not started.</summary>
     public List<LostTraditionDef> Unstarted() =>
         LostTraditions.Current?.Drawn.Select(t => t.Lost).Where(d => d != null && Of(d) == null).ToList() ?? new List<LostTraditionDef>();
@@ -201,11 +209,11 @@ public sealed partial class LostChains : WorldComponent
     public List<LostTraditionDef> UnstartedFromRelicHunt() => Unstarted().Where(d => d.Rules.FromRelicHunt).ToList();
 
     /// <summary>True when a first fragment may drop from loot now: the cooldown is over and some drawn tradition that loot may start has not.</summary>
-    public bool CanDropFirst => CooldownElapsed && UnstartedFromLoot().Count > 0;
+    public bool CanDropFirst => MayStartChain && UnstartedFromLoot().Count > 0;
 
-    public bool CanDropAtTerminal => CooldownElapsed && UnstartedFromTerminal().Count > 0;
+    public bool CanDropAtTerminal => MayStartChain && UnstartedFromTerminal().Count > 0;
 
-    public bool CanDropFromRelicHunt => CooldownElapsed && UnstartedFromRelicHunt().Count > 0;
+    public bool CanDropFromRelicHunt => MayStartChain && UnstartedFromRelicHunt().Count > 0;
 
     /// <summary>
     /// Makes a first fragment of a random unstarted tradition that loot may start, and starts its chain (placed) and the
@@ -215,7 +223,7 @@ public sealed partial class LostChains : WorldComponent
 
     private LostFragment DropFrom(List<LostTraditionDef> pool)
     {
-        if (!CooldownElapsed || pool.Count == 0) return null;
+        if (!MayStartChain || pool.Count == 0) return null;
         var def = pool.RandomElement();
         var fragment = LostFragments.Make(def, 1);
         chains.Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Placed, firstFragment = fragment });

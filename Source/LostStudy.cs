@@ -20,6 +20,12 @@ public class LostStudyBench : DefModExtension
     public float studyHours = DefaultHours;
 
     public const float DefaultHours = 60f;
+
+    /// <summary>
+    /// The study's length here with the settings applied: the "Hours to study a fragment" setting for a bench with no time of its
+    /// own, and a bench's own time scaled by setting ÷ 60, so a faster bench stays faster. Read live, so a change applies at once.
+    /// </summary>
+    public float Hours => studyHours * MakersMarkSettingsMod.Settings.fragmentStudyHours / DefaultHours;
 }
 
 /// <summary>
@@ -109,7 +115,7 @@ public class WorkGiver_StudyFragments : WorkGiver_Scanner
     public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false) =>
         JobMaker.MakeJob(LostFragmentDefOf.MakersMark_StudyFragments_Job, t);
 
-    public override float GetPriority(Pawn pawn, TargetInfo t) => 1f / (t.Thing.def.GetModExtension<LostStudyBench>()?.studyHours ?? LostStudyBench.DefaultHours);
+    public override float GetPriority(Pawn pawn, TargetInfo t) => 1f / (t.Thing.def.GetModExtension<LostStudyBench>()?.Hours ?? LostStudyBench.DefaultHours);
 }
 
 /// <summary>
@@ -156,7 +162,7 @@ public class JobDriver_StudyFragments : JobDriver
             float speed = pawn.GetStatValue(StatDefOf.ResearchSpeed);
             pawn.skills?.Learn(SkillDefOf.Intellectual, 0.1f * delta);
             pawn.GainComfortFromCellIfPossible(delta, chairsOnly: true);
-            if (LostStudies.Current.Advance(tradition, speed * delta / (ext.studyHours * GenDate.TicksPerHour))) ReadyForNextToil();
+            if (LostStudies.Current.Advance(tradition, speed * delta / (ext.Hours * GenDate.TicksPerHour))) ReadyForNextToil();
         };
         study.FailOn(() => !LostStudies.CanStudy(Bench.Map, Studying));
         study.FailOn(() => Bench.GetComp<CompPowerTrader>() is { PowerOn: false });
