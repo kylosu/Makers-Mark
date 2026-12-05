@@ -15,12 +15,16 @@ namespace MakersMark;
 /// </summary>
 public static class MasteryRules
 {
-    public const int CraftingNeeded = 14;
-    public const int BaseItemsNeeded = 12;
-    public const int SelfMadeItemsNeeded = 8;
+    // The three numbers come from the mod settings, read each time so a quest in progress follows a change at once.
+    public static int CraftingNeeded => MakersMarkSettingsMod.Settings.craftingNeeded;
+    public static int BaseItemsNeeded => MakersMarkSettingsMod.Settings.colonyItemsNeeded;
+    public static int SelfMadeItemsNeeded => MakersMarkSettingsMod.Settings.selfMadeItemsNeeded;
 
     /// <summary>How many Excellent-or-better items the candidate must craft in the category. Read live, so it can depend on the candidate.</summary>
     public static int ItemsNeeded(Pawn candidate) => HasSelfMade(candidate) ? SelfMadeItemsNeeded : BaseItemsNeeded;
+
+    /// <summary>True when Makers and Takers' Self-made meme exists, so the settings page shows its row. Looked up by defName, so neither mod is required.</summary>
+    public static bool SelfMadeAvailable => ModsConfig.IdeologyActive && DefDatabase<MemeDef>.GetNamedSilentFail("GearOrigin_SelfMade") != null;
 
     /// <summary>True when the pawn's own ideoligion holds Makers and Takers' Self-made meme. Looked up by defName, so neither mod is required.</summary>
     public static bool HasSelfMade(Pawn pawn)

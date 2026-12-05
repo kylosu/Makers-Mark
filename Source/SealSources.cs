@@ -38,7 +38,7 @@ public static class SealSources
     public static float GiftChance(Faction faction, CompProperties_Seal props)
     {
         if (!HasSeals(faction) || faction.HostileTo(Faction.OfPlayer)) return 0f;
-        return faction.PlayerRelationKind == FactionRelationKind.Ally ? props.giftChanceAlly : 0f;
+        return faction.PlayerRelationKind == FactionRelationKind.Ally ? ChanceSettings.Seal(props.giftChanceAlly) : 0f;
     }
 
     /// <summary>Adds the faction's seals to the gifts it is about to leave, at the set chance.</summary>
@@ -63,9 +63,9 @@ public static class SealSources
         var world = MakersMarkWorld.Current;
         var members = pawns.Where(p => p != null && p.Faction == faction && p.inventory != null).ToList();
         foreach (var master in members.Where(world.IsRosterMaster))
-            if (Rand.Chance(props.hostileMasterCarryChance)) Carry(master, faction, props);
+            if (Rand.Chance(ChanceSettings.Seal(props.hostileMasterCarryChance))) Carry(master, faction, props);
         var leader = members.Where(p => !world.IsRosterMaster(p)).OrderByDescending(p => p.kindDef.combatPower).FirstOrDefault();
-        if (leader != null && Rand.Chance(props.hostileLeaderCarryChance)) Carry(leader, faction, props);
+        if (leader != null && Rand.Chance(ChanceSettings.Seal(props.hostileLeaderCarryChance))) Carry(leader, faction, props);
     }
 
     private static void Carry(Pawn pawn, Faction faction, CompProperties_Seal props)
@@ -82,7 +82,7 @@ public static class SealSources
     public static void DropInSettlement(Map map, Faction faction, CellRect rect)
     {
         var props = Props;
-        if (props == null || map == null || !HasSeals(faction) || !faction.HostileTo(Faction.OfPlayer) || !Rand.Chance(props.settlementDropChance)) return;
+        if (props == null || map == null || !HasSeals(faction) || !faction.HostileTo(Faction.OfPlayer) || !Rand.Chance(ChanceSettings.Seal(props.settlementDropChance))) return;
         var cells = rect.Cells.Where(c => c.InBounds(map) && c.Standable(map) && c.GetFirstItem(map) == null).ToList();
         var cell = cells.Where(c => c.Roofed(map)).RandomElementWithFallback(cells.RandomElementWithFallback(rect.CenterCell));
         var seals = FactionSeals.Make(faction, props.settlementDropCount.RandomInRange);
@@ -102,7 +102,8 @@ public static class Patch_Reward_Items_Seal
         var faction = parms.giverFaction;
         if (def == null || props == null || !SealSources.HasSeals(faction)) return;
         if (!parms.disallowedThingDefs.NullOrEmpty() && parms.disallowedThingDefs.Contains(def)) return;
-        if (props.questRewardChance <= 0f || !Rand.Chance(props.questRewardChance)) return;
+        var chance = ChanceSettings.Seal(props.questRewardChance);
+        if (chance <= 0f || !Rand.Chance(chance)) return;
         var seals = FactionSeals.Make(faction, props.questRewardCount.RandomInRange);
         if (seals == null) return;
         __instance.items.Add(seals);

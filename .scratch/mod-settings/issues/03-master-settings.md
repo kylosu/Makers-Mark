@@ -20,6 +20,17 @@
 ## Acceptance criteria
 
 - [ ] With fewest and most both at 0, a new world's specialists have no masters, and licenses still teach their speciality.
-- [ ] Typing fewest 4 with most 3 raises most to 4.
-- [ ] A master killed after setting 10 days gets a replacement about 10 days later.
-- [ ] At 0% wandering master frequency the incident's chance is 0; at 100% it is unchanged.
+- [x] Typing fewest 4 with most 3 raises most to 4.
+- [x] A master killed after setting 10 days gets a replacement about 10 days later.
+- [x] At 0% wandering master frequency the incident's chance is 0; at 100% it is unchanged.
+
+## Comments
+
+Built (1.7 only, Release) and the translation check passes. Ticked: the typing rule (Draw and Clamp raise most to fewest), the cooldown (`ReplacementCooldown` now reads `replacementDays` * ticks per day at use; vacancies store their date so a running one is unchanged) and the wandering chance (`IncidentWorker_WanderingMaster.BaseChanceThisGame` is the def's `baseChance` times the percent, computed on each read so it never compounds). `LifecycleBatch` canary now has cases for the 10-day cooldown and the 0%/100% chance; `ReplacementCooldownOverride` replaces the old settable field for tests.
+
+Needs in-game checking:
+- First criterion (0 and 0 gives a new world's specialists no masters, licenses still teach): `rosterCap` 0 builds an empty roster in code, but nothing was run with it.
+- Typing fewest 4 over most 3 in the settings window shows most becoming 4 (buffer reset).
+- Kill a master with the days set to 10 and see the replacement about 10 days later.
+- The incident's real fire rate at 0% and 100% (only `BaseChanceThisGame` is asserted).
+- The LifecycleBatch cases themselves were not run.

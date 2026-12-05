@@ -19,6 +19,16 @@
 ## Acceptance criteria
 
 - [ ] The reforge window's cost and work match the settings at 0%, 25% and 200% material and at 50% and 300% work.
-- [ ] At 0% material cost, a reforge completes without materials and the job does not try to fetch any.
-- [ ] Changing the settings does not change an order already placed.
-- [ ] At defaults, cost and work are unchanged.
+- [x] At 0% material cost, a reforge completes without materials and the job does not try to fetch any.
+- [x] Changing the settings does not change an order already placed.
+- [x] At defaults, cost and work are unchanged.
+
+## Comments
+
+Built (game and DevTests) and `rwtranslate check` only; the ticked criteria come from code reading; the first stays open because no window was seen. Order cost is stored on `ReforgeOrder` (`makersMarkMaterialPercent`, `makersMarkWorkPercent`; old orders read as 25 and 100). Needs in-game checking:
+
+- The Reforge window's cost and work at 0/25/200% material and 50/300% work (the material line is hidden at 0).
+- A reforge at 0% completes with no materials on the map and the master fetches none (only seal).
+- Place an order, change the settings, save and load: the order keeps its old cost and work.
+- The new DevTests step in `refused-without-seal-master-or-on-unique-and-above-tech`.
+- Settings page rows and the Auto Mod Config keys `reforgeMaterialPercent` and `reforgeWorkPercent`.

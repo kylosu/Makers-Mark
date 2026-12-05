@@ -18,7 +18,7 @@ public static class MakersMarkTraitDefOf
 }
 
 /// <summary>
-/// Master rosters: each specialist faction keeps 1-3 named master craftsmen as real world pawns. They are protected from
+/// Master rosters: each specialist faction keeps a few named master craftsmen as real world pawns. They are protected from
 /// world-pawn cleanup, credited on the faction's gear in its specialty, and can turn up in its raids and caravans.
 /// Membership changes go through <see cref="AddMaster"/> and <see cref="RemoveMaster"/>.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed partial class MakersMarkWorld
     /// <summary>How often rosters are built for new specialists and cleared of masters who died or left.</summary>
     public const int RosterInterval = 2500;
 
-    public const int MinRoster = 1, MaxRoster = 3, MinCrafting = 14, MaxCrafting = 18;
+    public const int MinCrafting = 14, MaxCrafting = 18;
 
     // Every roster pawn, for the cleanup check that runs on each world pawn. Rebuilt when membership changes.
     private HashSet<Pawn> rosterPawns;
@@ -48,7 +48,11 @@ public sealed partial class MakersMarkWorld
         // Set first: generating a master generates gear, which reaches the stamp hook and could look here again.
         data.rosterBuilt = true;
         Rand.PushState(Gen.HashCombineInt(Gen.HashCombineInt(world.info.Seed, faction.loadID), 0x4D4D5253));
-        try { data.rosterCap = Rand.RangeInclusive(MinRoster, MaxRoster); }
+        try
+        {
+            var settings = MakersMarkSettingsMod.Settings;
+            data.rosterCap = Rand.RangeInclusive(settings.fewestMasters, System.Math.Max(settings.fewestMasters, settings.mostMasters));
+        }
         finally { Rand.PopState(); }
         for (int i = data.Masters.Count; i < data.rosterCap; i++)
         {

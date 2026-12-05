@@ -128,6 +128,8 @@ public class StockGenerator_Seal : StockGenerator_Specialist
 
     protected override ThingDef StockDef => MakersMarkSealDefOf.MakersMark_Seal;
 
+    public override float EffectiveChance => ChanceSettings.Seal(chance);
+
     protected override IEnumerable<Thing> MakeStock(Faction faction, Tradition specialty)
     {
         if (faction.HostileTo(Faction.OfPlayer)) yield break;
