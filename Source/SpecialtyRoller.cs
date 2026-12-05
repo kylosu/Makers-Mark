@@ -85,7 +85,7 @@ public static class SpecialtyRoller
         Rand.PushState(seed);
         try
         {
-            if (!Rand.Chance(SpecialistChance)) return null;
+            if (!Rand.Chance(MakersMarkSettingsMod.Settings.specialistChancePercent / 100f)) return null;
             var category = eligible.RandomElementByWeight(c => weights[c]);
             var bonus = OfferAt(tech, category).Bonuses.RandomElement();
             return new SpecialtyRoll(category, bonus, Rand.RangeInclusive(bonus.minPercent, bonus.maxPercent));

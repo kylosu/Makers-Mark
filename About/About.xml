@@ -24,6 +24,7 @@
   <loadAfter>
     <li>brrainz.harmony</li>
     <li>kylemhb.makerrecord</li>
+    <li>Garethp.ModlistConfigurator</li>
   </loadAfter>
   <description>Some factions are known for their craft. At world generation a faction may take a speciality in one kind of gear, such as blades, rifles or armour, with a trait for it. What it picks depends on its tech level and type, so tribes lean toward bows and blades and pirates toward guns. The faction's info card shows both.
 

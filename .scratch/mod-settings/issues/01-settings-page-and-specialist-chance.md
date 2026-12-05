@@ -36,4 +36,15 @@
 - [ ] Typing a value outside 0–100 clamps it; the value survives a game restart.
 - [ ] At 0, a new world has no specialist factions and nothing errors; at the default, world generation is unchanged.
 - [ ] Reset to defaults puts the value back to 60.
-- [ ] Existing DevTests pass with default settings.
+- [ ] Existing DevTests pass with default settings. (Needs an in-game run; build verified, new case added in SpecialtiesBatch.)
+
+## Comments
+
+Built and checked by build, `rwtranslate check` and code reading only. Needs in-game checking on the integration branch:
+
+- The page opens from Options > Mod settings > Maker's Mark and shows the chance row, tooltip and "Applies to new worlds." note; typing outside 0-100 clamps; the value survives a restart; Reset to defaults gives 60.
+- A new world at 0 has no specialist factions and nothing errors; at 60 generation is unchanged.
+- The SpecialtiesBatch case "a chance of 0 rolls no specialists and 100 rolls every faction one", and the existing DevTests at default settings.
+- With Auto Mod Config, a preset writing `specialistChancePercent` is read (lazy `Settings` property).
+
+Seams: `Source/Settings/MakersMarkSettings.<Section>.cs` per section, each with `Expose<S>`, `Clamp<S>`, `Reset<S>` and `Draw<S>(Listing_Standard)`; `MakersMarkSettings.cs` already calls all six. Row helper: `SettingsUi.NumericRow`. Strings in `Languages/English/Keyed/MakersMarkSettings.xml` under section comments.

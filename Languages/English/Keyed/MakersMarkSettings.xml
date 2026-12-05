@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Page. -->
+  <MakersMark_Settings_Category>Maker's Mark</MakersMark_Settings_Category>
+  <MakersMark_Settings_Reset>Reset to defaults</MakersMark_Settings_Reset>
+  <MakersMark_Settings_AppliesToNewWorlds>Applies to new worlds.</MakersMark_Settings_AppliesToNewWorlds>
+
+  <!-- Section: Specialities. -->
+  <MakersMark_Settings_SectionSpecialities>Specialities</MakersMark_Settings_SectionSpecialities>
+  <MakersMark_Settings_SpecialistChance>Chance a faction specialises (%)</MakersMark_Settings_SpecialistChance>
+  <MakersMark_Settings_SpecialistChanceTip>The share of factions that take a speciality when a world is generated, from 0 to 100. Worlds that already exist keep theirs.</MakersMark_Settings_SpecialistChanceTip>
+
+  <!-- Section: Masters. -->
+
+  <!-- Section: Seals and licenses. -->
+
+  <!-- Section: Reforging. -->
+
+  <!-- Section: Lost traditions. -->
+
+  <!-- Section: Colony speciality. -->
+</LanguageData>

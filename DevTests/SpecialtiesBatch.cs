@@ -188,6 +188,22 @@ public sealed class SpecialtiesBatch : Batch
                 c.Observe("favoured share", $"plain {plainFavoured}, tilted {tiltedFavoured} of {tiltedRolls}");
                 c.Step(tiltedFavoured > plainFavoured && tiltedFavoured > tiltedRolls / 2, "a tribal affinity makes bow, blade, blunt and clothing the likelier specialties");
                 c.Step(tiltedBreach == 0, "and still never beyond the era");
+
+                // The settings page's chance: 0 makes no specialists, 100 makes every roll one, and the old default is restored after.
+                var settings = MakersMarkSettingsMod.Settings;
+                var savedChance = settings.specialistChancePercent;
+                try
+                {
+                    settings.specialistChancePercent = 0;
+                    int none = 0;
+                    for (int seed = 1; seed <= 300; seed++) if (SpecialtyRoller.Roll(TechLevel.Medieval, seed) != null) none++;
+                    settings.specialistChancePercent = 100;
+                    int every = 0;
+                    for (int seed = 1; seed <= 300; seed++) if (SpecialtyRoller.Roll(TechLevel.Medieval, seed) != null) every++;
+                    c.Observe("chance 0 / 100", $"{none} / {every} of 300");
+                    c.Step(none == 0 && every == 300, "a chance of 0 rolls no specialists and 100 rolls every faction one");
+                }
+                finally { settings.specialistChancePercent = savedChance; }
                 c.Conclude();
             }
 
