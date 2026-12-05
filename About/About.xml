@@ -32,7 +32,9 @@ Gear a specialist makes carries its speciality's trait and the name of the maste
 
 By default each specialist keeps one to three master craftsmen as real pawns. They turn up in its raids and caravans, and the faction trains a replacement a year (60 days) after losing one. Capture a master and talk with them, use a license from the faction's trader, or win a quest reward to learn the faction's speciality. A wandering master or a caravan hire teaches theirs when they join. Your own masters reforge existing gear with the specialities you know, at a smithy or tailoring bench, using materials and, by default, one of that faction's seals. Seals come from trade, quests, allies' gifts, and hostile masters, raid leaders and settlements.
 
-Specialities, traits and item records stay when a faction falls. Removing the mod from a save is not supported. A settings page covers the rest.
+Specialities, traits and item records stay when a faction falls. Removing the mod from a save is not supported.
+
+The mod settings page changes these numbers, and can turn off lost traditions or their Void tolls.
 
 Requires Harmony and Maker Record.</description>
 </ModMetaData>

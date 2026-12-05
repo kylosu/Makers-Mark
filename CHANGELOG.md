@@ -6,8 +6,8 @@
 
 ### Added
 
-- A mod settings page, in the game's Mod Settings under Maker's Mark. Every default plays like the previous version. A Reset to defaults button restores them, and the page says which settings apply at once and which wait for a new world or new order.
-  - Specialities: the chance a faction specialises (60%), which applies to new worlds only, and trait strength (100%), which scales every trait on gear, applies at once and leaves lost tradition effects alone.
+- A mod settings page, in the game's Mod Settings under Maker's Mark. Every default plays like the previous version. A Reset to defaults button restores them, and the page marks the settings that wait for a new world.
+  - Specialities: the chance a faction specialises (60%), which applies to new worlds only, and trait strength (100%), which scales the stat bonus of every trait on gear at once but not trait effects.
   - Masters: the fewest and most masters per faction (1 and 3), which apply to new worlds only, days to train a replacement (60), and how often wandering masters turn up (100%).
   - Seals and licenses: how often seals and licenses appear (100% each), and whether reforging needs a seal.
   - Reforging: material cost as a share of item value (25%) and work time (100%). Orders already placed keep their cost.
