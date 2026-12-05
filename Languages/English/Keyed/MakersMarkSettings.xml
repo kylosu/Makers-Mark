@@ -13,6 +13,13 @@
   <!-- Section: Masters. -->
 
   <!-- Section: Seals and licenses. -->
+  <MakersMark_Settings_SectionSealsAndLicenses>Seals and licenses</MakersMark_Settings_SectionSealsAndLicenses>
+  <MakersMark_Settings_SealFrequency>Seal frequency (%)</MakersMark_Settings_SealFrequency>
+  <MakersMark_Settings_SealFrequencyTip>Multiplies the chance of every seal source: traders, quest rewards, ally gifts, hostile masters and leaders, and attacked settlements. 100 is the normal rate, 0 turns seals off, and no chance goes above 100%. From 0 to 1000.</MakersMark_Settings_SealFrequencyTip>
+  <MakersMark_Settings_LicenseFrequency>License frequency (%)</MakersMark_Settings_LicenseFrequency>
+  <MakersMark_Settings_LicenseFrequencyTip>Multiplies the chance a trader stocks a license and a quest reward holds one. 100 is the normal rate, 0 turns licenses off, and no chance goes above 100%. From 0 to 1000.</MakersMark_Settings_LicenseFrequencyTip>
+  <MakersMark_Settings_ReforgeUsesSeal>Reforging uses a seal</MakersMark_Settings_ReforgeUsesSeal>
+  <MakersMark_Settings_ReforgeUsesSealTip>When off, reforging with a faction's tradition needs materials and work only. Lost traditions still need their relic parts, shards or persona cores.</MakersMark_Settings_ReforgeUsesSealTip>
 
   <!-- Section: Reforging. -->
 
