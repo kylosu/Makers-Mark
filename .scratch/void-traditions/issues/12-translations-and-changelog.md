@@ -1,6 +1,6 @@
 # 12: Translations and changelog for the Void traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11
 
@@ -23,7 +23,11 @@
 
 ## Acceptance criteria
 
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] No Void effect or toll shares its translated name with a vanilla Anomaly term.
-- [ ] The changelog names each effect and its toll in player terms.
-- [ ] The design doc's tables match what is built.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] No Void effect or toll shares its translated name with a vanilla Anomaly term.
+- [x] The changelog names each effect and its toll in player terms.
+- [x] The design doc's tables match what is built.
+
+## Comments
+
+Translations at zero in zh and ru. Void effect and toll names avoid vanilla Anomaly terms (Lifedrain 生命汲取, Agony, Regrowth and the tolls were checked against the existing glossary, not copies of psychic agony, agony pulse or regeneration). Sightstealer and revenant use the vanilla names. Doc: Void pool is Built, every def has a rated row. Checked by the translations branch; the game load check is the batch run listed in the hand-back.

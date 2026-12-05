@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_RunicGrowth_Label>{0}成长</MakersMark_RunicGrowth_Label>
+	<MakersMark_RunicGrowth_Value>{1}%中的{0}%（{2}）</MakersMark_RunicGrowth_Value>
+	<MakersMark_RunicGrowth_Awakened>{0}%，完全觉醒</MakersMark_RunicGrowth_Awakened>
+	<MakersMark_RunicGrowth_Desc>{0}的加成会随这件物品的经历而成长，从{1}%到{2}%。成长跟随物品本身，无论由谁携带，若重铸移除该特质则成长会丢失。</MakersMark_RunicGrowth_Desc>
+	<MakersMark_RunicDeed_Kills>{0} / {1} 次击杀</MakersMark_RunicDeed_Kills>
+	<MakersMark_RunicDeed_Kills_Desc>用这件武器击杀敌对的人或机械族都会计入，无论谁在使用。动物、囚犯和处决不计。击杀{0}次后完全觉醒。</MakersMark_RunicDeed_Kills_Desc>
+	<MakersMark_RunicDeed_LongRangeKills>{0} / {1} 次远距离击杀</MakersMark_RunicDeed_LongRangeKills>
+	<MakersMark_RunicDeed_LongRangeKills_Desc>用这件武器在至少四分之三射程之外击杀敌对的人或机械族会计入，无论谁在使用。远距离击杀{0}次后完全觉醒。</MakersMark_RunicDeed_LongRangeKills_Desc>
+	<MakersMark_RunicDeed_DaysWorn>{0} / {1} 穿戴天数</MakersMark_RunicDeed_DaysWorn>
+	<MakersMark_RunicDeed_DaysWorn_Desc>每穿戴一天就会计入，无论谁穿戴。穿戴{0}天后完全觉醒。</MakersMark_RunicDeed_DaysWorn_Desc>
+	<MakersMark_RunicDeed_HitsAbsorbed>{0} / {1} 挡下的攻击</MakersMark_RunicDeed_HitsAbsorbed>
+	<MakersMark_RunicDeed_HitsAbsorbed_Desc>这件护甲每挡开或减半一次敌对攻击就会计入，无论谁穿戴。挡下{0}次攻击后完全觉醒。</MakersMark_RunicDeed_HitsAbsorbed_Desc>
+	<MakersMark_RunicAwakened_Label>符文装备已觉醒</MakersMark_RunicAwakened_Label>
+	<MakersMark_RunicAwakened_Text>{0}已完全觉醒。它的{1}加成已达到{2}%，不再继续成长。</MakersMark_RunicAwakened_Text>
+	<MakersMark_RunicName_Label>{0}（{1}）</MakersMark_RunicName_Label>
+	<MakersMark_RunicName_Fallback>觉醒</MakersMark_RunicName_Fallback>
+	<MakersMark_TagNamed>名为{0}</MakersMark_TagNamed>
+	<MakersMark_RunicName_CardLabel>觉醒之名</MakersMark_RunicName_CardLabel>
+	<MakersMark_RunicName_CardDesc>这件物品完全觉醒后赢得了{0}之名。名字不改变任何数值，若重铸移除该特质则名字会丢失。</MakersMark_RunicName_CardDesc>
+</LanguageData>

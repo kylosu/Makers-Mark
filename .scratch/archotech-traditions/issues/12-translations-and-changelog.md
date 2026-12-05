@@ -1,6 +1,6 @@
 # 12: Translations and changelog for the Archotech traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11
 
@@ -22,6 +22,10 @@
 
 ## Acceptance criteria
 
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] The changelog says existing saves gain an Archotech tradition, and names each effect in player terms.
-- [ ] The design doc's tables match what is built.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] The changelog says existing saves gain an Archotech tradition, and names each effect in player terms.
+- [x] The design doc's tables match what is built.
+
+## Comments
+
+Translations at zero in zh and ru. The changelog says every existing save draws one Archotech tradition on its next load. Doc: Archotech pool is Built, all eight defs have rated rows.

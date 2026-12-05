@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ReforgeNoPersonaCore>В колонии нет ядра ИИ.</MakersMark_ReforgeNoPersonaCore>
+	<MakersMark_ReforgeNotEnoughPersonaCores>Недостаточно ядер ИИ (нужно: {0}).</MakersMark_ReforgeNotEnoughPersonaCores>
+	<MakersMark_ReforgeShortNoPersonaCore>Нет ядра ИИ</MakersMark_ReforgeShortNoPersonaCore>
+	<MakersMark_ReforgeCostPersonaCore>Ядер ИИ: {0} (есть: {1})</MakersMark_ReforgeCostPersonaCore>
+	<MakersMark_PersonaCoreHint>Ядра ИИ можно получить у экзотических торговцев, в наградах за задания и в охраняемом месте в конце архотехнологической цепочки.</MakersMark_PersonaCoreHint>
+</LanguageData>

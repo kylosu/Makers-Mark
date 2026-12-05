@@ -2,4 +2,16 @@
 <LanguageData>
 	<MakersMark_FragmentLabel>{0}，第{1}/{2}块残片</MakersMark_FragmentLabel>
 	<MakersMark_FragmentStudied>研究：{0}已完成</MakersMark_FragmentStudied>
+	<MakersMark_FragmentLabel_Runic>{0}，第{1}/{2}块刻石</MakersMark_FragmentLabel_Runic>
+	<MakersMark_FragmentStudied_Runic>阅读：{0}已完成</MakersMark_FragmentStudied_Runic>
+	<MakersMark_FragmentDescription_Runic>一块刻着古老萨迦诗节的石头，出自早已消逝的民族之手。单凭它所能读到的不多。集齐全部刻石后，在研究台上花几天时间阅读，殖民地的工匠大师便能以古法制作装备。</MakersMark_FragmentDescription_Runic>
+	<MakersMark_StudyFragmentsReport_Runic>正在阅读刻石。</MakersMark_StudyFragmentsReport_Runic>
+	<MakersMark_FragmentLabel_Void>{0}，第{1}/{2}块碎片</MakersMark_FragmentLabel_Void>
+	<MakersMark_FragmentStudied_Void>聆听：{0}已完成</MakersMark_FragmentStudied_Void>
+	<MakersMark_FragmentDescription_Void>一块握在手中便会低语的黑色玻璃碎片。单凭它只有含糊的呢喃。集齐全部碎片后，在研究台上花几天时间聆听，殖民地的工匠大师便能学到黑暗曾教给前人的东西。</MakersMark_FragmentDescription_Void>
+	<MakersMark_StudyFragmentsReport_Void>正在聆听低语的碎片。</MakersMark_StudyFragmentsReport_Void>
+	<MakersMark_FragmentLabel_Archotech>{0}，第{1}/{2}条记录</MakersMark_FragmentLabel_Archotech>
+	<MakersMark_FragmentStudied_Archotech>解码：{0}已完成</MakersMark_FragmentStudied_Archotech>
+	<MakersMark_FragmentDescription_Archotech>一条机器心智的信号记录，从一处自轨道坠落的残骸中打捞而来。单凭它能解出的内容很少。集齐全部记录后，在研究台上花几天时间解码，殖民地的工匠大师便能像那台机器一样制作装备。</MakersMark_FragmentDescription_Archotech>
+	<MakersMark_StudyFragmentsReport_Archotech>正在解码超凡记录。</MakersMark_StudyFragmentsReport_Archotech>
 </LanguageData>

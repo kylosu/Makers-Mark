@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ReforgeNoPersonaCore>殖民地没有人格核心。</MakersMark_ReforgeNoPersonaCore>
+	<MakersMark_ReforgeNotEnoughPersonaCores>人格核心不足（需要{0}个）。</MakersMark_ReforgeNotEnoughPersonaCores>
+	<MakersMark_ReforgeShortNoPersonaCore>没有人格核心</MakersMark_ReforgeShortNoPersonaCore>
+	<MakersMark_ReforgeCostPersonaCore>{0}个人格核心（已有{1}个）</MakersMark_ReforgeCostPersonaCore>
+	<MakersMark_PersonaCoreHint>人格核心可从异域商人、任务奖励，以及超凡链条末端有守卫的地点获得。</MakersMark_PersonaCoreHint>
+</LanguageData>

@@ -93,8 +93,8 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 
 ### Runic
 
-Runic traditions keep no bespoke effect. Two variations on growth, agreed with the user on 2026-12-05 and now in the Runic spec, are
-ticketed in `.scratch/runic-traditions/issues/` (02 counts deeds per def; 06 hits absorbed, 07 long-range kills, 08 the name).
+Runic traditions keep no bespoke effect. Both variations on growth, agreed with the user on 2026-12-05 and now in the Runic spec, are
+built (`.scratch/runic-traditions/issues/`: 02 counts deeds per def; 06 hits absorbed, 07 long-range kills, 08 the name).
 Kills are counted in a `Pawn.Kill` prefix, absorbed hits in a patch on the private `ArmorUtility.ApplyArmor`; the name comes
 from the mod's own RulePackDef through `NameGenerator`, not `CompGeneratedNames`.
 
@@ -110,11 +110,11 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Effect | Toll | Fits | Hook | State |
 |---|---|---|---|---|
 | Agony | Unease | Pistol, Rifle | a psychic pain hediff (`MakersMark_LostAgony`, stacks by severity) added in `PostApplyDamage` | Built |
-| Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
-| Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
+| Lifedrain | Otherworldly hunger | Blade, Blunt | | Built |
+| Regrowth | Pull | Armour, Clothing | | Built |
 | Unblinking | Unease | Headgear | on the gear sweep (`LostEffects.Unblink`), `BecomeVisible` on hostile pawns within 12 cells of the wearer that are `IsPsychologicallyInvisible`; a hidden colonist is left alone | Built |
 | Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff (`MakersMark_LostMarked`) whose stage sets `IncomingDamageFactor` 1.15, added in `PostApplyDamage`; a second hit restarts its `HediffComp_Disappears` timer and never stacks it; a hungry weapon marks nothing | Built |
-| Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
+| Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Built |
 
 ### Archotech
 
@@ -123,7 +123,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 
 | Effect | Fits | Hook | State |
 |---|---|---|---|
-| Psychic daze | weapons | a new mild consciousness hediff | Defined and on the card; behaviour ticketed |
+| Psychic daze | weapons | a new mild consciousness hediff | Built |
 | Psychic attunement | apparel | `PsychicSensitivity` | Built |
 | Psychic ward | apparel | drone thought worker, daze immunity, psychic shock length | Built |
 | Mindsight | Rifle | ignores cover and clears weather, smoke and a darkness penalty against a pawn with a mind (not a mechanoid, `PsychicSensitivity` above 0; `LostEffects.HasMind`), in the shot report postfix Ignores cover and Clear sight share; a wall in the path still stops the shot | Built |
@@ -169,7 +169,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Ironclad Protocol | Armour | Sharp armour | Slower wear | Strong |
 | Sunplate Ceramic | Armour | Blunt armour | Slower wear | Strong |
 | Crown of the Watch | Headgear | Blunt armour | Self-repair | Strong |
-| Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome |
+| Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome, so its range is 25–35%; self-repair is steady but only matters on worn gear |
 | Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
 | Stretcher-Bearer's Rig | Utility | Carrying capacity | Field medic | Middling: carrying capacity is situational (so 25-35%), and the effect helps only a doctor tending away from a bed |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
@@ -192,15 +192,11 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 | Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
-| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
-| Blindwalker's Harness | Utility | Move speed | Shroud | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
-| Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
-| Augur's Scattergun (Void) | Shotgun | Accuracy | Marked, toll Otherworldly hunger | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
 
 ### Runic (Ideology only)
 
-No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in the later Runic tickets). Defs live in
+No effect: the tag starts at 10% and grows to 30% with the item's deeds, then the item is fully awakened and earns a generated name. Defs live in
 `1.7/Ideology/Defs/LostTraditions/RunicTraditionDefs.xml`.
 
 | Tradition | Category | Trait | Rating |
@@ -214,30 +210,30 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 
 ### Void (Anomaly only)
 
-Seven defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
-Anomaly content. Their first fragment never comes from loot or a terminal (no `FromLoot`, `FromTerminal` or `FromRelicHunt` flag); that source is a later ticket.
+Nine defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Anomaly content. Their first fragment never comes from loot or a terminal. It turns up while studying an anomaly, on a roll per point of study knowledge.
 
 A Void chain's quest site is guarded by Anomaly's `Entities` faction, not an item stash threat. The quest picks its guard by the
 flavour's `LostFlavourRules.GuardTag` (`QuestNode_GetLostSiteParts`); Void's is `MakersMarkVoidGuard`, carried by the site part
 `MakersMark_VoidGuard` (`1.7/Anomaly/Defs/LostTraditions/VoidGuardDefs.xml`, `Source/LostGuard.cs`). One of shamblers, fleshbeasts,
 sightstealers, noctols or gorehulks is picked per site, scaled by the site's threat points. Later sites a fragment moves to are unguarded, as for Ancient.
 
-| Tradition | Category | Trait | Effect |
-|---|---|---|---|
-| Hungering Edge | Blade | Attack speed | Lifedrain |
-| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
-| Whispering Sidearm | Pistol | Damage | Agony |
-| Weeping Sight | Rifle | Range | Agony |
-| Augur's Scattergun | Shotgun | Accuracy | Marked |
-| Veinwork Plate | Armour | Heat armour | Regrowth |
-| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
-| Unlidded Cowl | Headgear | Sharp armour | Unblinking |
+| Tradition | Category | Trait | Effect | Rating |
+|---|---|---|---|---|
+| Hungering Edge | Blade | Attack speed | Lifedrain | Strong: attack speed always helps; the hunger toll needs a kill every 10 days |
+| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain | Strong: penetration always helps; the same hunger toll |
+| Whispering Sidearm | Pistol | Damage | Agony | Strong: damage, and pain that drops targets sooner; the Unease toll is always paid |
+| Weeping Sight | Rifle | Range | Agony | Strong: range on every shot, and pain that drops targets sooner; the Unease toll is always paid |
+| Augur's Scattergun | Shotgun | Accuracy | Marked | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
+| Veinwork Plate | Armour | Heat armour | Regrowth | Middling: heat armour is situational, but wounds heal three times as fast in every colony; the Pull toll bites only once attached and then lost |
+| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth | Middling: heat insulation is situational, but the healing is not; the same Pull toll |
+| Unlidded Cowl | Headgear | Sharp armour | Unblinking | Middling: sharp armour on a hat is always useful, but the effect only matters against sightstealers and revenants; the Unease toll is always paid |
+| Blindwalker's Harness | Utility | Move speed | Shroud | Middling: move speed always helps, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Pull toll is paid after long wear |
 
 ### Archotech (no DLC)
 
-Seven defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
-one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal
-(`FromLoot = false`; that source is a later ticket). An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
+Eight defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
+one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal. It drops when an archotech device is destroyed on a home map, a crashed ship part or, with Royalty, a mech cluster's condition causer. An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
 guarded site between the first and last fragment to hold a persona core.
 
 | Tradition | Category | Trait | Effect | Rating |
@@ -258,39 +254,3 @@ check), how many a world draws, whether its defs have a bespoke effect, whether 
 first fragment and the fewest fragments a def may have. Its defs set
 `<flavour>` and, for a DLC flavour, sit in a load folder gated on that DLC in `LoadFolders.xml` (as `1.7/Ideology` is). A
 world draws each active flavour separately and once, so a save that gains the DLC draws it on its next load.
-
-## Planned traditions
-
-Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
-`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders. The changes to current traditions are ticketed in `.scratch/ancient-rebalance/issues/`.
-
-### Changes to current traditions
-
-| Tradition | Change | Why |
-|---|---|---|
-| Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
-
-### New Ancient traditions
-
-| Category | Trait | Effect |
-|---|---|---|
-| Blunt | Armour penetration | Merciful |
-| Pistol | Fire rate | Wounds hurt more |
-| Armour | Heat armour | Fireproof |
-| Rifle | Aim time | Big game damage |
-| Shotgun | Fire rate | Insectoid damage |
-| Armour | Sharp armour | Deflects shots |
-| Armour | Heat armour | Fireproof |
-| Headgear | Sharp armour | Clear sight |
-| Clothing | Heat insulation | Faster healing |
-| Clothing | Cold insulation | Better trade and recruiting |
-
-### New traditions in the other flavours
-
-| Flavour | Category | Effect |
-|---|---|---|
-| Void | Shotgun | Marked |
-| Void | Headgear | Unblinking |
-| Void | Utility | Shroud |
-| Archotech | Pistol | Psychic panic |
-| Archotech | Rifle | Mindsight |

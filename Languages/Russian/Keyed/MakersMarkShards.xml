@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_ReforgeNoShard>В колонии нет осколка.</MakersMark_ReforgeNoShard>
+	<MakersMark_ReforgeNotEnoughShards>Недостаточно осколков (нужно: {0}).</MakersMark_ReforgeNotEnoughShards>
+	<MakersMark_ReforgeShortNoShard>Нет осколка</MakersMark_ReforgeShortNoShard>
+	<MakersMark_ReforgeCostShard>Осколков: {0} (есть: {1})</MakersMark_ReforgeCostShard>
+	<MakersMark_ShardHint>Осколки приходят с сигналами бедствия и от торговцев, которые их продают. Психические ритуалы и операции тоже их расходуют.</MakersMark_ShardHint>
+</LanguageData>

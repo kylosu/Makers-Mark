@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Genitive after a noun, as in a carved saga (Хранитель Клятвы); old-Slavic compounds instead of transliterated syllables. -->
+  <MakersMark_RunicName.rulePack.rulesStrings>
+      <li>r_name(p=4)->[deedNoun] [vowWord]</li>
+      <li>r_name(p=2)->[beginSyl][endSyl]</li>
+      <li>r_name(p=2)->[heirloom] [vowWord]</li>
+      <li>vowWord->Клятвы</li>
+      <li>vowWord->Могилы</li>
+      <li>vowWord->Сумерек</li>
+      <li>vowWord->Рассвета</li>
+      <li>vowWord->Пепла</li>
+      <li>vowWord->Мороза</li>
+      <li>vowWord->Бури</li>
+      <li>vowWord->Железа</li>
+      <li>vowWord->Кости</li>
+      <li>vowWord->Углей</li>
+      <li>vowWord->Пустоты</li>
+      <li>deedNoun->Крушитель</li>
+      <li>deedNoun->Хранитель</li>
+      <li>deedNoun->Погибель</li>
+      <li>deedNoun->Страж</li>
+      <li>deedNoun->Песнь</li>
+      <li>deedNoun->Вестник</li>
+      <li>deedNoun->Зов</li>
+      <li>deedNoun->Падение</li>
+      <li>beginSyl->Рати</li>
+      <li>beginSyl->Яро</li>
+      <li>beginSyl->Свято</li>
+      <li>beginSyl->Горе</li>
+      <li>beginSyl->Мсти</li>
+      <li>beginSyl->Бело</li>
+      <li>beginSyl->Храбро</li>
+      <li>beginSyl->Велико</li>
+      <li>beginSyl->Воло</li>
+      <li>beginSyl->Доб</li>
+      <li>beginSyl->Злато</li>
+      <li>beginSyl->Тихо</li>
+      <li>endSyl->бор</li>
+      <li>endSyl->мир</li>
+      <li>endSyl->слав</li>
+      <li>endSyl->гор</li>
+      <li>endSyl->дан</li>
+      <li>endSyl->гнев</li>
+      <li>endSyl->мил</li>
+      <li>endSyl->жар</li>
+      <li>heirloom->Клятва</li>
+      <li>heirloom->Скорбь</li>
+      <li>heirloom->Присяга</li>
+      <li>heirloom->Расплата</li>
+      <li>heirloom->Память</li>
+      <li>heirloom->Последнее слово</li>
+  </MakersMark_RunicName.rulePack.rulesStrings>
+</LanguageData>

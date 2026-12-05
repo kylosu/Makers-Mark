@@ -7,13 +7,13 @@
 	<MakersMark_Lost_HullBreakerCadence.label>破舰节奏</MakersMark_Lost_HullBreakerCadence.label>
 	<MakersMark_Lost_HullBreakerCadence.description>机器战争教给昔日突击连队的一种挥击重锤头的方式。重量与时机都是为了砸裂行走战争机器的装甲板而设定，而不是对付人。</MakersMark_Lost_HullBreakerCadence.description>
 	<MakersMark_Lost_WindwrightDraw.label>御风匠之弓</MakersMark_Lost_WindwrightDraw.label>
-	<MakersMark_Lost_WindwrightDraw.description>出自一个山地猎人行会的制弓工艺，他们靠猎获的猎物为生。叠层纤维的弓臂能让箭矢飞得又远又平，沉重的箭能让猎物当场倒地。行会的山口被落石封死，匠人也随之失传。</MakersMark_Lost_WindwrightDraw.description>
+	<MakersMark_Lost_WindwrightDraw.description>出自一个山地猎人行会的制弓工艺，他们靠猎获的猎物为生。叠层纤维的弓臂能让箭矢飞得又远又平，行会还教猎人移动的方式，让猎物始终不知道出手的是谁。行会的山口被落石封死，匠人也随之失传。</MakersMark_Lost_WindwrightDraw.description>
 	<MakersMark_Lost_QuietSidearmPattern.label>静默侧枪式样</MakersMark_Lost_QuietSidearmPattern.label>
 	<MakersMark_Lost_QuietSidearmPattern.description>一种信使手枪的式样，专为无法停下来战斗的骑手所造。它的子弹威力足以打乱追兵的脚步，等追兵回过神来，信使早已远去。这种式样的匠人没能活下来。</MakersMark_Lost_QuietSidearmPattern.description>
 	<MakersMark_Lost_HunterKillerDoctrine.label>猎杀者准则</MakersMark_Lost_HunterKillerDoctrine.label>
 	<MakersMark_Lost_HunterKillerDoctrine.description>机器战争幸存者反复操练的步枪准则：枪管该如何持握，又该把子弹打在装甲的哪个位置。严守此准则的小队，能击倒整整一个连也对付不了的行走机兵。</MakersMark_Lost_HunterKillerDoctrine.description>
 	<MakersMark_Lost_BreachersSpread.label>破门者散射</MakersMark_Lost_BreachersSpread.label>
-	<MakersMark_Lost_BreachersSpread.description>为清理密封走廊而造的霰弹枪装填法。它的弹壳被填装成能把舱门连框炸飞的威力，站在舱门后的人也会被震得踉跄后退。</MakersMark_Lost_BreachersSpread.description>
+	<MakersMark_Lost_BreachersSpread.description>为清理密封走廊而造的霰弹枪装填法。它的弹壳被填装成能把舱门连框炸飞的威力，携带它的小队操练过越过站在门口的突前队员开火，而不让一粒弹丸碰到他。</MakersMark_Lost_BreachersSpread.description>
 	<MakersMark_Lost_SiegeGunLattice.label>攻城炮格架</MakersMark_Lost_SiegeGunLattice.label>
 	<MakersMark_Lost_SiegeGunLattice.description>一种由加固管材构成的框架，让一名炮手就能扛起过去需要整个炮组才能操作的武器。旧时要塞的军械库以它为基础建造重武器，用来击倒进攻城墙的机器。</MakersMark_Lost_SiegeGunLattice.description>
 	<MakersMark_Lost_LongNightWeave.label>长夜之织</MakersMark_Lost_LongNightWeave.label>
@@ -24,4 +24,34 @@
 	<MakersMark_Lost_PortersFrame.description>长途搬运工的背架标准，他们曾背负货物走遍一片残破的大陆。按此标准制成的框架将重量转移到臀部，让搬运工背着比旁人多一半的货物，依然迈着又大又快的步子。</MakersMark_Lost_PortersFrame.description>
 	<MakersMark_Lost_SunplateCeramic.label>日冕陶板</MakersMark_Lost_SunplateCeramic.label>
 	<MakersMark_Lost_SunplateCeramic.description>在铸坊人造太阳的高温中烧成的陶板，为在拆解场里摆动的吊臂与坠落的熔渣下作业的人员而制。重锤或砸落的横梁撞上它都会断裂，它却能承受一次又一次撞击而不碎裂。窑炉在几代人以前就已冷却。</MakersMark_Lost_SunplateCeramic.description>
+	<MakersMark_Lost_OverwatchGeometry.label>瞭望几何</MakersMark_Lost_OverwatchGeometry.label>
+	<MakersMark_Lost_OverwatchGeometry.description>教给边境要塞哨兵的一套步枪瞄准法，他们守在墙后，从来没有开阔的视线。他们学会了凭借场地的线条而不是遮住目标的掩体来落弹。要塞空了，这套方法也随之消失。</MakersMark_Lost_OverwatchGeometry.description>
+	<MakersMark_Lost_DuellistsMeasure.label>决斗者之距</MakersMark_Lost_DuellistsMeasure.label>
+	<MakersMark_Lost_DuellistsMeasure.description>古老角斗场的剑术学堂所用的操练，教战士只保持一步的距离，不多也不少。学会它的人会在刀锋落下之前稍稍移动，落下时他们已在别处。学堂随角斗场一同关闭，只剩下对步数的计数还留着。</MakersMark_Lost_DuellistsMeasure.description>
+	<MakersMark_Lost_CloseSupportDiscipline.label>近距支援纪律</MakersMark_Lost_CloseSupportDiscipline.label>
+	<MakersMark_Lost_CloseSupportDiscipline.description>要塞炮手越过自己阵线的肩头射击的操练。每一发子弹与炮弹都按规矩避开身旁并肩而立的人。阵线早已溃散，这套操练也没有留下文字。</MakersMark_Lost_CloseSupportDiscipline.description>
+	<MakersMark_Lost_GaolersMercy.label>狱卒之慈</MakersMark_Lost_GaolersMercy.label>
+	<MakersMark_Lost_GaolersMercy.description>旧日监狱看守所用的棍棒式样，他们每带回一名活着的囚犯就能领到报酬。棍头的重量是为了打晕而不是打碎，看守受训时学的是把人放倒而不取其性命。这种式样比监狱存留得更久。</MakersMark_Lost_GaolersMercy.description>
+	<MakersMark_Lost_StormwatchVisor.label>风暴守望面甲</MakersMark_Lost_StormwatchVisor.label>
+	<MakersMark_Lost_StormwatchVisor.description>气象站哨兵的面甲，他们在尘土、雨水和烟雾中值守。它的镜片被磨得能在别人什么也看不见时清出一条视线。气象站陷入黑暗，磨制的式样也随之失传。</MakersMark_Lost_StormwatchVisor.description>
+	<MakersMark_Lost_StretcherBearersRig.label>担架手背具</MakersMark_Lost_StretcherBearersRig.label>
+	<MakersMark_Lost_StretcherBearersRig.description>担架手的肩背具，他们就地救治倒下的伤员，因为没有时间把人抬到别处。按此制作的背具把挎包、提灯和夹板放在一伸手就能够到的位置，让担架手在裸露的地面上也能像在病房里一样稳稳施救。</MakersMark_Lost_StretcherBearersRig.description>
+	<MakersMark_Lost_HivecleanerCharge.label>清巢者装药</MakersMark_Lost_HivecleanerCharge.label>
+	<MakersMark_Lost_HivecleanerCharge.description>为烧毁蔓延在旧农田上的甲壳虫巢的队伍所配的霰弹装药。弹丸被填装成在枪口处以又宽又快的扇面散开，撕穿甲壳和下面柔软的身体。虫巢被清除了，队伍的装填表也随之消失。</MakersMark_Lost_HivecleanerCharge.description>
+	<MakersMark_Lost_MegafaunaBore.label>巨兽枪膛</MakersMark_Lost_MegafaunaBore.label>
+	<MakersMark_Lost_MegafaunaBore.description>为牧兽人切制的步枪枪膛，他们守着平原上的巨兽，不让它们靠近粮仓。又长又重的子弹专为放倒小屋大小的野兽而造，牧兽人训练到能在瞬间稳住准星。兽群日渐稀少，牧兽人也随之消逝。</MakersMark_Lost_MegafaunaBore.description>
+	<MakersMark_Lost_MarksmansFirstDraw.label>射手初弦</MakersMark_Lost_MarksmansFirstDraw.label>
+	<MakersMark_Lost_MarksmansFirstDraw.description>旧日靶场教头的一门修行，他们认为对毫无防备的目标射出的第一箭才是唯一重要的一箭。他们操练沉稳耐心的拉弦与干净利落的撒放。学会的人都已离世，教头没有留下学派。</MakersMark_Lost_MarksmansFirstDraw.description>
+	<MakersMark_Lost_DesertHospitalLinen.label>沙漠医院亚麻</MakersMark_Lost_DesertHospitalLinen.label>
+	<MakersMark_Lost_DesertHospitalLinen.description>为干旱之地的战地医院织造的浅色亚麻，病人从第一次包扎到最后一次都穿同一件衣衫。它在酷热中透气，比单用绷带更能让伤口愈合。磨坊化为尘土，织法也随之湮没。</MakersMark_Lost_DesertHospitalLinen.description>
+	<MakersMark_Lost_SlagwalkerPlate.label>渣行者甲片</MakersMark_Lost_SlagwalkerPlate.label>
+	<MakersMark_Lost_SlagwalkerPlate.description>炉渣工的甲片，他们在铸坊地面的沟槽间，穿行于浇铸的钢包之间。它表面釉着一层不受火焰侵蚀的外皮，使工人能走过燃烧的地面而毫发无损。需要它的铸坊如今已经冰冷。</MakersMark_Lost_SlagwalkerPlate.description>
+	<MakersMark_Lost_EnvoysMantle.label>使节披风</MakersMark_Lost_EnvoysMantle.label>
+	<MakersMark_Lost_EnvoysMantle.description>发给跨越寒冷边境、与陌生人交涉的使节的厚重披风。它的剪裁让一个平凡的说话者显得庄重可信，穿戴者说话会被认真听完。使节已被遗忘，披风也很少有留存下来的。</MakersMark_Lost_EnvoysMantle.description>
+	<MakersMark_Lost_FalloutWardensHood.label>沉降守望者兜帽</MakersMark_Lost_FalloutWardensHood.label>
+	<MakersMark_Lost_FalloutWardensHood.description>沉降守望者的兜帽，他们走进有毒的雨中，清点剩下的东西。它的内衬能吸进坏空气，吐出干净的气息，使守望者能站在足以毒死他卫兵的云雾里。守望者再没有从山丘回来，内衬也没人再做。</MakersMark_Lost_FalloutWardensHood.description>
+	<MakersMark_Lost_InterrogatorsLoad.label>审讯者装药</MakersMark_Lost_InterrogatorsLoad.label>
+	<MakersMark_Lost_InterrogatorsLoad.description>出自一个已消失的安保机构审讯室的弹药与侧枪搭配。子弹装填得只伤不杀，每一击的疼痛都远超伤口本身。这个机构让囚犯开口，它的记录随大楼一同烧毁。</MakersMark_Lost_InterrogatorsLoad.description>
+	<MakersMark_Lost_GlancingFacetStandard.label>折光切面标准</MakersMark_Lost_GlancingFacetStandard.label>
+	<MakersMark_Lost_GlancingFacetStandard.description>一套把甲片切成浅切面的标准，由研究子弹如何从斜面滑开的甲匠制定。按此剪裁的外甲能让一部分倒霉的射击无声地偏开。甲匠的图表随着他们的工场一同遗失。</MakersMark_Lost_GlancingFacetStandard.description>
 </LanguageData>

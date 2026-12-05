@@ -42,7 +42,7 @@ public sealed class LostTraditionsBatch : Batch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "the lost tradition defs and the world component are loaded"),
+        new PlannedCase(Canary, Levels.Mechanical, "the lost tradition defs and the world component are loaded, and the Weave of the Long Night rolls 25-35%"),
         new PlannedCase(Draw, Levels.Mechanical, "the new world drew two to four lost traditions (at most as many as there are defs), no def twice, each bonus inside its def's range, none known to the colony"),
         new PlannedCase(NoCraft, Levels.Mechanical, "after the colony learns a drawn lost tradition, neither a colony master's craft nor a non-master's in its category carries it"),
         new PlannedCase(AnyEra, Levels.Mechanical, "the tagging dev action puts the known lost tradition on the lowest and highest tech gear of its category in a normal slot, refuses another category or an unknown lost tradition, and the tag shrinks a faction tag on the same stat"),
@@ -294,6 +294,8 @@ public sealed class LostTraditionsBatch : Batch
             var c = ctx.Begin(Canary);
             c.Step(defs.Count >= 2, "the lost tradition defs are loaded");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
+            var weave = defs.FirstOrDefault(d => d.defName == "MakersMark_Lost_LongNightWeave");
+            c.Step(weave != null && weave.minPercent == 25 && weave.maxPercent == 35 && Enumerable.Range(0, 50).All(_ => { int p = weave.Roll().percent; return p >= 25 && p <= 35; }), "the Weave of the Long Night rolls 25-35%");
             c.Step(lost != null && colony != null, "the lost traditions and colony traditions components exist");
             if (lost == null || colony == null) yield break;
             c.Conclude();

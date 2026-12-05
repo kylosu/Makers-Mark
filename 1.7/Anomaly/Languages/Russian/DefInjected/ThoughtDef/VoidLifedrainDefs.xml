@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_LostHunger.stages.0.label>голод: «{ITEM}»</MakersMark_LostHunger.stages.0.label>
+	<MakersMark_LostHunger.stages.0.description>Предмет «{ITEM}» слишком долго без убийства, и я чувствую, как он жаждет.</MakersMark_LostHunger.stages.0.description>
+</LanguageData>

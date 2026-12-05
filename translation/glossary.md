@@ -66,6 +66,22 @@ Rows under "From vanilla" copy the game's own ChineseSimplified and Russian text
 | ancient archive | 远古档案库 | древний архив | The world site holding a fragment. |
 | the collapse | 大崩溃 | Крах | The fall of the old world; capitalised in Russian as a proper noun. |
 | study (the fragments) | 研究 | изучение | Noun; verb 研究 / изучать. |
+| Ancient (flavour) | 远古 | древняя | The default flavour: pre-collapse crafts with an effect on the gear. |
+| Runic (flavour) | 符文 | рунная | Ideology only. Names its stones 符文刻石 / руническая плита in prose; a Runic tradition is 符文技艺 / рунная традиция. Adjective: 符文 / рунический. |
+| Void (flavour) | 虚空 | Пустота | Anomaly only. Vanilla `VoidMonolith` is 虚空巨石 / монолит пустоты. Adjective: 虚空 / пустотный. |
+| Archotech (flavour) | 超凡 | архотех | Vanilla `ArchotechArm` is 超凡仿生臂; Russian vanilla uses the stem архо-. Adjective in Russian: архотехнологический. |
+| stone (a Runic fragment) | 刻石 | камень | "stone 2 of 3" is 第2/3块刻石 / камень 2 из 3. The site is a cairn: 石冢 / курган. |
+| shard (a Void fragment) | 碎片 | осколок | Vanilla `Shard` is 暗黑超凡碎片 / осколок. The site is a sealed vault: 封印的地窖 / запечатанное хранилище. |
+| record (an Archotech fragment) | 记录 | запись | The site is where a machine fell: 坠落机器 / упавшая машина. |
+| persona core | 人格核心 | ядро ИИ | Vanilla `AIPersonaCore`. |
+| awakened / fully awakened | 觉醒 / 完全觉醒 | пробуждённый / полностью пробуждён | A Runic item that reached its cap. "awakening" is 觉醒 / пробуждение. |
+| growth (Runic) | 成长 | рост | The bonus grows with deeds. |
+| Toll | 代价 | Цена | The mood cost of a Void effect. |
+| kills / long-range kills | 击杀 / 远距离击杀 | убийства / убийства с дальней дистанции | Deed progress words. |
+| days worn | 穿戴天数 | дней ношения | Deed progress word. |
+| hits absorbed | 挡下的攻击 | отражённых ударов | Deed progress word for armour. |
+| psychic | 心灵 | пси- / психический | Vanilla `PsychicShock` is 心灵冲击 / психический шок; `PsychicSensitivity` is 心灵敏感度 / психочувствительность. |
+| mote (floating text) | 飘字 | всплывающая надпись | Short word that floats over a pawn, such as Deflected. |
 
 ## Style
 

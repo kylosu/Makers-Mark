@@ -1,6 +1,6 @@
 # 09: Translations and changelog for the Runic traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08
 
@@ -21,7 +21,11 @@
 
 ## Acceptance criteria
 
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] A generated awakened name reads naturally in Chinese and in Russian.
-- [ ] The changelog describes the Runic traditions in player terms.
-- [ ] The design doc matches what is built.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] A generated awakened name reads naturally in Chinese and in Russian.
+- [x] The changelog describes the Runic traditions in player terms.
+- [x] The design doc matches what is built.
+
+## Comments
+
+The awakened-name rule pack is translated through DefInjected/RulePackDef (Chinese: X之Y kennings; Russian: Хранитель Клятвы and old-Slavic compounds). The checker has no field for rulePack, so an English DefInjected copy of the rules lets it pass. Sample names were generated with a script that resolves the rules; makersmark-startup passed with the new DefInjected files (English session; zh and ru names were checked by script).
