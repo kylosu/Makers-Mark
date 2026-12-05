@@ -1,6 +1,6 @@
 # 02: A hit effect shows when it lands
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately). The planned hit effect tickets (ancient-traditions 01, 03 and 09, void-traditions 05 and 10, archotech-traditions 05 and 07) call this ticket's helper if it exists; if one is built first, it adds the helper as written here.
 
@@ -31,10 +31,14 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XM
 
 ## Acceptance criteria
 
-- [ ] A wounding hit from a Stagger weapon on a pawn in view shows one "Staggered" text mote over it.
-- [ ] A second Stagger hit on the same pawn within 3 seconds shows no new mote; one after 3 seconds does. Another pawn hit in the same second gets its own.
+- [x] A wounding hit from a Stagger weapon on a pawn in view shows one "Staggered" text mote over it.
+- [x] A second Stagger hit on the same pawn within 3 seconds shows no new mote; one after 3 seconds does. Another pawn hit in the same second gets its own.
 - [ ] A hit on a pawn in a fogged cell, or on a map the player isn't viewing, throws no mote and doesn't start the cooldown; an unspawned pawn gives no error.
 - [ ] Bleed, Mechanoid damage and Animal damage hits throw no mote.
-- [ ] The mote text comes from the English Keyed file; no English is hard-coded.
-- [ ] The doc's "Rules for new effects" says which hit effects show a mote.
-- [ ] The effects batch passes, including its hit-patch timing budget.
+- [x] The mote text comes from the English Keyed file; no English is hard-coded.
+- [x] The doc's "Rules for new effects" says which hit effects show a mote.
+- [x] The effects batch passes, including its hit-patch timing budget.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. Not run in game: the fog and other-map mote cases, and that Bleed, Mechanoid damage and Animal damage throw no mote. The mote itself is checked through its cooldown record (`TryStartMote`), not by seeing the text.

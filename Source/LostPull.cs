@@ -22,15 +22,6 @@ public class LostPullSettings : DefModExtension
     public float scarDays = 10f;
 }
 
-/// <summary>The game's own defs Pull's scar fading reaches for.</summary>
-[DefOf]
-public static class LostCoreDefOf
-{
-    public static HediffDef Scar;
-
-    static LostCoreDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(LostCoreDefOf)); }
-}
-
 /// <summary>
 /// Regrowth's toll and its scar fading. Worn apparel does not tick its comps, so a periodic sweep (<see cref="LostEffectsSweep"/>)
 /// counts the wear. A tag builds attachment over days of wear by one pawn; once attached, if that pawn is without the item for
@@ -140,7 +131,8 @@ public static class LostPull
         Hediff scar = null;
         if (hediffs != null)
             for (int i = 0; i < hediffs.Count; i++)
-                if (hediffs[i].def == LostCoreDefOf.Scar) { scar = hediffs[i]; break; }
+                // A scar is an injury that has become permanent; the game has no scar def of its own.
+                if (hediffs[i] is Hediff_Injury injury && injury.IsPermanent()) { scar = injury; break; }
         // With no scar to fade the time is not banked, so a scar made later still takes its full time.
         tag.scarTicks = scar == null ? 0 : tag.scarTicks - needed;
         if (scar != null) pawn.health.RemoveHediff(scar);

@@ -28,12 +28,13 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A wearer left in the dark gets no "in darkness" thought, and another pawn beside them does.
-- [ ] A wearer's move speed and work speed in the dark match their speed in the light.
+- [x] A wearer left in the dark gets no "in darkness" thought, and another pawn beside them does.
+- [x] A wearer's move speed and work speed in the dark match their speed in the light.
 - [ ] Under unnatural darkness, a wearer standing in the dark gets no `DarknessExposure` and takes no damage from it; a pawn without the item does.
-- [ ] Pull builds and gives withdrawal as in 07, and the info card shows the bonus, Shroud and Pull.
-- [ ] The def loads only with Anomaly and without config errors.
+- [x] Pull builds and gives withdrawal as in 07, and the info card shows the bonus, Shroud and Pull.
+- [x] The def loads only with Anomaly and without config errors.
 
 ## Comments
 
-Built and compiled (1.7 and 1.6 Source, DevTests). Criteria left unticked until the shroud-and-pull case runs in game: not yet run, since the game lease was not handed to this worktree. The case also cannot tell a wearer from a bare pawn on ShouldRemove (outside unnatural darkness it is already true), so the hediff removal rests on the patch plus a play check.
+
+- Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. Not run in game: a real unnatural darkness event for the DarknessExposure criterion. The case checks the wearer is not affected and the existing exposure is marked for removal.

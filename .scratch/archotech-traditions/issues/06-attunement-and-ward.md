@@ -1,6 +1,6 @@
 # 06: Psychic attunement and Psychic ward
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05 (ward's immunity to daze needs the daze hediff)
 
@@ -22,11 +22,12 @@
 
 ## Acceptance criteria
 
-- [ ] Wearing attunement apparel raises psychic sensitivity, and taking it off restores it.
-- [ ] Under a psychic drone, a ward wearer gets no drone mood thought; others still do.
-- [ ] A ward wearer can't be dazed, and psychic shock on them lasts half as long.
-- [ ] The info card shows each effect.
+- [x] Wearing attunement apparel raises psychic sensitivity, and taking it off restores it.
+- [x] Under a psychic drone, a ward wearer gets no drone mood thought; others still do.
+- [x] A ward wearer can't be dazed, and psychic shock on them lasts half as long.
+- [x] The info card shows each effect.
 
 ## Comments
 
-Built and compiling on 1.7 and 1.6; criteria stay unticked until the in-game run of makersmark-losttraditioneffects passes (cases psychic-attunement, psychic-ward, info-card-lines). Drone immunity is a postfix on ThoughtWorker_PsychicDrone.CurrentStateInternal, so sensitivity is untouched.
+
+- Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.

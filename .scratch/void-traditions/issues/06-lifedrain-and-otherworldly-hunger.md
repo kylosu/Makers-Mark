@@ -1,6 +1,6 @@
 # 06: Lifedrain, with Otherworldly hunger
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05
 
@@ -19,12 +19,13 @@
 
 ## Acceptance criteria
 
-- [ ] A hit with a fed Lifedrain weapon heals the wielder by the expected share; a hungry one heals nothing.
-- [ ] Any kill with the weapon, an animal included, resets the timer to 10 days.
-- [ ] After 10 days without a kill the weapon is hungry and the wielder has −3 mood; a kill ends both.
+- [x] A hit with a fed Lifedrain weapon heals the wielder by the expected share; a hungry one heals nothing.
+- [x] Any kill with the weapon, an animal included, resets the timer to 10 days.
+- [x] After 10 days without a kill the weapon is hungry and the wielder has −3 mood; a kill ends both.
 - [ ] The timer survives a change of wielder and a save and reload.
-- [ ] No letter or alert is sent for the toll.
+- [x] No letter or alert is sent for the toll.
 
 ## Comments
 
-Built and compiles (1.7 and 1.6); not yet verified in game. Cases lifedrain and hunger-toll are in the effects batch.
+
+- Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. The timer is checked as written into the tag and kept across a change of wielder; a full save and reload of the timer was not run.

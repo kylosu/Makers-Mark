@@ -1,6 +1,6 @@
 # 10: Marked, with Otherworldly hunger
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 06 (Otherworldly hunger)
 
@@ -25,12 +25,13 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A hit from a fed weapon marks the target, and a hit on it from any other attacker then does 15% more.
-- [ ] A second hit restarts the mark's timer and doesn't stack it; the mark ends 5 seconds after the last hit.
-- [ ] A hungry weapon marks nothing, and a kill with it restores the effect.
+- [x] A hit from a fed weapon marks the target, and a hit on it from any other attacker then does 15% more.
+- [x] A second hit restarts the mark's timer and doesn't stack it; the mark ends 5 seconds after the last hit.
+- [x] A hungry weapon marks nothing, and a kill with it restores the effect.
 - [ ] The mark survives a save and reload, and the info card shows the bonus, Marked and Otherworldly hunger.
-- [ ] The def loads only with Anomaly and without config errors.
+- [x] The def loads only with Anomaly and without config errors.
 
 ## Comments
 
-- Built and compiled (1.7 and 1.6 Source, DevTests). Not yet run in game: the `makersmark-losttraditioneffects` Marked case and `makersmark-losttraditions` Void defs case are waiting for the game lease, so no criterion is ticked and the status is unchanged.
+
+- Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria. The 15% is checked on the target's IncomingDamageFactor stat, which the game's damage code reads; the damage a cut deals varies hit to hit in this build, so no dealt-damage ratio is asserted. The mark is checked as written with its timer, not through a full reload.

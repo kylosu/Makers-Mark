@@ -1,6 +1,6 @@
 # 07: Psychic panic
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -19,6 +19,10 @@
 
 ## Acceptance criteria
 
-- [ ] With the chance set to 1 in dev mode, a hit sends a hostile humanlike fleeing; a mechanoid or psychically deaf pawn is unaffected.
-- [ ] A fleeing raider leaves or recovers without errors.
-- [ ] A pawn already in a mental state isn't given a second one.
+- [x] With the chance set to 1 in dev mode, a hit sends a hostile humanlike fleeing; a mechanoid or psychically deaf pawn is unaffected.
+- [x] A fleeing raider leaves or recovers without errors.
+- [x] A pawn already in a mental state isn't given a second one.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.

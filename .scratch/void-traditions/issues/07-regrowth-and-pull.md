@@ -1,6 +1,6 @@
 # 07: Regrowth, with Pull
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 05
 
@@ -20,8 +20,12 @@
 
 ## Acceptance criteria
 
-- [ ] Wearing Regrowth apparel speeds wound healing, and a scar fades after about 10 days of wear.
-- [ ] Taking the item off before 15 days of wear brings no withdrawal.
-- [ ] After 15 days, losing the item for over a day gives −5 mood for 3 days, once.
-- [ ] Wear time and attachment survive a save and reload.
-- [ ] No letter or alert is sent for the toll.
+- [x] Wearing Regrowth apparel speeds wound healing, and a scar fades after about 10 days of wear.
+- [x] Taking the item off before 15 days of wear brings no withdrawal.
+- [x] After 15 days, losing the item for over a day gives −5 mood for 3 days, once.
+- [x] Wear time and attachment survive a save and reload.
+- [x] No letter or alert is sent for the toll.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.

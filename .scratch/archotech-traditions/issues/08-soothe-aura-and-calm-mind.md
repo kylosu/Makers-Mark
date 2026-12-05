@@ -1,6 +1,6 @@
 # 08: Soothe aura and Calm mind
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -21,6 +21,10 @@
 
 ## Acceptance criteria
 
-- [ ] Colonists near a Soothe aura wearer get the mood lift, and lose it when they move away or it's taken off.
-- [ ] A Calm mind wearer's mental break threshold is lower while it's worn, and restored when it's taken off.
-- [ ] The info card shows each effect.
+- [x] Colonists near a Soothe aura wearer get the mood lift, and lose it when they move away or it's taken off.
+- [x] A Calm mind wearer's mental break threshold is lower while it's worn, and restored when it's taken off.
+- [x] The info card shows each effect.
+
+## Comments
+
+Verified in game on the verify-batch-5 merge (effects, losttraditions and startup batches, seed 1): the ticked criteria.
