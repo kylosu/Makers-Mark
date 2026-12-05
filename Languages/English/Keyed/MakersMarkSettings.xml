@@ -28,4 +28,11 @@
   <!-- Section: Lost traditions. -->
 
   <!-- Section: Colony speciality. -->
+  <MakersMark_Settings_SectionColonySpeciality>Colony speciality</MakersMark_Settings_SectionColonySpeciality>
+  <MakersMark_Settings_ColonyItemsNeeded>Items a candidate must craft</MakersMark_Settings_ColonyItemsNeeded>
+  <MakersMark_Settings_ColonyItemsNeededTip>How many Excellent-or-better items a candidate must craft in the speciality's category, from 1 to 100. Applies to the founding, journeyman and change quests, including ones in progress.</MakersMark_Settings_ColonyItemsNeededTip>
+  <MakersMark_Settings_SelfMadeItemsNeeded>Items a Self-made candidate must craft</MakersMark_Settings_SelfMadeItemsNeeded>
+  <MakersMark_Settings_SelfMadeItemsNeededTip>The same count for a candidate whose ideoligion holds the Self-made meme from Makers and Takers, from 1 to 100.</MakersMark_Settings_SelfMadeItemsNeededTip>
+  <MakersMark_Settings_CraftingNeeded>Crafting skill a candidate needs</MakersMark_Settings_CraftingNeeded>
+  <MakersMark_Settings_CraftingNeededTip>The Crafting level a candidate must reach, from 0 to 20. Applies to the founding and journeyman quests, including ones in progress.</MakersMark_Settings_CraftingNeededTip>
 </LanguageData>

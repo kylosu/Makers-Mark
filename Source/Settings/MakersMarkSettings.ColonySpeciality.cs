@@ -1,23 +1,54 @@
+using UnityEngine;
 using Verse;
 
 namespace MakersMark;
 
-/// <summary>Settings page section: Colony speciality. Add fields here, plus a line each in the four methods below.</summary>
+/// <summary>Settings page section: Colony speciality. Read live by <see cref="MasteryRules"/>, so quests in progress follow a change.</summary>
 public partial class MakersMarkSettings
 {
+    public const int DefaultColonyItemsNeeded = 12;
+    public const int DefaultSelfMadeItemsNeeded = 8;
+    public const int DefaultCraftingNeeded = 14;
+
+    /// <summary>Excellent-or-better items a candidate must craft.</summary>
+    public int colonyItemsNeeded = DefaultColonyItemsNeeded;
+
+    /// <summary>The same count for a candidate whose ideoligion holds the Self-made meme.</summary>
+    public int selfMadeItemsNeeded = DefaultSelfMadeItemsNeeded;
+
+    /// <summary>The Crafting level a candidate needs.</summary>
+    public int craftingNeeded = DefaultCraftingNeeded;
+
     private void ExposeColonySpeciality()
     {
+        Scribe_Values.Look(ref colonyItemsNeeded, "colonyItemsNeeded", DefaultColonyItemsNeeded, true);
+        Scribe_Values.Look(ref selfMadeItemsNeeded, "selfMadeItemsNeeded", DefaultSelfMadeItemsNeeded, true);
+        Scribe_Values.Look(ref craftingNeeded, "craftingNeeded", DefaultCraftingNeeded, true);
     }
 
     private void ClampColonySpeciality()
     {
+        colonyItemsNeeded = Mathf.Clamp(colonyItemsNeeded, 1, 100);
+        selfMadeItemsNeeded = Mathf.Clamp(selfMadeItemsNeeded, 1, 100);
+        craftingNeeded = Mathf.Clamp(craftingNeeded, 0, 20);
     }
 
     private void ResetColonySpeciality()
     {
+        colonyItemsNeeded = DefaultColonyItemsNeeded;
+        selfMadeItemsNeeded = DefaultSelfMadeItemsNeeded;
+        craftingNeeded = DefaultCraftingNeeded;
     }
 
     private void DrawColonySpeciality(Listing_Standard listing)
     {
+        SettingsUi.Header(listing, "MakersMark_Settings_SectionColonySpeciality");
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_ColonyItemsNeeded", ref colonyItemsNeeded, 1, 100,
+            "MakersMark_Settings_ColonyItemsNeededTip");
+        if (MasteryRules.SelfMadeAvailable)
+            SettingsUi.NumericRow(listing, "MakersMark_Settings_SelfMadeItemsNeeded", ref selfMadeItemsNeeded, 1, 100,
+                "MakersMark_Settings_SelfMadeItemsNeededTip");
+        SettingsUi.NumericRow(listing, "MakersMark_Settings_CraftingNeeded", ref craftingNeeded, 0, 20,
+            "MakersMark_Settings_CraftingNeededTip");
     }
 }
