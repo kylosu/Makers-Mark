@@ -493,21 +493,24 @@ public sealed class LostTraditionEffectsBatch : Batch
             var turretDef = DefDatabase<ThingDef>.GetNamedSilentFail("Turret_MiniTurret");
             if (turretDef != null)
             {
-                var turret = (Building_Turret)ThingMaker.MakeThing(turretDef);
+                var turret = (Building_Turret)ThingMaker.MakeThing(turretDef, GenStuff.DefaultStuffFor(turretDef));
                 turret.SetFaction(Faction.OfMechanoids);
                 GenSpawn.Spawn(turret, area.CenterCell + new IntVec3(0, 0, -3), map);
                 var stunner = turret.GetComp<CompStunnable>()?.StunHandler;
+                var turretPlainSword = Make(sword);
+                var turretEmpSword = Make(sword, "MakersMark_Lost_HullBreakerCadence");
                 colonist.equipment.DestroyAllEquipment();
-                colonist.equipment.AddEquipment((ThingWithComps)plain);
-                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, plain.def));
+                colonist.equipment.AddEquipment((ThingWithComps)turretPlainSword);
+                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, turretPlainSword.def));
                 int turretPlain = stunner?.StunTicksLeft ?? -1;
                 colonist.equipment.DestroyAllEquipment();
-                colonist.equipment.AddEquipment((ThingWithComps)emp);
-                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, emp.def));
+                colonist.equipment.AddEquipment((ThingWithComps)turretEmpSword);
+                turret.TakeDamage(new DamageInfo(DamageDefOf.Cut, 3f, 999f, -1f, colonist, null, turretEmpSword.def));
                 int turretStun = stunner?.StunTicksLeft ?? -1;
                 c.Observe("turret stun after an untagged hit", turretPlain).Observe("turret stun after a hit with EMP on hit", turretStun);
                 c.Step(stunner != null && turretPlain == 0, "an untagged hit does not stun a turret");
                 c.Step(turretStun > 0 && System.Math.Abs(turretStun - LostEffects.EmpStunTicks) <= 10, "a hit from the weapon stuns a turret for about 2 seconds");
+                colonist.equipment.DestroyAllEquipment();
                 turret.Destroy();
             }
             else c.Step(false, "the game has the mini turret");
