@@ -37,7 +37,7 @@
   - Veinwork Plate and Robe of the Closing Hand (Regrowth) heal wounds three times as fast and fade a scar every 10 days of wear. Toll, Pull: after 15 days of wear the wearer is attached, and losing it for more than a day costs 5 mood for 3 days.
   - Unlidded Cowl (Unblinking) reveals hostile invisible pawns within 12 cells. Toll, Unease.
   - Blindwalker's Harness (Shroud) removes the mood penalty, the speed penalty and the harm of darkness. Toll, Pull.
-- Archotech lost traditions need no DLC. Every world draws one of the eight, and a save without one draws it on its next load. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part or, with Royalty, a mech cluster's condition causer. The later sites are guarded by mechanoids, and the one before the last holds a persona core, which reforging uses up. The effects are:
+- Archotech lost traditions need no DLC. Every world draws one of the eight, and a save without one draws it on its next load. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part or, with Royalty, a mech cluster's condition causer, defoliator or auto-mortar. The later sites are guarded by mechanoids, and the one before the last holds a persona core, which reforging uses up. The effects are:
   - Haloed Marksman Pattern (Psychic daze) may daze a target for about 20 seconds, cutting its consciousness by 25%.
   - Dread Monoedge and Hushed Sidearm (Psychic panic) may send a target fleeing in panic, with a lower chance on the pistol.
   - Resonant Circlet (Psychic attunement) adds 25 points of psychic sensitivity.

@@ -57,7 +57,7 @@ public sealed class LostChainBatch : Batch
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
             plan.Add(new PlannedCase(ArchotechWording, Levels.PlayerWorkflow, "an Archotech chain's first letter, quest, fragment item, holder letters and study lines speak of records, an archotech signal and machine minds, and say nothing of ruins or archives"));
             if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
-            plan.Add(new PlannedCase(Device, Levels.PlayerWorkflow, "killing a crashed ship part (and with Royalty a condition causer) on the home map drops one Archotech first fragment with its leavings, placed then found by the colony with its quest; deconstructing it, a started chain or the cooldown drops nothing; the device list loads without Royalty; it is never another flavour's"));
+            plan.Add(new PlannedCase(Device, Levels.PlayerWorkflow, "killing a crashed ship part (and with Royalty a condition causer, a defoliator or an auto-mortar) on the home map drops one Archotech first fragment with its leavings, placed then found by the colony with its quest; deconstructing it, a started chain or the cooldown drops nothing; the device list loads without Royalty; it is never another flavour's"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
             else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest, site, fragment and letters speak of whispers, shards and a sealed vault; its site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(ArchotechGuard, Levels.PlayerWorkflow, "an Archotech chain's quest site holds fragment 2 and a persona core (three fragments), is guarded by sleeping mechanoids (a mech cluster only with Royalty and its chance) and has no other stash threat; the guard tag is on the mechanoid parts, a site of fragment 1 or another flavour holds no persona core"));
@@ -567,6 +567,7 @@ public sealed class LostChainBatch : Batch
             var devices = LostChains.Settings.archotechDevices;
             c.Step(devices.Any(d => d.defName == "PsychicDronerShipPart") && devices.Any(d => d.defName == "DefoliatorShipPart"), "the device list in XML names both crashed ship parts");
             c.Step(devices.Any(d => d.defName == "PsychicDroner") == ModsConfig.RoyaltyActive, "the condition causers are listed exactly when Royalty is active");
+            c.Step(devices.Any(d => d.defName == "Defoliator") == ModsConfig.RoyaltyActive && devices.Any(d => d.defName == "Turret_AutoMortar") == ModsConfig.RoyaltyActive, "the defoliator and the auto-mortar are listed exactly when Royalty is active");
             var cell = near + new IntVec3(0, 0, 3);
             var shipPart = DefDatabase<ThingDef>.GetNamed("PsychicDronerShipPart");
             chains.Clear();
@@ -602,6 +603,14 @@ public sealed class LostChainBatch : Batch
                 var causer = GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("PsychicDroner")), cell, map);
                 causer.Destroy(DestroyMode.KillFinalize);
                 c.Step(chains.Chains.Count == 1 && chains.Chains[0].TraditionDef?.flavour == LostFlavour.Archotech, "killing a condition causer drops it too");
+                foreach (var defName in new[] { "Defoliator", "Turret_AutoMortar" })
+                {
+                    foreach (var f in LostFragments.All().ToList()) if (f.Spawned) f.Destroy();
+                    chains.Clear();
+                    var device = GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(defName)), cell, map);
+                    device.Destroy(DestroyMode.KillFinalize);
+                    c.Step(chains.Chains.Count == 1 && chains.Chains[0].TraditionDef?.flavour == LostFlavour.Archotech, "killing a " + defName + " drops an Archotech first fragment");
+                }
             }
             foreach (var f in LostFragments.All().ToList()) if (f.Spawned) f.Destroy();
             chains.Clear();

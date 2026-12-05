@@ -29,3 +29,5 @@
 ## Comments
 
 Verified in game on verify-batch-4 (seed 1): `makersmark-lostchain` and `makersmark-lostchain-core` pass, including the device case. Notes: killed means DestroyMode.KillFinalize or KillFinalizeLeavingsOnly; the device list is archotechDevices in LostChainDefs.xml; Defoliator and auto-mortar causers are not listed. Not tested: killing a device off a home map (guarded by `map.IsPlayerHome`), so the third criterion stays unticked.
+
+Added the mech cluster's Defoliator and Turret_AutoMortar to the list in `LostChainDefs.xml`, each with `MayRequire` Royalty, so there is no C# change and no def-name literal in the Source. The chain batch checks both are listed exactly when Royalty is active and that killing each one drops the first fragment (dlcs mod set).

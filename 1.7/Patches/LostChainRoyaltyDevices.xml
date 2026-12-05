@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- With Royalty, the mech cluster's defoliator and auto-mortar also drop an Archotech first fragment when destroyed. They are
+       added here and not with MayRequire in LostChainDefs.xml: the auto-mortar is a Core def, and MayRequire on a list item only
+       drops it when the def can't be found. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Royalty</li>
+    </mods>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/MakersMark.LostChainDef[defName="MakersMark_LostChainSettings"]/archotechDevices</xpath>
+      <value>
+        <li>Defoliator</li>
+        <li>Turret_AutoMortar</li>
+      </value>
+    </match>
+  </Operation>
+</Patch>

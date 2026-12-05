@@ -233,7 +233,7 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 ### Archotech (no DLC)
 
 Eight defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
-one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal. It drops when an archotech device is destroyed on a home map, a crashed ship part or, with Royalty, a mech cluster's condition causer. An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
+one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal. It drops when an archotech device is destroyed on a home map, a crashed ship part or, with Royalty, a mech cluster's condition causer, defoliator or auto-mortar. An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
 guarded site between the first and last fragment to hold a persona core.
 
 | Tradition | Category | Trait | Effect | Rating |

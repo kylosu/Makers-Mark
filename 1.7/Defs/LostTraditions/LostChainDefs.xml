@@ -21,7 +21,7 @@
     <holderMaxDistance>40</holderMaxDistance>
     <holderHostileWeight>3</holderHostileWeight>
     <!-- Archotech devices: killing one (not deconstructing it) on a player home map drops an Archotech first fragment. Add other
-         mods' devices here; the Royalty ones are the mech cluster's condition causers. -->
+         mods' devices here; the Royalty ones are the mech cluster's condition causers; its defoliator and auto-mortar are added by Patches/LostChainRoyaltyDevices.xml. -->
     <archotechDevices>
       <li>PsychicDronerShipPart</li>
       <li>DefoliatorShipPart</li>
