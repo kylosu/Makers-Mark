@@ -28,7 +28,24 @@
   - Envoy's Mantle (clothing cold insulation) raises negotiation and trade prices by 25%.
   - Fallout Warden's Hood (headgear blunt armour) gives immunity to toxic fallout, rot stink and tox gas.
   - Glancing Facet Standard (armour sharp armour) makes 15% of ranged hits do nothing and shows "Deflected".
+- A hit that lands an effect shows a short floating word over the target: "Staggered" for Stagger, "Dazed" and "Panic" for the psychic effects, and "Spared", "Deflected", "Opening shot" and "Agony" for the others.
 - Traditions whose trait is situational roll 25-35% in place of 20-25%. That covers Slagwalker Plate, Envoy's Mantle, Desert Hospital Linen and Stretcher-Bearer's Rig.
+- Void lost traditions need Anomaly with its content enabled. A world draws one or two of the nine, and a save gains them on its first load with Anomaly content. Their first fragment turns up while you study an anomaly, and the more knowledge a study gives the likelier it is. The quest sites are guarded by entities such as shamblers, fleshbeasts and sightstealers. Reforging uses up an anomaly shard in place of a relic part. Each effect has a toll that never grows worse and sends no alert:
+  - Hungering Edge and Maul of the Hollow Choir (Lifedrain) heal the wielder for 20% of the damage they deal. Toll, Otherworldly hunger: feed the weapon a kill, animals included, every 10 days, or Lifedrain stops and the wielder loses 3 mood.
+  - Whispering Sidearm and Weeping Sight (Agony) add psychic pain to the target, up to +30%, that fades in about an hour. Toll, Unease: whoever holds it loses 3 mood.
+  - Augur's Scattergun (Marked) makes a target take 15% more damage from everyone for 5 seconds. Toll, Otherworldly hunger.
+  - Veinwork Plate and Robe of the Closing Hand (Regrowth) heal wounds three times as fast and fade a scar every 10 days of wear. Toll, Pull: after 15 days of wear the wearer is attached, and losing it for more than a day costs 5 mood for 3 days.
+  - Unlidded Cowl (Unblinking) reveals hostile invisible pawns within 12 cells. Toll, Unease.
+  - Blindwalker's Harness (Shroud) removes the mood penalty, the speed penalty and the harm of darkness. Toll, Pull.
+- Archotech lost traditions need no DLC. Every world draws one of the eight, and a save without one draws it on its next load. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part or, with Royalty, a mech cluster's condition causer. The later sites are guarded by mechanoids, and the one before the last holds a persona core, which reforging uses up. The effects are:
+  - Haloed Marksman Pattern (Psychic daze) may daze a target for about 20 seconds, cutting its consciousness by 25%.
+  - Dread Monoedge and Hushed Sidearm (Psychic panic) may send a target fleeing in panic, with a lower chance on the pistol.
+  - Resonant Circlet (Psychic attunement) adds 25 points of psychic sensitivity.
+  - Stillwater Crown (Calm mind) lowers the mental break threshold by 10 points.
+  - Warded Carapace (Psychic ward) shields the wearer from psychic drones and dazes and shortens psychic shock.
+  - Lullwalker Harness (Soothe aura) lifts the mood of colonists within 6 cells by 4.
+  - Mindseeker Rifle (Mindsight) ignores cover, weather, smoke and darkness against targets with a mind.
+  Mechanoids and pawns deaf to the psychic are immune to the daze and the panic, and the chance of both scales with psychic sensitivity.
 - Runic lost traditions need Ideology. A world draws one or two on top of its Ancient ones. The first stone comes from an ancient danger or a relic hunt. After that the chain works as it does for any lost tradition, with carved stones in old cairns, a holder to raid or buy from, and a study at a research bench. Reforging one uses a relic part. The six are Vow-Steel, Saga-Whetting, Stonesinger's Maul, Farshot Yew, Helm of the Carved Brow and Shield-Wall War-Coat.
 - A Runic tradition has no effect. Its trait starts at 10% and grows to 30% with what the item goes through. A weapon counts kills of hostile people and mechanoids, whoever wields it. A bow counts only kills from at least three quarters of its range. Apparel counts days worn. The war-coat counts hostile hits its armour turns aside or halves. The info card shows the bonus, the cap and the progress, and the growth stays with the item. At 30% the item is fully awakened. A letter names it and it earns a name such as "Frostkeeper", shown in its label and on the card. The name changes no numbers, and reforging the tag away removes it.
 

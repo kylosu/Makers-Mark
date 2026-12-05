@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<MakersMark_LostMarked.label>метка Пустоты</MakersMark_LostMarked.label>
+	<MakersMark_LostMarked.description>Знак, наложенный на тело оружием из тьмы. Всё, что бьёт помеченного, наносит ему больше урона, пока знак не исчезнет.</MakersMark_LostMarked.description>
+</LanguageData>

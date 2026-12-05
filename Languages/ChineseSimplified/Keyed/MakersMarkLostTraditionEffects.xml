@@ -57,13 +57,13 @@
 	<MakersMark_LostEffect_NoFriendlyFire_Value>绝不命中盟友</MakersMark_LostEffect_NoFriendlyFire_Value>
 	<MakersMark_LostEffect_NoFriendlyFire_Desc>这件武器的射击与爆炸绝不会伤到派系不与射击者敌对的人员，驯服的动物也包括在内。野生动物和敌人仍会被击中。出自失传技艺。</MakersMark_LostEffect_NoFriendlyFire_Desc>
 	<MakersMark_LostEffect_PsychicDaze_Label>心灵眩晕</MakersMark_LostEffect_PsychicDaze_Label>
-	<MakersMark_LostEffect_PsychicDaze_Value>命中时可能使目标眩晕</MakersMark_LostEffect_PsychicDaze_Value>
-	<MakersMark_LostEffect_PsychicDaze_Desc>这件武器的攻击可能使目标眩晕数秒，降低其瞄准、移动和近战能力。机械体和对心灵无感的人免疫。出自失传技艺，源自超凡造物的设计。</MakersMark_LostEffect_PsychicDaze_Desc>
+	<MakersMark_LostEffect_PsychicDaze_Value>命中时有{0}%几率使目标眩晕</MakersMark_LostEffect_PsychicDaze_Value>
+	<MakersMark_LostEffect_PsychicDaze_Desc>这件武器的攻击可能使目标眩晕约20秒（意识-25%），目标的心灵敏感度越高，越容易触发。再次眩晕只会重置计时。机械族和对心灵无感的人免疫。出自失传技艺，源自超凡造物的设计。</MakersMark_LostEffect_PsychicDaze_Desc>
 	<MakersMark_LostEffect_PsychicPanic_Label>心灵恐慌</MakersMark_LostEffect_PsychicPanic_Label>
-	<MakersMark_LostEffect_PsychicPanic_Value>命中时可能使目标恐慌</MakersMark_LostEffect_PsychicPanic_Value>
+	<MakersMark_LostEffect_PsychicPanic_Value>命中时有{0}%几率使目标恐慌</MakersMark_LostEffect_PsychicPanic_Value>
 	<MakersMark_LostEffect_PsychicPanic_Desc>这件武器的攻击可能使目标惊慌失措地逃跑。机械体和对心灵无感的人免疫。出自失传技艺，源自超凡造物的设计。</MakersMark_LostEffect_PsychicPanic_Desc>
 	<MakersMark_LostEffect_PsychicAttunement_Label>心灵共鸣</MakersMark_LostEffect_PsychicAttunement_Label>
-	<MakersMark_LostEffect_PsychicAttunement_Value>提高心灵敏感度</MakersMark_LostEffect_PsychicAttunement_Value>
+	<MakersMark_LostEffect_PsychicAttunement_Value>心灵敏感度+{0}%</MakersMark_LostEffect_PsychicAttunement_Value>
 	<MakersMark_LostEffect_PsychicAttunement_Desc>穿戴这件物品的人对心灵更加敏感：心灵异能和抚慰的效果更强，心灵干扰的影响也同样更强。出自失传技艺，源自超凡造物的设计。</MakersMark_LostEffect_PsychicAttunement_Desc>
 	<MakersMark_LostEffect_CalmMind_Label>平静心灵</MakersMark_LostEffect_CalmMind_Label>
 	<MakersMark_LostEffect_CalmMind_Value>更难精神崩溃</MakersMark_LostEffect_CalmMind_Value>
@@ -116,4 +116,33 @@
 	<MakersMark_LostEffect_DeflectsShots_Desc>命中穿戴者的射击有小概率擦身而过、毫无效果。它能挡住子弹、箭矢和光束；刀刃、钝器和爆炸照常命中，无视护甲的伤害也一样。两件都带有此效果也只算一次机会。出自失传技艺。</MakersMark_LostEffect_DeflectsShots_Desc>
 	<MakersMark_LostEffect_DeflectsShots_Mote>已偏转</MakersMark_LostEffect_DeflectsShots_Mote>
 	<MakersMark_LostEffect_StealthPart>失传技艺：被猎杀的动物不会反扑</MakersMark_LostEffect_StealthPart>
+	<MakersMark_LostEffect_Stagger_Mote>踉跄</MakersMark_LostEffect_Stagger_Mote>
+	<MakersMark_LostEffect_PsychicDaze_Mote>眩晕</MakersMark_LostEffect_PsychicDaze_Mote>
+	<MakersMark_LostEffect_PsychicPanic_Mote>恐慌</MakersMark_LostEffect_PsychicPanic_Mote>
+	<MakersMark_LostEffect_AttunementPart>{1}：+{0}</MakersMark_LostEffect_AttunementPart>
+	<MakersMark_LostEffect_CalmMindPart>{1}：-{0}</MakersMark_LostEffect_CalmMindPart>
+	<MakersMark_LostEffect_Mindsight_Label>心视</MakersMark_LostEffect_Mindsight_Label>
+	<MakersMark_LostEffect_Mindsight_Value>掩体、天气与烟雾不影响对心智的瞄准</MakersMark_LostEffect_Mindsight_Value>
+	<MakersMark_LostEffect_Mindsight_Desc>这件武器瞄准的是目标的心智。对任何拥有心智的目标，掩体、天气、烟雾和黑暗都不会干扰射击，所以雨中躲在沙袋后的人和站在空地上的人一样容易命中。机械族、对心灵无感的人、炮塔或建筑则与普通步枪的射击无异。射击路线上的墙壁或沙袋仍可能挡住子弹。出自失传技艺，源自超凡造物的设计。</MakersMark_LostEffect_Mindsight_Desc>
+	<MakersMark_LostEffect_Marked_Label>标记</MakersMark_LostEffect_Marked_Label>
+	<MakersMark_LostEffect_Marked_Value>目标受到的伤害+{0}%，持续{1}秒</MakersMark_LostEffect_Marked_Value>
+	<MakersMark_LostEffect_Marked_Desc>被这件武器命中的目标会被标记，在标记消退前，会从所有攻击者而不只是持有者那里受到额外伤害。再次命中只会刷新标记，不会叠加。它不影响火焰或流血。出自失传技艺，习自黑暗。</MakersMark_LostEffect_Marked_Desc>
+	<MakersMark_LostEffect_Marked_Mote>标记</MakersMark_LostEffect_Marked_Mote>
+	<MakersMark_LostToll_OtherworldlyHunger_Label>代价：异界饥饿</MakersMark_LostToll_OtherworldlyHunger_Label>
+	<MakersMark_LostToll_OtherworldlyHunger_Value>必须喂食击杀；饥饿时心情-{0}</MakersMark_LostToll_OtherworldlyHunger_Value>
+	<MakersMark_LostToll_OtherworldlyHunger_Desc>这件物品每隔几天就必须喂食一次击杀，无论受害者是谁，动物也算。未被喂食时，它的效果会停止（加成仍保留），持有或穿戴它的人会感到若有所失，直到用它完成一次击杀为止。这种饥饿不会加重，也不会发出警告。这是习自黑暗的技艺所要付出的代价。</MakersMark_LostToll_OtherworldlyHunger_Desc>
+	<MakersMark_LostToll_OtherworldlyHunger_StateFed>已喂食：还剩{0}天</MakersMark_LostToll_OtherworldlyHunger_StateFed>
+	<MakersMark_LostToll_OtherworldlyHunger_StateHungry>饥饿</MakersMark_LostToll_OtherworldlyHunger_StateHungry>
+	<MakersMark_LostToll_Pull_Label>代价：牵引</MakersMark_LostToll_Pull_Label>
+	<MakersMark_LostToll_Pull_Value>依附后若失去，心情-{0}，持续{1}天</MakersMark_LostToll_Pull_Value>
+	<MakersMark_LostToll_Pull_Desc>穿戴这件物品足够长的时间后，穿戴者会对它产生依附。依附之后，无论出于什么原因，失去它超过一天，都会带来一次短暂的低落心情。随后依附消失，下一位穿戴者重新开始。它不会发出警告。这是习自黑暗的技艺所要付出的代价。</MakersMark_LostToll_Pull_Desc>
+	<MakersMark_LostToll_Pull_StateAttached>牵引：已依附</MakersMark_LostToll_Pull_StateAttached>
+	<MakersMark_LostToll_Pull_StateAttaching>牵引：依附中：{0} / {1}天</MakersMark_LostToll_Pull_StateAttaching>
+	<MakersMark_LostToll_Pull_StateIdle>牵引：未依附（需穿戴{0}天才会依附）</MakersMark_LostToll_Pull_StateIdle>
+	<MakersMark_LostEffect_Unblinking_Label>不眨之眼</MakersMark_LostEffect_Unblinking_Label>
+	<MakersMark_LostEffect_Unblinking_Value>揭露{0}格内隐匿的敌人</MakersMark_LostEffect_Unblinking_Value>
+	<MakersMark_LostEffect_Unblinking_Desc>穿戴这件物品的人能看见藏匿于视线之外的东西。让自己隐形的敌人，例如隐形魔和幽魂，会在几步之内现形，并可被瞄准。它们会自行再度隐藏，只要还在附近就会再次现形。它不会暴露你自己的人。出自失传技艺，习自黑暗。</MakersMark_LostEffect_Unblinking_Desc>
+	<MakersMark_LostEffect_Shroud_Label>幽幕</MakersMark_LostEffect_Shroud_Label>
+	<MakersMark_LostEffect_Shroud_Value>黑暗永远不会对穿戴者起作用</MakersMark_LostEffect_Shroud_Value>
+	<MakersMark_LostEffect_Shroud_Desc>穿戴这件物品的人在三个方面不受黑暗影响。不会因身处黑暗而心情低落。在黑暗中移动、工作、阅读或手术都不会变慢。非自然的黑暗也不会使其暴露，因此它造成的伤口永远碰不到穿戴者；已经暴露的人穿上这件物品后会立刻获得解脱。瞄准不受影响。出自失传技艺，习自黑暗。</MakersMark_LostEffect_Shroud_Desc>
 </LanguageData>

@@ -57,13 +57,13 @@
 	<MakersMark_LostEffect_NoFriendlyFire_Value>никогда не попадает по союзникам</MakersMark_LostEffect_NoFriendlyFire_Value>
 	<MakersMark_LostEffect_NoFriendlyFire_Desc>Выстрелы и взрывы этого оружия никогда не вредят тем, чья фракция не враждебна фракции стрелка, включая прирученных животных. Дикие животные и враги по-прежнему поражаются. Мастерство утраченной традиции.</MakersMark_LostEffect_NoFriendlyFire_Desc>
 	<MakersMark_LostEffect_PsychicDaze_Label>Психическое оцепенение</MakersMark_LostEffect_PsychicDaze_Label>
-	<MakersMark_LostEffect_PsychicDaze_Value>может оцепенить при попадании</MakersMark_LostEffect_PsychicDaze_Value>
-	<MakersMark_LostEffect_PsychicDaze_Desc>Попадание из этого оружия может на несколько секунд ввести цель в оцепенение, замедлив её прицеливание, движение и ближний бой. Механизмы и существа, глухие к психическому, невосприимчивы. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicDaze_Desc>
+	<MakersMark_LostEffect_PsychicDaze_Value>{0}% шанс оцепенения при попадании</MakersMark_LostEffect_PsychicDaze_Value>
+	<MakersMark_LostEffect_PsychicDaze_Desc>Попадание из этого оружия может ввести цель в оцепенение примерно на 20 секунд (сознание -25%), тем вероятнее, чем выше её психочувствительность. Новое оцепенение лишь сбрасывает таймер. Механизмы и существа, глухие к психическому, невосприимчивы. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicDaze_Desc>
 	<MakersMark_LostEffect_PsychicPanic_Label>Психическая паника</MakersMark_LostEffect_PsychicPanic_Label>
-	<MakersMark_LostEffect_PsychicPanic_Value>может вызвать панику при попадании</MakersMark_LostEffect_PsychicPanic_Value>
+	<MakersMark_LostEffect_PsychicPanic_Value>{0}% шанс паники при попадании</MakersMark_LostEffect_PsychicPanic_Value>
 	<MakersMark_LostEffect_PsychicPanic_Desc>Попадание из этого оружия может обратить цель в паническое бегство. Механизмы и существа, глухие к психическому, невосприимчивы. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicPanic_Desc>
 	<MakersMark_LostEffect_PsychicAttunement_Label>Психическая настройка</MakersMark_LostEffect_PsychicAttunement_Label>
-	<MakersMark_LostEffect_PsychicAttunement_Value>повышает психочувствительность</MakersMark_LostEffect_PsychicAttunement_Value>
+	<MakersMark_LostEffect_PsychicAttunement_Value>+{0}% психочувствительности</MakersMark_LostEffect_PsychicAttunement_Value>
 	<MakersMark_LostEffect_PsychicAttunement_Desc>Тот, кто носит этот предмет, острее чувствует психическое: пси-способности и успокаивающее воздействие действуют сильнее, как и психические волны. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_PsychicAttunement_Desc>
 	<MakersMark_LostEffect_CalmMind_Label>Спокойный разум</MakersMark_LostEffect_CalmMind_Label>
 	<MakersMark_LostEffect_CalmMind_Value>труднее сломить</MakersMark_LostEffect_CalmMind_Value>
@@ -116,4 +116,33 @@
 	<MakersMark_LostEffect_DeflectsShots_Desc>Выстрел, попавший в носителя, с небольшим шансом скользит по броне и ничего не наносит. Это останавливает пули, стрелы и лучи, а клинки, дробящее оружие и взрывы наносят урон как обычно, как и урон, игнорирующий броню. Две вещи с этим эффектом всё равно дают один шанс. Мастерство утраченной традиции.</MakersMark_LostEffect_DeflectsShots_Desc>
 	<MakersMark_LostEffect_DeflectsShots_Mote>Отражено</MakersMark_LostEffect_DeflectsShots_Mote>
 	<MakersMark_LostEffect_StealthPart>Утраченная традиция: добыча не бросается в отместку</MakersMark_LostEffect_StealthPart>
+	<MakersMark_LostEffect_Stagger_Mote>Ошеломлён</MakersMark_LostEffect_Stagger_Mote>
+	<MakersMark_LostEffect_PsychicDaze_Mote>Оцепенён</MakersMark_LostEffect_PsychicDaze_Mote>
+	<MakersMark_LostEffect_PsychicPanic_Mote>Паника</MakersMark_LostEffect_PsychicPanic_Mote>
+	<MakersMark_LostEffect_AttunementPart>{1}: +{0}</MakersMark_LostEffect_AttunementPart>
+	<MakersMark_LostEffect_CalmMindPart>{1}: -{0}</MakersMark_LostEffect_CalmMindPart>
+	<MakersMark_LostEffect_Mindsight_Label>Взор разума</MakersMark_LostEffect_Mindsight_Label>
+	<MakersMark_LostEffect_Mindsight_Value>укрытия, погода и дым не мешают целиться в разум</MakersMark_LostEffect_Mindsight_Value>
+	<MakersMark_LostEffect_Mindsight_Desc>Это оружие целится в разум цели. Против любого, у кого он есть, укрытия, погода, дым и темнота не мешают выстрелу, так что человек за мешками с песком под дождём поражается так же легко, как на открытом месте. По механоиду, существу, глухому к психическому, турели или постройке оружие стреляет как обычная винтовка. Стена или мешки с песком на линии огня по-прежнему могут остановить выстрел. Мастерство утраченной традиции по архотехнологическому образцу.</MakersMark_LostEffect_Mindsight_Desc>
+	<MakersMark_LostEffect_Marked_Label>Метка</MakersMark_LostEffect_Marked_Label>
+	<MakersMark_LostEffect_Marked_Value>цель получает +{0}% урона в течение {1} с</MakersMark_LostEffect_Marked_Value>
+	<MakersMark_LostEffect_Marked_Desc>Цель, в которую попало это оружие, помечается и получает дополнительный урон от любого атакующего, а не только от владельца, пока метка не исчезнет. Повторное попадание обновляет метку и не усиливает её. На огонь и кровотечение она не влияет. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Marked_Desc>
+	<MakersMark_LostEffect_Marked_Mote>Метка</MakersMark_LostEffect_Marked_Mote>
+	<MakersMark_LostToll_OtherworldlyHunger_Label>Цена: Потусторонний голод</MakersMark_LostToll_OtherworldlyHunger_Label>
+	<MakersMark_LostToll_OtherworldlyHunger_Value>нужно кормить убийством; -{0} к настроению при голоде</MakersMark_LostToll_OtherworldlyHunger_Value>
+	<MakersMark_LostToll_OtherworldlyHunger_Desc>Этот предмет нужно кормить убийством каждые несколько дней, любой жертвой, в том числе животным. Если он голоден, его эффект прекращается (бонус остаётся), а тот, кто держит или носит предмет, ощущает нехватку, пока убийство этим предметом снова его не накормит. Голод не усиливается и не даёт предупреждений. Цена мастерства, усвоенного во тьме.</MakersMark_LostToll_OtherworldlyHunger_Desc>
+	<MakersMark_LostToll_OtherworldlyHunger_StateFed>Сыт: осталось дней: {0}</MakersMark_LostToll_OtherworldlyHunger_StateFed>
+	<MakersMark_LostToll_OtherworldlyHunger_StateHungry>Голоден</MakersMark_LostToll_OtherworldlyHunger_StateHungry>
+	<MakersMark_LostToll_Pull_Label>Цена: Тяга</MakersMark_LostToll_Pull_Label>
+	<MakersMark_LostToll_Pull_Value>-{0} к настроению на {1} дн., если потерять после привязанности</MakersMark_LostToll_Pull_Value>
+	<MakersMark_LostToll_Pull_Desc>Тот, кто достаточно долго носит этот предмет, привязывается к нему. После этого потеря предмета больше чем на сутки, по любой причине, один раз вызывает короткое дурное настроение. Затем привязанность исчезает, и следующий владелец начинает сначала. Предупреждений она не даёт. Цена мастерства, усвоенного во тьме.</MakersMark_LostToll_Pull_Desc>
+	<MakersMark_LostToll_Pull_StateAttached>Тяга: привязанность есть</MakersMark_LostToll_Pull_StateAttached>
+	<MakersMark_LostToll_Pull_StateAttaching>Тяга: привыкание: {0} / {1} дн.</MakersMark_LostToll_Pull_StateAttaching>
+	<MakersMark_LostToll_Pull_StateIdle>Тяга: нет привязанности (чтобы привязаться, нужно носить {0} дн.)</MakersMark_LostToll_Pull_StateIdle>
+	<MakersMark_LostEffect_Unblinking_Label>Немигающий</MakersMark_LostEffect_Unblinking_Label>
+	<MakersMark_LostEffect_Unblinking_Value>раскрывает невидимых врагов в радиусе {0} клеток</MakersMark_LostEffect_Unblinking_Value>
+	<MakersMark_LostEffect_Unblinking_Desc>Тот, кто носит этот предмет, видит то, что прячется от глаз. Враги, ставшие невидимыми, такие как взглядокрады и ревенанты, раскрываются в нескольких шагах и становятся доступны для прицеливания. Они сами снова прячутся и раскрываются заново, пока остаются рядом. Своих людей предмет не раскрывает. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Unblinking_Desc>
+	<MakersMark_LostEffect_Shroud_Label>Покров</MakersMark_LostEffect_Shroud_Label>
+	<MakersMark_LostEffect_Shroud_Value>темнота никогда не вредит носителю</MakersMark_LostEffect_Shroud_Value>
+	<MakersMark_LostEffect_Shroud_Desc>Тот, кто носит этот предмет, не страдает от темноты тремя способами. Он не получает штрафа к настроению за пребывание в темноте. Темнота не замедляет его в движении, работе, чтении и хирургии. И неестественная тьма не выдаёт его, так что её раны его не касаются; тот, кто надел предмет, уже будучи выдан тьмой, освобождается сразу. Меткость не меняется. Мастерство утраченной традиции, усвоенное во тьме.</MakersMark_LostEffect_Shroud_Desc>
 </LanguageData>
