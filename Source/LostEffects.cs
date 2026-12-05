@@ -42,6 +42,8 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>An enemy the weapon downs never dies from the game's death-on-downed roll, so it can be captured.</summary>
+    Merciful,
 }
 
 /// <summary>
@@ -212,6 +214,8 @@ public static class LostEffects
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
             case LostEffect.EmpOnHit:
                 return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
+            case LostEffect.Merciful:
+                return category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
             case LostEffect.Lifedrain:
@@ -245,6 +249,7 @@ public static class LostEffects
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
+            case LostEffect.Merciful:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
@@ -277,6 +282,24 @@ public static class LostEffects
         return Has(weapon, effect) ? weapon : null;
     }
 
+    /// <summary>Ticks before the same effect shows another mote over the same pawn: 3 seconds at normal speed.</summary>
+    public const int LandedCooldownTicks = 180;
+
+    /// <summary>
+    /// Shows the effect's text mote over the pawn it landed on, so the player sees what the tradition did. Does nothing for a
+    /// pawn that is not spawned, is in fog or is on a map the player isn't viewing, and shows one mote per pawn and effect
+    /// within <see cref="LandedCooldownTicks"/>; a mote that was not thrown does not start the cooldown.
+    /// </summary>
+    public static void ShowLanded(Pawn target, LostEffect effect)
+    {
+        if (target == null || !target.Spawned) return;
+        var map = target.Map;
+        if (!target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return;
+        var sweep = Current.Game?.GetComponent<LostEffectsSweep>();
+        if (sweep != null && !sweep.TryStartLanded(target, effect)) return;
+        MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+    }
+
     public static void Repair(Thing thing, int ticks)
     {
         if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
@@ -298,6 +321,19 @@ public sealed class LostEffectsSweep : GameComponent
     public const int Interval = 250;
 
     public LostEffectsSweep(Game game) { }
+
+    // When each pawn last showed each effect's mote. Not saved: a loaded game starts empty, which only allows one extra mote.
+    private readonly Dictionary<(int pawn, LostEffect effect), int> lastLanded = new Dictionary<(int, LostEffect), int>();
+
+    /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote in the last cooldown.</summary>
+    public bool TryStartLanded(Pawn pawn, LostEffect effect)
+    {
+        int now = Find.TickManager.TicksGame;
+        var key = (pawn.thingIDNumber, effect);
+        if (lastLanded.TryGetValue(key, out int last) && now - last < LostEffects.LandedCooldownTicks) return false;
+        lastLanded[key] = now;
+        return true;
+    }
 
     public override void GameComponentTick()
     {
@@ -617,4 +653,40 @@ public class HediffComp_LostBleed : HediffComp
     public bool boosted;
 
     public override void CompExposeData() => Scribe_Values.Look(ref boosted, "makersMarkLostBleed", false);
+}
+
+/// <summary>
+/// Merciful: the game rolls death-on-downed inline in <c>Pawn_HealthTracker.CheckForStateChange</c>, taking the chance from the
+/// public field <c>overrideDeathOnDownedChance</c> first (-1 when unset). While a hit from the wielder's own weapon with the
+/// effect is handled the field is 0, and the finalizer always puts it back, because the field is saved with the pawn.
+/// </summary>
+[HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.CheckForStateChange))]
+public static class Patch_Pawn_HealthTracker_CheckForStateChange_Merciful
+{
+    private static readonly AccessTools.FieldRef<Pawn_HealthTracker, Pawn> pawnOf = AccessTools.FieldRefAccess<Pawn_HealthTracker, Pawn>("pawn");
+
+    public struct State
+    {
+        public bool applied, wasDowned;
+        public float old;
+    }
+
+    public static void Prefix(Pawn_HealthTracker __instance, DamageInfo? dinfo, out State __state)
+    {
+        __state = default;
+        if (!dinfo.HasValue || LostEffects.WeaponWith(dinfo.Value, LostEffect.Merciful) == null) return;
+        __state.applied = true;
+        __state.wasDowned = __instance.Downed;
+        __state.old = __instance.overrideDeathOnDownedChance;
+        __instance.overrideDeathOnDownedChance = 0f;
+    }
+
+    public static void Finalizer(Pawn_HealthTracker __instance, State __state)
+    {
+        if (!__state.applied) return;
+        __instance.overrideDeathOnDownedChance = __state.old;
+        // The pawn went down on this hit and is still alive: the roll it was spared.
+        var pawn = pawnOf(__instance);
+        if (!__state.wasDowned && __instance.Downed && !pawn.Dead) LostEffects.ShowLanded(pawn, LostEffect.Merciful);
+    }
 }

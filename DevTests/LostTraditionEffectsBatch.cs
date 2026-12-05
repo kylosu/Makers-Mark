@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Merciful = P + "merciful";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -39,6 +39,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
+        new PlannedCase(Merciful, Levels.Mechanical, "with the death-on-downed chance forced to 1, a hostile person downed by a wielded Merciful weapon stays alive and downed, the same hit from an untagged weapon kills it, the pawn's override chance is what it was before, and a hit that kills outright still kills"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
@@ -58,13 +59,14 @@ public sealed class LostTraditionEffectsBatch : Batch
         var area = Kit.Area(ctx, 9, 7);
         var sword = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_LongSword");
         var vest = DefDatabase<ThingDef>.GetNamed("Apparel_FlakVest");
+        var mace = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_Mace");
 
         {
             var c = ctx.Begin(Canary);
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.Merciful }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -185,6 +187,44 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(wall.HitPoints < wallHp, "a blast still damages a wall");
             wall.Destroy();
             foreach (var t in targets) t.Item2.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Merciful);
+            var mercy = Make(mace, "MakersMark_Lost_GaolersMercy");
+            var plain = Make(mace);
+            c.Step(LostEffects.Has(mercy, LostEffect.Merciful), "the tradition's weapon has the effect");
+            // Downs the pawn by taking both legs through a hit from the weapon; the death roll is forced by the override chance.
+            Pawn Down(Thing weapon, float overrideChance, int slot)
+            {
+                var pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, Faction.OfPirates));
+                GenSpawn.Spawn(pawn, area.CenterCell + new IntVec3(slot, 0, 3), map);
+                pawn.health.overrideDeathOnDownedChance = overrideChance;
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)weapon);
+                var dinfo = new DamageInfo(DamageDefOf.Blunt, 10f, 0f, -1f, colonist, null, weapon.def);
+                foreach (var leg in pawn.RaceProps.body.GetPartsWithTag(BodyPartTagDefOf.MovingLimbCore).ToList())
+                    pawn.health.AddHediff(HediffMaker.MakeHediff(HediffDefOf.MissingBodyPart, pawn, leg), leg, dinfo);
+                colonist.equipment.DestroyAllEquipment();
+                return pawn;
+            }
+            var spared = Down(mercy, 1f, -3);
+            c.Observe("spared: dead / downed / override", spared.Dead + " / " + spared.Downed + " / " + spared.health.overrideDeathOnDownedChance);
+            c.Step(!spared.Dead && spared.Downed, "a hostile person downed by the weapon with the chance forced to 1 stays alive and downed");
+            c.Step(spared.health.overrideDeathOnDownedChance == 1f, "the override chance is back to what it was");
+            var killed = Down(plain, 1f, -1);
+            c.Observe("untagged: dead", killed.Dead);
+            c.Step(killed.Dead, "the same hit from an untagged weapon kills it");
+            var unset = Down(mercy, -1f, 1);
+            c.Step(unset.health.overrideDeathOnDownedChance == -1f, "an unset override chance (-1) is restored as -1");
+            colonist.equipment.AddEquipment((ThingWithComps)mercy);
+            var victim = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, Faction.OfPirates));
+            GenSpawn.Spawn(victim, area.CenterCell + new IntVec3(3, 0, 3), map);
+            victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 500f, 999f, -1f, colonist, victim.RaceProps.body.corePart, mercy.def));
+            c.Step(victim.Dead, "a hit that kills outright still kills");
+            colonist.equipment.DestroyAllEquipment();
+            foreach (var p in new[] { spared, killed, unset, victim }) if (!p.Destroyed) p.Destroy();
             c.Conclude();
         }
 
@@ -469,6 +509,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_HullBreakerCadence", sword, "EMP on hit", "2 s stun on hit"),
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
+                ("MakersMark_Lost_GaolersMercy", mace, "Merciful", "never kills when it downs"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
                 ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "Dodges like 6 Melee levels better"),
             };

@@ -71,6 +71,10 @@
   <!-- {0} is the stun's length in seconds, such as 2. -->
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
   <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
+  <MakersMark_LostEffect_Merciful_Label>Merciful</MakersMark_LostEffect_Merciful_Label>
+  <MakersMark_LostEffect_Merciful_Value>never kills when it downs</MakersMark_LostEffect_Merciful_Value>
+  <MakersMark_LostEffect_Merciful_Desc>An enemy this weapon brings down never dies from the chance a downed enemy has of dying, so it can be captured. It does not save a pawn the hit kills outright, one that bleeds out afterwards, or a kind that always dies when downed. A lost tradition's craft.</MakersMark_LostEffect_Merciful_Desc>
+  <MakersMark_LostEffect_Merciful_Mote>Spared</MakersMark_LostEffect_Merciful_Mote>
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>

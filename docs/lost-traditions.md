@@ -65,7 +65,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
-| Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
+| Merciful | enemies the weapon downs never die from the downing roll | Blunt | `overrideDeathOnDownedChance` set to 0 around `Pawn_HealthTracker.CheckForStateChange`; does not cover a hit that kills outright, bleeding out, or a kind with `forceDeathOnDowned` | Built |
 | Opening shot | bonus damage against an unhurt target | Bow, Rifle | as Mechanoid damage, limited to a target with no injuries (check) | Agreed |
 
 Big game damage stacks with Animal damage: they are different effects, so a big animal hit by a weapon with both takes both.
@@ -178,6 +178,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
 ### Runic (Ideology only)
 
