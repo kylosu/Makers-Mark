@@ -37,7 +37,7 @@
     <description>A way of swinging a heavy head that the machine-wars taught the old shock companies. The weight and the timing were set to crack the plating of a walking war machine, not a man.</description>
     <category>Blunt</category>
     <bonus>MakersMark_Blunt_Damage</bonus>
-    <lostEffect>MechanoidDamage</lostEffect>
+    <lostEffect>EmpOnHit</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
