@@ -30,7 +30,9 @@ public class MakersMarkSettingsMod : Mod
         var body = new Rect(inRect.x, inRect.y, inRect.width, inRect.height - 40f);
         var view = new Rect(0f, 0f, body.width - 18f, viewHeight);
         Widgets.BeginScrollView(body, ref scroll, view);
-        var listing = new Listing_Standard();
+        // One column: the view's height is last frame's measure, and a taller page would otherwise wrap into a second column
+        // outside the scroll view and leave the visible one empty.
+        var listing = new Listing_Standard { maxOneColumn = true };
         listing.Begin(view);
         Settings.Draw(listing);
         viewHeight = listing.CurHeight + 12f;
