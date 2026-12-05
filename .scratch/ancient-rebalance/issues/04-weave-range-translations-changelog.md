@@ -32,4 +32,4 @@
 
 ## Comments
 
-Weave range set to 25-35% (def) with a check in the losttraditions canary; Chinese and Russian status and check report zero; changelog and doc tables updated. In-game run pending.
+Weave range set to 25-35% (def) with a check in the losttraditions canary; Chinese and Russian status and check report zero; changelog and doc tables updated. Verified in game (seed 1): makersmark-losttraditions and makersmark-startup pass.

@@ -28,4 +28,4 @@
 
 ## Comments
 
-The awakened-name rule pack is translated through DefInjected/RulePackDef (Chinese: X之Y kennings; Russian: Хранитель Клятвы and old-Slavic compounds). The checker has no field for rulePack, so an English DefInjected copy of the rules lets it pass. Sample names were generated with a script that resolves the rules; in-game load check pending.
+The awakened-name rule pack is translated through DefInjected/RulePackDef (Chinese: X之Y kennings; Russian: Хранитель Клятвы and old-Slavic compounds). The checker has no field for rulePack, so an English DefInjected copy of the rules lets it pass. Sample names were generated with a script that resolves the rules; makersmark-startup passed with the new DefInjected files (English session; zh and ru names were checked by script).
