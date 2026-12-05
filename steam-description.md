@@ -56,46 +56,33 @@ Seals come from a friendly faction's traders, its quest rewards, gifts from alli
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition.png[/img]
 
-Lost traditions are crafts no faction teaches any more, and each exists once in a world. A tradition is split into two to four fragments. The first lies in an ancient danger or comes from a hacked ancient terminal, and finding it starts a quest. Each fragment between the first and the last lies in its own guarded ancient site, and each one you bring home points to the next. The fragment before the last shows which settlement holds the last. Its trader sells it for 1,500 silver, or you can raid the settlement.
-
-With every fragment on your map, any colonist can study them at a research bench. Finishing teaches the tradition to your colony. Lost traditions need RimWorld 1.7.
+Some crafts no faction teaches any more. Each lost tradition exists once in a world, split into two to four fragments. The first turns up in an ancient danger or a hacked ancient terminal and starts a quest. The quest leads through guarded ancient sites to a settlement that holds the last fragment. Buy it from its trader for 1,500 silver, or take it in a raid. Once every fragment is home, a colonist studies them at a research bench and your colony learns the tradition.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition-reach.png[/img]
 
-A lost tradition is knowledge, not one item. Your masters reforge it onto any piece in its category, of any era, and you choose every piece that carries it. Each reforge uses one ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
+Your masters can then reforge it onto any gear in its category, whatever its era. Each reforge costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and the quest's sites.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-ancient.png[/img]
 
-A world draws two to four Ancient traditions. Each fixes a gear category and a trait, and rolls the trait's size once, 20-25% for most and 25-35% where the stat only matters in some colonies, such as insulation. Each also gives gear an effect no faction trait can roll. The effect is on the item's info card.
-
-[h2]Runic traditions[/h2]
+A world draws two to four Ancient traditions. Their traits are stronger than any faction's, and each adds an effect that shows on the item's info card.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-runic.png[/img]
 
-Runic traditions need Ideology. A world draws one or two on top of its Ancient ones. The first stone comes from an ancient danger or a relic hunt, and the chain then works like any other lost tradition. Reforging one uses an ancient relic part.
-
-A Runic tradition has no effect. Its trait starts at 10% and grows to 30% with what the item goes through. Weapons count kills of hostile people and mechanoids, whoever wields them, but the Farshot Yew counts only kills from at least three quarters of its range. Apparel counts days worn, and the Shield-Wall War-Coat counts hostile hits its armour turns aside or halves. At 30% the item is fully awakened, a letter announces it, and it earns a name such as Oathbreaker. The name changes no numbers. Reforging the tag away removes the growth and the name.
-
-[h2]Void traditions[/h2]
+With Ideology, one or two Runic traditions start weak and grow stronger with use, until the item earns a name.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-void.png[/img]
 
-Void traditions need Anomaly with its content enabled. A world draws one or two of the nine, and a save gains them the first time it loads with Anomaly content. The first shard turns up while you study an anomaly, and the more knowledge a study gives, the likelier it is. Entities such as shamblers, fleshbeasts and sightstealers guard the quest sites. Reforging one uses up an anomaly shard in place of a relic part.
-
-Each Void effect has one fixed toll, which never grows worse and sends no alert. Otherworldly hunger asks you to feed the weapon a kill, animals included, every 10 days. If you don't, the effect stops and the wielder loses 3 mood. Unease costs whoever holds the item 3 mood. Pull costs 5 mood for 3 days when a wearer who has grown attached over 15 days loses the item.
-
-[h2]Archotech traditions[/h2]
+With Anomaly, one or two Void traditions give a strong effect for a fixed toll.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-archotech.png[/img]
 
-Archotech traditions need no DLC. Every world draws one of the eight, and a save without one draws it on its next load. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part or, with Royalty, a mech cluster's condition causer. Mechanoids guard the later sites, and the site before the last holds a persona core. Reforging uses up a persona core in place of a relic part.
-
-The effects are psychic. Weapons may daze a target or send it fleeing in panic, and the Mindseeker Rifle aims past cover, weather, smoke and darkness at anything with a mind. Apparel adds psychic sensitivity, lowers the chance of a mental break, shields the wearer from drones and dazes, or lifts the mood of colonists within 6 cells. Mechanoids and pawns deaf to the psychic are immune to the daze and the panic, and the chance of both scales with psychic sensitivity.
+Every world also has one Archotech tradition with a psychic effect. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
 
 [h2]Requirements and compatibility[/h2]
 
 [list]
 [*]Requires Harmony and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850181130]Maker Record[/url].
+[*]Lost traditions need RimWorld 1.7. Ideology and Anomaly each add a set of them, but no DLC is required.
 [*]Safe to add to an existing save. Factions roll their specialities and masters when the save loads.
 [*]Removing it from a save is not supported. The save still loads, but traits and seals stop working and the game logs errors.
 [*]Modded factions specialise if they are humanlike and declare a tech level. Modded gear sorts into categories from its stats.
