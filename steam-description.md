@@ -10,7 +10,7 @@ In vanilla, a rifle from a pirate band and a rifle from an outlander town are th
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/speciality.png[/img]
 
-At world generation about 60% of factions take a speciality in one kind of gear, with a trait of 10-15% to one stat, such as +12% damage on blades or +15% sharp armour on armour. The faction's info card shows both.
+At world generation about 60% of factions take a speciality in one kind of gear, with a trait of 10-15% to one stat. The faction's info card shows both.
 
 Weapons sort into Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy, and apparel into Armour, Clothing, Headgear and Utility. A faction only takes a category it could build at its tech level, so tribes never become rifle experts. Its type tilts the pick: tribes lean toward bows, blades and clothing, pirates and outlanders toward guns, and the Empire toward blades, rifles and armour.
 
@@ -18,7 +18,7 @@ Weapons sort into Blade, Blunt, Bow, Pistol, Rifle, Shotgun and Heavy, and appar
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/traits.png[/img]
 
-Gear a specialist makes in its speciality carries the trait, and the item names the master who made it. Quality sets how many traits an item holds, from one at Normal and below to four at Legendary. Traits on different stats apply in full; a second or third trait on the same stat counts for a half and then a quarter.
+Gear a specialist makes in its speciality carries the trait. An item holds one trait at Normal and below, up to four at Legendary. Traits on different stats apply in full; a second or third trait on the same stat counts for a half and then a quarter.
 
 The info card lists an item's traits on one line. Click it to see which faction each came from. Hovering over the item, such as in a pawn's Gear tab, shows the same line. Unique and persona weapons never take traits.
 
@@ -26,19 +26,13 @@ The info card lists an item's traits on one line. Click it to see which faction 
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/masters.png[/img]
 
-Each specialist keeps one to three named masters. They are real pawns who show up in the faction's raids and trade caravans. When one dies, joins another faction or is captured, the faction trains a replacement about a year later.
+Each specialist keeps one to three named masters. A master who dies, joins another faction or is captured counts as lost.
 
 [h2]Learning a speciality[/h2]
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/license.png[/img]
 
-Any of these teaches your colony a faction's speciality:
-
-[list]
-[*]Capture a master and set them to "learn speciality" in the prisoner tab. Your wardens talk craft with them over a few days, alongside recruiting.
-[*]Buy a craft license from the faction's trader, or win one as a quest reward, and use it.
-[*]Hire or buy a master from their faction's caravan, or accept a rare wandering master who asks to join. They teach their speciality the moment they join.
-[/list]
+A captured master set to "learn speciality" in the prisoner tab teaches your wardens over a few days, alongside recruiting. Licenses come from the faction's trader or quest rewards. A hired or wandering master teaches the moment they join.
 
 Once the colony knows a speciality, any master in your colony can reforge gear with it.
 
@@ -46,7 +40,7 @@ Once the colony knows a speciality, any master in your colony can reforge gear w
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/reforge.png[/img]
 
-Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a bench that can craft it, such as a machining table for a rifle. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose. It costs materials, work and one seal of that faction.
+Select a weapon or piece of apparel and press Reforge to have a colony master rework it at a bench that can craft it, such as a machining table for a rifle. Reforging adds the trait of a speciality your colony knows to a free slot, or replaces one you choose.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/reforge-window.png[/img]
 
@@ -56,13 +50,13 @@ Seals come from a friendly faction's traders, its quest rewards, gifts from alli
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition.png[/img]
 
-Some crafts no faction teaches any more. Each lost tradition exists once in a world, split into two to four fragments. The first turns up in an ancient danger or a hacked ancient terminal and starts a quest. The quest leads through guarded ancient sites to a settlement that holds the last fragment. Buy it from its trader for 1,500 silver, or take it in a raid. Once every fragment is home, a colonist studies them at a research bench and your colony learns the tradition.
+Some crafts no faction teaches any more. A lost tradition is split into two to four fragments, and finding the first starts a quest for the rest. The settlement holding the last sells it for 1,500 silver. A colonist studies the full set at a research bench.
 
 Your masters can then reforge it onto any gear in its category, whatever its era. Each reforge costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and the quest's sites.
 
 [img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-kinds.png[/img]
 
-Ancient traditions have stronger traits than any faction's and add an effect, shown on the item's info card. Runic ones grow with use until the item earns a name. Void ones give a strong effect for a fixed toll. Archotech ones are psychic, and their first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
+Each tradition's effect shows on the item's info card. The first Void shard turns up while you study an anomaly. The first Archotech fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
 
 [h2]Requirements and compatibility[/h2]
 
