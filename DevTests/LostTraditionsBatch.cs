@@ -24,6 +24,7 @@ public sealed class LostTraditionsBatch : Batch
         Cap = P + "runic-weapon-stops-at-cap-and-awakens-once", Others = P + "faction-colony-and-ancient-tags-keep-their-bonus",
         GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth",
         WornDays = P + "runic-apparel-grows-with-days-worn", WornCap = P + "runic-apparel-awakens-at-its-cap", WornReload = P + "runic-apparel-growth-survives-reload",
+        LongRange = P + "runic-bow-grows-only-with-long-range-kills",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
         VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard",
@@ -62,6 +63,7 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\""),
         new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened"),
         new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus"),
+        new PlannedCase(LongRange, Levels.Mechanical, "a Runic Bow counts a kill from at least three quarters of its range and not a closer one, an animal, prisoner or execution at range doesn't, the card shows long-range kill progress and the 30th awakens it"),
         new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
@@ -433,6 +435,7 @@ public sealed class LostTraditionsBatch : Batch
 
         RunicGrowthCases(ctx, area, defs);
         WornGrowthCases(ctx, area);
+        LongRangeCases(ctx);
 
         {
             var c = ctx.Begin(VoidDefs);
@@ -902,7 +905,44 @@ public sealed class LostTraditionsBatch : Batch
         }
     }
 
-    private static LostTraditionDef RunicDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_VowSteel");
+    // Runic Bow (runic-traditions/07): grows only with kills from at least three quarters of the bow's range.
+    private static void LongRangeCases(BatchContext ctx)
+    {
+        var c = ctx.Begin(LongRange);
+        var def = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_FarshotYew");
+        c.Step(def.Deed == GrowthDeed.LongRangeKills && def.DeedCount == 30 && def.rangeShare == 0.75f, "the Bow def counts 30 long-range kills at 0.75 of range");
+        var bowDef = Gear(GearCategory.Bow).First(d => def.Roll().AppliesTo(d));
+        var bow = (ThingWithComps)Make(bowDef);
+        bow.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(bow);
+        comp.Add(def.Roll());
+        var tag = comp.Tags.First(t => t.Grows);
+        float range = bowDef.Verbs.First().range;
+        int far = (int)System.Math.Ceiling(range * 0.75f) + 1, close = (int)(range * 0.75f) - 3;
+        var killer = Kit.Worker(ctx, new IntVec3(5, 0, 25), WorkTypeDefOf.Crafting);
+        killer.equipment.DestroyAllEquipment();
+        killer.equipment.AddEquipment(bow);
+        c.Observe("range", range);
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(close, 0, 0)), killer) && tag.deeds == 0, "a kill from " + close + " tiles with a " + range + " range bow does not count");
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(far, 0, 0)), killer) && tag.deeds == 1, "a kill from " + far + " tiles counts one");
+        var animal = PawnGenerator.GeneratePawn(PawnKindDefOf.Thrumbo, HostileFaction());
+        GenSpawn.Spawn(animal, killer.Position + new IntVec3(far, 0, 0), ctx.Map);
+        c.Step(Slay(animal, killer) && tag.deeds == 1, "a far animal does not count");
+        var prisoner = SpawnHostile(killer.Position + new IntVec3(far, 0, 0));
+        prisoner.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+        c.Step(Slay(prisoner, killer) && tag.deeds == 1, "a far prisoner does not count");
+        var executed = SpawnHostile(killer.Position + new IntVec3(far, 0, 0));
+        executed.Kill(new DamageInfo(DamageDefOf.ExecutionCut, 9999f, 999f, -1f, killer, null, bowDef));
+        c.Step(executed.Dead && tag.deeds == 1, "a far execution does not count");
+        var line = Fixtures.Line(Fixtures.Card(bow), "Farshot Yew growth");
+        c.Observe("card", line);
+        c.Step(line != null && line.Contains("1 / 30 long-range kills"), "the card shows long-range kill progress");
+        tag.deeds = 29;
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(far, 0, 0)), killer) && tag.deeds == 30 && tag.awakened && tag.CurrentPercent == 30, "the 30th long-range kill awakens it at its cap");
+        c.Conclude();
+    }
+
+    private static LostTraditionDef RunicDef =>DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_VowSteel");
 
     // A Legendary blade carrying a fresh Vow-Steel tag.
     private static ThingWithComps RunicWeapon(out Tradition tag)

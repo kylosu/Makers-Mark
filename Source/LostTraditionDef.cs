@@ -46,6 +46,9 @@ public class LostTraditionDef : Def
     /// <summary>How many deeds take a growing tag from its start to its cap; 0 or left out is the deed's own default (<see cref="DeedCount"/>).</summary>
     public int deedCount;
 
+    /// <summary>For the long-range kills deed: the share of the weapon's own range a kill must be made from.</summary>
+    public float rangeShare = 0.75f;
+
     /// <summary>The deed a growing tag counts, with the default resolved by category.</summary>
     public GrowthDeed Deed => deed != GrowthDeed.Default ? deed : category.IsApparel() ? GrowthDeed.DaysWorn : GrowthDeed.Kills;
 
@@ -98,6 +101,7 @@ public class LostTraditionDef : Def
         {
             if (startPercent <= 0 || capPercent <= startPercent) yield return "a start that is not below its cap"; // not translated
             if (deedCount < 0) yield return "a negative deed count"; // not translated
+            if (rangeShare <= 0f || rangeShare > 1f) yield return "a range share outside 0 to 1"; // not translated
             if (category != GearCategory.None && !RunicGrowth.Fits(Deed, category)) yield return $"the deed {Deed} does not fit {category} gear"; // not translated
         }
         if (!Grows && deed != GrowthDeed.Default) yield return $"a deed, which the {flavour} flavour does not grow by"; // not translated

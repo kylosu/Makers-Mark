@@ -51,6 +51,10 @@
     <fragments>4</fragments>
     <startPercent>10</startPercent>
     <capPercent>30</capPercent>
+    <!-- Grows only with kills made from at least rangeShare of the weapon's own range. -->
+    <deed>LongRangeKills</deed>
+    <deedCount>30</deedCount>
+    <rangeShare>0.75</rangeShare>
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>
