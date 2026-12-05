@@ -24,3 +24,7 @@
 - [ ] After 10 days without a kill the weapon is hungry and the wielder has −3 mood; a kill ends both.
 - [ ] The timer survives a change of wielder and a save and reload.
 - [ ] No letter or alert is sent for the toll.
+
+## Comments
+
+Built and compiles (1.7 and 1.6); not yet verified in game. Cases lifedrain and hunger-toll are in the effects batch.

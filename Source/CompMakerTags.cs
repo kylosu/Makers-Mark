@@ -72,7 +72,7 @@ public class CompMakerTags : ThingComp
     public bool Add(Tradition tradition)
     {
         if (tradition == null || !HasFreeSlot || Has(tradition)) return false;
-        tags.Add(tradition.Copy());
+        tags.Add(Fresh(tradition));
         resolved = null;
         return true;
     }
@@ -87,7 +87,7 @@ public class CompMakerTags : ThingComp
         if (tradition == null || slot < 0 || slot >= tags.Count) return false;
         for (int i = 0; i < tags.Count; i++)
             if (i != slot && tags[i].SameAs(tradition)) return false;
-        tags[slot] = tradition.Copy();
+        tags[slot] = Fresh(tradition);
         resolved = null;
         return true;
     }
@@ -100,9 +100,17 @@ public class CompMakerTags : ThingComp
     public bool AddBeforeQuality(Tradition tradition)
     {
         if (tradition == null || Has(tradition)) return false;
-        tags.Add(tradition.Copy());
+        tags.Add(Fresh(tradition));
         resolved = null;
         return true;
+    }
+
+    /// <summary>A copy of the tradition for a new tag. A tag with Otherworldly hunger starts fed.</summary>
+    private static Tradition Fresh(Tradition tradition)
+    {
+        var tag = tradition.Copy();
+        if (tag.Lost is { } def && LostTolls.For(def.lostEffect) == LostToll.OtherworldlyHunger) LostHunger.Start(tag);
+        return tag;
     }
 
     /// <summary>Called when the item's quality is set: drops the tags beyond its slots, latest first, and refreshes the cached stats.</summary>

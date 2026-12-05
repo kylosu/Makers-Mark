@@ -100,7 +100,7 @@ public static class Patch_Pawn_Kill_RunicGrowth
     public struct Kill
     {
         public ThingWithComps weapon;
-        public bool kill, longRange;
+        public bool kill, longRange, feeds;
     }
 
     public static void Prefix(Pawn __instance, DamageInfo? dinfo, out Kill __state)
@@ -109,8 +109,11 @@ public static class Patch_Pawn_Kill_RunicGrowth
         if (!dinfo.HasValue || __instance.Dead) return;
         var weapon = LostEffects.WieldedWeapon(dinfo.Value);
         var comp = weapon == null ? null : CompMakerTags.Of(weapon);
-        if (comp == null || !Counts(__instance, dinfo.Value)) return;
+        if (comp == null) return;
         __state.weapon = weapon;
+        // Otherworldly hunger: any victim feeds the weapon, animals and prisoners included.
+        __state.feeds = LostHunger.Tags(weapon).Count > 0;
+        if (!Counts(__instance, dinfo.Value)) return;
         __state.kill = comp.GrowsBy(GrowthDeed.Kills);
         // Measured now, while the victim is still where the player sees it fall.
         __state.longRange = comp.GrowsBy(GrowthDeed.LongRangeKills) && dinfo.Value.Instigator is Pawn killer && FarEnough(killer, __instance, weapon, comp);
@@ -120,6 +123,7 @@ public static class Patch_Pawn_Kill_RunicGrowth
     {
         if (__state.weapon == null || !__instance.Dead) return;
         var comp = CompMakerTags.Of(__state.weapon);
+        if (__state.feeds) LostHunger.Feed(__state.weapon);
         if (__state.kill) comp?.Grow(GrowthDeed.Kills);
         if (__state.longRange) comp?.Grow(GrowthDeed.LongRangeKills);
     }

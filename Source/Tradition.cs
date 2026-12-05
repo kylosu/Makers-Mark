@@ -65,6 +65,12 @@ public sealed class Tradition : IExposable
     /// </summary>
     public int wornTicks;
 
+    /// <summary>
+    /// The game tick a tag with Otherworldly hunger goes hungry at unless a kill feeds it first. 0 is a tag not started yet, which
+    /// reads as fed. Belongs to this tag only, left out of <see cref="Copy"/> and <see cref="SameAs"/> like <see cref="deeds"/>.
+    /// </summary>
+    public int fedUntil;
+
     /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
     public const int NoFaction = -1;
 
@@ -246,5 +252,6 @@ public sealed class Tradition : IExposable
         Scribe_Values.Look(ref deeds, "makersMarkDeeds", 0);
         Scribe_Values.Look(ref awakened, "makersMarkAwakened", false);
         Scribe_Values.Look(ref wornTicks, "makersMarkWornTicks", 0);
+        Scribe_Values.Look(ref fedUntil, "makersMarkFedUntil", 0);
     }
 }

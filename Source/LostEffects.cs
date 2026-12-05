@@ -144,7 +144,7 @@ public static class LostEffects
     public const float AnimalDamageFactor = 1.25f;
 
     /// <summary>The share of the damage a hit with <see cref="LostEffect.Lifedrain"/> heals the wielder for: 20%. A starting value.</summary>
-    public const float LifedrainShare = 0.2f;
+    public static float LifedrainShare => LostHunger.Share;
 
     /// <summary>The most psychic pain a target can carry from hits with <see cref="LostEffect.Agony"/>: +30%. A starting value.</summary>
     public const float AgonyPainCap = 0.3f;
