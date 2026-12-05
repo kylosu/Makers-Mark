@@ -331,7 +331,7 @@ public static class LostEffects
             case LostEffect.PsychicDaze:
                 return category.IsWeapon();
             case LostEffect.PsychicPanic:
-                return category == GearCategory.Rifle || category == GearCategory.Blade;
+                return category == GearCategory.Rifle || category == GearCategory.Blade || category == GearCategory.Pistol;
             case LostEffect.PsychicAttunement:
             case LostEffect.PsychicWard:
                 return category.IsApparel();

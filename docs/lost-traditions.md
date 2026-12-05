@@ -127,7 +127,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic attunement | apparel | `PsychicSensitivity` | Defined and on the card; behaviour ticketed |
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
 | Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
-| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee`; the chance is the def's `panicChance` (8% on the Dread Monoedge). Not rolled on a pawn already in a mental state | Built |
+| Psychic panic | Rifle, Blade, Pistol | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee`; the chance is the def's `panicChance` (8% on the Dread Monoedge, 5% on the Hushed Sidearm, which hits more often). Not rolled on a pawn already in a mental state | Built |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |
 | Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Defined and on the card, behaviour ticketed; Archotech only, so no Ancient tradition repeats it |
 
@@ -243,6 +243,7 @@ guarded site between the first and last fragment to hold a persona core.
 | Stillwater Crown | Headgear | Blunt armour | Calm mind | Strong: fewer mental breaks in every colony |
 | Warded Carapace | Armour | Sharp armour | Psychic ward | Middling: the ward rarely matters, but sharp armour does |
 | Lullwalker Harness | Utility | Move speed | Soothe aura | Strong: a core stat, and a mood lift for the colonists around it |
+| Hushed Sidearm | Pistol | Accuracy | Psychic panic | Strong: a core combat stat and a panic that ends fights; its 5% chance is lower than the Monoedge's because a pistol hits often |
 
 ### Adding a flavour
 
@@ -285,5 +286,4 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Void | Headgear | Unblinking |
 | Void | Shotgun | Marked |
 | Void | Utility | Shroud |
-| Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

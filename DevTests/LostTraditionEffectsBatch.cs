@@ -1077,6 +1077,8 @@ public sealed class LostTraditionEffectsBatch : Batch
             float shipped = monoedge.panicChance;
             c.Observe("shipped chance", shipped);
             c.Step(shipped > 0f && shipped <= 0.2f, "the def's chance is set in XML and small");
+            var hushed = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Archotech_HushedSidearm");
+            c.Step(hushed.category == GearCategory.Pistol && hushed.panicChance > 0f && hushed.panicChance < shipped, "the Hushed Sidearm carries its own lower chance than the Dread Monoedge");
             var pirates = Find.FactionManager.FirstFactionOfDef(FactionDefOf.Pirate);
             var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
             colonist.equipment.DestroyAllEquipment();
