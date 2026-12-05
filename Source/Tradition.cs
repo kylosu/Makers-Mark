@@ -232,7 +232,7 @@ public sealed class Tradition : IExposable
     public bool Grows => Lost?.Grows == true;
 
     /// <summary>
-    /// The trait's size now, in whole percent: what the stat, the info card and the reforge window read. A growing tag climbs in a
+    /// The trait's rolled size now, in whole percent, before the trait strength setting (<see cref="EffectivePercent"/>). A growing tag climbs in a
     /// straight line from its def's start to its cap over the def's deed count, rounded down; every other tag, and a growing tag
     /// whose def is gone, is its stored <see cref="percent"/>.
     /// </summary>
@@ -247,8 +247,21 @@ public sealed class Tradition : IExposable
         }
     }
 
+    /// <summary>
+    /// The trait's size after the trait strength setting, in whole percent: what the stat, the info card and the reforge window
+    /// read. At 100% it is <see cref="CurrentPercent"/>. Runic growth's progress and a def's min-max range stay on the raw size.
+    /// </summary>
+    public int EffectivePercent => Scaled(CurrentPercent, MakersMarkSettingsMod.Settings.traitStrengthPercent);
+
+    /// <summary><paramref name="percent"/> times <paramref name="strengthPercent"/>/100, rounded half away from zero.</summary>
+    public static int Scaled(int percent, int strengthPercent)
+    {
+        int product = percent * strengthPercent;
+        return product >= 0 ? (product + 50) / 100 : -((-product + 50) / 100);
+    }
+
     /// <summary>The trait as shown to the player, such as "+12% damage". Empty when its def is gone.</summary>
-    public string Describe() => IsLost && Lost == null ? string.Empty : Bonus?.Describe(CurrentPercent) ?? string.Empty;
+    public string Describe() => IsLost && Lost == null ? string.Empty : Bonus?.Describe(EffectivePercent) ?? string.Empty;
 
     public void ExposeData()
     {

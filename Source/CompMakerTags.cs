@@ -33,6 +33,8 @@ public class CompMakerTags : ThingComp
         public float Share;
     }
     private List<Resolved> resolved;
+    // The trait strength setting the cached factors were worked out at.
+    private int resolvedStrength;
 
     public IReadOnlyList<Tradition> Tags => tags;
 
@@ -215,8 +217,18 @@ public class CompMakerTags : ThingComp
         return factor;
     }
 
-    // Only the tags that fit the item's slots count, whatever a crafting step has added so far.
-    private List<Resolved> Resolve() => resolved ??= ResolveAll(tags.Take(SlotCapacity));
+    // Only the tags that fit the item's slots count, whatever a crafting step has added so far. The factors are rebuilt when the
+    // trait strength setting has changed since, so a running game shows the new strength without a reload.
+    private List<Resolved> Resolve()
+    {
+        int strength = MakersMarkSettingsMod.Settings.traitStrengthPercent;
+        if (resolved == null || resolvedStrength != strength)
+        {
+            resolved = ResolveAll(tags.Take(SlotCapacity));
+            resolvedStrength = strength;
+        }
+        return resolved;
+    }
 
     /// <summary>
     /// The total factor a set of tags puts on the stat that <paramref name="bonus"/> changes, after repeats shrink: 1 when none
@@ -245,7 +257,7 @@ public class CompMakerTags : ThingComp
         {
             // A lost tradition whose def is gone (Ideology removed from the save) goes quiet: no stat, as no effect.
             var bonus = tag.IsLost && tag.Lost == null ? null : tag.Bonus;
-            if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.CurrentPercent) });
+            if (bonus != null) list.Add(new Resolved { Source = tag, Bonus = bonus, Share = 1f, Factor = bonus.FactorAt(tag.EffectivePercent) });
         }
         // Tags on different stats stack in full. Repeats on one stat shrink: the strongest counts in full, the next at half,
         // then a quarter, so the order the tags were added in does not change the result.

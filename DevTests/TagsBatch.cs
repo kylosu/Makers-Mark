@@ -15,7 +15,8 @@ public sealed class TagsBatch : Batch
 {
     private const string P = "makersmark.tags.";
     private const string Canary = P + "canary", Raider = P + "raider-gear", Penetration = P + "melee-penetration-and-wearer",
-        TechCap = P + "tech-level-cap", Visible = P + "tooltip-and-derived-notes", OneOff = P + "unique-and-persona", Before = P + "before-save", After = P + "reload-keeps-tags";
+        TechCap = P + "tech-level-cap", Visible = P + "tooltip-and-derived-notes", Strength = P + "trait-strength-setting", OneOff = P + "unique-and-persona",
+        Before = P + "before-save", After = P + "reload-keeps-tags";
 
     public override string Id => "makersmark-tags";
     public override int SegmentCount => 2;
@@ -27,6 +28,7 @@ public sealed class TagsBatch : Batch
         new PlannedCase(Raider, Levels.PlayerWorkflow, "raiders generated for a specialist faction carry tagged gear in its specialty, with the maker's mark, the tag on the info card and the bonus in the stat"),
         new PlannedCase(Penetration, Levels.Mechanical, "a melee armour penetration tag raises the weapon's penetration, and a wearer tag changes the wearer's move speed"),
         new PlannedCase(Visible, Levels.Mechanical, "a tagged longsword's hover tooltip lists its tags, and the melee damage per second and armour penetration breakdowns note the tags their figures include"),
+        new PlannedCase(Strength, Levels.Mechanical, "the trait strength setting scales a tagged longsword's armour penetration, its breakdown note and its card text: x2 at 200%, nothing at 0%, unchanged at 100%, without remaking the item"),
         new PlannedCase(TechCap, Levels.Mechanical, "for every faction and category, every item at or below the faction's tech level that the trait changes is tagged and none above it is"),
         new PlannedCase(OneOff, Levels.Mechanical, "unique (Odyssey) and persona (Royalty) weapons take no tag from a specialist but keep the maker's mark, where a normal weapon of the category is tagged"),
         new PlannedCase(Before, Levels.Mechanical, "a tagged item is spawned on the map and its tags are recorded"),
@@ -194,6 +196,47 @@ public sealed class TagsBatch : Batch
             string apExplanation = AveragePenetration.Worker.GetExplanationFull(StatRequest.For(penetrating), AveragePenetration.toStringNumberSense, penetrating.GetStatValue(AveragePenetration));
             c.Observe("apExplanation", apExplanation.Replace("\n", " | "));
             c.Step(apExplanation.IndexOf(apNote, StringComparison.OrdinalIgnoreCase) >= 0, "the average armour penetration breakdown says: " + apNote);
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Strength);
+            var sword = DefDatabase<ThingDef>.GetNamed("MeleeWeapon_LongSword");
+            var blade = DefDatabase<CraftBonusDef>.GetNamed("MakersMark_Blade_Penetration");
+            var weapon = ThingMaker.MakeThing(sword, GenStuff.DefaultStuffFor(sword));
+            var plain = ThingMaker.MakeThing(sword, weapon.Stuff);
+            var tag = new Tradition(faction, GearCategory.Blade, blade, 15);
+            CompMakerTags.Of(weapon).Add(tag);
+            float without = plain.GetStatValue(AveragePenetration);
+            string Note() => AveragePenetration.Worker.GetExplanationFull(StatRequest.For(weapon), AveragePenetration.toStringNumberSense, weapon.GetStatValue(AveragePenetration));
+            var settings = MakersMarkSettingsMod.Settings;
+            int saved = settings.traitStrengthPercent;
+            try
+            {
+                // The item is resolved at 100% first, so the later readings show a running game picks up a changed setting.
+                settings.traitStrengthPercent = 100;
+                float at100 = weapon.GetStatValue(AveragePenetration);
+                string text100 = CompMakerTags.Of(weapon).Tags[0].Describe();
+                c.Step(Close(at100, without * 1.15f) && text100 == "+15% armour penetration", "at 100% the +15% tag gives +15%: " + text100);
+
+                settings.traitStrengthPercent = 200;
+                float at200 = weapon.GetStatValue(AveragePenetration);
+                string text200 = CompMakerTags.Of(weapon).Tags[0].Describe(), note200 = Note();
+                c.Observe("at200", at200).Observe("text200", text200).Observe("note200", note200.Replace("\n", " | "));
+                c.Step(tag.EffectivePercent == 30 && Close(at200, without * 1.30f), "at 200% the same tag raises average penetration by 30%");
+                c.Step(text200 == "+30% armour penetration", "at 200% the card text reads +30% armour penetration");
+                c.Step(note200.IndexOf("armour penetration x1.3,", StringComparison.OrdinalIgnoreCase) >= 0, "at 200% the breakdown notes armour penetration x1.3");
+
+                settings.traitStrengthPercent = 50;
+                c.Step(tag.EffectivePercent == 8 && CompMakerTags.Of(weapon).Tags[0].Describe() == "+8% armour penetration", "at 50% a 15% tag rounds to +8%");
+
+                settings.traitStrengthPercent = 0;
+                float at0 = weapon.GetStatValue(AveragePenetration);
+                c.Observe("at0", at0);
+                c.Step(CompMakerTags.Of(weapon).Tags.Count == 1 && CompMakerTags.Of(weapon).Tags[0].Describe() == "+0% armour penetration", "at 0% the tag stays and reads +0%");
+                c.Step(Close(at0, without), "at 0% the tagged sword's penetration equals the untagged sword's");
+            }
+            finally { settings.traitStrengthPercent = saved; }
             c.Conclude();
         }
 

@@ -28,5 +28,23 @@ Opus because a missed reader leaves one stat, or the card text, silently out of 
 - [ ] At 200%, a +15% armour penetration trait gives +30% in the stat breakdown, in melee armour penetration and in the info card text.
 - [ ] At 0%, traits stay on items and show +0%; stats are unchanged from untraited gear.
 - [ ] The reforge window's bars and totals match the stat breakdown at 50% and 200%.
-- [ ] Runic growth text still reads in raw progress toward its cap.
-- [ ] At 100%, every existing DevTest passes and no displayed number changes.
+- [x] Runic growth text still reads in raw progress toward its cap. (Code reading: `RunicGrowth` still reads `CurrentPercent`.)
+- [ ] At 100%, every existing DevTest passes and no displayed number changes. (Code reading: `Tradition.Scaled(p, 100)` is exactly `p`; needs an in-game DevTests run.)
+
+## Comments
+
+Built (Source 1.7 and DevTests) and checked by `rwtranslate check` and code reading only. Scribe key: `traitStrengthPercent` (default 100, clamp 0-300, `forceSave`).
+
+- `Tradition.EffectivePercent` = `Tradition.Scaled(CurrentPercent, setting)`, integer maths rounding half away from zero (13 at 50% is 7, where banker's rounding would give 6).
+- `CompMakerTags` stores the strength its cached factors were built at and rebuilds them when the setting differs, so the settings window, an Auto Mod Config write and a DevTest poking the field all refresh without a reload.
+- Switched: `CompMakerTags` factors, `Tradition.Describe()`, `Dialog_Reforge` `Worth`, `Best`, contribution bar fill, per-stat total tick and both orderings, `ColonyTraditions.KnownFor` ordering.
+- Left raw, as a decision to review: `Dialog_Reforge.StrengthBar` (the small bar showing where a trait falls in its def's min-max range). The range is unscaled, so scaling would fill every bar at 200% and empty it at 0%. The contribution bar's 30% full-width scale is also unchanged, so at 200% a stat's bar saturates sooner (it clamps).
+- Reducing traits (attack speed, aim time, fire rate) reach at most 30% in shipped defs, so 300% gives a factor of 0.1 at worst; no floor added.
+
+Needs in-game checking:
+- New TagsBatch case `makersmark.tags.trait-strength-setting` (200% gives x1.3 penetration, "+30% armour penetration" and the x1.3 breakdown note; 50% reads +8%; 0% reads +0% with stats equal to untagged; on an item first resolved at 100%).
+- At 200%, a +15% armour penetration trait in the stat breakdown and info card; melee damage in combat.
+- Reforge window bars and totals against the stat breakdown at 50% and 200%.
+- Runic growth card line at 200% still reads raw progress toward its cap.
+- Settings row, tooltip and note on the page; clamping outside 0-300; Reset to defaults gives 100.
+- Every existing DevTest at default settings.
