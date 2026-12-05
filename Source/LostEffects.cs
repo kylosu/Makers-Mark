@@ -28,6 +28,8 @@ public enum LostEffect
     Bleed,
     /// <summary>The weapon does more damage to animals.</summary>
     AnimalDamage,
+    /// <summary>The pawn dodges melee attacks like a fighter with more Melee levels, from the weapon it wields or apparel it wears.</summary>
+    MeleeDodge,
 }
 
 /// <summary>
@@ -66,6 +68,13 @@ public static class LostEffects
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
+
+    /// <summary>
+    /// The raw points <see cref="LostEffect.MeleeDodge"/> adds to the MeleeDodgeChance stat before its curve: 6, about six Melee
+    /// levels (the stat gains 1 raw point a level). The curve makes that about +12 points of dodge for a mid-skill fighter and +3
+    /// for a master near its cap.
+    /// </summary>
+    public const float MeleeDodgeBonus = 6f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -116,6 +125,22 @@ public static class LostEffects
     /// </summary>
     public static bool OnPawn(Pawn pawn, LostEffect effect) => Wielded(pawn, effect) || Worn(pawn, effect);
 
+    /// <summary>The names of the lost traditions, on the weapon the pawn wields and the apparel it wears, that give it the effect.</summary>
+    public static string SourcesOnPawn(Pawn pawn, LostEffect effect)
+    {
+        var names = new List<string>();
+        void Add(Thing thing)
+        {
+            if (thing == null || !Has(thing, effect)) return;
+            foreach (var tag in LostTags(thing))
+                if (tag.Lost.lostEffect == effect && !names.Contains(tag.DisplayName)) names.Add(tag.DisplayName);
+        }
+        Add(pawn?.equipment?.Primary);
+        var worn = pawn?.apparel?.WornApparel;
+        if (worn != null) for (int i = 0; i < worn.Count; i++) Add(worn[i]);
+        return string.Join(", ", names);
+    }
+
     /// <summary>The distinct effects the item carries, in the order its tags hold them.</summary>
     public static List<LostEffect> Of(Thing thing)
     {
@@ -150,6 +175,9 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
+            case LostEffect.MeleeDodge:
+                return category == GearCategory.Blade || category == GearCategory.Blunt;
             default:
                 return false;
         }
@@ -169,6 +197,8 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.MeleeDodge:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
             default: return "";
@@ -273,6 +303,9 @@ public static class LostEffectComps
         var carry = StatDefOf.CarryingCapacity;
         carry.parts ??= new List<StatPart>();
         if (!carry.parts.Any(p => p is StatPart_LostCarry)) carry.parts.Add(new StatPart_LostCarry { parentStat = carry });
+        var dodge = StatDefOf.MeleeDodgeChance;
+        dodge.parts ??= new List<StatPart>();
+        if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -307,6 +340,25 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Dodges melee like a fighter <see cref="LostEffects.MeleeDodgeBonus"/> Melee levels better, for a pawn with
+/// <see cref="LostEffect.MeleeDodge"/>. The stat's raw value is changed before its curve, so a skilled fighter gains less than a
+/// middling one. Vanilla already denies dodging to a pawn aiming a ranged weapon, downed or surprised; this does not touch that.
+/// </summary>
+public class StatPart_LostMeleeDodge : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MeleeDodge)) val += LostEffects.MeleeDodgeBonus;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) return null;
+        return "MakersMark_LostEffect_MeleeDodgePart".Translate(LostEffects.MeleeDodgeBonus.ToString("0"), LostEffects.SourcesOnPawn(pawn, LostEffect.MeleeDodge)).Resolve();
+    }
 }
 
 /// <summary>

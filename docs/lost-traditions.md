@@ -62,7 +62,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | the friendly-fire intercept chance (check) | Agreed |
 | Ignores cover | | Rifle, Pistol | the cover chance in `ShotReport` (check) | Agreed |
-| Wielder melee dodge | | Blade, Blunt | the wielder's `MeleeDodgeChance` (check) | Agreed |
+| Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
 | Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
@@ -172,6 +172,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Hullbreaker Cadence | Blunt | Damage | Mechanoid damage | Strong |
 | Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
+| Duellist's Measure | Blade | Attack speed | Melee dodge | Strong: dodging matters in every melee, most to a mid-skill fighter |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
@@ -194,7 +195,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Category | Trait | Effect |
 |---|---|---|
-| Blade | Attack speed | Wielder melee dodge |
 | Blunt | Armour penetration | Merciful |
 | Bow | Aim time | Opening shot |
 | Pistol | Fire rate | Wounds hurt more |

@@ -35,6 +35,14 @@
   <MakersMark_LostEffect_AnimalDamage_Value>+{0}% damage to animals</MakersMark_LostEffect_AnimalDamage_Value>
   <MakersMark_LostEffect_AnimalDamage_Desc>Hits from this weapon do more damage to animals. A lost tradition's craft.</MakersMark_LostEffect_AnimalDamage_Desc>
 
+  <MakersMark_LostEffect_MeleeDodge_Label>Melee dodge</MakersMark_LostEffect_MeleeDodge_Label>
+  <!-- {0} is the number of Melee levels, such as 6. -->
+  <MakersMark_LostEffect_MeleeDodge_Value>Dodges like {0} Melee levels better</MakersMark_LostEffect_MeleeDodge_Value>
+  <MakersMark_LostEffect_MeleeDodge_Desc>Whoever holds this item dodges melee attacks like a fighter with more Melee levels. It helps a middling fighter most and a master least, and does not help while aiming a ranged weapon. A lost tradition's craft.</MakersMark_LostEffect_MeleeDodge_Desc>
+
+  <!-- A line in the Melee dodge chance stat's breakdown: {0} is the number of Melee levels, such as 6; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_MeleeDodgePart>{1}: dodges like a fighter {0} Melee levels better</MakersMark_LostEffect_MeleeDodgePart>
+
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->
