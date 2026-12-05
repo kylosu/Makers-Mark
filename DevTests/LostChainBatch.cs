@@ -582,7 +582,7 @@ public sealed class LostChainBatch : Batch
             var chainSettings = LostChains.Settings;
             float mechChance = chainSettings.mechClusterGuardChance;
             chainSettings.mechClusterGuardChance = 0f;
-            Site site = null;
+            Site site = null, later = null;
             LostFragment first = null;
             try
             {
@@ -610,9 +610,31 @@ public sealed class LostChainBatch : Batch
                 c.Step(stash.things.Count(t => t.def.defName == "AIPersonaCore") == 1, "and exactly one persona core");
                 var threats = site.parts.Where(p => p.def.tags.Contains("ItemStashQuestThreat")).Select(p => p.def.defName).ToList();
                 c.Step(threats.Count == 1 && threats[0] == "SleepingMechanoids", "with the chance at 0 the only guard is sleeping mechanoids, and no other stash threat: " + string.Join(", ", threats));
+                // The later sites are guarded too, and the last-but-one's holds the core: a four-fragment chain, fragment 2 found.
+                archDef.fragments = 4;
+                var chain = chains.Of(archDef);
+                chain.waiting = null;
+                chain.place = null;
+                chains.NoteFound(archDef, 2);
+                later = Find.WorldObjects.Sites.FirstOrDefault(x => x != site && x.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.Number == 3 && f.TraditionDefName == archDef.defName)));
+                c.Step(later != null, "fragment 3 lies in a new site");
+                if (later != null)
+                {
+                    c.Observe("later site parts", string.Join(", ", later.parts.Select(p => p.def.defName)));
+                    var laterStash = later.parts.First(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash"));
+                    c.Step(laterStash.def.defName == "MakersMark_LostFragmentStash_Archotech", "it is a fallen machine site");
+                    c.Step(laterStash.things.Count(t => t.def.defName == "AIPersonaCore") == 1, "holding one persona core next to fragment 3");
+                    var laterGuards = later.parts.Where(p => p.def.tags.Contains(LostFlavourRules.ArchotechGuardTag)).Select(p => p.def.defName).ToList();
+                    c.Step(laterGuards.Count == 1 && laterGuards[0] == "SleepingMechanoids", "guarded by sleeping mechanoids (cluster chance at 0): " + string.Join(", ", laterGuards));
+                    c.Step(!later.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat") && !p.def.tags.Contains(LostFlavourRules.ArchotechGuardTag)), "and by no other stash threat");
+                }
+                var ancientDef = lost.Drawn.Select(t => t.Lost).First(d => d.flavour == LostFlavour.Ancient);
+                c.Step(LostLaterGuards.For(ancientDef, 2, later?.Tile ?? site.Tile) == null && LostLaterGuards.For(archDef, 4, site.Tile) == null, "an Ancient later site and an Archotech last fragment get no guard from it");
             }
             finally
             {
+                archDef.fragments = 3;
+                if (later != null) { later.parts.SelectMany(p => p.things ?? new ThingOwner<Thing>()).OfType<LostFragment>().ToList().ForEach(f => f.Destroy()); Find.WorldObjects.Remove(later); }
                 chainSettings.mechClusterGuardChance = mechChance;
                 if (site != null)
                 {

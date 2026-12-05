@@ -69,6 +69,28 @@ public class QuestNode_GetLostSiteParts : QuestNode
 }
 
 /// <summary>
+/// The guard of an Archotech chain's later sites (the ones made when the colony has found the fragment before, not by the quest). The
+/// quest picks the first site's guard by the flavour's tag; these are made in code, so this does the same pick: a part with the
+/// flavour's guard tag, the mech cluster only by the XML chance. Always guarded, whatever the quest's threat condition said: every
+/// site between the first and last fragment of an Archotech chain is, and the last of them holds the persona core.
+/// </summary>
+public static class LostLaterGuards
+{
+    /// <summary>The site part and its parameters to guard fragment <paramref name="number"/>'s site, or null when it is not guarded (another flavour, the last fragment, or no part can be made).</summary>
+    public static SitePartDefWithParams For(LostTraditionDef def, int number, PlanetTile tile)
+    {
+        if (def == null || def.flavour != LostFlavour.Archotech || number < 2 || number >= def.fragments) return null;
+        float points = StorytellerUtility.DefaultThreatPointsNow(Find.World);
+        bool mechCluster = Rand.Chance(LostChains.Settings.mechClusterGuardChance);
+        var all = SiteMakerHelper.SitePartDefsWithTag(def.Rules.GuardTag).Where(part => mechCluster || part.defName != "MechCluster").ToList();
+        var enough = all.Where(part => points >= part.minThreatPoints).ToList();
+        var part = (enough.Count > 0 ? enough : all).Where(p => p.Worker.IsAvailable()).RandomElementWithFallback();
+        if (part == null) return null;
+        return new SitePartDefWithParams(part, part.Worker.GenerateDefaultParams(points, tile, null));
+    }
+}
+
+/// <summary>
 /// The guard of a Void chain's site: a group of Anomaly's <c>Entities</c> faction (shamblers, fleshbeasts, sightstealers, noctols
 /// or gorehulks), one kind picked per site, of as many as its threat points buy. Made only with Anomaly (its defs are in the
 /// Anomaly load folder), and the quest does not pick it for another flavour (their guard tags differ).

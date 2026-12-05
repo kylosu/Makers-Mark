@@ -215,7 +215,9 @@ public sealed partial class LostChains
             return;
         if (Alive(chain.waiting) && !IsWithColony(chain.waiting)) chain.waiting.Destroy();
         var fragment = LostFragments.Make(def, number);
-        var site = SiteMaker.MakeSite(partDef, tile, null);
+        var guard = LostLaterGuards.For(def, number, tile);
+        var site = guard == null ? SiteMaker.MakeSite(partDef, tile, null)
+            : SiteMaker.MakeSite(new[] { new SitePartDefWithParams(partDef, new SitePartParams()), guard }, tile, null);
         var part = site.parts.First(p => p.def == partDef);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false) { dontTickContents = true };
         part.things.TryAdd(fragment);
