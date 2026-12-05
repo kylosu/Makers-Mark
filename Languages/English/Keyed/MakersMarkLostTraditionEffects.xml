@@ -72,6 +72,19 @@
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
   <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
 
+  <MakersMark_LostEffect_FasterHealing_Label>Faster healing</MakersMark_LostEffect_FasterHealing_Label>
+  <!-- {0} is the whole percent faster wounds heal, such as 50; {1} is the whole percent faster the body gains immunity, such as 10. -->
+  <MakersMark_LostEffect_FasterHealing_Value>wounds heal +{0}% faster, immunity +{1}%</MakersMark_LostEffect_FasterHealing_Value>
+  <MakersMark_LostEffect_FasterHealing_Desc>Whoever wears this item recovers from injuries more quickly and builds up immunity to disease a little faster. A lost tradition's craft.</MakersMark_LostEffect_FasterHealing_Desc>
+
+  <MakersMark_LostEffect_BetterTrade_Label>Better trade and recruiting</MakersMark_LostEffect_BetterTrade_Label>
+  <!-- {0} is the whole percent, such as 25. -->
+  <MakersMark_LostEffect_BetterTrade_Value>+{0}% negotiation and trade prices</MakersMark_LostEffect_BetterTrade_Value>
+  <MakersMark_LostEffect_BetterTrade_Desc>Whoever wears this item negotiates better: more persuasive when recruiting, enslaving or making peace, and a better price at a trader. A trader's price improvement has a limit, so a very skilled negotiator gains nothing there. A lost tradition's craft.</MakersMark_LostEffect_BetterTrade_Desc>
+
+  <!-- A line in a pawn stat's breakdown: {0} is the factor, such as 1.5; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_FactorPart>{1}: x{0}</MakersMark_LostEffect_FactorPart>
+
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->

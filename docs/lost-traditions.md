@@ -80,9 +80,9 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Never flinches | shorter staggers | Armour, Headgear | the wearer's `StaggerDurationFactor` | Agreed |
 | Wearer pain threshold | | Armour, Headgear | `PainShockThreshold` (check) | Agreed |
 | Wearer melee dodge | | Armour, Utility | `MeleeDodgeChance` (check) | Agreed |
-| Faster healing | | Clothing | `InjuryHealingFactor`, `ImmunityGainSpeed` (check) | Agreed |
+| Faster healing | `InjuryHealingFactor` ×1.5, `ImmunityGainSpeed` ×1.1 | Clothing | stat parts on the wearer's two stats; neither stat has a cap or a curve | Built |
 | Work speed | | Clothing, Utility | `GeneralLaborSpeed` (check) | Agreed |
-| Better trade and recruiting | | Headgear, Clothing | `NegotiationAbility`, which recruiting reads, and `TradePriceImprovement`, capped at 0.395 | Agreed |
+| Better trade and recruiting | `NegotiationAbility` ×1.25, `TradePriceImprovement` ×1.25 | Headgear, Clothing | stat parts on the wearer's two stats; `NegotiationAbility` is what recruiting, enslaving and peace talks read (not `SocialImpact`), and `TradePriceImprovement` is capped at 0.395 after the parts | Built |
 | Rest or hunger | slower hunger or faster rest | Clothing | `RestRateMultiplier`, `HungerRateMultiplier` (check) | Agreed |
 | Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
 | Gas immunity | | Headgear | the wearer's `ToxicEnvironmentResistance`, a Core stat that also covers toxic fallout and rot stink, plus `GasUtility.IsAffectedByExposure` for Biotech tox gas; no DLC needed | Agreed |
@@ -178,6 +178,8 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Desert Hospital Linen | Clothing | Heat insulation | Faster healing | Middling: the trait is situational, so its range is 25–35%; wounds heal half again as fast and immunity builds 10% faster |
+| Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 
 ### Runic (Ideology only)
 
