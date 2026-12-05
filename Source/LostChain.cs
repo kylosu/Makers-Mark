@@ -173,8 +173,14 @@ public sealed partial class LostChains : WorldComponent
     public List<LostTraditionDef> Unstarted() =>
         LostTraditions.Current?.Drawn.Select(t => t.Lost).Where(d => d != null && Of(d) == null).ToList() ?? new List<LostTraditionDef>();
 
-    /// <summary>True when a first fragment may drop now: the cooldown is over and some drawn tradition has not started.</summary>
-    public bool CanDropFirst => CooldownElapsed && Unstarted().Count > 0;
+    /// <summary>
+    /// The unstarted traditions an ancient danger's loot or a hacked terminal may drop: not a flavour with its own source of
+    /// first fragments (<see cref="LostFlavourRules.FromLoot"/>), which only that source starts.
+    /// </summary>
+    public List<LostTraditionDef> UnstartedFromLoot() => Unstarted().Where(d => d.Rules.FromLoot).ToList();
+
+    /// <summary>True when a first fragment may drop from loot now: the cooldown is over and some drawn tradition that loot may start has not.</summary>
+    public bool CanDropFirst => CooldownElapsed && UnstartedFromLoot().Count > 0;
 
     /// <summary>
     /// Makes a first fragment of a random unstarted tradition and starts its chain (placed) and the cooldown. The caller puts it
@@ -183,7 +189,7 @@ public sealed partial class LostChains : WorldComponent
     public LostFragment DropFirst()
     {
         if (!CanDropFirst) return null;
-        var def = Unstarted().RandomElement();
+        var def = UnstartedFromLoot().RandomElement();
         var fragment = LostFragments.Make(def, 1);
         chains.Add(new LostChain { traditionDefName = def.defName, step = ChainStep.Placed, firstFragment = fragment });
         lastDropTick = Now;

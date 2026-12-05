@@ -17,6 +17,9 @@ public enum LostFlavour
 
     /// <summary>Ideology only. No bespoke effect: the trait starts small and grows on the item.</summary>
     Runic,
+
+    /// <summary>Anomaly only, drawn only when the Anomaly playstyle enables its content. A bespoke effect and a rolled size, as Ancient.</summary>
+    Void,
 }
 
 /// <summary>What sets one flavour apart: when it exists, how many a world draws, and which fields of its defs apply.</summary>
@@ -42,6 +45,12 @@ public sealed class LostFlavourRules
     /// </summary>
     public bool RolledSize;
 
+    /// <summary>
+    /// True when an ancient danger's loot and a hacked terminal may drop the flavour's first fragment. False for a flavour with its
+    /// own source of first fragments, which no other source may draw (see <see cref="LostChains.UnstartedFromLoot"/>).
+    /// </summary>
+    public bool FromLoot = true;
+
     public string Key => Flavour.ToString();
 }
 
@@ -60,7 +69,19 @@ public static class LostFlavours
             Flavour = LostFlavour.Runic, Active = () => ModsConfig.IdeologyActive, Count = () => (LostTraditions.MinRunicDrawn, LostTraditions.MaxRunicDrawn),
             BespokeEffect = false, RolledSize = false,
         },
+        new LostFlavourRules
+        {
+            Flavour = LostFlavour.Void, Active = () => AnomalyContentEnabled, Count = () => (LostTraditions.MinVoidDrawn, LostTraditions.MaxVoidDrawn),
+            BespokeEffect = true, RolledSize = true, FromLoot = false,
+        },
     };
+
+    /// <summary>
+    /// True with Anomaly when the storyteller's Anomaly playstyle enables Anomaly content (Standard or Ambient horror, not
+    /// "Anomaly incidents disabled"). Read at each draw, so a save switched to a playstyle with content draws on its next load.
+    /// </summary>
+    public static bool AnomalyContentEnabled =>
+        ModsConfig.AnomalyActive && Find.Storyteller?.difficulty?.AnomalyPlaystyleDef?.enableAnomalyContent == true;
 
     public static LostFlavourRules Of(LostFlavour flavour) => All.First(r => r.Flavour == flavour);
 

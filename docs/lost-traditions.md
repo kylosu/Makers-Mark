@@ -109,9 +109,9 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 
 | Effect | Toll | Fits | Hook | State |
 |---|---|---|---|---|
-| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Ticketed |
-| Lifedrain | Otherworldly hunger | Blade, Blunt | | Ticketed |
-| Regrowth | Pull | Armour, Clothing | | Ticketed |
+| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Defined and on the card; behaviour ticketed |
+| Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
+| Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
 | Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
@@ -190,6 +190,20 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 | Farshot Yew | Bow | Range | Strong once grown |
 | Helm of the Carved Brow | Headgear | Blunt armour | Middling |
 | Shield-Wall War-Coat | Armour | Sharp armour | Strong once grown |
+
+### Void (Anomaly only)
+
+Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Anomaly content. Their first fragment never comes from loot or a terminal (`FromLoot = false`); that source is a later ticket.
+
+| Tradition | Category | Trait | Effect |
+|---|---|---|---|
+| Hungering Edge | Blade | Attack speed | Lifedrain |
+| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
+| Whispering Sidearm | Pistol | Damage | Agony |
+| Weeping Sight | Rifle | Range | Agony |
+| Veinwork Plate | Armour | Heat armour | Regrowth |
+| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
 
 ### Adding a flavour
 

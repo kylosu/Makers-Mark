@@ -13,13 +13,16 @@ namespace MakersMark.DevTests;
 // orders keep matching.
 public sealed class LostTraditionsBatch : Batch
 {
-    private const string P = "makersmark.losttraditions.", Ghost = "MakersMark_Runic_GoneWithIdeology";
+    private const string P = "makersmark.losttraditions.", Ghost = "MakersMark_Runic_GoneWithIdeology", GhostVoid = "MakersMark_Void_GoneWithAnomaly";
     private const string Canary = P + "canary", Draw = P + "world-draws-two-to-four-without-repeats", NoCraft = P + "known-lost-tradition-is-never-crafted-on",
         AnyEra = P + "goes-on-any-tech-level-in-a-normal-slot", OneOff = P + "never-on-unique-or-persona-weapons", Card = P + "info-card-shows-name-and-bonus",
         Before = P + "before-save", Reload = P + "reload-keeps-drawn-and-known", OldSave = P + "save-from-before-draws-on-first-load",
         RunicDefs = P + "runic-defs-load-with-ideology", ConfigRules = P + "config-checks-follow-the-flavour", RunicChain = P + "runic-chain-reaches-a-reforged-item",
         RunicLate = P + "ancient-save-draws-runic-once-on-first-load-with-ideology", RunicGone = P + "runic-tags-and-draws-go-quiet-without-their-def",
-        RunicOnce = P + "runic-draw-happens-once";
+        RunicOnce = P + "runic-draw-happens-once",
+        VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
+        VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
+        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly";
 
     public override string Id => "makersmark-losttraditions";
     public override int SegmentCount => 5;
@@ -42,6 +45,12 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(RunicLate, Levels.Mechanical, "a save that drew its Ancient traditions but no Runic ones draws 1-2 Runic on its first load with Ideology, and leaves the Ancient ones as they were"),
         new PlannedCase(RunicOnce, Levels.Mechanical, "the load after that draws nothing again"),
         new PlannedCase(RunicGone, Levels.Mechanical, "a Runic tag and a drawn Runic tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
+        new PlannedCase(VoidDefs, Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
+        new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
+        new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
+        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
+        new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -89,6 +98,25 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
+            {
+                var g = ctx.Begin(VoidGone);
+                var ghost = lost.Drawn.FirstOrDefault(t => t.lostDefName == GhostVoid);
+                g.Step(lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void) && lost.HasDrawnFlavour(LostFlavour.Void), "the drawn Void traditions are still there after the reload");
+                g.Step(ghost != null && ghost.IsLost && ghost.Lost == null, "the drawn Void tradition with no def loaded and kept its name");
+                var ghostItem = ById(ctx.Recall("voidGhostItem"));
+                var ghostTag = ghostItem == null ? null : CompMakerTags.Of(ghostItem)?.Tags.FirstOrDefault(t => t.lostDefName == GhostVoid);
+                g.Step(ghostTag != null && ghostTag.Lost == null, "the item still carries the Void tag whose def is gone");
+                if (ghostItem != null)
+                {
+                    g.Step(LostEffects.Of(ghostItem).Count == 0 && !LostEffects.Has(ghostItem, LostEffect.Lifedrain), "the tag gives no effect");
+                    var stats = ghostItem.SpecialDisplayStats().ToList();
+                    foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
+                    g.Step(stats.Count > 0, "the info card reads without error");
+                }
+                g.Step(LostChains.Current.Unstarted().All(d => d != null) && LostChains.Current.UnstartedFromLoot().All(d => d != null), "the chain code skips the drawn tradition without a def");
+                g.Conclude();
+            }
+
             // A save from before lost traditions has no such component; the next load must add it and draw.
             Find.World.components.Remove(lost);
             yield return Wait.Reload();
@@ -115,6 +143,7 @@ public sealed class LostTraditionsBatch : Batch
 
             // A save that drew its Ancient traditions before Runic ones existed: forget the Runic draw and reload.
             lost.Forget(LostFlavour.Runic);
+            lost.Forget(LostFlavour.Void);
             c.Observe("ancient kept", Fingerprint(lost.Drawn));
             ctx.Remember("ancientOnly", Fingerprint(lost.Drawn));
             yield return Wait.Reload();
@@ -135,6 +164,14 @@ public sealed class LostTraditionsBatch : Batch
             string once = Fingerprint(lost.Drawn);
             ctx.Remember("lateDrawn", once);
             c.Conclude();
+
+            var v = ctx.Begin(VoidLate);
+            var voids = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Void).ToList();
+            v.Step(lost.HasDrawnFlavour(LostFlavour.Void), "the world has drawn the Void flavour");
+            v.Step(voids.Count >= 1 && voids.Count <= 2 && voids.Count == voids.Select(t => t.lostDefName).Distinct().Count(), "1-2 Void traditions were drawn, no def twice");
+            v.Step(voids.All(t => t.percent >= t.Lost.minPercent && t.percent <= t.Lost.maxPercent), "each rolled a size inside its def's range");
+            v.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
+            v.Conclude();
             yield return Wait.Reload();
             yield break;
         }
@@ -316,6 +353,122 @@ public sealed class LostTraditionsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(VoidDefs);
+            var voidDefs = defs.Where(d => d.flavour == LostFlavour.Void).ToList();
+            c.Observe("anomaly", ModsConfig.AnomalyActive).Observe("void", string.Join(", ", voidDefs.Select(d => d.defName)));
+            c.Step(ModsConfig.AnomalyActive, "Anomaly is active in this mod set");
+            c.Step(voidDefs.Count == 6, "six Void defs loaded");
+            c.Step(voidDefs.All(d => !d.ConfigErrors().Any()), "no Void def has a config error");
+            var expected = new[] { (GearCategory.Blade, LostEffect.Lifedrain), (GearCategory.Blunt, LostEffect.Lifedrain), (GearCategory.Pistol, LostEffect.Agony),
+                (GearCategory.Rifle, LostEffect.Agony), (GearCategory.Armour, LostEffect.Regrowth), (GearCategory.Clothing, LostEffect.Regrowth) };
+            c.Step(expected.All(e => voidDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Blade and Blunt (Lifedrain), Pistol and Rifle (Agony), Armour and Clothing (Regrowth)");
+            c.Step(voidDefs.All(d => d.fragments == 3 && d.minPercent == 20 && d.maxPercent == 25), "each has 3 fragments and a 20-25% rolled size");
+            c.Step(voidDefs.All(d => { int p = d.Roll().percent; return p >= 20 && p <= 25; }), "a rolled Void tradition lands inside its range");
+            c.Step(voidDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
+            var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
+            c.Step(cats.All(g => LostEffects.Fits(LostEffect.Lifedrain, g) == (g == GearCategory.Blade || g == GearCategory.Blunt)
+                && LostEffects.Fits(LostEffect.Agony, g) == (g == GearCategory.Pistol || g == GearCategory.Rifle)
+                && LostEffects.Fits(LostEffect.Regrowth, g) == (g == GearCategory.Armour || g == GearCategory.Clothing)), "each Void effect fits only its own categories");
+            var probe = new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Void, category = GearCategory.Rifle,
+                bonus = voidDefs.First(d => d.category == GearCategory.Rifle).bonus, lostEffect = LostEffect.Lifedrain, minPercent = 20, maxPercent = 25 };
+            c.Step(probe.ConfigErrors().Any(), "a Void def with an effect that does not fit its category is a config error");
+            c.Step(new LostTraditionDef { defName = "Probe2", label = "probe", description = "probe", flavour = LostFlavour.Void, category = GearCategory.Rifle, bonus = probe.bonus, minPercent = 20, maxPercent = 25 }.ConfigErrors().Any(), "a Void def with no effect is a config error, as an Ancient one");
+            c.Conclude();
+        }
+
+        {
+            // The draw above has already run at world creation under the standard playstyle. Switch to the playstyle with no Anomaly
+            // content and load as a save would: nothing is drawn and the flavour is not marked, then switching back draws it, once.
+            var c = ctx.Begin(VoidDraw);
+            var voids = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Void).ToList();
+            c.Step(LostFlavours.AnomalyContentEnabled && LostFlavours.Active(LostFlavour.Void), "Void is active under the current playstyle");
+            c.Step(voids.Count >= 1 && voids.Count <= 2 && voids.Count == voids.Select(t => t.lostDefName).Distinct().Count(), "the world drew 1-2 Void traditions, no def twice");
+            string before = Fingerprint(lost.Drawn);
+            var difficulty = Find.Storyteller.difficulty;
+            var standard = difficulty.AnomalyPlaystyleDef;
+            var off = DefDatabase<AnomalyPlaystyleDef>.AllDefsListForReading.FirstOrDefault(d => !d.enableAnomalyContent);
+            if (!Kit.Require(ctx, VoidDraw, (off != null, "a playstyle without Anomaly content exists"))) yield break;
+            try
+            {
+                lost.Forget(LostFlavour.Void);
+                difficulty.AnomalyPlaystyleDef = off;
+                c.Step(!LostFlavours.Active(LostFlavour.Void), "Void is inactive when the playstyle disables Anomaly content");
+                lost.FinalizeInit(true);
+                c.Step(!lost.HasDrawnFlavour(LostFlavour.Void) && lost.Drawn.All(t => t.Lost?.flavour != LostFlavour.Void), "a load under that playstyle draws no Void tradition and does not mark the flavour drawn");
+            }
+            finally
+            {
+                difficulty.AnomalyPlaystyleDef = standard;
+            }
+            lost.FinalizeInit(true);
+            c.Step(lost.HasDrawnFlavour(LostFlavour.Void) && Fingerprint(lost.Drawn) == before, "the next load under the standard playstyle draws them again, the same ones");
+            lost.FinalizeInit(true);
+            c.Step(Fingerprint(lost.Drawn) == before, "and a load after that draws nothing more");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(VoidLoot);
+            var chains = LostChains.Current;
+            var fragments = new List<LostFragment>();
+            chains.Clear();
+            // Start every non-Void tradition by hand, so only Void ones are left unstarted.
+            var all = lost.Drawn.Select(t => t.Lost).Where(d => d != null).ToList();
+            foreach (var d in all.Where(d => d.flavour != LostFlavour.Void))
+            {
+                var f = LostFragments.Make(d, 1);
+                fragments.Add(f);
+                ((List<LostChain>)HarmonyLib.AccessTools.Field(typeof(LostChains), "chains").GetValue(chains)).Add(new LostChain { traditionDefName = d.defName, step = ChainStep.Placed, firstFragment = f });
+            }
+            chains.LastDropTick = -1;
+            c.Observe("unstarted", string.Join(", ", chains.Unstarted().Select(d => d.defName)));
+            c.Step(chains.Unstarted().Count > 0 && chains.Unstarted().All(d => d.flavour == LostFlavour.Void), "only Void traditions are left unstarted");
+            c.Step(chains.CooldownElapsed && !chains.CanDropFirst, "loot may not drop a first fragment, though the cooldown is over and a tradition is unstarted");
+            c.Step(chains.DropFirst() == null && chains.Unstarted().Count > 0, "dropping one makes nothing and starts no Void chain");
+            c.Step(!chains.TryDropAtTerminal(null, null) && chains.Chains.All(ch => ch.TraditionDef?.flavour != LostFlavour.Void), "a hacked terminal starts none either");
+            foreach (var f in fragments) f.Destroy();
+            chains.Clear();
+            // With everything unstarted, a long run of drops never starts a Void chain.
+            int voidDrops = 0, drops = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                chains.Clear();
+                var f = chains.DropFirst();
+                if (f == null) continue;
+                drops++;
+                if (f.TraditionDef.flavour == LostFlavour.Void) voidDrops++;
+                f.Destroy();
+            }
+            c.Observe("drops", drops).Observe("voidDrops", voidDrops);
+            c.Step(drops > 0 && voidDrops == 0, "forty drops with every tradition unstarted never started a Void one");
+            chains.Clear();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(VoidChain);
+            var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
+            if (!Kit.Require(ctx, VoidChain, (voidTradition != null, "the world drew a Void tradition"))) yield break;
+            var def = voidTradition.Lost;
+            c.Observe("void", def.defName + " " + def.category + " " + def.lostEffect);
+            var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
+            c.Step(fragments.Select(f => f.Number).Distinct().Count() == def.fragments && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its " + def.fragments + " numbers");
+            c.Step(LostStudies.Current.Advance(voidTradition, 1f) && colony.Knows(voidTradition), "finishing its study teaches the colony the Void tradition");
+            c.Step(voidTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the shard ticket)");
+            var gear = Gear(voidTradition.category).FirstOrDefault(d => voidTradition.AppliesForColony(d));
+            if (!Kit.Require(ctx, VoidChain, (gear != null, "the category has gear that takes tags"))) yield break;
+            var item = Make(gear);
+            c.Step(LostTraditionsDebug.Tag(item, voidTradition).Accepted && CompMakerTags.Of(item).Tags.Any(t => t.SameAs(voidTradition)), "a dev-action reforge puts the Void tag on " + gear.defName);
+            var stats = item.SpecialDisplayStats().ToList();
+            var traits = stats.FirstOrDefault(e => e.LabelCap.ToString() == "Traits");
+            var effect = stats.FirstOrDefault(e => e.LabelCap.ToString() == LostEffects.Label(def.lostEffect).CapitalizeFirst());
+            c.Observe("value", traits?.ValueString ?? "").Observe("effect", effect?.LabelCap.ToString() ?? "");
+            c.Step((traits?.ValueString ?? "").Contains("+" + voidTradition.percent + "%"), "the info card shows its rolled bonus");
+            c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Before);
             GenSpawn.Spawn(tagged, area.CenterCell + new IntVec3(-2, 0, 0), map);
             // The old-format pieces: a faction-made item, a learned faction tradition and a reforge order for it.
@@ -342,8 +495,18 @@ public sealed class LostTraditionsBatch : Batch
             ghostItem.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
             GenSpawn.Spawn(ghostItem, area.CenterCell + new IntVec3(1, 0, 2), map);
             c.Step(CompMakerTags.Of(ghostItem)?.Add(ghost) == true, "an item carries a Runic tag whose def is not loaded");
+            // The same for a Void tradition, as after removing Anomaly.
+            var voidDef = defs.First(d => d.flavour == LostFlavour.Void);
+            var voidGhost = voidDef.Roll();
+            voidGhost.lostDefName = GhostVoid;
+            ((List<Tradition>)lost.Drawn).Add(voidGhost);
+            var voidGhostItem = Make(Gear(voidDef.category).First());
+            voidGhostItem.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
+            GenSpawn.Spawn(voidGhostItem, area.CenterCell + new IntVec3(2, 0, 2), map);
+            c.Step(CompMakerTags.Of(voidGhostItem)?.Add(voidGhost) == true, "an item carries a Void tag whose def is not loaded");
             c.Observe("drawn", Fingerprint(lost.Drawn));
             c.Conclude();
+            ctx.Remember("voidGhostItem", voidGhostItem.thingIDNumber.ToString());
             ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());
             ctx.Remember("drawn", Fingerprint(lost.Drawn));
             ctx.Remember("taught", taughtLost.lostDefName);

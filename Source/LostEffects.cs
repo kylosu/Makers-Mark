@@ -30,6 +30,12 @@ public enum LostEffect
     AnimalDamage,
     /// <summary>The weapon's shots and blasts never harm a pawn whose faction is not hostile to the shooter's.</summary>
     NoFriendlyFire,
+    /// <summary>Void. Each hit heals the wielder's wounds for part of the damage it deals. Behaviour comes with its own ticket.</summary>
+    Lifedrain,
+    /// <summary>Void. Each hit adds psychic pain to the target. Behaviour comes with its own ticket.</summary>
+    Agony,
+    /// <summary>Void. The wearer's wounds heal much faster and old scars fade. Behaviour comes with its own ticket.</summary>
+    Regrowth,
 }
 
 /// <summary>
@@ -68,6 +74,15 @@ public static class LostEffects
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
+
+    /// <summary>The share of the damage a hit with <see cref="LostEffect.Lifedrain"/> heals the wielder for: 20%. A starting value.</summary>
+    public const float LifedrainShare = 0.2f;
+
+    /// <summary>The most psychic pain a target can carry from hits with <see cref="LostEffect.Agony"/>: +30%. A starting value.</summary>
+    public const float AgonyPainCap = 0.3f;
+
+    /// <summary>How much faster the wearer's wounds heal with <see cref="LostEffect.Regrowth"/>: three times as fast, so +200%. A starting value.</summary>
+    public const float RegrowthHealFactor = 3f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -154,6 +169,12 @@ public static class LostEffects
                 return category.IsWeapon();
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
+            case LostEffect.Lifedrain:
+                return category == GearCategory.Blade || category == GearCategory.Blunt;
+            case LostEffect.Agony:
+                return category == GearCategory.Pistol || category == GearCategory.Rifle;
+            case LostEffect.Regrowth:
+                return category == GearCategory.Armour || category == GearCategory.Clothing;
             default:
                 return false;
         }
@@ -173,6 +194,9 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.Lifedrain: share = LifedrainShare; break;
+            case LostEffect.Agony: share = AgonyPainCap; break;
+            case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.Stagger:
