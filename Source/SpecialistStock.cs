@@ -17,6 +17,9 @@ public abstract class StockGenerator_Specialist : StockGenerator
     /// <summary>The chance, per stock generation, that this trader offers the thing.</summary>
     public float chance = 0.06f;
 
+    /// <summary>The chance actually rolled: <see cref="chance"/> adjusted by the mod settings. A subclass applies its own multiplier.</summary>
+    public virtual float EffectiveChance => chance;
+
     /// <summary>The def this generator sells.</summary>
     protected abstract ThingDef StockDef { get; }
 
@@ -28,9 +31,10 @@ public abstract class StockGenerator_Specialist : StockGenerator
 
     public override IEnumerable<Thing> GenerateThings(PlanetTile forTile, Faction faction = null)
     {
-        if (faction == null || faction.IsPlayer || chance <= 0f) yield break;
+        var rolled = EffectiveChance;
+        if (faction == null || faction.IsPlayer || rolled <= 0f) yield break;
         var specialty = MakersMarkWorld.Current?.SpecialtyOf(faction);
-        if (specialty == null || !Rand.Chance(chance)) yield break;
+        if (specialty == null || !Rand.Chance(rolled)) yield break;
         foreach (var thing in MakeStock(faction, specialty))
             if (thing != null) yield return thing;
     }
@@ -42,6 +46,8 @@ public abstract class StockGenerator_Specialist : StockGenerator
 public class StockGenerator_License : StockGenerator_Specialist
 {
     protected override ThingDef StockDef => MakersMarkLicenseDefOf.MakersMark_License;
+
+    public override float EffectiveChance => ChanceSettings.License(chance);
 
     protected override IEnumerable<Thing> MakeStock(Faction faction, Tradition specialty)
     {
@@ -64,7 +70,7 @@ public static class Patch_Reward_Items_License
         var faction = parms.giverFaction;
         if (def == null || faction == null || faction.IsPlayer) return;
         if (!parms.disallowedThingDefs.NullOrEmpty() && parms.disallowedThingDefs.Contains(def)) return;
-        var chance = def.GetCompProperties<CompProperties_License>()?.questRewardChance ?? 0f;
+        var chance = ChanceSettings.License(def.GetCompProperties<CompProperties_License>()?.questRewardChance ?? 0f);
         if (chance <= 0f || !Rand.Chance(chance)) return;
         var specialty = MakersMarkWorld.Current?.SpecialtyOf(faction);
         if (specialty == null || ColonyTraditions.Current?.Knows(specialty) == true) return;

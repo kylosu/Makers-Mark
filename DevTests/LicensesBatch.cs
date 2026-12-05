@@ -119,6 +119,22 @@ public sealed class LicensesBatch : Batch
 
             colonyNow.Learn(specialty);
             c.Step(generator.GenerateThings(ctx.Map.Tile, faction).Count() == 0, "a trader offers no license for a tradition the colony already knows");
+
+            // License frequency setting: scales the def chance, capped at 100%, and 0 turns the trader route off.
+            var settings = MakersMarkSettingsMod.Settings;
+            var savedFrequency = settings.licenseFrequencyPercent;
+            try
+            {
+                var rare = new StockGenerator_License { chance = 0.35f };
+                settings.licenseFrequencyPercent = 100;
+                c.Step(rare.EffectiveChance == 0.35f, "at the default frequency the chance is the def value");
+                settings.licenseFrequencyPercent = 1000;
+                c.Step(rare.EffectiveChance == 1f && ChanceSettings.Scale(0.04f, 1000) == 0.4f, "at 1000% a 35% chance is certain and a 4% one is 40%");
+                settings.licenseFrequencyPercent = 0;
+                ForgetAll(colonyNow);
+                c.Step(new StockGenerator_License { chance = 1f }.GenerateThings(ctx.Map.Tile, faction).Count() == 0, "at 0% a trader stocks no license even at chance 1");
+            }
+            finally { settings.licenseFrequencyPercent = savedFrequency; }
             c.Conclude();
         }
 

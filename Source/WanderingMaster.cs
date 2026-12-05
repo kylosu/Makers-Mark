@@ -13,6 +13,9 @@ namespace MakersMark;
 /// </summary>
 public class IncidentWorker_WanderingMaster : IncidentWorker_GiveQuest
 {
+    /// <summary>The def's baseChance scaled by the setting, read each time so changing it never compounds.</summary>
+    public override float BaseChanceThisGame => base.BaseChanceThisGame * MakersMarkSettingsMod.Settings.wanderingMasterPercent / 100f;
+
     protected override bool CanFireNowSub(IncidentParms parms) => base.CanFireNowSub(parms) && FreeMasters.All().Any();
 }
 

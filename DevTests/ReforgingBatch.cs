@@ -212,6 +212,45 @@ public sealed class ReforgingBatch : Batch
             smith.story.traits.GainTrait(new Trait(MakersMarkTraitDefOf.MakersMark_MasterCraftsman, 0, true));
             var again = Reforging.CheckAll(fresh, t3, -1, map);
             c.Step(again.Accepted, "allowed again with a master" + (again.Accepted ? "" : " (" + again.Reason + ")"));
+            // The settings page's reforge cost and work, and an order keeping what it was placed with.
+            {
+                var settings = MakersMarkSettingsMod.Settings;
+                var savedMaterial = settings.reforgeMaterialPercent;
+                var savedWork = settings.reforgeWorkPercent;
+                try
+                {
+                    settings.reforgeMaterialPercent = 25;
+                    settings.reforgeWorkPercent = 100;
+                    int baseCount = Reforging.Cost(fresh).count;
+                    float baseWork = Reforging.WorkFor(fresh);
+                    settings.reforgeMaterialPercent = 0;
+                    var free = Reforging.Cost(fresh);
+                    settings.reforgeMaterialPercent = 200;
+                    var dear = Reforging.Cost(fresh);
+                    c.Observe("cost 0 / 25 / 200", $"{free.count} / {baseCount} / {dear.count}");
+                    c.Step(free.count == 0 && dear.count >= baseCount * 7 && dear.count <= baseCount * 8 + 8, "the material cost is 0 at 0% and about eight times the default at 200%");
+                    settings.reforgeWorkPercent = 50;
+                    float half = Reforging.WorkFor(fresh);
+                    settings.reforgeWorkPercent = 300;
+                    float triple = Reforging.WorkFor(fresh);
+                    c.Observe("work 50 / 100 / 300", $"{half} / {baseWork} / {triple}");
+                    c.Step(System.Math.Abs(half * 2f - baseWork) < 0.01f && System.Math.Abs(triple - baseWork * 3f) < 0.01f, "the work is half at 50% and triple at 300%");
+                    settings.reforgeMaterialPercent = 25;
+                    settings.reforgeWorkPercent = 100;
+                    ReforgeOrders.Current.Place(fresh, t3, -1);
+                    settings.reforgeMaterialPercent = 0;
+                    settings.reforgeWorkPercent = 300;
+                    var order = ReforgeOrders.Current.OrderFor(fresh);
+                    c.Step(order != null && Reforging.Cost(fresh, order).count == baseCount && System.Math.Abs(Reforging.WorkFor(fresh, order) - baseWork) < 0.01f,
+                        "an order placed earlier keeps its cost and work when the settings change");
+                    ReforgeOrders.Current.Cancel(fresh);
+                }
+                finally
+                {
+                    settings.reforgeMaterialPercent = savedMaterial;
+                    settings.reforgeWorkPercent = savedWork;
+                }
+            }
             // Unique or persona weapons.
             var unique = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.IsWeapon && !GearClassifier.TakesTags(d) && d.comps != null
                 && d.comps.Any(p => p.compClass != null && (p.compClass.Name.Contains("Bladelink") || p.compClass.Name.Contains("UniqueWeapon"))));

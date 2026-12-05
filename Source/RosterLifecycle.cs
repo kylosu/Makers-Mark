@@ -30,8 +30,11 @@ public enum RosterLeaveReason
 /// </summary>
 public sealed partial class MakersMarkWorld
 {
-    /// <summary>How long a faction takes to replace a master who left: about one in-game year.</summary>
-    public static int ReplacementCooldown = GenDate.TicksPerYear;
+    /// <summary>For DevTests only: when set, replaces the setting so a test need not wait days.</summary>
+    public static int? ReplacementCooldownOverride;
+
+    /// <summary>How long a faction takes to replace a master who left, in ticks: the days-to-train setting, a year by default.</summary>
+    public static int ReplacementCooldown => ReplacementCooldownOverride ?? MakersMarkSettingsMod.Settings.replacementDays * GenDate.TicksPerDay;
 
     /// <summary>Raised whenever a master leaves a roster, after the roster has changed. The entry keeps the master's tradition.</summary>
     public static event Action<RosterMaster, RosterLeaveReason> MasterLeftRoster;
