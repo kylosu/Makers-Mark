@@ -1,6 +1,6 @@
 # 02: Runic weapons grow with kills
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -25,10 +25,15 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] Killing a hostile humanlike or mechanoid with a Runic weapon raises its bonus by one step. Killing an animal or a prisoner, or an execution, doesn't.
-- [ ] The bonus stops at the cap. The awakening letter fires once and the card says fully awakened.
-- [ ] The info card shows the current bonus, the cap and the kill progress.
-- [ ] Growth survives a change of wielder and a save and reload.
-- [ ] Reforging the Runic tag off and on again resets it to the start bonus.
-- [ ] A def with no deed in XML counts kills on a weapon and days worn on apparel.
-- [ ] Faction, colony and Ancient tags, in new games and in saves from before this ticket, keep exactly the bonus they had.
+- [x] Killing a hostile humanlike or mechanoid with a Runic weapon raises its bonus by one step. Killing an animal or a prisoner, or an execution, doesn't.
+- [x] The bonus stops at the cap. The awakening letter fires once and the card says fully awakened.
+- [x] The info card shows the current bonus, the cap and the kill progress.
+- [x] Growth survives a change of wielder and a save and reload.
+- [x] Reforging the Runic tag off and on again resets it to the start bonus.
+- [x] A def with no deed in XML counts kills on a weapon and days worn on apparel.
+- [x] Faction, colony and Ancient tags, in new games and in saves from before this ticket, keep exactly the bonus they had.
+
+## Comments
+
+- Verified in game (seed 1): `makersmark-losttraditions` with its new Runic growth cases, plus `makersmark-tags`, `-stacking`, `-reforging` and `-colonychange` for the moved percent readers. Saves from before this ticket are covered by the new save fields' defaults (0 / false) and by non-growing tags reading their stored percent whatever their deed count; no real older save was loaded.
+- The bonus is whole percent, rounded down, so with 50 kills over 20 points a kill raises it by 0.4 points and the shown bonus moves every 2-3 kills ("18% (22 / 50 kills)" as in the spec). The execution case uses an ExecutionCut kill, not the vanilla execution job.

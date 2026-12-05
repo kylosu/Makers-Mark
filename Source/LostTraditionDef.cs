@@ -37,6 +37,21 @@ public class LostTraditionDef : Def
     public int startPercent = 10;
     public int capPercent = 30;
 
+    /// <summary>True when a tag of this def grows on its item from <see cref="startPercent"/> to <see cref="capPercent"/>: a flavour that does not roll its size.</summary>
+    public bool Grows => !Rules.RolledSize;
+
+    /// <summary>The deed a growing tag counts. Left out, a weapon counts kills and apparel counts days worn (<see cref="Deed"/>).</summary>
+    public GrowthDeed deed = GrowthDeed.Default;
+
+    /// <summary>How many deeds take a growing tag from its start to its cap; 0 or left out is the deed's own default (<see cref="DeedCount"/>).</summary>
+    public int deedCount;
+
+    /// <summary>The deed a growing tag counts, with the default resolved by category.</summary>
+    public GrowthDeed Deed => deed != GrowthDeed.Default ? deed : category.IsApparel() ? GrowthDeed.DaysWorn : GrowthDeed.Kills;
+
+    /// <summary>How many deeds reach the cap, with the default resolved by deed.</summary>
+    public int DeedCount => deedCount > 0 ? deedCount : RunicGrowth.DefaultCount(Deed);
+
     /// <summary>The smallest and largest size a new tag of this def can have: its rolled range, or its fixed start.</summary>
     public int NewTagMin => Rules.RolledSize ? minPercent : startPercent;
     public int NewTagMax => Rules.RolledSize ? maxPercent : startPercent;
@@ -79,6 +94,12 @@ public class LostTraditionDef : Def
         {
             if (minPercent <= 0 || maxPercent < minPercent) yield return "an invalid percent range"; // not translated
         }
-        else if (startPercent <= 0 || capPercent <= startPercent) yield return "a start that is not below its cap"; // not translated
+        else
+        {
+            if (startPercent <= 0 || capPercent <= startPercent) yield return "a start that is not below its cap"; // not translated
+            if (deedCount < 0) yield return "a negative deed count"; // not translated
+            if (category != GearCategory.None && !RunicGrowth.Fits(Deed, category)) yield return $"the deed {Deed} does not fit {category} gear"; // not translated
+        }
+        if (!Grows && deed != GrowthDeed.Default) yield return $"a deed, which the {flavour} flavour does not grow by"; // not translated
     }
 }
