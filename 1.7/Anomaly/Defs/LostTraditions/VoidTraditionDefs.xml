@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Void lost traditions: crafts learned from the dark. Loaded only with Anomaly (this folder is a load folder gated on it, see
+       LoadFolders.xml), and drawn only when the Anomaly playstyle enables Anomaly content. Each has a bespoke effect no other flavour
+       has (Lifedrain, Agony, Regrowth: their behaviour and tolls come in later tickets) and a trait size rolled once per world, as
+       Ancient ones. A world draws one or two of them, apart from its other flavours. Their first fragment never comes from loot or a
+       terminal. Same rules as the Ancient set otherwise: read docs/lost-traditions.md first. -->
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_HungeringEdge</defName>
+    <label>Hungering Edge</label>
+    <description>A blade-craft from a cult that fed its swords as it fed its gods. The steel was quenched in something that was not water, and it was quick in the hand, and a wound it made seemed to close around the wielder. Whatever the cult worshipped never let them write it down.</description>
+    <flavour>Void</flavour>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_AttackSpeed</bonus>
+    <lostEffect>Lifedrain</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_HollowChoirMaul</defName>
+    <label>Maul of the Hollow Choir</label>
+    <description>The heads of these mauls were cast hollow, so that they rang with a low note when swung. The choir that carried them said every blow struck a little of the victim into the wielder. The note is still in the old iron, and nobody has dared learn its tune.</description>
+    <flavour>Void</flavour>
+    <category>Blunt</category>
+    <bonus>MakersMark_Blunt_Penetration</bonus>
+    <lostEffect>Lifedrain</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_WhisperingSidearm</defName>
+    <label>Whispering Sidearm</label>
+    <description>A pistol pattern etched inside the barrel with marks that nobody could read aloud and stay calm. A man hit by one of its rounds heard the whispering in his own head until he fell. The gunsmiths went mad one at a time, and the marks were scraped from their workshop walls.</description>
+    <flavour>Void</flavour>
+    <category>Pistol</category>
+    <bonus>MakersMark_Gun_Damage</bonus>
+    <lostEffect>Agony</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_WeepingSight</defName>
+    <label>Weeping Sight</label>
+    <description>A rifling method worked out at night by sentries who watched something in the dark that watched them back. A round fired through a barrel cut to it carried a sharp, strange agony with it, long past the wound it made. They never said what they were watching for.</description>
+    <flavour>Void</flavour>
+    <category>Rifle</category>
+    <bonus>MakersMark_Bow_Range</bonus>
+    <lostEffect>Agony</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_VeinworkPlate</defName>
+    <label>Veinwork Plate</label>
+    <description>Plate worked with fine channels along the inside, so that it lay against the skin like a second set of veins. Its wearers bled less and mended faster than anyone should, and they came to need the plate as they needed food. The smiths who made it kept the pattern in their heads, and their heads are gone.</description>
+    <flavour>Void</flavour>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Heat</bonus>
+    <lostEffect>Regrowth</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Void_ClosingHandRobe</defName>
+    <label>Robe of the Closing Hand</label>
+    <description>The robe of a cult that prayed over its wounded and sewed the prayers into the cloth. A wound under one of these robes closed like a fist, and old scars faded out of the skin. The cult kept to cellars and caves, and its rites were never copied down.</description>
+    <flavour>Void</flavour>
+    <category>Clothing</category>
+    <bonus>MakersMark_Clothing_HeatInsulation</bonus>
+    <lostEffect>Regrowth</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+</Defs>
