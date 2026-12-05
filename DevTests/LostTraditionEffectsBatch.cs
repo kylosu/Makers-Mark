@@ -16,7 +16,8 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot";
+        Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
+        Heal = P + "faster-healing", Trade = P + "better-trade";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -49,6 +50,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
         new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
+        new PlannedCase(Heal, Levels.Mechanical, "a colonist wearing clothing with faster healing has 1.5 times the InjuryHealingFactor and 1.1 times the ImmunityGainSpeed, each explanation names the tradition, an untagged shirt changes neither, and taking it off removes both"),
+        new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -67,7 +70,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot, LostEffect.MeleeDodge, LostEffect.FasterHealing, LostEffect.BetterTrade }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -548,6 +551,62 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Heal);
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            var healing = DefDatabase<StatDef>.GetNamed("InjuryHealingFactor");
+            var immunity = DefDatabase<StatDef>.GetNamed("ImmunityGainSpeed");
+            float bareHeal = colonist.GetStatValue(healing), bareImmune = colonist.GetStatValue(immunity);
+            var plainShirt = (Apparel)Make(shirt);
+            colonist.apparel.Wear(plainShirt, false);
+            float plainHeal = colonist.GetStatValue(healing), plainImmune = colonist.GetStatValue(immunity);
+            colonist.apparel.Remove(plainShirt);
+            var linen = (Apparel)Make(shirt, "MakersMark_Lost_DesertHospitalLinen");
+            colonist.apparel.Wear(linen, false);
+            float linenHeal = colonist.GetStatValue(healing), linenImmune = colonist.GetStatValue(immunity);
+            string healText = healing.Worker.GetExplanationFull(StatRequest.For(colonist), healing.toStringNumberSense, linenHeal);
+            string immuneText = immunity.Worker.GetExplanationFull(StatRequest.For(colonist), immunity.toStringNumberSense, linenImmune);
+            colonist.apparel.Remove(linen);
+            float offHeal = colonist.GetStatValue(healing), offImmune = colonist.GetStatValue(immunity);
+            c.Observe("healing factor bare / plain / linen / off", $"{bareHeal} / {plainHeal} / {linenHeal} / {offHeal}")
+             .Observe("immunity gain speed bare / plain / linen / off", $"{bareImmune} / {plainImmune} / {linenImmune} / {offImmune}");
+            c.Step(bareHeal > 0f && bareImmune > 0f, "the colonist has healing and immunity stats to scale");
+            c.Step(System.Math.Abs(plainHeal - bareHeal) < 0.0001f && System.Math.Abs(plainImmune - bareImmune) < 0.0001f, "an untagged shirt changes neither stat");
+            c.Step(System.Math.Abs(linenHeal / bareHeal - 1.5f) < 0.01f, "the linen multiplies the injury healing factor by 1.5");
+            c.Step(System.Math.Abs(linenImmune / bareImmune - 1.1f) < 0.01f, "the linen multiplies the immunity gain speed by 1.1");
+            c.Step(healText.Contains("Desert Hospital Linen") && immuneText.Contains("Desert Hospital Linen"), "both explanations name the tradition");
+            c.Step(System.Math.Abs(offHeal - bareHeal) < 0.0001f && System.Math.Abs(offImmune - bareImmune) < 0.0001f, "taking the linen off removes both bonuses");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Trade);
+            var shirt = DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt");
+            var negotiation = DefDatabase<StatDef>.GetNamed("NegotiationAbility");
+            var price = DefDatabase<StatDef>.GetNamed("TradePriceImprovement");
+            var social = colonist.skills.GetSkill(SkillDefOf.Social);
+            int savedLevel = social.Level;
+            social.Level = 8;
+            float bareNegotiation = colonist.GetStatValue(negotiation), barePrice = colonist.GetStatValue(price);
+            var mantle = (Apparel)Make(shirt, "MakersMark_Lost_EnvoysMantle");
+            colonist.apparel.Wear(mantle, false);
+            float mantleNegotiation = colonist.GetStatValue(negotiation), mantlePrice = colonist.GetStatValue(price);
+            string negotiationText = negotiation.Worker.GetExplanationFull(StatRequest.For(colonist), negotiation.toStringNumberSense, mantleNegotiation);
+            string priceText = price.Worker.GetExplanationFull(StatRequest.For(colonist), price.toStringNumberSense, mantlePrice);
+            colonist.apparel.Remove(mantle);
+            float offNegotiation = colonist.GetStatValue(negotiation), offPrice = colonist.GetStatValue(price);
+            social.Level = savedLevel;
+            c.Observe("negotiation bare / mantle / off", $"{bareNegotiation} / {mantleNegotiation} / {offNegotiation}")
+             .Observe("trade price improvement bare / mantle / off (cap " + price.maxValue + ")", $"{barePrice} / {mantlePrice} / {offPrice}");
+            c.Step(bareNegotiation > 0f && barePrice > 0f, "the colonist has negotiation and trade price stats to scale");
+            c.Step(System.Math.Abs(mantleNegotiation / bareNegotiation - 1.25f) < 0.01f, "the mantle multiplies negotiation ability by 1.25");
+            c.Step(System.Math.Abs(mantlePrice - System.Math.Min(barePrice * 1.25f, price.maxValue)) < 0.001f, "the mantle multiplies trade price improvement by 1.25, up to the game's cap");
+            c.Step(mantlePrice <= price.maxValue + 0.0001f, "trade price improvement stays under the game's cap");
+            c.Step(negotiationText.Contains("Envoy's Mantle") && priceText.Contains("Envoy's Mantle"), "both explanations name the tradition");
+            c.Step(System.Math.Abs(offNegotiation - bareNegotiation) < 0.0001f && System.Math.Abs(offPrice - barePrice) < 0.0001f, "taking the mantle off removes both bonuses");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -564,6 +623,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_HivecleanerCharge", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Insectoid damage", "+25% damage to insectoids"),
                 ("MakersMark_Lost_MegafaunaBore", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Big game damage", "+35% damage to big animals"),
                 ("MakersMark_Lost_MarksmansFirstDraw", DefDatabase<ThingDef>.GetNamed("Bow_Short"), "Opening shot", "+30% damage to an unhurt target"),
+                ("MakersMark_Lost_DesertHospitalLinen", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Faster healing", "wounds heal +50% faster, immunity +10%"),
+                ("MakersMark_Lost_EnvoysMantle", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Better trade and recruiting", "+25% negotiation and trade prices"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {

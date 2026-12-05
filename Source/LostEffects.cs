@@ -48,6 +48,10 @@ public enum LostEffect
     BigGameDamage,
     /// <summary>The weapon's hit does more damage to a target with no injuries, which is the first hit of a burst.</summary>
     OpeningShot,
+    /// <summary>The wearer's wounds heal faster and the body fights disease a little faster.</summary>
+    FasterHealing,
+    /// <summary>The wearer negotiates better: trade prices, recruiting, enslaving and peace talks.</summary>
+    BetterTrade,
 }
 
 /// <summary>
@@ -125,6 +129,21 @@ public static class LostEffects
 
     /// <summary>Ticks before the same effect shows another text mote over the same pawn: 3 seconds at normal speed.</summary>
     public const int MoteCooldownTicks = 180;
+
+    /// <summary>The wearer's InjuryHealingFactor with <see cref="LostEffect.FasterHealing"/>: 50% faster. Void's Regrowth heals three times as fast, with a toll.</summary>
+    public const float HealingFactor = 1.5f;
+
+    /// <summary>
+    /// The wearer's ImmunityGainSpeed with <see cref="LostEffect.FasterHealing"/>: 10% faster. Kept small because it decides whether
+    /// a pawn survives a disease.
+    /// </summary>
+    public const float ImmunityFactor = 1.1f;
+
+    /// <summary>
+    /// The wearer's NegotiationAbility and TradePriceImprovement with <see cref="LostEffect.BetterTrade"/>: 25% more. The game caps
+    /// TradePriceImprovement at 0.395 after the stat parts, so a top negotiator gains nothing from that half.
+    /// </summary>
+    public const float TradeFactor = 1.25f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -220,6 +239,10 @@ public static class LostEffects
             case LostEffect.SelfRepair:
             case LostEffect.MoreCarry:
                 return category.IsApparel();
+            case LostEffect.FasterHealing:
+                return category == GearCategory.Clothing;
+            case LostEffect.BetterTrade:
+                return category == GearCategory.Headgear || category == GearCategory.Clothing;
             case LostEffect.MechanoidDamage:
             case LostEffect.AnimalDamage:
             case LostEffect.Stagger:
@@ -267,6 +290,9 @@ public static class LostEffects
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.MeleeDodge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
+            case LostEffect.FasterHealing:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((HealingFactor - 1f) * 100f).ToString("0"), Math.Round((ImmunityFactor - 1f) * 100f).ToString("0")).Resolve();
+            case LostEffect.BetterTrade: share = TradeFactor - 1f; break;
             case LostEffect.Lifedrain: share = LifedrainShare; break;
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
@@ -441,6 +467,14 @@ public class CompLostEffects : ThingComp
 [StaticConstructorOnStartup]
 public static class LostEffectComps
 {
+    private static void AddFactor(string statName, LostEffect effect, float factor)
+    {
+        var stat = DefDatabase<StatDef>.GetNamed(statName);
+        stat.parts ??= new List<StatPart>();
+        if (!stat.parts.Any(p => p is StatPart_LostFactor f && f.effect == effect))
+            stat.parts.Add(new StatPart_LostFactor { parentStat = stat, effect = effect, factor = factor });
+    }
+
     static LostEffectComps()
     {
         var carry = StatDefOf.CarryingCapacity;
@@ -449,6 +483,10 @@ public static class LostEffectComps
         var dodge = StatDefOf.MeleeDodgeChance;
         dodge.parts ??= new List<StatPart>();
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
+        AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
+        AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
+        AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -483,6 +521,27 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Multiplies a pawn stat by <see cref="factor"/> for a pawn with <see cref="effect"/>. Added to the stats of the wearer effects
+/// that scale a stat, by <see cref="LostEffectComps"/>; the stat's own cap, if any, applies after it.
+/// </summary>
+public class StatPart_LostFactor : StatPart
+{
+    public LostEffect effect;
+    public float factor = 1f;
+
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, effect)) val *= factor;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, effect)) return null;
+        return "MakersMark_LostEffect_FactorPart".Translate(factor.ToString("0.###"), LostEffects.SourcesOnPawn(pawn, effect)).Resolve();
+    }
 }
 
 /// <summary>

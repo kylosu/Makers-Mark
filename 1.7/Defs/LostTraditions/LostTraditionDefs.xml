@@ -222,4 +222,28 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_DesertHospitalLinen</defName>
+    <label>Desert Hospital Linen</label>
+    <description>A pale linen woven for the field hospitals of the dry country, where a patient was laid in the same shirt from the first dressing to the last. It breathed in the heat and drew a wound closed faster than a bandage alone. The mills went to dust, and the weave with them.</description>
+    <category>Clothing</category>
+    <bonus>MakersMark_Clothing_HeatInsulation</bonus>
+    <lostEffect>FasterHealing</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_EnvoysMantle</defName>
+    <label>Envoy's Mantle</label>
+    <description>A heavy mantle issued to the envoys who crossed the cold borders to treat with strangers. Its cut made a plain speaker look weighty and trustworthy, and its wearer was heard out. The envoys are forgotten, and few mantles outlived them.</description>
+    <category>Clothing</category>
+    <bonus>MakersMark_Clothing_ColdInsulation</bonus>
+    <lostEffect>BetterTrade</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>
