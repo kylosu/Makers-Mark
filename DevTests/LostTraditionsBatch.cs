@@ -763,7 +763,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Observe("report", report.Accepted ? "accepted" : report.Reason);
             c.Step(!report.Accepted && report.Reason == "MakersMark_ReforgeNoPersonaCore".Translate().Resolve(), "with no persona core in reach the reforge is refused and the reason says a persona core is missing");
             c.Step(Reforging.CheckAll(item, archTradition, -1, map).Accepted == false, "the window's check refuses it as well");
-            c.Step(report.Reason != Reforging.NoSupplyReason(ancient).Resolve() && "MakersMark_PersonaCoreHint".Translate().Resolve().Contains("persona core"), "the reason and hint name the persona core, not the relic part");
+            c.Step(report.Reason != Reforging.NoSupplyReason(ancient).Resolve() && "MakersMark_PersonaCoreHint".Translate().Resolve().ToLowerInvariant().Contains("persona core"), "the reason and hint name the persona core, not the relic part");
             c.Step(!archTradition.SharesSupplyWith(ancient), "an Archotech pick does not share its supply count with an Ancient one");
 
             var core = ThingMaker.MakeThing(coreDef);
@@ -957,7 +957,7 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(System.Math.Abs(Ratio() - 1.30f) < 0.001f, "the damage stat is at x1.3 (x" + Ratio().ToString("0.###") + ")");
             var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
             c.Observe("letter", letter == null ? "none" : letter.Label.ToString() + ": " + (letter as ChoiceLetter)?.Text.ToString());
-            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(weapon.LabelCap) == true, "one awakening letter names the weapon");
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(tag.runicName) == true, "one awakening letter names the weapon");
             c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 50 && tag.CurrentPercent == 30 && AwakeningLetters() == letters + 1, "a further kill keeps it at 30% and sends no second letter");
             c.Step(Fixtures.Line(Fixtures.Card(weapon), GrowthLabel) == "30%, fully awakened", "the info card says fully awakened");
             c.Conclude();
@@ -1169,7 +1169,7 @@ public sealed class LostTraditionsBatch : Batch
             LostEffectsSweep.Wear(GenDate.TicksPerDay);
             c.Step(tag.deeds == 60 && tag.CurrentPercent == 30 && tag.awakened, "the 60th day takes it to its 30% cap, fully awakened");
             var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
-            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(helm.LabelCap) == true, "one awakening letter names the helmet");
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(tag.runicName) == true, "one awakening letter names the helmet");
             LostEffectsSweep.Wear(GenDate.TicksPerDay);
             c.Step(tag.deeds == 60 && AwakeningLetters() == letters + 1, "a further day changes nothing and sends no second letter");
             c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "30%, fully awakened", "the card says fully awakened");
@@ -1187,7 +1187,8 @@ public sealed class LostTraditionsBatch : Batch
     private static ThingDef CoatBase()
     {
         var torso = BodyDefOf.Human.corePart;
-        return Gear(GearCategory.Armour).Where(d => d.apparel != null && d.apparel.CoversBodyPart(torso) && Sharp(d) > 0.05f && CoatDef.Roll().AppliesTo(d))
+        return Gear(GearCategory.Armour).Where(d => d.apparel != null && d.apparel.CoversBodyPart(torso) && Sharp(d) > 0.05f
+                && d.apparel.layers.All(l => l == ApparelLayerDefOf.OnSkin || l == ApparelLayerDefOf.Middle) && CoatDef.Roll().AppliesTo(d))
             .OrderBy(Sharp).First();
     }
 
@@ -1203,14 +1204,14 @@ public sealed class LostTraditionsBatch : Batch
     }
 
     // One hit of the given size through the armour walk, as the game does it. Returns the damage left after armour.
-    private static float Strike(Pawn wearer, Thing attacker, DamageDef def, float amount)
+    private static float Strike(Pawn wearer, Thing attacker, DamageDef def, float amount, float pen = 0f)
     {
         var part = wearer.RaceProps.body.corePart;
-        RunicHit.Begin(new DamageInfo(def, amount, 0f, -1f, attacker, part), wearer);
+        RunicHit.Begin(new DamageInfo(def, amount, pen, -1f, attacker, part), wearer);
         try
         {
             var damageDef = def;
-            return ArmorUtility.GetPostArmorDamage(wearer, amount, 0f, part, ref damageDef, out _, out _);
+            return ArmorUtility.GetPostArmorDamage(wearer, amount, pen, part, ref damageDef, out _, out _);
         }
         finally { RunicHit.End(); }
     }
@@ -1218,7 +1219,7 @@ public sealed class LostTraditionsBatch : Batch
     // 300 hits on a war-coat wearer, each from a clean count: how many counted, were reduced, passed, and how many broke a rule
     // (counted twice, counted without reaching the coat, counted when it should not, or with nothing over the coat, differed from "reduced").
     private static (int counted, int reduced, int passed, int wrong) Trials(Pawn wearer, Apparel coat, Tradition tag, Thing attacker, DamageDef def, float amount,
-        bool expectCounts, Apparel outer = null)
+        bool expectCounts, Apparel outer = null, float pen = 0f)
     {
         int counted = 0, reduced = 0, passed = 0, wrong = 0;
         for (int i = 0; i < 300; i++)
@@ -1227,7 +1228,7 @@ public sealed class LostTraditionsBatch : Batch
             tag.awakened = false;
             coat.HitPoints = coat.MaxHitPoints;
             if (outer != null) outer.HitPoints = outer.MaxHitPoints;
-            float left = Strike(wearer, attacker, def, amount);
+            float left = Strike(wearer, attacker, def, amount, pen);
             bool reached = coat.HitPoints < coat.MaxHitPoints;
             if (tag.deeds > 0) counted++;
             if (left < amount) reduced++; else passed++;
@@ -1253,7 +1254,10 @@ public sealed class LostTraditionsBatch : Batch
             if (!Kit.Require(ctx, HitsReduced, (wearer.apparel.WornApparel.Contains(coat), "the colonist wears the war-coat"))) return;
             c.Step(tag.deeds == 0 && tag.CurrentPercent == 10 && CoatDef.Deed == GrowthDeed.HitsAbsorbed && CoatDef.DeedCount == 100 && CoatDef.minHitDamage == 5f,
                 "the def counts 100 hits absorbed with a 5 damage minimum, and a new tag starts at 10%");
-            var r = Trials(wearer, coat, tag, raider, DamageDefOf.Cut, 20f, true);
+            // Armour penetration brings the coat's rating down to about 0.4, so some hits get through whatever the coat's rating is.
+            float rating = coat.GetStatValue(StatDefOf.ArmorRating_Sharp);
+            c.Observe("coat", coat.def.defName).Observe("rating", rating);
+            var r = Trials(wearer, coat, tag, raider, DamageDefOf.Cut, 20f, true, null, System.Math.Max(0f, rating - 0.4f));
             c.Observe("counted", r.counted).Observe("reduced", r.reduced).Observe("passed", r.passed).Observe("wrong", r.wrong);
             c.Step(r.reduced > 0 && r.passed > 0, "over 300 hits the coat sometimes turned a hit aside and sometimes let it pass");
             c.Step(r.counted == r.reduced && r.wrong == 0, "every deflected or halved hit counted exactly one hit and no passing hit did");
@@ -1338,7 +1342,7 @@ public sealed class LostTraditionsBatch : Batch
             for (int i = 0; i < 400 && tag.deeds == 99; i++) { Strike(second, raider, DamageDefOf.Cut, 20f); coat.HitPoints = coat.MaxHitPoints; }
             var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
             c.Step(tag.deeds == 100 && tag.awakened && tag.CurrentPercent == 30, "the 100th hit takes it to its 30% cap, fully awakened");
-            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(coat.LabelCap) == true, "one awakening letter names the coat");
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(tag.runicName) == true, "one awakening letter names the coat");
             for (int i = 0; i < 100; i++) { Strike(second, raider, DamageDefOf.Cut, 20f); coat.HitPoints = coat.MaxHitPoints; }
             c.Step(tag.deeds == 100 && AwakeningLetters() == letters + 1, "further hits change nothing and send no second letter");
             c.Step(Fixtures.Line(Fixtures.Card(coat), CoatLabel) == "30%, fully awakened", "the card says fully awakened");

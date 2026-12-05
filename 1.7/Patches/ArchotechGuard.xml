@@ -9,10 +9,14 @@
       <li>MakersMarkArchotechGuard</li>
     </value>
   </Operation>
-  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Royalty">
+  <!-- Conditional on the def itself, not the mod id: only Royalty defines MechCluster. -->
+  <Operation Class="PatchOperationConditional">
     <xpath>/Defs/SitePartDef[defName="MechCluster"]/tags</xpath>
-    <value>
-      <li>MakersMarkArchotechGuard</li>
-    </value>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/SitePartDef[defName="MechCluster"]/tags</xpath>
+      <value>
+        <li>MakersMarkArchotechGuard</li>
+      </value>
+    </match>
   </Operation>
 </Patch>
