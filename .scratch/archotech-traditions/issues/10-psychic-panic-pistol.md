@@ -21,3 +21,7 @@
 - [ ] The def loads without config errors, with and without DLCs.
 - [ ] With the chance set to 1 in dev mode, a hit from a pistol reforged with it sends a hostile humanlike fleeing.
 - [ ] A world can draw it as its one Archotech tradition, and its chain runs to a reforged pistol that shows the bonus and effect.
+
+## Comments
+
+Built and compiling (1.7 and 1.6 Source, DevTests). Hushed Sidearm def added with its own panicChance of 5% (Monoedge keeps 8%); Fits allows Pistol. No criteria ticked yet: they wait on the in-game run of makersmark-losttraditions and makersmark-losttraditioneffects.

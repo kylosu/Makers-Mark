@@ -342,7 +342,7 @@ public static class LostEffects
             case LostEffect.PsychicDaze:
                 return category.IsWeapon();
             case LostEffect.PsychicPanic:
-                return category == GearCategory.Rifle || category == GearCategory.Blade;
+                return category == GearCategory.Rifle || category == GearCategory.Blade || category == GearCategory.Pistol;
             case LostEffect.PsychicAttunement:
             case LostEffect.PsychicWard:
                 return category.IsApparel();
@@ -358,11 +358,13 @@ public static class LostEffects
     public static string Label(LostEffect effect) => ("MakersMark_LostEffect_" + effect + "_Label").Translate();
 
     /// <summary>The effect's size as the info card shows it, such as "-30% damage taken".</summary>
-    public static string Value(LostEffect effect)
+    public static string Value(LostEffect effect, Thing item = null)
     {
         float share;
         switch (effect)
         {
+            case LostEffect.PsychicPanic:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(PanicChance(item) * 100f).ToString("0")).Resolve();
             case LostEffect.SlowerWear: share = 1f - WearFactor; break;
             case LostEffect.SelfRepair: share = RepairPerHour; break;
             case LostEffect.MechanoidDamage: share = MechanoidDamageFactor - 1f; break;
@@ -387,7 +389,6 @@ public static class LostEffects
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((LostDaze.Settings?.chance ?? 0f) * 100f).ToString("0")).Resolve();
             case LostEffect.PsychicAttunement:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(LostPsychic.AttunementOffset * 100f).ToString("0")).Resolve();
-            case LostEffect.PsychicPanic:
             case LostEffect.CalmMind:
             case LostEffect.PsychicWard:
             case LostEffect.SootheAura:
@@ -448,6 +449,31 @@ public static class LostEffects
         if (!(dinfo.Instigator is Pawn attacker) || dinfo.Weapon == null) return null;
         var weapon = attacker.equipment?.Primary;
         return weapon != null && weapon.def == dinfo.Weapon ? weapon : null;
+    }
+
+    /// <summary>The Psychic panic chance of a hit with this item for a target of normal psychic sensitivity, from its def's XML; 0 without the effect.</summary>
+    public static float PanicChance(Thing item)
+    {
+        if (item == null) return 0f;
+        foreach (var tag in LostTags(item))
+            if (tag.Lost.lostEffect == LostEffect.PsychicPanic) return tag.Lost.panicChance;
+        return 0f;
+    }
+
+    /// <summary>
+    /// Rolls a Psychic panic against the target and, on success, puts it in the PanicFlee mental state. The chance is scaled by the
+    /// target's psychic sensitivity, so a mechanoid or a pawn with none is immune. A target already in a mental state, or one
+    /// that is downed or not on a map, is left alone. Returns true when the target started fleeing.
+    /// </summary>
+    public static bool TryPanic(Pawn target, float chance)
+    {
+        if (target == null || target.Dead || !target.Spawned || target.Downed || target.InMentalState) return false;
+        if (!HasMind(target) || target.mindState?.mentalStateHandler == null) return false;
+        float sensitivity = target.GetStatValue(StatDefOf.PsychicSensitivity);
+        if (!Rand.Chance(chance * sensitivity)) return false;
+        if (!target.mindState.mentalStateHandler.TryStartMentalState(MentalStateDefOf.PanicFlee)) return false;
+        ShowLanded(target, LostEffect.PsychicPanic);
+        return true;
     }
 
     /// <summary>The body size from which an animal counts as big game for this weapon: the def's XML threshold.</summary>
@@ -644,7 +670,7 @@ public class CompLostEffects : ThingComp
         {
             string description = ("MakersMark_LostEffect_" + effect + "_Desc").Translate().Resolve()
                 + "\n\n" + "MakersMark_LostEffect_From".Translate(LostEffects.Sources(parent, effect)).Resolve();
-            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect), description, order--);
+            yield return new StatDrawEntry(StatCategoryDefOf.Basics, LostEffects.Label(effect), LostEffects.Value(effect, parent), description, order--);
             // The effect's toll goes right under it.
             var toll = LostTolls.For(effect);
             if (toll == LostToll.None) continue;
@@ -1064,6 +1090,18 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null && __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance)))
             LostEffects.ShowLanded(__instance, LostEffect.Stagger);
+    }
+}
+
+/// <summary>Psychic panic: a wounding hit from the wielder's own weapon with the effect may send the target fleeing.</summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_PsychicPanic
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead) return;
+        var weapon = LostEffects.WeaponWith(dinfo, LostEffect.PsychicPanic);
+        if (weapon != null) LostEffects.TryPanic(__instance, LostEffects.PanicChance(weapon));
     }
 }
 

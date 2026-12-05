@@ -127,7 +127,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic attunement | apparel | `PsychicSensitivity` | Built |
 | Psychic ward | apparel | drone thought worker, daze immunity, psychic shock length | Built |
 | Mindsight | Rifle | ignores cover and clears weather, smoke and a darkness penalty against a pawn with a mind (not a mechanoid, `PsychicSensitivity` above 0; `LostEffects.HasMind`), in the shot report postfix Ignores cover and Clear sight share; a wall in the path still stops the shot | Built |
-| Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
+| Psychic panic | Rifle, Blade, Pistol | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee`; the chance is the def's `panicChance` (8% on the Dread Monoedge, 5% on the Hushed Sidearm, which hits more often). Not rolled on a pawn already in a mental state | Built |
 | Soothe aura | Headgear, Armour, Utility | a +4 mood lift (scaled by psychic sensitivity) for colonists within 6 cells of the wearer, once however many wearers are near; a situational thought as the psychic soother uses, size in `ArchotechEffectDefs.xml` | Built |
 | Calm mind | Headgear | MentalBreakThreshold 0.10 lower (a StatPart on the stat) | Built; Archotech only, so no Ancient tradition repeats it |
 
@@ -246,6 +246,7 @@ guarded site between the first and last fragment to hold a persona core.
 | Warded Carapace | Armour | Sharp armour | Psychic ward | Middling: the ward rarely matters, but sharp armour does |
 | Lullwalker Harness | Utility | Move speed | Soothe aura | Strong: a core stat, and a mood lift for the colonists around it |
 | Mindseeker Rifle | Rifle | Aim time | Mindsight | Strong against raiders and animals, which is most fights, and plain against mechanoids and psychically deaf pawns |
+| Hushed Sidearm | Pistol | Accuracy | Psychic panic | Strong: a core combat stat and a panic that ends fights; its 5% chance is lower than the Monoedge's because a pistol hits often |
 
 ### Adding a flavour
 
@@ -287,5 +288,4 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 |---|---|---|
 | Void | Shotgun | Marked |
 | Void | Utility | Shroud |
-| Archotech | Pistol | Psychic panic |
 | Archotech | Rifle | Mindsight |

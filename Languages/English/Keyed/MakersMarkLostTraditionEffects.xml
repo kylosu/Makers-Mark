@@ -89,7 +89,8 @@
   <MakersMark_LostEffect_PsychicDaze_Desc>A hit from this weapon may daze the target for about 20 seconds (consciousness -25%), more likely the more psychically sensitive it is. A new daze only resets the timer. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicDaze_Desc>
 
   <MakersMark_LostEffect_PsychicPanic_Label>Psychic panic</MakersMark_LostEffect_PsychicPanic_Label>
-  <MakersMark_LostEffect_PsychicPanic_Value>may panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
+  <MakersMark_LostEffect_PsychicPanic_Value>{0}% chance to panic on hit</MakersMark_LostEffect_PsychicPanic_Value>
+  <MakersMark_LostEffect_PsychicPanic_Mote>Panic</MakersMark_LostEffect_PsychicPanic_Mote>
   <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
 
   <MakersMark_LostEffect_PsychicAttunement_Label>Psychic attunement</MakersMark_LostEffect_PsychicAttunement_Label>
