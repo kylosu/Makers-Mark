@@ -2,7 +2,7 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
-## Unreleased
+## 0.4.0 - 2026-12-05
 
 ### Added
 
@@ -18,9 +18,9 @@
 - Legendary traditions are crafts no faction teaches any more. Each is split into two to four fragments. The first lies in an ancient danger or comes from a hacked ancient terminal. Picking it up sends a letter and starts a quest. Each fragment between the first and the last lies in its own ancient site with a guarding threat, and each one you bring home points to the next. The fragment before the last shows which settlement holds the last. Its trader sells it for 1,500 silver, or you can raid the settlement. If the holder is lost, the fragment moves to another settlement of its faction or to a new site, and the quest follows it.
 - With all of a tradition's fragments on your map, any colonist can study them at a research bench. The better the bench, the shorter the study, and progress is kept if the work stops. Finishing teaches the tradition to your colony.
 - Reforging a legendary tradition onto gear costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
-- Each legendary tradition gives gear an effect besides its trait. Apparel gets slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour) or 50% more carrying, both per hauling trip and in the inventory and on caravans. Weapons get 25% more damage to mechanoids or to animals, wounds that bleed 50% more, or hits that stagger the target for 3 seconds. The stagger also lands on targets too big for a bullet to stagger. A creature bigger than a person recovers sooner, and a thrumbo is staggered for under a second. Effects show on the item's info card.
+- Each legendary tradition gives gear an effect besides its trait. Apparel gets slower wear (30% less damage taken and less deterioration), self-repair (1% of hit points an hour) or 50% more carrying, both per hauling trip and in the inventory and on caravans. Weapons get 25% more damage to mechanoids, wounds that bleed 50% more, hits that stagger the target for 3 seconds, shots that never hit allies, or a hunt where wounded animals rarely turn on you. One sets off an EMP burst on a hit that wounds, which stuns a mechanoid or turret for 2 seconds, once per machine per fight. The stagger also lands on targets too big for a bullet to stagger. A creature bigger than a person recovers sooner, and a thrumbo is staggered for under a second. Effects show on the item's info card.
 - Added item art for legendary tradition fragments, a torn piece of an old diagram, and for ancient relic parts, a worn blue-green hinge.
-- Fifteen more Ancient legendary traditions, which makes 27 so that two worlds rarely match. A world still draws two to four. The new weapon traditions are:
+- There are 27 Ancient legendary traditions, so two worlds rarely match, and a world draws two to four. Among the weapon traditions:
   - Overwatch Geometry (rifle range) ignores cover when aiming.
   - Duellist's Measure (blade attack speed) adds 12 points to the wielder's melee dodge chance, the same for every fighter.
   - Close Support Discipline (heavy damage) never hits allies.
@@ -29,7 +29,7 @@
   - Megafauna Bore (rifle aim time) does 35% more damage to big animals such as bears, muffalo and thrumbos.
   - Marksman's First Draw (bow aim time) does 30% more damage to an unhurt target and shows "Opening shot".
   - Interrogator's Load (pistol fire rate) makes its wounds hurt 50% more, so targets drop to pain sooner.
-- The new apparel traditions are:
+- Among the apparel traditions:
   - Stormwatch Visor (headgear sharp armour) removes the aim penalty from weather and smoke.
   - Stretcher-Bearer's Rig (utility carrying capacity) lets a doctor tend a patient away from a bed as well as in a hospital bed.
   - Desert Hospital Linen (clothing heat insulation) heals wounds 50% faster and builds immunity 10% faster.
@@ -38,7 +38,7 @@
   - Fallout Warden's Hood (headgear blunt armour) gives immunity to toxic fallout, rot stink and tox gas.
   - Glancing Facet Standard (armour sharp armour) makes 15% of ranged hits do nothing and shows "Deflected".
 - A hit that lands an effect shows a short floating word over the target: "Staggered" for Stagger, "Dazed" and "Panic" for the psychic effects, and "Spared", "Deflected", "Opening shot" and "Agony" for the others.
-- Traditions whose trait is situational roll 25-35% in place of 20-25%. That covers Slagwalker Plate, Envoy's Mantle, Desert Hospital Linen and Stretcher-Bearer's Rig.
+- Traditions whose trait is situational roll 25-35%, where the others roll 20-25%. That covers Weave of the Long Night, Slagwalker Plate, Envoy's Mantle, Desert Hospital Linen and Stretcher-Bearer's Rig.
 - Void legendary traditions need Anomaly with its content enabled. A world draws one or two of the nine, and a save gains them on its first load with Anomaly content. Their first fragment turns up while you study an anomaly, and the more knowledge a study gives the likelier it is. The quest sites are guarded by entities such as shamblers, fleshbeasts and sightstealers. Reforging uses up an anomaly shard in place of a relic part. Each effect has a toll that never grows worse and sends no alert:
   - Hungering Edge and Maul of the Hollow Choir (Lifedrain) heal the wielder for 20% of the damage they deal. Toll, Otherworldly hunger: feed the weapon a kill, animals included, every 10 days, or Lifedrain stops and the wielder loses 3 mood.
   - Whispering Sidearm and Weeping Sight (Agony) add psychic pain to the target, up to +30%, that fades in about an hour. Toll, Unease: whoever holds it loses 3 mood.
@@ -60,8 +60,6 @@
 
 ### Changed
 
-- Three legendary traditions swapped their effect, and gear already reforged with them gets the new one. Breacher's Spread (shotgun damage) no longer staggers and never hits allies. Hullbreaker Cadence (blunt damage) trades its damage to mechanoids for an EMP burst on a hit that wounds, which stuns a mechanoid or turret for 2 seconds, once per machine per fight. Windwright's Draw (bow range) trades its damage to animals for a hunt where wounded animals rarely turn on you. Their lore changed to match.
-- Weave of the Long Night (clothing cold insulation) now rolls 25-35% in place of 20-25% and still mends itself. A world that already drew it keeps its roll.
 - Chinese (Simplified) and Russian translations cover the new traditions, effects, Runic wording and awakened names.
 - Redrew the faction seal as a red wax seal stamped with an anvil, with two ribbon tails, and made it slightly larger on the map.
 - A colony master's craft now carries only the colony's own specialities, the current one and any former ones. Traits your colony learned from other factions are no longer added to new gear. You now add them by reforging, which uses up one of that faction's seals as before. Gear a faction makes still carries its own trait, and tags already on your gear stay.
