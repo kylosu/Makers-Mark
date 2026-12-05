@@ -60,7 +60,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | EMP on hit | an extra EMP hit | Rifle, Heavy, Blunt | Core EMP damage (check) | Agreed |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
 | Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
-| Shots never hit allies | | Heavy, Shotgun, Rifle | the friendly-fire intercept chance (check) | Agreed |
+| Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
 | Wielder melee dodge | | Blade, Blunt | the wielder's `MeleeDodgeChance` (check) | Agreed |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
@@ -176,6 +176,28 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
+| Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+
+### Runic (Ideology only)
+
+No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in the later Runic tickets). Defs live in
+`1.7/Ideology/Defs/LostTraditions/RunicTraditionDefs.xml`.
+
+| Tradition | Category | Trait | Rating |
+|---|---|---|---|
+| Vow-Steel | Blade | Damage | Strong once grown |
+| Saga-Whetting | Blade | Armour penetration | Strong once grown |
+| Stonesinger's Maul | Blunt | Damage | Strong once grown |
+| Farshot Yew | Bow | Range | Strong once grown |
+| Helm of the Carved Brow | Headgear | Blunt armour | Middling |
+| Shield-Wall War-Coat | Armour | Sharp armour | Strong once grown |
+
+### Adding a flavour
+
+A flavour is a `LostFlavour` value plus one row in `LostFlavours.All` (`Source/LostFlavour.cs`): whether it is active (a DLC
+check), how many a world draws, whether its defs have a bespoke effect and whether their size is rolled. Its defs set
+`<flavour>` and, for a DLC flavour, sit in a load folder gated on that DLC in `LoadFolders.xml` (as `1.7/Ideology` is). A
+world draws each active flavour separately and once, so a save that gains the DLC draws it on its next load.
 
 ## Planned traditions
 
@@ -201,7 +223,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Pistol | Fire rate | Wounds hurt more |
 | Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
-| Heavy | Damage | Shots never hit allies |
 | Armour | Heat armour | Fireproof |
 | Armour | Sharp armour | Deflects shots |
 | Headgear | Sharp armour | Clear sight |

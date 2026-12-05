@@ -15,7 +15,8 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string P = "makersmark.losteffects.";
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
-        Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Cover = P + "ignores-cover";
+        Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Friendly = P + "shots-never-hit-allies",
+        Cover = P + "ignores-cover";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -35,6 +36,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
+        new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
@@ -60,7 +62,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.IgnoresCover }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.IgnoresCover }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -123,6 +125,61 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(onPerson - without) < 0.01f, "a hit on a person is not boosted");
             colonist.equipment.DestroyAllEquipment();
             animal.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Friendly);
+            var gun = DefDatabase<ThingDef>.GetNamed("Gun_Revolver");
+            var bulletDef = DefDatabase<ThingDef>.GetNamed("Bullet_Revolver");
+            var spared = Make(gun, "MakersMark_Lost_CloseSupportDiscipline");
+            var plainGun = Make(gun);
+            c.Step(LostEffects.Has(spared, LostEffect.NoFriendlyFire), "the tradition's weapon has the effect");
+            var cell = area.CenterCell + new IntVec3(0, 0, 3);
+            var ally = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer));
+            var tame = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Muffalo"), Faction.OfPlayer));
+            var pirate = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Villager, Faction.OfPirates));
+            var wild = PawnGenerator.GeneratePawn(new PawnGenerationRequest(DefDatabase<PawnKindDef>.GetNamed("Muffalo"), null));
+            var targets = new[] { ("colonist", ally, true), ("tamed animal", tame, true), ("pirate", pirate, false), ("wild animal", wild, false) };
+            for (int i = 0; i < targets.Length; i++) GenSpawn.Spawn(targets[i].Item2, cell + new IntVec3(i, 0, 0), map);
+            var bullet = (Projectile)GenSpawn.Spawn(ThingMaker.MakeThing(bulletDef), area.CenterCell, map);
+            var proj = HarmonyLib.Traverse.Create(bullet);
+            proj.Field("launcher").SetValue(colonist);
+            bool CanHit(Thing weapon, Thing target) { proj.Field("equipment").SetValue(weapon); return proj.Method("CanHit", target).GetValue<bool>(); }
+            foreach (var (name, pawn, protectedPawn) in targets)
+            {
+                bool plainHit = CanHit(plainGun, pawn), sparedHit = CanHit(spared, pawn);
+                c.Observe("can hit " + name + " (plain / effect)", plainHit + " / " + sparedHit);
+                c.Step(plainHit, "a bullet from a weapon without the effect can hit the " + name);
+                c.Step(sparedHit == !protectedPawn, protectedPawn ? "a bullet from the weapon with the effect cannot hit the " + name : "a bullet from the weapon with the effect can still hit the " + name);
+            }
+            bullet.Destroy();
+
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)spared);
+            foreach (var (name, pawn, protectedPawn) in targets)
+            {
+                var d = new DamageInfo(DamageDefOf.Bomb, 20f, 0f, -1f, colonist, null, gun);
+                pawn.PreApplyDamage(ref d, out bool absorbed);
+                float before = pawn.health.summaryHealth.SummaryHealthPercent;
+                pawn.TakeDamage(new DamageInfo(DamageDefOf.Bomb, 20f, 0f, -1f, colonist, null, gun));
+                float after = pawn.health.summaryHealth.SummaryHealthPercent;
+                c.Observe("blast on " + name, $"absorbed {absorbed}, health {before} -> {after}");
+                c.Step(absorbed == protectedPawn && (after < before) == !protectedPawn, protectedPawn ? "a blast from the weapon does the " + name + " no damage" : "a blast from the weapon still damages the " + name);
+            }
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)plainGun);
+            var plainBlast = new DamageInfo(DamageDefOf.Bomb, 20f, 0f, -1f, colonist, null, gun);
+            ally.PreApplyDamage(ref plainBlast, out bool plainAbsorbed);
+            c.Step(!plainAbsorbed, "a blast from a weapon without the effect hurts a colonist");
+            colonist.equipment.DestroyAllEquipment();
+            var wall = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.BlocksGranite);
+            GenSpawn.Spawn(wall, area.CenterCell + new IntVec3(-3, 0, -2), map);
+            int wallHp = wall.HitPoints;
+            wall.TakeDamage(new DamageInfo(DamageDefOf.Bomb, 20f, 0f, -1f, colonist, null, gun));
+            c.Step(wall.HitPoints < wallHp, "a blast still damages a wall");
+            wall.Destroy();
+            foreach (var t in targets) t.Item2.Destroy();
             c.Conclude();
         }
 

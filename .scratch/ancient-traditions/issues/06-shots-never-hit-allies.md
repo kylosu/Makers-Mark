@@ -1,6 +1,6 @@
 # 06: Shots never hit allies
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -32,7 +32,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A colonist standing in the weapon's line of fire is never hit over many shots, while one in another weapon's line of fire sometimes is.
-- [ ] With an explosive Heavy weapon, a colonist inside the blast takes no damage and an enemy beside them does.
-- [ ] A hostile pawn, a wild animal and a prisoner can all still be hit.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] A colonist standing in the weapon's line of fire is never hit over many shots, while one in another weapon's line of fire sometimes is.
+- [x] With an explosive Heavy weapon, a colonist inside the blast takes no damage and an enemy beside them does.
+- [x] A hostile pawn, a wild animal and a prisoner can all still be hit.
+- [x] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Verified in-game by `makersmark-losttraditioneffects` case `makersmark.losteffects.shots-never-hit-allies`: CanHit and blast checks, not live firing over many shots. A prisoner is covered only through its faction (a prisoner of a hostile faction is hit; one of a neutral faction is spared).
