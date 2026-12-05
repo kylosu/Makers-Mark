@@ -267,4 +267,16 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_InterrogatorsLoad</defName>
+    <label>Interrogator's Load</label>
+    <description>A cartridge and sidearm pairing from the questioning rooms of a vanished security service. The round was loaded to wound and not to kill, and every hit hurt far past its size. The service kept its prisoners talking, and its records burned with the building.</description>
+    <category>Pistol</category>
+    <bonus>MakersMark_Ranged_FireRate</bonus>
+    <lostEffect>WoundPain</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

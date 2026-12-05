@@ -58,7 +58,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Insectoid damage | +25% | Blade, Blunt, Shotgun, Heavy | as Animal damage, for a target with `RaceProps.Insect`; it stacks with Animal damage | Built |
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
-| Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
+| Wounds hurt more | +50% pain per wound | Pistol, Bow | a postfix on `Hediff_Injury.PainOffset`, read from a mark on the wound's comp set in the `AddHediff` prefix; the mark survives a merge into an existing wound | Built |
 | Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
@@ -182,6 +182,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Slagwalker Plate | Armour | Heat armour | Fireproof | Middling: heat armour is situational, so the range is 25–35%; fire is still a common colony killer |
 | Fallout Warden's Hood | Headgear | Blunt armour | Gas immunity | Strong: toxic fallout and rot stink need no DLC; Biotech's tox gas adds more |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
+| Interrogator's Load | Pistol | Fire rate | Wounds hurt more | Strong: targets drop to pain sooner and more live |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Hivecleaner Charge | Shotgun | Fire rate | Insectoid damage | Middling: insectoids are only some fights, but fire rate always helps |
 | Megafauna Bore | Rifle | Aim time | Big game damage | Middling: big animals are only some fights, but aim time always helps |
