@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -49,7 +50,7 @@ public static class LostPull
         {
             var worn = pawn.apparel?.WornApparel;
             if (worn != null)
-                for (int i = 0; i < worn.Count; i++) Worn(pawn, worn[i], ticks);
+                for (int i = 0; i < worn.Count; i++) SweepWorn(pawn, worn[i], ticks);
             var carried = pawn.inventory?.innerContainer;
             if (carried != null)
                 for (int i = 0; i < carried.Count; i++) Away(carried[i], ticks);
@@ -67,14 +68,10 @@ public static class LostPull
     /// <summary>The first piece the pawn wears with Regrowth: the one piece that fades scars.</summary>
     private static Thing FirstRegrowth(Pawn pawn)
     {
-        var worn = pawn.apparel?.WornApparel;
-        if (worn != null)
-            for (int i = 0; i < worn.Count; i++)
-                if (LostEffects.Has(worn[i], LostEffect.Regrowth)) return worn[i];
-        return null;
+        return LostEffects.WornGear(pawn).FirstOrDefault(thing => LostEffects.Has(thing, LostEffect.Regrowth));
     }
 
-    private static void Worn(Pawn pawn, Thing item, int ticks)
+    private static void SweepWorn(Pawn pawn, Thing item, int ticks)
     {
         var tag = TagOf(item);
         if (tag == null) return;

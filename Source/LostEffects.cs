@@ -267,16 +267,34 @@ public static class LostEffects
     public static string SourcesOnPawn(Pawn pawn, LostEffect effect)
     {
         var names = new List<string>();
-        void Add(Thing thing)
-        {
-            if (thing == null || !Has(thing, effect)) return;
+        foreach (var thing in Gear(pawn))
             foreach (var tag in LostTags(thing))
                 if (tag.Lost.lostEffect == effect && !names.Contains(tag.DisplayName)) names.Add(tag.DisplayName);
-        }
-        Add(pawn?.equipment?.Primary);
-        var worn = pawn?.apparel?.WornApparel;
-        if (worn != null) for (int i = 0; i < worn.Count; i++) Add(worn[i]);
         return string.Join(", ", names);
+    }
+
+    /// <summary>The apparel the pawn wears, in the order the game lists it. Empty for a pawn that wears none.</summary>
+    public static IEnumerable<Thing> WornGear(Pawn pawn)
+    {
+        var worn = pawn?.apparel?.WornApparel;
+        if (worn == null) yield break;
+        for (int i = 0; i < worn.Count; i++) yield return worn[i];
+    }
+
+    /// <summary>The gear a pawn gets effects from: the weapon it wields (a weapon in the inventory does not count), then the apparel it wears.</summary>
+    public static IEnumerable<Thing> Gear(Pawn pawn)
+    {
+        var weapon = pawn?.equipment?.Primary;
+        if (weapon != null) yield return weapon;
+        foreach (var apparel in WornGear(pawn)) yield return apparel;
+    }
+
+    /// <summary>The first piece of <see cref="Gear"/> that matches, or null. Callers that count once per pawn use this for their gear walk.</summary>
+    public static Thing FirstOnPawn(Pawn pawn, Func<Thing, bool> match)
+    {
+        foreach (var thing in Gear(pawn))
+            if (match(thing)) return thing;
+        return null;
     }
 
     /// <summary>The distinct effects the item carries, in the order its tags hold them.</summary>
@@ -753,9 +771,15 @@ public class CompLostEffects : ThingComp
 [StaticConstructorOnStartup]
 public static class LostEffectComps
 {
-    private static void AddFactor(string statName, LostEffect effect, float factor)
+    /// <summary>Adds the part to the stat unless it already has one of that class.</summary>
+    public static void AddStatPart<T>(StatDef stat) where T : StatPart, new()
     {
-        var stat = DefDatabase<StatDef>.GetNamed(statName);
+        stat.parts ??= new List<StatPart>();
+        if (!stat.parts.Any(p => p is T)) stat.parts.Add(new T { parentStat = stat });
+    }
+
+    private static void AddFactor(StatDef stat, LostEffect effect, float factor)
+    {
         stat.parts ??= new List<StatPart>();
         if (!stat.parts.Any(p => p is StatPart_LostFactor f && f.effect == effect))
             stat.parts.Add(new StatPart_LostFactor { parentStat = stat, effect = effect, factor = factor });
@@ -763,32 +787,18 @@ public static class LostEffectComps
 
     static LostEffectComps()
     {
-        var carry = StatDefOf.CarryingCapacity;
-        carry.parts ??= new List<StatPart>();
-        if (!carry.parts.Any(p => p is StatPart_LostCarry)) carry.parts.Add(new StatPart_LostCarry { parentStat = carry });
-        var dodge = StatDefOf.MeleeDodgeChance;
-        dodge.parts ??= new List<StatPart>();
-        if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
-        AddFactor("InjuryHealingFactor", LostEffect.FasterHealing, LostEffects.HealingFactor);
-        AddFactor("ImmunityGainSpeed", LostEffect.FasterHealing, LostEffects.ImmunityFactor);
-        AddFactor("InjuryHealingFactor", LostEffect.Regrowth, LostEffects.RegrowthHealFactor);
-        AddFactor("TradePriceImprovement", LostEffect.BetterTrade, LostEffects.TradeFactor);
-        AddFactor("NegotiationAbility", LostEffect.BetterTrade, LostEffects.TradeFactor);
-        var flammability = StatDefOf.Flammability;
-        flammability.parts ??= new List<StatPart>();
-        if (!flammability.parts.Any(p => p is StatPart_LostFireproof)) flammability.parts.Add(new StatPart_LostFireproof { parentStat = flammability });
-        var toxic = StatDefOf.ToxicEnvironmentResistance;
-        toxic.parts ??= new List<StatPart>();
-        if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
-        var sensitivity = StatDefOf.PsychicSensitivity;
-        sensitivity.parts ??= new List<StatPart>();
-        if (!sensitivity.parts.Any(p => p is StatPart_LostAttunement)) sensitivity.parts.Add(new StatPart_LostAttunement { parentStat = sensitivity });
-        var stealth = StatDefOf.HuntingStealth;
-        stealth.parts ??= new List<StatPart>();
-        if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
-        var deterioration = StatDefOf.DeteriorationRate;
-        deterioration.parts ??= new List<StatPart>();
-        if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
+        AddStatPart<StatPart_LostCarry>(StatDefOf.CarryingCapacity);
+        AddStatPart<StatPart_LostMeleeDodge>(StatDefOf.MeleeDodgeChance);
+        AddFactor(StatDefOf.InjuryHealingFactor, LostEffect.FasterHealing, LostEffects.HealingFactor);
+        AddFactor(StatDefOf.ImmunityGainSpeed, LostEffect.FasterHealing, LostEffects.ImmunityFactor);
+        AddFactor(StatDefOf.InjuryHealingFactor, LostEffect.Regrowth, LostEffects.RegrowthHealFactor);
+        AddFactor(StatDefOf.TradePriceImprovement, LostEffect.BetterTrade, LostEffects.TradeFactor);
+        AddFactor(StatDefOf.NegotiationAbility, LostEffect.BetterTrade, LostEffects.TradeFactor);
+        AddStatPart<StatPart_LostFireproof>(StatDefOf.Flammability);
+        AddStatPart<StatPart_LostGasImmunity>(StatDefOf.ToxicEnvironmentResistance);
+        AddStatPart<StatPart_LostAttunement>(StatDefOf.PsychicSensitivity);
+        AddStatPart<StatPart_LostStealth>(StatDefOf.HuntingStealth);
+        AddStatPart<StatPart_LostDeterioration>(StatDefOf.DeteriorationRate);
         foreach (var def in DefDatabase<HediffDef>.AllDefsListForReading)
         {
             if (def.hediffClass == null || !typeof(Hediff_Injury).IsAssignableFrom(def.hediffClass)) continue;

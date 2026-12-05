@@ -26,6 +26,9 @@ public class LostTraditionDef : Def
     /// </summary>
     public LostFlavour flavour = LostFlavour.Ancient;
 
+    /// <summary>The def of that name, or null for a null or unknown name (a def a removed mod added).</summary>
+    public static LostTraditionDef Named(string defName) => defName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(defName);
+
     /// <summary>The flavour's rules.</summary>
     public LostFlavourRules Rules => LostFlavours.Of(flavour);
 

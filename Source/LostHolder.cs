@@ -271,7 +271,7 @@ public class QuestPart_LostHolder : QuestPart
     public string traditionDefName;
 
     private LostChain Chain =>
-        traditionDefName == null ? null : LostChains.Current?.Of(DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName));
+        LostChains.Current?.Of(LostTraditionDef.Named(traditionDefName));
 
     public override string DescriptionPart
     {

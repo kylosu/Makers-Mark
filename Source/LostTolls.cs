@@ -85,13 +85,7 @@ public static class LostTolls
     /// </summary>
     public static Thing SourceOnPawn(Pawn pawn, LostToll toll)
     {
-        var weapon = pawn?.equipment?.Primary;
-        if (Has(weapon, toll)) return weapon;
-        var worn = pawn?.apparel?.WornApparel;
-        if (worn != null)
-            for (int i = 0; i < worn.Count; i++)
-                if (Has(worn[i], toll)) return worn[i];
-        return null;
+        return LostEffects.FirstOnPawn(pawn, thing => Has(thing, toll));
     }
 
     public static bool OnPawn(Pawn pawn, LostToll toll) => SourceOnPawn(pawn, toll) != null;

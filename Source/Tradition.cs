@@ -139,7 +139,7 @@ public sealed class Tradition : IExposable
     public bool IsLost => lostDefName != null;
 
     /// <summary>The lost tradition's def, or null for any other tradition or when the def is gone.</summary>
-    public LostTraditionDef Lost => lostDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(lostDefName);
+    public LostTraditionDef Lost => LostTraditionDef.Named(lostDefName);
 
     /// <summary>
     /// The name to show for the tradition's owner. The colony's own tradition has one version per founding, all under the

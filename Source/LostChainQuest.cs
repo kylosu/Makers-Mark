@@ -62,7 +62,7 @@ public class QuestPart_LostFragmentWatch : QuestPart
     private bool fired;
 
     public bool Fired => fired;
-    public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
+    public LostTraditionDef TraditionDef => LostTraditionDef.Named(traditionDefName);
 
     public override string DescriptionPart => fired ? null : LostWording.Key("MakersMark_QuestFindFragment", TraditionDef).Translate(number).Resolve();
 

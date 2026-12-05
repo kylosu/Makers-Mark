@@ -91,13 +91,7 @@ public static class LostHunger
     /// <summary>The first item the pawn wields or wears that is hungry, or null.</summary>
     public static Thing HungryOnPawn(Pawn pawn)
     {
-        var weapon = pawn?.equipment?.Primary;
-        if (weapon != null && Hungry(weapon)) return weapon;
-        var worn = pawn?.apparel?.WornApparel;
-        if (worn != null)
-            for (int i = 0; i < worn.Count; i++)
-                if (Hungry(worn[i])) return worn[i];
-        return null;
+        return LostEffects.FirstOnPawn(pawn, Hungry);
     }
 
     /// <summary>The inspect line: "Fed: 6 days left" or "Hungry". Shows the shortest timer among the item's hunger tags.</summary>

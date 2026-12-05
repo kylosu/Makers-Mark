@@ -32,7 +32,7 @@ public class LostFragment : ThingWithComps
     public int Number => number;
 
     /// <summary>The tradition's def, or null when the def is gone.</summary>
-    public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
+    public LostTraditionDef TraditionDef => LostTraditionDef.Named(traditionDefName);
 
     public void Init(LostTraditionDef def, int number)
     {

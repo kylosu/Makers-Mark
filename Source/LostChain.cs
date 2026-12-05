@@ -101,7 +101,7 @@ public class LostChain : IExposable
     /// <summary>Where a moved fragment lies when no settlement holds it: a site, or a settlement's ruins.</summary>
     public WorldObject place;
 
-    public LostTraditionDef TraditionDef => traditionDefName == null ? null : DefDatabase<LostTraditionDef>.GetNamedSilentFail(traditionDefName);
+    public LostTraditionDef TraditionDef => LostTraditionDef.Named(traditionDefName);
 
     /// <summary>How many fragments the tradition has, from its def.</summary>
     public int Count => TraditionDef?.fragments ?? 3;

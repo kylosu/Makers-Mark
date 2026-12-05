@@ -63,8 +63,6 @@ public static class LostArchotechMindStats
 {
     static LostArchotechMindStats()
     {
-        var stat = DefDatabase<StatDef>.GetNamed("MentalBreakThreshold");
-        stat.parts ??= new List<StatPart>();
-        if (!stat.parts.Any(p => p is StatPart_LostCalmMind)) stat.parts.Add(new StatPart_LostCalmMind { parentStat = stat });
+        LostEffectComps.AddStatPart<StatPart_LostCalmMind>(StatDefOf.MentalBreakThreshold);
     }
 }
