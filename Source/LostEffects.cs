@@ -1000,7 +1000,8 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
-        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+        if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null && __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance)))
+            LostEffects.ShowLanded(__instance, LostEffect.Stagger);
     }
 }
 
