@@ -9,6 +9,7 @@ namespace MakersMark;
 public static class LostArchotechDefOf
 {
     public static HediffDef MakersMark_LostDaze;
+    public static LostPsychicDef MakersMark_LostPsychic;
 
     static LostArchotechDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(LostArchotechDefOf)); }
 }
@@ -29,12 +30,12 @@ public static class LostDaze
     public static LostDazeSettings Settings => LostArchotechDefOf.MakersMark_LostDaze?.GetModExtension<LostDazeSettings>();
 
     /// <summary>
-    /// True when the pawn cannot be dazed: a mechanoid, or a pawn with no psychic sensitivity. The one place the immunity is
-    /// decided, so the Psychic ward adds its own check here.
+    /// True when the pawn cannot be dazed: a mechanoid, a pawn with no psychic sensitivity, or a wearer of the Psychic ward. The
+    /// one place the immunity is decided.
     /// </summary>
     public static bool Immune(Pawn pawn)
     {
-        return pawn?.health == null || !LostEffects.HasMind(pawn);
+        return pawn?.health == null || !LostEffects.HasMind(pawn) || LostEffects.Worn(pawn, LostEffect.PsychicWard);
     }
 
     /// <summary>The chance a hit dazes this pawn: the base chance times its psychic sensitivity, 0 when it is immune.</summary>

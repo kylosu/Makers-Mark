@@ -91,8 +91,11 @@
   <MakersMark_LostEffect_PsychicPanic_Desc>A hit from this weapon may send the target fleeing in panic. Machines and pawns deaf to the psychic are immune. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicPanic_Desc>
 
   <MakersMark_LostEffect_PsychicAttunement_Label>Psychic attunement</MakersMark_LostEffect_PsychicAttunement_Label>
-  <MakersMark_LostEffect_PsychicAttunement_Value>raises psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
+  <MakersMark_LostEffect_PsychicAttunement_Value>+{0}% psychic sensitivity</MakersMark_LostEffect_PsychicAttunement_Value>
   <MakersMark_LostEffect_PsychicAttunement_Desc>Whoever wears this item is more sensitive to the psychic: psycasts and soothes work better, and so do the drones. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_PsychicAttunement_Desc>
+
+  <!-- A line in the psychic sensitivity breakdown: {0} is the amount, such as 25%; {1} is the lost tradition or traditions. -->
+  <MakersMark_LostEffect_AttunementPart>{1}: +{0}</MakersMark_LostEffect_AttunementPart>
 
   <MakersMark_LostEffect_CalmMind_Label>Calm mind</MakersMark_LostEffect_CalmMind_Label>
   <MakersMark_LostEffect_CalmMind_Value>takes more to break</MakersMark_LostEffect_CalmMind_Value>

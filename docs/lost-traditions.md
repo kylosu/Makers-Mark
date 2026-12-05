@@ -124,8 +124,8 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Effect | Fits | Hook | State |
 |---|---|---|---|
 | Psychic daze | weapons | a new mild consciousness hediff | Defined and on the card; behaviour ticketed |
-| Psychic attunement | apparel | `PsychicSensitivity` | Defined and on the card; behaviour ticketed |
-| Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
+| Psychic attunement | apparel | `PsychicSensitivity` | Built |
+| Psychic ward | apparel | drone thought worker, daze immunity, psychic shock length | Built |
 | Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
 | Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |

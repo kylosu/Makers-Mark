@@ -374,8 +374,9 @@ public static class LostEffects
             case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.PsychicDaze:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round((LostDaze.Settings?.chance ?? 0f) * 100f).ToString("0")).Resolve();
-            case LostEffect.PsychicPanic:
             case LostEffect.PsychicAttunement:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(LostPsychic.AttunementOffset * 100f).ToString("0")).Resolve();
+            case LostEffect.PsychicPanic:
             case LostEffect.CalmMind:
             case LostEffect.PsychicWard:
             case LostEffect.SootheAura:
@@ -651,6 +652,9 @@ public static class LostEffectComps
         var toxic = StatDefOf.ToxicEnvironmentResistance;
         toxic.parts ??= new List<StatPart>();
         if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
+        var sensitivity = StatDefOf.PsychicSensitivity;
+        sensitivity.parts ??= new List<StatPart>();
+        if (!sensitivity.parts.Any(p => p is StatPart_LostAttunement)) sensitivity.parts.Add(new StatPart_LostAttunement { parentStat = sensitivity });
         var stealth = StatDefOf.HuntingStealth;
         stealth.parts ??= new List<StatPart>();
         if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
