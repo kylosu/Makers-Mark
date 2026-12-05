@@ -1,6 +1,6 @@
 # 02: Hullbreaker Cadence stuns machines
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -32,8 +32,13 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XM
 
 ## Acceptance criteria
 
-- [ ] A hit from the weapon stuns a mechanoid for about 2 seconds; a second hit within the adaptation time doesn't stun it again.
-- [ ] A hit on a human does the weapon's usual damage and nothing more, apart from breaking a shield belt.
-- [ ] The extra EMP hit doesn't trigger the effect again or any other lost effect.
-- [ ] Hullbreaker Cadence no longer adds mechanoid damage, and its info card shows the new effect.
-- [ ] The def loads without config errors and the effects batch passes.
+- [x] A hit from the weapon stuns a mechanoid for about 2 seconds; a second hit within the adaptation time doesn't stun it again.
+- [x] A hit on a human does the weapon's usual damage and nothing more, apart from breaking a shield belt.
+- [x] The extra EMP hit doesn't trigger the effect again or any other lost effect.
+- [x] Hullbreaker Cadence no longer adds mechanoid damage, and its info card shows the new effect.
+- [x] The def loads without config errors and the effects batch passes.
+
+## Comments
+
+- Verified in game by the effects batch (14 of 14 cases, seed 1). The stun was checked on a Lancer; turrets were not tried, and the card text naming mechanoids and turrets comes from the ticket, not from reading CanBeStunnedByDamage.
+- The mechanoid-damage case now uses Hunter-Killer Doctrine, since Hullbreaker no longer has that effect.

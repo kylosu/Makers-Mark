@@ -1,6 +1,6 @@
 # 05: Ignores cover
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -27,6 +27,6 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] Against a target behind sandbags, the weapon's shot report shows no cover penalty, and the tooltip's hit chance matches.
-- [ ] The same shot from a weapon without the effect still shows the penalty.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] Against a target behind sandbags, the weapon's shot report shows no cover penalty, and the tooltip's hit chance matches.
+- [x] The same shot from a weapon without the effect still shows the penalty.
+- [x] The def loads without config errors and the info card shows the effect.

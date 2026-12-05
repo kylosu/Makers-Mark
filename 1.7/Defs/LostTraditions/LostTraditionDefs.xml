@@ -37,7 +37,7 @@
     <description>A way of swinging a heavy head that the machine-wars taught the old shock companies. The weight and the timing were set to crack the plating of a walking war machine, not a man.</description>
     <category>Blunt</category>
     <bonus>MakersMark_Blunt_Damage</bonus>
-    <lostEffect>MechanoidDamage</lostEffect>
+    <lostEffect>EmpOnHit</lostEffect>
     <fragments>3</fragments>
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
@@ -150,6 +150,19 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_OverwatchGeometry</defName>
+    <label>Overwatch Geometry</label>
+    <description>A rifle-pointing method taught to the sentries of the border forts, who held ground behind walls and never had a clear line to anything. They learned to place a shot by the lines of the field instead of the cover that hid the mark. The forts emptied, and the method with them.</description>
+    <category>Rifle</category>
+    <bonus>MakersMark_Bow_Range</bonus>
+    <lostEffect>IgnoresCover</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+
   <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_CloseSupportDiscipline</defName>
     <label>Close Support Discipline</label>
