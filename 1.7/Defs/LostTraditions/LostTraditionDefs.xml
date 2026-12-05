@@ -161,4 +161,15 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_GaolersMercy</defName>
+    <label>Gaoler's Mercy</label>
+    <description>The cudgel pattern of the old prison wardens, who were paid for every prisoner they brought in alive. The heads were weighted to stun and never to break, and a warden was trained to put a man down without finishing him. The pattern outlived the prisons.</description>
+    <category>Blunt</category>
+    <bonus>MakersMark_Blunt_Penetration</bonus>
+    <lostEffect>Merciful</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>

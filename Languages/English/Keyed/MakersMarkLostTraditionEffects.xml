@@ -39,6 +39,11 @@
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
   <MakersMark_LostEffect_NoFriendlyFire_Desc>Shots and blasts from this weapon never harm a pawn whose faction is not hostile to the shooter's, tamed animals included. Wild animals and enemies are still hit. A lost tradition's craft.</MakersMark_LostEffect_NoFriendlyFire_Desc>
 
+  <MakersMark_LostEffect_Merciful_Label>Merciful</MakersMark_LostEffect_Merciful_Label>
+  <MakersMark_LostEffect_Merciful_Value>never kills when it downs</MakersMark_LostEffect_Merciful_Value>
+  <MakersMark_LostEffect_Merciful_Desc>An enemy this weapon brings down never dies from the chance a downed enemy has of dying, so it can be captured. It does not save a pawn the hit kills outright, one that bleeds out afterwards, or a kind that always dies when downed. A lost tradition's craft.</MakersMark_LostEffect_Merciful_Desc>
+  <MakersMark_LostEffect_Merciful_Mote>Spared</MakersMark_LostEffect_Merciful_Mote>
+
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->

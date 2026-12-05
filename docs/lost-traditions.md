@@ -65,7 +65,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Wielder melee dodge | | Blade, Blunt | the wielder's `MeleeDodgeChance` (check) | Agreed |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
-| Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
+| Merciful | enemies the weapon downs never die from the downing roll | Blunt | `overrideDeathOnDownedChance` set to 0 around `Pawn_HealthTracker.CheckForStateChange`; does not cover a hit that kills outright, bleeding out, or a kind with `forceDeathOnDowned` | Built |
 | Opening shot | bonus damage against an unhurt target | Bow, Rifle | as Mechanoid damage, limited to a target with no injuries (check) | Agreed |
 
 Big game damage stacks with Animal damage: they are different effects, so a big animal hit by a weapon with both takes both.
@@ -176,6 +176,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
 ## Planned traditions
 
