@@ -84,6 +84,14 @@ Void traditions need Anomaly with its content enabled. A world draws one or two 
 
 Each Void effect has one fixed toll, which never grows worse and sends no alert. Otherworldly hunger asks you to feed the weapon a kill, animals included, every 10 days. If you don't, the effect stops and the wielder loses 3 mood. Unease costs whoever holds the item 3 mood. Pull costs 5 mood for 3 days when a wearer who has grown attached over 15 days loses the item.
 
+[h2]Archotech traditions[/h2]
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-archotech.png[/img]
+
+Archotech traditions need no DLC. Every world draws one of the eight, and a save without one draws it on its next load. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part or, with Royalty, a mech cluster's condition causer. Mechanoids guard the later sites, and the site before the last holds a persona core. Reforging uses up a persona core in place of a relic part.
+
+The effects are psychic. Weapons may daze a target or send it fleeing in panic, and the Mindseeker Rifle aims past cover, weather, smoke and darkness at anything with a mind. Apparel adds psychic sensitivity, lowers the chance of a mental break, shields the wearer from drones and dazes, or lifts the mood of colonists within 6 cells. Mechanoids and pawns deaf to the psychic are immune to the daze and the panic, and the chance of both scales with psychic sensitivity.
+
 [h2]Requirements and compatibility[/h2]
 
 [list]
