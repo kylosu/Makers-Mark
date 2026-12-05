@@ -22,7 +22,7 @@ public sealed class LostTraditionsBatch : Batch
         RunicOnce = P + "runic-draw-happens-once",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
-        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly";
+        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard";
 
     public override string Id => "makersmark-losttraditions";
     public override int SegmentCount => 5;
@@ -48,7 +48,8 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(VoidDefs, Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
-        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
+        new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part"),
         new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
     };
@@ -454,7 +455,7 @@ public sealed class LostTraditionsBatch : Batch
             var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
             c.Step(fragments.Select(f => f.Number).Distinct().Count() == def.fragments && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its " + def.fragments + " numbers");
             c.Step(LostStudies.Current.Advance(voidTradition, 1f) && colony.Knows(voidTradition), "finishing its study teaches the colony the Void tradition");
-            c.Step(voidTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the shard ticket)");
+            c.Step(voidTradition.SupplyDef?.defName == "Shard" && !voidTradition.NeedsRelicPart, "reforging with it spends a shard, not a relic part");
             var gear = Gear(voidTradition.category).FirstOrDefault(d => voidTradition.AppliesForColony(d));
             if (!Kit.Require(ctx, VoidChain, (gear != null, "the category has gear that takes tags"))) yield break;
             var item = Make(gear);
@@ -465,6 +466,59 @@ public sealed class LostTraditionsBatch : Batch
             c.Observe("value", traits?.ValueString ?? "").Observe("effect", effect?.LabelCap.ToString() ?? "");
             c.Step((traits?.ValueString ?? "").Contains("+" + voidTradition.percent + "%"), "the info card shows its rolled bonus");
             c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(VoidShard);
+            var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
+            var ancient = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Ancient);
+            if (!Kit.Require(ctx, VoidShard, (voidTradition != null && ancient != null, "the world drew a Void and an Ancient tradition"))) yield break;
+            colony.Learn(voidTradition);
+            var shardDef = DefDatabase<ThingDef>.GetNamedSilentFail("Shard");
+            var partDef = DefDatabase<ThingDef>.GetNamedSilentFail("MakersMark_RelicPart");
+            var smith = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, 2), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var gearDef = Gear(voidTradition.category).FirstOrDefault(d => voidTradition.AppliesForColony(d) && typeof(ThingWithComps).IsAssignableFrom(d.thingClass));
+            if (!Kit.Require(ctx, VoidShard, (shardDef != null && partDef != null && gearDef != null, "Anomaly's shard and gear of the tradition's category exist"))) yield break;
+            var item = ThingMaker.MakeThing(gearDef, gearDef.MadeFromStuff ? GenStuff.DefaultStuffFor(gearDef) : null);
+            MakerRecords.Stamp(item, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
+            GenSpawn.Spawn(item, area.CenterCell + new IntVec3(-3, 0, 2), map);
+            var cost = Reforging.Cost(item);
+            var materials = ThingMaker.MakeThing(cost.thingDef);
+            materials.stackCount = System.Math.Min(cost.count * 3, cost.thingDef.stackLimit);
+            GenSpawn.Spawn(materials, area.CenterCell + new IntVec3(-3, 0, 3), map);
+            // A relic part, and a seal of every faction, stand on the map: neither may stand in for the shard.
+            var part = ThingMaker.MakeThing(partDef);
+            GenSpawn.Spawn(part, area.CenterCell + new IntVec3(-2, 0, 3), map);
+            foreach (var f in Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer))
+                GenSpawn.Spawn(FactionSeals.Make(f, 1), area.CenterCell + new IntVec3(-1, 0, 3), map);
+
+            var report = Reforging.CheckSupplies(item, voidTradition, map);
+            c.Observe("report", report.Accepted ? "accepted" : report.Reason);
+            c.Step(!report.Accepted && report.Reason == "MakersMark_ReforgeNoShard".Translate().Resolve(), "with no shard in reach the reforge is refused and the reason says a shard is missing");
+            c.Step(Reforging.CheckAll(item, voidTradition, -1, map).Accepted == false, "the window's check refuses it as well");
+            c.Step(report.Reason != Reforging.NoSupplyReason(ancient).Resolve() && "MakersMark_ShardHint".Translate().Resolve().Contains("Shard"), "the reason and hint name the shard, not the relic part");
+
+            // A second Void tradition shares the shard count; an Ancient one does not.
+            var otherVoid = Tradition.ForLost(defs.First(d => d.flavour == LostFlavour.Void && d.defName != voidTradition.lostDefName), 20);
+            c.Step(voidTradition.SharesSupplyWith(otherVoid) && !voidTradition.SharesSupplyWith(ancient), "two Void traditions share the shard supply and an Ancient one does not");
+
+            var shard = ThingMaker.MakeThing(shardDef);
+            GenSpawn.Spawn(shard, area.CenterCell + new IntVec3(-2, 0, 2), map);
+            c.Step(voidTradition.SupplyCount(map) == shard.stackCount && ancient.SupplyCount(map) == 1, "the Void supply counts shards and the Ancient one still counts relic parts");
+            c.Step(Reforging.HasSupply(map, voidTradition, shard.stackCount) && !Reforging.HasSupply(map, otherVoid, shard.stackCount + 1), "two Void picks need two shards between them");
+            c.Step(Reforging.CheckSupplies(item, voidTradition, map).Accepted, "with a shard in reach the supplies are enough");
+
+            // The hauled supplies in a pawn's pack, as the reforge job leaves them: the shard goes, the relic part stays.
+            var order = ReforgeOrders.Current;
+            order.Place(item, voidTradition, -1);
+            var pack = smith.inventory.innerContainer;
+            pack.TryAdd(shard.SplitOff(1), 1);
+            pack.TryAdd(part.SplitOff(1), 1);
+            pack.TryAdd(materials.SplitOff(cost.count), cost.count);
+            bool done = Reforging.Complete(smith, item, null);
+            c.Step(done && CompMakerTags.Of(item).Has(voidTradition), "completing the reforge writes the Void tag");
+            c.Step(!pack.Any(t => t.def == shardDef) && pack.Any(t => t.def == partDef), "it used up the shard and left the relic part");
             c.Conclude();
         }
 

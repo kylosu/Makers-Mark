@@ -239,7 +239,7 @@ public static class Reforging
 
     /// <summary>The reason a reforge with this tradition lacks its seal or relic part.</summary>
     public static TaggedString NoSupplyReason(Tradition tradition) =>
-        tradition.NeedsRelicPart ? "MakersMark_ReforgeNoRelicPart".Translate() : "MakersMark_ReforgeNoSeal".Translate(tradition.DisplayName);
+        tradition.IsLost ? tradition.LostSupply.NoneKey.Translate() : "MakersMark_ReforgeNoSeal".Translate(tradition.DisplayName);
 
     /// <summary>The seal or relic part, and the materials a reforge of this gear with this tradition needs, on the map.</summary>
     public static AcceptanceReport CheckSupplies(Thing item, Tradition tradition, Map map)
@@ -355,11 +355,11 @@ public static class Reforging
         if (!HasMaster()) return "MakersMark_ReforgeNoMaster".Translate();
         // Seals first, then relic parts, so the first thing named missing is the same whichever order the picks came in. Every
         // pick needs one supply, shared with the picks that spend the same one (a faction's seals, or the relic parts).
-        foreach (var pick in picks.OrderBy(p => p.tradition.NeedsRelicPart))
+        foreach (var pick in picks.OrderBy(p => p.tradition.IsLost))
         {
             int needed = picks.Count(p => p.tradition.SharesSupplyWith(pick.tradition));
             if (HasSupply(map, pick.tradition, needed)) continue;
-            return needed > 1 && pick.tradition.SupplyCount(map) > 0 ? "MakersMark_ReforgeNotEnoughRelicParts".Translate(needed) : NoSupplyReason(pick.tradition);
+            return needed > 1 && pick.tradition.IsLost && pick.tradition.SupplyCount(map) > 0 ? pick.tradition.LostSupply.NotEnoughKey.Translate(needed) : NoSupplyReason(pick.tradition);
         }
         var cost = Cost(item);
         if (map != null && MaterialsOn(map, cost.thingDef) < cost.count * picks.Count)
