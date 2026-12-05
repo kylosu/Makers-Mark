@@ -28,6 +28,8 @@ public enum LostEffect
     Bleed,
     /// <summary>The weapon does more damage to animals.</summary>
     AnimalDamage,
+    /// <summary>The weapon's shots are never thrown off by the target's cover.</summary>
+    IgnoresCover,
 }
 
 /// <summary>
@@ -135,6 +137,8 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            case LostEffect.IgnoresCover:
+                return category == GearCategory.Rifle || category == GearCategory.Pistol;
             default:
                 return false;
         }
@@ -156,6 +160,8 @@ public static class LostEffects
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.IgnoresCover:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
@@ -355,6 +361,43 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
         {
             if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
         }
+    }
+}
+
+/// <summary>
+/// The lost tradition effects that change a shot report, in one postfix on the report's builder: the targeting tooltip, the AI's
+/// target scoring and the real roll in <c>Verb_LaunchProjectile.TryCastShot</c> all read the same report, so they agree. A new
+/// effect that adjusts the report (Clear sight, Mindsight) adds a call to <see cref="Adjust"/> and its own method.
+/// </summary>
+[HarmonyPatch(typeof(ShotReport), nameof(ShotReport.HitReportFor))]
+public static class Patch_ShotReport_HitReportFor
+{
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> coverBlockChance =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("coversOverallBlockChance");
+    private static readonly AccessTools.StructFieldRef<ShotReport, List<CoverInfo>> covers =
+        AccessTools.StructFieldRefAccess<ShotReport, List<CoverInfo>>("covers");
+
+    public static void Postfix(Verb verb, ref ShotReport __result)
+    {
+        var weapon = verb?.EquipmentSource;
+        if (weapon == null) return;
+        Adjust(weapon, ref __result);
+    }
+
+    /// <summary>Applies each report-changing effect the weapon carries.</summary>
+    public static void Adjust(Thing weapon, ref ShotReport report)
+    {
+        if (LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+    }
+
+    /// <summary>
+    /// Clears the cover the report counted. This removes the miss into cover only: a projectile can still strike a wall or sandbag
+    /// standing in its path.
+    /// </summary>
+    private static void IgnoreCover(ref ShotReport report)
+    {
+        coverBlockChance(ref report) = 0f;
+        covers(ref report)?.Clear();
     }
 }
 

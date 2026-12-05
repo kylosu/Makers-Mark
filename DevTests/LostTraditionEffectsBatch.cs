@@ -15,7 +15,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string P = "makersmark.losteffects.";
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
-        Stagger = P + "stagger", Bleed = P + "bleed";
+        Stagger = P + "stagger", Bleed = P + "bleed", Cover = P + "ignores-cover";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -37,6 +37,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
+        new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
@@ -58,7 +59,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.IgnoresCover }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -180,6 +181,30 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Cover);
+            var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Muffalo") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.Animal);
+            var target = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
+            GenSpawn.Spawn(target, area.CenterCell + new IntVec3(-4, 0, 0), map);
+            var open = ShotReportFor(colonist, Make(rifleDef), target);
+            var wall = ThingMaker.MakeThing(sandbags, sandbags.MadeFromStuff ? GenStuff.DefaultStuffFor(sandbags) : null);
+            wall.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(wall, area.CenterCell + new IntVec3(-3, 0, 0), map);
+            var plain = ShotReportFor(colonist, Make(rifleDef), target);
+            var tagged = ShotReportFor(colonist, Make(rifleDef, "MakersMark_Lost_OverwatchGeometry"), target);
+            c.Observe("pass cover chance in the open / plain behind sandbags / with the effect", $"{open.PassCoverChance} / {plain.PassCoverChance} / {tagged.PassCoverChance}")
+             .Observe("hit chance in the open / plain behind sandbags / with the effect", $"{open.TotalEstimatedHitChance} / {plain.TotalEstimatedHitChance} / {tagged.TotalEstimatedHitChance}");
+            c.Step(plain.PassCoverChance < 1f && plain.TotalEstimatedHitChance < open.TotalEstimatedHitChance, "the same rifle without the effect still shows a cover penalty behind sandbags");
+            c.Step(tagged.PassCoverChance >= 1f, "the shot report with the effect has no cover penalty");
+            c.Step(System.Math.Abs(tagged.TotalEstimatedHitChance - open.TotalEstimatedHitChance) < 0.0001f, "the tooltip's hit chance matches an open-ground shot");
+            wall.Destroy();
+            target.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Carry);
             float stat = CarryOf(colonist), caravan = MassUtility.Capacity(colonist);
             var plainVest = (Apparel)Make(vest);
@@ -267,6 +292,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
                 ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "Mechanoid damage", "+25% damage to mechanoids"),
+                ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
             };
             foreach (var (tradition, def, label, value) in expected)
@@ -369,6 +395,14 @@ public sealed class LostTraditionEffectsBatch : Batch
         item.HitPoints = item.MaxHitPoints;
         item.TakeDamage(new DamageInfo(DamageDefOf.Cut, 20f));
         return item.MaxHitPoints - item.HitPoints;
+    }
+
+    // The shot report the shooter would get against the target with the weapon in hand.
+    private static ShotReport ShotReportFor(Pawn shooter, Thing weapon, Pawn target)
+    {
+        shooter.equipment.DestroyAllEquipment();
+        shooter.equipment.AddEquipment((ThingWithComps)weapon);
+        return ShotReport.HitReportFor(shooter, shooter.equipment.PrimaryEq.PrimaryVerb, target);
     }
 
     // The damage a hit reaches the target with, after the target's PreApplyDamage.
