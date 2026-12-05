@@ -47,9 +47,9 @@
 	<MakersMark_LostEffect_IgnoresCover_Label>Игнорирование укрытий</MakersMark_LostEffect_IgnoresCover_Label>
 	<MakersMark_LostEffect_IgnoresCover_Value>Укрытие не мешает прицелу</MakersMark_LostEffect_IgnoresCover_Value>
 	<MakersMark_LostEffect_IgnoresCover_Desc>Выстрелы из этого оружия никогда не сбиваются укрытием цели, поэтому цель за мешками с песком или низкой стеной поражается так же легко, как на открытом месте. Стена или мешки на линии огня по-прежнему могут остановить выстрел. Мастерство утраченной традиции.</MakersMark_LostEffect_IgnoresCover_Desc>
-	<MakersMark_LostEffect_NoRevenge_Label>Добыча не мстит</MakersMark_LostEffect_NoRevenge_Label>
-	<MakersMark_LostEffect_NoRevenge_Value>нет мести за попадание</MakersMark_LostEffect_NoRevenge_Value>
-	<MakersMark_LostEffect_NoRevenge_Desc>Пока владелец держит это оружие, ни одно дикое животное, которое он ранит, не бросается на него в отместку, чем бы он его ни ранил. Это не мешает стаду убегать, хищнику, который уже охотится на него, и стае бешеных животных. Мастерство утраченной традиции.</MakersMark_LostEffect_NoRevenge_Desc>
+	<MakersMark_LostEffect_NoRevenge_Label>Добыча редко мстит</MakersMark_LostEffect_NoRevenge_Label>
+	<MakersMark_LostEffect_NoRevenge_Value>месть за попадание редка</MakersMark_LostEffect_NoRevenge_Value>
+	<MakersMark_LostEffect_NoRevenge_Desc>Пока владелец держит это оружие, дикое животное, которое он ранит, лишь изредка бросается на него в отместку, чем бы он его ни ранил. Это не мешает стаду убегать, хищнику, который уже охотится на него, и стае бешеных животных. Мастерство утраченной традиции.</MakersMark_LostEffect_NoRevenge_Desc>
 	<MakersMark_LostEffect_ClearSight_Label>Ясный взгляд</MakersMark_LostEffect_ClearSight_Label>
 	<MakersMark_LostEffect_ClearSight_Value>Погода и дым не мешают прицелу</MakersMark_LostEffect_ClearSight_Value>
 	<MakersMark_LostEffect_ClearSight_Desc>Тот, кто носит этот предмет, стреляет без штрафа к точности из-за погоды или дыма, а также из-за темноты, которая становится штрафом лишь у некоторых идеолигий и генов. Бонус к стрельбе в темноте сохраняется. Мастерство утраченной традиции.</MakersMark_LostEffect_ClearSight_Desc>
@@ -115,7 +115,7 @@
 	<MakersMark_LostEffect_DeflectsShots_Value>{0}% выстрелов не причиняют вреда</MakersMark_LostEffect_DeflectsShots_Value>
 	<MakersMark_LostEffect_DeflectsShots_Desc>Выстрел, попавший в носителя, с небольшим шансом скользит по броне и ничего не наносит. Это останавливает пули, стрелы и лучи, а клинки, дробящее оружие и взрывы наносят урон как обычно, как и урон, игнорирующий броню. Две вещи с этим эффектом всё равно дают один шанс. Мастерство утраченной традиции.</MakersMark_LostEffect_DeflectsShots_Desc>
 	<MakersMark_LostEffect_DeflectsShots_Mote>Отражено</MakersMark_LostEffect_DeflectsShots_Mote>
-	<MakersMark_LostEffect_StealthPart>Утраченная традиция: добыча не бросается в отместку</MakersMark_LostEffect_StealthPart>
+	<MakersMark_LostEffect_StealthPart>Утраченная традиция: добыча редко бросается в отместку</MakersMark_LostEffect_StealthPart>
 	<MakersMark_LostEffect_Stagger_Mote>Ошеломлён</MakersMark_LostEffect_Stagger_Mote>
 	<MakersMark_LostEffect_PsychicDaze_Mote>Оцепенён</MakersMark_LostEffect_PsychicDaze_Mote>
 	<MakersMark_LostEffect_PsychicPanic_Mote>Паника</MakersMark_LostEffect_PsychicPanic_Mote>

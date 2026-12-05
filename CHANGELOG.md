@@ -51,7 +51,7 @@
 
 ### Changed
 
-- Three lost traditions swapped their effect, and gear already reforged with them gets the new one. Breacher's Spread (shotgun damage) no longer staggers and never hits allies. Hullbreaker Cadence (blunt damage) trades its damage to mechanoids for an EMP burst on a hit that wounds, which stuns a mechanoid or turret for 2 seconds, once per machine per fight. Windwright's Draw (bow range) trades its damage to animals for a hunt where wounded animals never turn on you. Their lore changed to match.
+- Three lost traditions swapped their effect, and gear already reforged with them gets the new one. Breacher's Spread (shotgun damage) no longer staggers and never hits allies. Hullbreaker Cadence (blunt damage) trades its damage to mechanoids for an EMP burst on a hit that wounds, which stuns a mechanoid or turret for 2 seconds, once per machine per fight. Windwright's Draw (bow range) trades its damage to animals for a hunt where wounded animals rarely turn on you. Their lore changed to match.
 - Weave of the Long Night (clothing cold insulation) now rolls 25-35% in place of 20-25% and still mends itself. A world that already drew it keeps its roll.
 - Chinese (Simplified) and Russian translations cover the new traditions, effects, Runic wording and awakened names.
 - Redrew the faction seal as a red wax seal stamped with an anvil, with two ribbon tails, and made it slightly larger on the map.

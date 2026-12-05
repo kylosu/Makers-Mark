@@ -59,7 +59,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
 | Wounds hurt more | +50% pain per wound | Pistol, Bow | a postfix on `Hediff_Injury.PainOffset`, read from a mark on the wound's comp set in the `AddHediff` prefix; the mark survives a merge into an existing wound | Built |
-| Hunted animals don't turn on you | no revenge on a hit | Bow | `StatPart_LostStealth` sets the wielder's `HuntingStealth` to 1, so the game's manhunter-on-damage chance is zero | Built |
+| Hunted animals rarely turn on you | rare revenge on a hit | Bow | `StatPart_LostStealth` sets the wielder's `HuntingStealth` to 1, which the stat's curve caps at 90%, so the game's manhunter-on-damage chance is a tenth of what it was, not zero | Built |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
 | Wielder melee dodge | +12 percentage points of melee dodge chance, flat for every fighter | Blade, Blunt | a Harmony postfix on `StatWorker.FinalizeValue` for `MeleeDodgeChance`, after the stat's curve (a stat part only runs before it) | Built |
@@ -174,7 +174,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Stretcher-Bearer's Rig | Utility | Carrying capacity | Field medic | Middling: carrying capacity is situational (so 25-35%), and the effect helps only a doctor tending away from a bed |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
 | Hullbreaker Cadence | Blunt | Damage | EMP on hit | Strong: one opening per machine per fight |
-| Windwright's Draw | Bow | Range | Hunted animals don't turn on you | Strong: range on every shot, and a safe hunt in any colony |
+| Windwright's Draw | Bow | Range | Hunted animals rarely turn on you | Strong: range on every shot, and a safe hunt in any colony |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
 | Duellist's Measure | Blade | Attack speed | Melee dodge | Strong: dodging matters in every melee, most to a mid-skill fighter |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |

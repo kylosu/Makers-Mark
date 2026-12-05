@@ -47,9 +47,9 @@
 	<MakersMark_LostEffect_IgnoresCover_Label>无视掩体</MakersMark_LostEffect_IgnoresCover_Label>
 	<MakersMark_LostEffect_IgnoresCover_Value>掩体不影响瞄准</MakersMark_LostEffect_IgnoresCover_Value>
 	<MakersMark_LostEffect_IgnoresCover_Desc>这件武器的射击不会受目标掩体的干扰，所以躲在沙袋或矮墙后的目标和站在空地上的一样容易命中。不过射击路线上的墙壁或沙袋仍可能挡住子弹。出自失传技艺。</MakersMark_LostEffect_IgnoresCover_Desc>
-	<MakersMark_LostEffect_NoRevenge_Label>被猎杀的动物保持平静</MakersMark_LostEffect_NoRevenge_Label>
-	<MakersMark_LostEffect_NoRevenge_Value>命中后无反扑</MakersMark_LostEffect_NoRevenge_Value>
-	<MakersMark_LostEffect_NoRevenge_Desc>持有这件武器时，持有者伤到的野生动物不会反过来报复，无论用什么伤了它。这并不能阻止兽群逃散、已经在捕猎他们的掠食者或狂暴兽群。出自失传技艺。</MakersMark_LostEffect_NoRevenge_Desc>
+	<MakersMark_LostEffect_NoRevenge_Label>被猎杀的动物很少反扑</MakersMark_LostEffect_NoRevenge_Label>
+	<MakersMark_LostEffect_NoRevenge_Value>命中后很少反扑</MakersMark_LostEffect_NoRevenge_Value>
+	<MakersMark_LostEffect_NoRevenge_Desc>持有这件武器时，持有者伤到的野生动物很少会反过来报复，无论用什么伤了它。这并不能阻止兽群逃散、已经在捕猎他们的掠食者或狂暴兽群。出自失传技艺。</MakersMark_LostEffect_NoRevenge_Desc>
 	<MakersMark_LostEffect_ClearSight_Label>清晰视野</MakersMark_LostEffect_ClearSight_Label>
 	<MakersMark_LostEffect_ClearSight_Value>天气与烟雾不影响瞄准</MakersMark_LostEffect_ClearSight_Value>
 	<MakersMark_LostEffect_ClearSight_Desc>穿戴这件物品的人射击时不会因天气或烟雾而损失命中率，黑暗造成的惩罚也一并免除（只有部分文化和基因会让黑暗成为惩罚）。夜间射击的加成会保留。出自失传技艺。</MakersMark_LostEffect_ClearSight_Desc>
@@ -115,7 +115,7 @@
 	<MakersMark_LostEffect_DeflectsShots_Value>{0}%的射击无效</MakersMark_LostEffect_DeflectsShots_Value>
 	<MakersMark_LostEffect_DeflectsShots_Desc>命中穿戴者的射击有小概率擦身而过、毫无效果。它能挡住子弹、箭矢和光束；刀刃、钝器和爆炸照常命中，无视护甲的伤害也一样。两件都带有此效果也只算一次机会。出自失传技艺。</MakersMark_LostEffect_DeflectsShots_Desc>
 	<MakersMark_LostEffect_DeflectsShots_Mote>已偏转</MakersMark_LostEffect_DeflectsShots_Mote>
-	<MakersMark_LostEffect_StealthPart>失传技艺：被猎杀的动物不会反扑</MakersMark_LostEffect_StealthPart>
+	<MakersMark_LostEffect_StealthPart>失传技艺：被猎杀的动物很少反扑</MakersMark_LostEffect_StealthPart>
 	<MakersMark_LostEffect_Stagger_Mote>踉跄</MakersMark_LostEffect_Stagger_Mote>
 	<MakersMark_LostEffect_PsychicDaze_Mote>眩晕</MakersMark_LostEffect_PsychicDaze_Mote>
 	<MakersMark_LostEffect_PsychicPanic_Mote>恐慌</MakersMark_LostEffect_PsychicPanic_Mote>

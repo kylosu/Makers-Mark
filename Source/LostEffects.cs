@@ -80,7 +80,7 @@ public enum LostEffect
     SootheAura,
     /// <summary>An enemy the weapon downs never dies from the game's death-on-downed roll, so it can be captured.</summary>
     Merciful,
-    /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
+    /// <summary>A wild animal the wielder hurts rarely turns manhunter in revenge: the wielder's hunting stealth is at its cap.</summary>
     NoRevenge,
     /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
     ClearSight,
@@ -934,8 +934,8 @@ public static class Patch_StatWorker_FinalizeValue_MeleeDodge
 
 /// <summary>
 /// Total hunting stealth for a pawn with <see cref="LostEffect.NoRevenge"/>. The game multiplies a hurt wild animal's chance of
-/// turning manhunter by one minus its attacker's HuntingStealth, so at 1 the chance is zero. Added to the stat at startup by
-/// <see cref="LostEffectComps"/>.
+/// turning manhunter by one minus its attacker's HuntingStealth; the stat's curve tops out at 90%, so a hurt animal rarely turns
+/// on the pawn but still can. Added to the stat at startup by <see cref="LostEffectComps"/>.
 /// </summary>
 public class StatPart_LostStealth : StatPart
 {
@@ -978,19 +978,6 @@ public class StatPart_LostDeterioration : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.Has(req.Thing, LostEffect.SlowerWear)
             ? "MakersMark_LostEffect_DeteriorationPart".Translate(LostEffects.WearFactor.ToString("0.###")).Resolve() : null;
-}
-
-/// <summary>
-/// Hunted animals stay calm: the hunting stealth stat tops out at 90% (its post-process curve maps 100% to 90%), so the stat alone
-/// leaves a revenge chance. This zeroes the chance for an instigator with the effect.
-/// </summary>
-[HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.GetManhunterOnDamageChance), new[] { typeof(Pawn), typeof(Thing), typeof(float) })]
-public static class Patch_PawnUtility_GetManhunterOnDamageChance_NoRevenge
-{
-    public static void Postfix(Thing instigator, ref float __result)
-    {
-        if (instigator is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.NoRevenge)) __result = 0f;
-    }
 }
 
 /// <summary>Slower wear: the item takes less damage to its hit points, whether a weapon or apparel.</summary>

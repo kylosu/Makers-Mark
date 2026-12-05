@@ -42,3 +42,5 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's XM
 Verified in game (verify-batch-1, seed 1): makersmark.losttraditioneffects passed 19 of 19.
 
 The game's HuntingStealth stat has a post-process curve that maps 100% to 90%, so a stat part alone leaves a revenge chance. The first criterion therefore reads 90% (the stat's cap), and a postfix on `PawnUtility.GetManhunterOnDamageChance` returns 0 for a pawn with the effect. The test checks the chance is 0, not that stealth is 100%.
+
+The effect no longer forces the revenge chance to 0: the postfix on `PawnUtility.GetManhunterOnDamageChance` is gone, and the hunting stealth boost (capped at 90y the stat curve) is all that is left, so hunted animals rarely turn on the wielder. Card text, Chinese and Russian text, the doc and the changelog now say "rarely". The effects batch case asserts the stealth boost and that the wielder's revenge chance is a fraction of an untagged pawn's, not zero. The criterion above about forcing the chance to 1 and seeing no manhunter no longer holds.

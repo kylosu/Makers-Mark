@@ -49,7 +49,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Insect, Levels.Mechanical, "a wielded weapon with insectoid damage does 25% more to an insectoid, and no more to a person, a deer or a mechanoid"),
         new PlannedCase(BigGame, Levels.Mechanical, "a wielded weapon with big game damage does 35% more to a muffalo and a thrumbo (body size 2 and over), and no more to a deer, a person or a mechanoid; with animal damage as well, a muffalo takes both"),
         new PlannedCase(Opening, Levels.Mechanical, "a wielded weapon with opening shot does 30% more to a target with no injuries, the same hit after a wound does the usual damage, an old scar does not count as a wound, and an untagged weapon gets no bonus"),
-        new PlannedCase(Calm, Levels.Mechanical, "a colonist holding a weapon with hunted-animals-stay-calm has 100% hunting stealth and the stat's explanation names the tradition; with a wild animal's revenge chance forced to 1, a hit from that colonist does not turn it manhunter and a hit from an untagged pawn does"),
+        new PlannedCase(Calm, Levels.Mechanical, "a colonist holding a weapon with hunted-animals-rarely-turn-on-you has the stat's top hunting stealth and the stat's explanation names the tradition; with a wild animal's revenge chance forced to 1, a hit from that colonist is a fraction of the chance for an untagged pawn but not zero, and a hit from an untagged pawn turns it manhunter"),
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not; the staggering hit throws a Staggered mote once per 3 seconds"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid or a turret for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
@@ -172,9 +172,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 var calm = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
                 GenSpawn.Spawn(calm, area.CenterCell + new IntVec3(3, 0, 0), map);
                 float calmChance = PawnUtility.GetManhunterOnDamageChance(calm, colonist);
-                calm.TakeDamage(new DamageInfo(DamageDefOf.Cut, 1f, 0f, -1f, colonist, null, bow.def));
                 c.Observe("revenge chance from the wielder", calmChance);
-                c.Step(calmChance <= 0.0001f && !calm.InMentalState, "a hit from the wielder leaves the animal calm");
                 calm.Destroy();
                 colonist.equipment.DestroyAllEquipment();
                 var angry = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
@@ -184,6 +182,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 c.Observe("revenge chance from another pawn", angryChance);
                 c.Observe("angry state", $"spawned {angry.Spawned} dead {angry.Dead} faction {angry.Faction?.def.defName ?? "none"} hp {angry.health.summaryHealth.SummaryHealthPercent} animal {angry.IsAnimal} instigator faction {stranger.Faction?.def.defName ?? "none"} state {angry.MentalStateDef?.defName ?? "none"}");
                 c.Step(angryChance > 0.5f && angry.InMentalState, "a hit from another pawn turns the animal manhunter");
+                c.Step(calmChance > 0.0001f && calmChance < angryChance * 0.5f, "the wielder's stealth cuts the revenge chance to a fraction but does not remove it");
                 angry.Destroy();
             }
             finally
@@ -2021,7 +2020,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_BreachersSpread", sword, "Shots spare allies", "never hits allies"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
                 ("MakersMark_Lost_InterrogatorsLoad", DefDatabase<ThingDef>.GetNamed("Gun_Revolver"), "Wounds hurt more", "+50% pain from wounds"),
-                ("MakersMark_Lost_WindwrightDraw", sword, "Hunted animals stay calm", "no revenge on a hit"),
+                ("MakersMark_Lost_WindwrightDraw", sword, "Hunted animals rarely turn on you", "rare revenge on a hit"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "EMP on hit", "2 s stun on hit"),
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
