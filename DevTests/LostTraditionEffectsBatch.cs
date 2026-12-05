@@ -23,7 +23,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Pain = P + "wounds-hurt-more",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic",
-        Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight";
+        Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm", Sight = P + "clear-sight", Mind = P + "mindsight";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -56,6 +56,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
         new PlannedCase(Deflect, Levels.Mechanical, "with the chance forced to 1, a bullet on a wearer with deflects shots is absorbed and a cut, a blast and a burn are not, and an unworn or untagged wearer is hit; at the shipped chance about 15% of bullets are absorbed, two pieces still give one chance, a deflected shot throws a mote once per 3 seconds, and the info card shows the effect"),
         new PlannedCase(Sight, Levels.Mechanical, "in foggy rain a wearer of clear sight has a shot report with a weather factor of 1 and the same pawn without it has the weather's penalty; blind smoke on the line of fire costs the wearer nothing; a negative darkness offset becomes 0 for the wearer and a positive one is unchanged"),
+        new PlannedCase(Mind, Levels.Mechanical, "against a person behind sandbags in foggy rain, a rifle with mindsight has a shot report with no cover penalty, a weather factor of 1 and the hit chance of an open-ground shot, and the same rifle untagged keeps the penalties; against a mechanoid and a psychically deaf person in the same spot the report shows both penalties; blind smoke and a negative darkness offset are cleared for a person and kept for a mechanoid; the info card shows the effect"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
@@ -716,6 +717,75 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(darkOf(ref posDark) - 0.15f) < 0.0001f, "a positive darkness offset is unchanged");
             c.Step(gasOf(ref plainSmoke) == 0.7f && darkOf(ref plainDark) == -0.2f, "without the visor the smoke and darkness penalties stay");
             target.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Mind);
+            var rifleDef = DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle");
+            var sandbags = DefDatabase<ThingDef>.GetNamed("Sandbags");
+            var spot = area.CenterCell + new IntVec3(-4, 0, 0);
+            var person = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, null));
+            var deaf = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist, null));
+            var deafTrait = DefDatabase<TraitDef>.GetNamed("PsychicSensitivity");
+            deaf.story.traits.GainTrait(new Trait(deafTrait, -2));
+            var machineKind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.race != null && k.race.race.baseBodySize <= 2f && k.race.race.body != null);
+            var machine = PawnGenerator.GeneratePawn(new PawnGenerationRequest(machineKind, null));
+            c.Observe("psychic sensitivity person / deaf / mechanoid", $"{person.GetStatValue(StatDefOf.PsychicSensitivity)} / {deaf.GetStatValue(StatDefOf.PsychicSensitivity)} / {machine.GetStatValue(StatDefOf.PsychicSensitivity)}");
+            c.Step(LostEffects.HasMind(person) && !LostEffects.HasMind(deaf) && !LostEffects.HasMind(machine) && !LostEffects.HasMind(null), "a person has a mind, a psychically deaf person, a mechanoid and no target do not");
+            var wm = map.weatherManager;
+            var oldWeather = wm.curWeather;
+            var wall = ThingMaker.MakeThing(sandbags, sandbags.MadeFromStuff ? GenStuff.DefaultStuffFor(sandbags) : null);
+            wall.SetFaction(Faction.OfPlayer);
+            GenSpawn.Spawn(wall, area.CenterCell + new IntVec3(-3, 0, 0), map);
+            var weatherOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromWeather");
+            var gasOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromCoveringGas");
+            var darkOf = HarmonyLib.AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
+            var seer = "MakersMark_Archotech_MindseekerRifle";
+            var results = new System.Collections.Generic.Dictionary<string, (ShotReport open, ShotReport plain, ShotReport tagged)>();
+            foreach (var (name, target) in new[] { ("person", person), ("deaf", deaf), ("mechanoid", machine) })
+            {
+                GenSpawn.Spawn(target, spot, map);
+                wall.DeSpawn();
+                wm.curWeather = DefDatabase<WeatherDef>.GetNamed("FoggyRain");
+                var open = ShotReportFor(colonist, Make(rifleDef), target);
+                GenSpawn.Spawn(wall, area.CenterCell + new IntVec3(-3, 0, 0), map);
+                var plain = ShotReportFor(colonist, Make(rifleDef), target);
+                var tagged = ShotReportFor(colonist, Make(rifleDef, seer), target);
+                wm.curWeather = oldWeather;
+                results[name] = (open, plain, tagged);
+                c.Observe(name + " pass cover / weather factor, plain", $"{plain.PassCoverChance} / {weatherOf(ref plain)}")
+                 .Observe(name + " pass cover / weather factor, with mindsight", $"{tagged.PassCoverChance} / {weatherOf(ref tagged)}");
+                target.DeSpawn();
+            }
+            var p = results["person"];
+            c.Step(p.plain.PassCoverChance < 1f && weatherOf(ref p.plain) < 1f, "the untagged rifle shows cover and weather penalties against a person behind sandbags in fog");
+            c.Step(p.tagged.PassCoverChance >= 1f && weatherOf(ref p.tagged) >= 1f, "with mindsight the report against a person has no cover or weather penalty");
+            c.Step(System.Math.Abs(p.tagged.TotalEstimatedHitChance - p.open.TotalEstimatedHitChance) < 0.0001f || p.tagged.TotalEstimatedHitChance > p.plain.TotalEstimatedHitChance, "with mindsight the hit chance is the open-ground one, or better than the untagged one");
+            foreach (var name in new[] { "deaf", "mechanoid" })
+            {
+                var r = results[name];
+                c.Step(r.tagged.PassCoverChance < 1f && weatherOf(ref r.tagged) < 1f, name + ": the report keeps both the cover and the weather penalty");
+                c.Step(System.Math.Abs(r.tagged.PassCoverChance - r.plain.PassCoverChance) < 0.0001f && weatherOf(ref r.tagged) == weatherOf(ref r.plain), name + ": the tagged report equals the untagged one");
+            }
+            // Smoke and darkness: reports built by hand, as for clear sight.
+            ShotReport Hand(float gas, float dark) { var r = default(ShotReport); weatherOf(ref r) = 0.5f; gasOf(ref r) = gas; darkOf(ref r) = dark; return r; }
+            var gun = Make(rifleDef, seer);
+            var plainGun = Make(rifleDef);
+            var smokeMind = Hand(0.7f, -0.2f);
+            var smokeMachine = Hand(0.7f, -0.2f);
+            var smokePlain = Hand(0.7f, -0.2f);
+            Patch_ShotReport_HitReportFor.Adjust(gun, ref smokeMind, colonist, person);
+            Patch_ShotReport_HitReportFor.Adjust(gun, ref smokeMachine, colonist, machine);
+            Patch_ShotReport_HitReportFor.Adjust(plainGun, ref smokePlain, colonist, person);
+            c.Step(gasOf(ref smokeMind) == 1f && darkOf(ref smokeMind) == 0f && weatherOf(ref smokeMind) == 1f, "blind smoke and a negative darkness offset are cleared for a person");
+            c.Step(gasOf(ref smokeMachine) == 0.7f && darkOf(ref smokeMachine) == -0.2f && gasOf(ref smokePlain) == 0.7f, "they stay for a mechanoid and for an untagged rifle");
+            var card = Fixtures.Card(gun);
+            c.Step(Fixtures.Line(card, "Mindsight") != null, "the info card shows Mindsight");
+            wall.Destroy();
+            wm.curWeather = oldWeather;
+            person.Destroy(); deaf.Destroy(); machine.Destroy();
             colonist.equipment.DestroyAllEquipment();
             c.Conclude();
         }

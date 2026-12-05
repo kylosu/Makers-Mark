@@ -80,6 +80,8 @@ public enum LostEffect
     NoRevenge,
     /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
     ClearSight,
+    /// <summary>Archotech. The weapon's shots against a target with a mind are not spoilt by cover, weather, smoke or darkness.</summary>
+    Mindsight,
 }
 
 /// <summary>
@@ -304,6 +306,8 @@ public static class LostEffects
                 return category == GearCategory.Bow || category == GearCategory.Rifle;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.Mindsight:
+                return category == GearCategory.Rifle;
             case LostEffect.WoundPain:
                 return category == GearCategory.Pistol || category == GearCategory.Bow;
             case LostEffect.ClearSight:
@@ -392,11 +396,19 @@ public static class LostEffects
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.ClearSight:
             case LostEffect.IgnoresCover:
+            case LostEffect.Mindsight:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
     }
+
+    /// <summary>
+    /// True when the thing has a mind for a psychic effect to reach: a pawn that is not a mechanoid and whose psychic sensitivity is
+    /// above zero. Mindsight uses it, and Psychic daze's immunity should too.
+    /// </summary>
+    public static bool HasMind(Thing thing) =>
+        thing is Pawn pawn && !pawn.RaceProps.IsMechanoid && pawn.GetStatValue(StatDefOf.PsychicSensitivity) > 0f;
 
     /// <summary>True when a shooter of this faction never harms the target: a pawn with a faction not hostile to the shooter's.</summary>
     public static bool Spares(Faction shooter, Pawn target) =>
@@ -900,20 +912,26 @@ public static class Patch_ShotReport_HitReportFor
     private static readonly AccessTools.StructFieldRef<ShotReport, float> darknessOffset =
         AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
 
-    public static void Postfix(Verb verb, ref ShotReport __result)
+    public static void Postfix(Verb verb, LocalTargetInfo target, ref ShotReport __result)
     {
         if (verb == null) return;
-        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn);
+        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn, target.Thing);
     }
 
     /// <summary>
     /// Applies each report-changing effect the weapon carries, and each the shooter has on their person. The weapon or the shooter
-    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn.
+    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn. The target is only read by effects
+    /// that depend on what it is (Mindsight).
     /// </summary>
-    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null)
+    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null, Thing target = null)
     {
         if (weapon != null && LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
         if (shooter != null && LostEffects.Worn(shooter, LostEffect.ClearSight)) ClearSight(ref report);
+        if (weapon != null && LostEffects.HasMind(target) && LostEffects.Has(weapon, LostEffect.Mindsight))
+        {
+            IgnoreCover(ref report);
+            ClearSight(ref report);
+        }
     }
 
     /// <summary>
