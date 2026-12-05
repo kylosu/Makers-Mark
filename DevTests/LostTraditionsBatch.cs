@@ -76,6 +76,9 @@ public sealed class LostTraditionsBatch : Batch
                 if (ghostItem != null)
                 {
                     g.Step(LostEffects.Of(ghostItem).Count == 0 && !LostEffects.Has(ghostItem, LostEffect.Bleed), "the tag gives no effect");
+                    var ghostBonus = ghostTag?.Bonus;
+                    g.Step(ghostBonus != null && ghostBonus.kind == BonusKind.Stat && CompMakerTags.Of(ghostItem).FactorFor(ghostBonus.stat, ghostBonus.wearer) == 1f
+                        || ghostBonus != null && ghostBonus.kind != BonusKind.Stat && CompMakerTags.Of(ghostItem).MeleePenetrationFactor() == 1f, "the tag gives no stat either");
                     var stats = ghostItem.SpecialDisplayStats().ToList();
                     foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
                     g.Step(stats.Count > 0, "the info card reads without error");
