@@ -8,5 +8,7 @@
     <li>/</li>
     <li>1.7</li>
     <li IfModActive="kylemhb.makersandtakers">1.7/MakersAndTakers</li>
+    <!-- A DLC flavour of lost tradition keeps its defs in its own folder, loaded only with that DLC. -->
+    <li IfModActive="ludeon.rimworld.ideology">1.7/Ideology</li>
   </v1.7>
 </loadFolders>

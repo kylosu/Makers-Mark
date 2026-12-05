@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Runic lost traditions: the old ways of peoples who carved their deeds into what they carried. Loaded only with Ideology (this
+       folder is a load folder gated on it, see LoadFolders.xml). A Runic def has no bespoke effect (lostEffect is left out) and no
+       rolled size: a tag starts at startPercent and grows to capPercent (the growth is built in later tickets). A world draws one
+       or two of them, apart from its Ancient ones. Same rules as the Ancient set otherwise: read docs/lost-traditions.md first. -->
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_VowSteel</defName>
+    <label>Vow-Steel</label>
+    <description>The blade-smiths of the river clans cut an oath into the spine of every sword before its last quench, and held that the steel would keep what was cut into it. Such a blade grew keener with each fight it served. The oaths still stand on the weathered stones, and the smiths who could read them are gone.</description>
+    <flavour>Runic</flavour>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_Damage</bonus>
+    <fragments>3</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_SagaWhetting</defName>
+    <label>Saga-Whetting</label>
+    <description>A rite of the hill raiders, who whetted a blade after every fight and sang the fight into it. A blade sharpened this way found the joints of mail more readily with each verse. The singers died in their own sagas, and the verses were never written down.</description>
+    <flavour>Runic</flavour>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_Penetration</bonus>
+    <fragments>2</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_Stonesinger</defName>
+    <label>Stonesinger's Maul</label>
+    <description>A maul-head dressed with runes by the stone-cutters of the high quarries, who swung the same hammer for a lifetime. They said a head that had split enough rock would split anything, and the longer it was used, the harder it fell. The quarries are silent now.</description>
+    <flavour>Runic</flavour>
+    <category>Blunt</category>
+    <bonus>MakersMark_Blunt_Damage</bonus>
+    <fragments>3</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_FarshotYew</defName>
+    <label>Farshot Yew</label>
+    <description>The yew-bow of the long-marsh hunters, who scored a tally of far kills along the stave and trusted a bow that had reached farthest. Each distant fall seemed to lend the next arrow a little more flight. The marsh took the hunters and their tally-staves.</description>
+    <flavour>Runic</flavour>
+    <category>Bow</category>
+    <bonus>MakersMark_Bow_Range</bonus>
+    <fragments>4</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_CarvedBrow</defName>
+    <label>Helm of the Carved Brow</label>
+    <description>A helm whose brow-band was carved with the name of each wearer, kept by a people who handed their war-gear down through the generations. Every wearer's name seemed to thicken the iron against the blows that had once found them. The line of wearers ended, and the helms lie where they were left.</description>
+    <flavour>Runic</flavour>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Blunt</bonus>
+    <fragments>2</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Runic_ShieldwallCoat</defName>
+    <label>Shield-Wall War-Coat</label>
+    <description>A quilted coat sewn with strips of bone and bronze for the shield-wall, where a warrior stood shoulder to shoulder and let the spears come. It was said to learn each blow it turned aside and to turn the next one more surely. The wall broke long ago, and the coats were left on the field.</description>
+    <flavour>Runic</flavour>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <fragments>3</fragments>
+    <startPercent>10</startPercent>
+    <capPercent>30</capPercent>
+  </MakersMark.LostTraditionDef>
+</Defs>

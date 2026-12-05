@@ -176,6 +176,27 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 
+### Runic (Ideology only)
+
+No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in the later Runic tickets). Defs live in
+`1.7/Ideology/Defs/LostTraditions/RunicTraditionDefs.xml`.
+
+| Tradition | Category | Trait | Rating |
+|---|---|---|---|
+| Vow-Steel | Blade | Damage | Strong once grown |
+| Saga-Whetting | Blade | Armour penetration | Strong once grown |
+| Stonesinger's Maul | Blunt | Damage | Strong once grown |
+| Farshot Yew | Bow | Range | Strong once grown |
+| Helm of the Carved Brow | Headgear | Blunt armour | Middling |
+| Shield-Wall War-Coat | Armour | Sharp armour | Strong once grown |
+
+### Adding a flavour
+
+A flavour is a `LostFlavour` value plus one row in `LostFlavours.All` (`Source/LostFlavour.cs`): whether it is active (a DLC
+check), how many a world draws, whether its defs have a bespoke effect and whether their size is rolled. Its defs set
+`<flavour>` and, for a DLC flavour, sit in a load folder gated on that DLC in `LoadFolders.xml` (as `1.7/Ideology` is). A
+world draws each active flavour separately and once, so a save that gains the DLC draws it on its next load.
+
 ## Planned traditions
 
 Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in

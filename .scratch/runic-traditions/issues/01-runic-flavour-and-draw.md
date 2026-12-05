@@ -1,6 +1,6 @@
 # 01: Runic traditions exist with Ideology
 
-**Status:** ready-for-agent
+**Status:** in-progress (built, not yet verified in game: lease busy)
 
 **Blocked by:** None (can start immediately)
 

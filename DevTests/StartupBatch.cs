@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using RimWorldDevTests;
 using Verse;
 
@@ -8,7 +9,7 @@ namespace MakersMark.DevTests;
 // Startup errors. The runner counts errors only from the first batch on; this batch reads the game's whole in-memory log.
 public sealed class StartupBatch : Batch
 {
-    private const string Clean = "makersmark.startup.startup-log-clean";
+    private const string Clean = "makersmark.startup.startup-log-clean", NoRunic = "makersmark.startup.no-runic-without-ideology";
 
     public override string Id => "makersmark-startup";
     public override int SegmentCount => 1;
@@ -16,6 +17,7 @@ public sealed class StartupBatch : Batch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Clean, Levels.Mechanical, "the log from startup to this batch holds no error naming the mod or its namespace, and the mod logged that it loaded"),
+        new PlannedCase(NoRunic, Levels.Mechanical, "without Ideology no Runic def loads, every def is Ancient with no config error, and the world drew only Ancient traditions"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -38,5 +40,15 @@ public sealed class StartupBatch : Batch
             c.Step(errors.Count == 0, "no error or warning naming the mod was logged at startup");
             c.Conclude();
         }
+
+        var n = ctx.Begin(NoRunic);
+        var defs = DefDatabase<LostTraditionDef>.AllDefsListForReading;
+        var lost = LostTraditions.Current;
+        n.Observe("ideology", ModsConfig.IdeologyActive).Observe("defs", defs.Count);
+        n.Step(!ModsConfig.IdeologyActive, "Ideology is not active in this mod set");
+        n.Step(defs.Count > 0 && defs.All(d => d.flavour == LostFlavour.Ancient && !d.ConfigErrors().Any()), "every lost tradition def is Ancient and has no config error");
+        n.Step(lost != null && lost.Drawn.Count >= 2 && lost.Drawn.All(t => t.Lost?.flavour == LostFlavour.Ancient), "the world drew only Ancient traditions");
+        n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Runic), "it did not mark Runic as drawn, so a later load with Ideology draws it");
+        n.Conclude();
     }
 }
