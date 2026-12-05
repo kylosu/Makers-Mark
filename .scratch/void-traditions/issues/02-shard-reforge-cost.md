@@ -23,3 +23,5 @@
 ## Comments
 
 Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).
+
+The Chinese shard text now says 暗黑超凡碎片, vanilla's name for the Anomaly shard, in place of 暗黑碎片 (`MakersMarkShards.xml`). 碎片 meaning a fragment is unchanged.
