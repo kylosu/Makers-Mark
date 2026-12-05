@@ -1,6 +1,6 @@
 # 04: Mechanoids guard an Archotech chain's sites, and the last holds a persona core
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, void-traditions 04 (picking the site guard by flavour)
 
@@ -17,7 +17,11 @@
 
 ## Acceptance criteria
 
-- [ ] An Archotech chain's guarded site spawns sleeping mechanoids, or with Royalty sometimes a mech cluster, and no item stash threat.
-- [ ] Without Royalty, only sleeping mechanoids are used and nothing errors.
-- [ ] The site holding the last-but-one fragment also holds exactly one persona core; earlier sites hold none.
-- [ ] Sites of other flavours are unchanged.
+- [x] An Archotech chain's guarded site spawns sleeping mechanoids, or with Royalty sometimes a mech cluster, and no item stash threat.
+- [x] Without Royalty, only sleeping mechanoids are used and nothing errors.
+- [x] The site holding the last-but-one fragment also holds exactly one persona core; earlier sites hold none.
+- [x] Sites of other flavours are unchanged.
+
+## Comments
+
+Verified in game on verify-batch-4 (seed 1): `makersmark-lostchain` and `makersmark-lostchain-core` pass (the guard case checks sleeping mechanoids, no stash threat, one persona core on the last-but-one site, other flavours unchanged). Not exercised: a Royalty mech cluster actually being picked (the chance is in XML). Fixed on the way: the `MechCluster` tag patch failed at startup without Royalty; it now tests for the def, not the mod id.

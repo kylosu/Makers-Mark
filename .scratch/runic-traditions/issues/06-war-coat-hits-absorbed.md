@@ -1,6 +1,6 @@
 # 06: The war-coat grows with hits absorbed
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 03
 
@@ -25,9 +25,13 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A hostile raider's hit that the war-coat deflects or reduces raises its bonus by one step. A hit that passes through doesn't.
-- [ ] Hits from animals, colonists, fire and hits under the minimum damage don't count.
-- [ ] A hit deflected by armour worn over the war-coat doesn't count for it.
-- [ ] The war-coat doesn't grow with days worn; other Runic apparel still does.
-- [ ] The card shows the hit progress, and at the cap the coat is fully awakened as in 02.
-- [ ] Growth survives a change of wearer and a save and reload.
+- [x] A hostile raider's hit that the war-coat deflects or reduces raises its bonus by one step. A hit that passes through doesn't.
+- [x] Hits from animals, colonists, fire and hits under the minimum damage don't count.
+- [x] A hit deflected by armour worn over the war-coat doesn't count for it.
+- [x] The war-coat doesn't grow with days worn; other Runic apparel still does.
+- [x] The card shows the hit progress, and at the cap the coat is fully awakened as in 02.
+- [x] Growth survives a change of wearer and a save and reload.
+
+## Comments
+
+Verified in game on verify-batch-4 (seed 1): all war-coat cases in `makersmark-losttraditions` pass. Test setup fixes: the "weakest torso armour" was a vacsuit (rating 1.03, nothing passed, nothing could go over it), so the coat is now limited to OnSkin or Middle layers, and the hit trial uses armour penetration to bring its rating to about 0.4.

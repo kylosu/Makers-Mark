@@ -16,10 +16,10 @@ Chinese and Russian translations are a later pass. Add the English keys only.
 
 ## Acceptance criteria
 
-- [ ] A Void chain shows Void wording at each step, from the first letter to the end of the study.
+- [x] A Void chain shows Void wording at each step, from the first letter to the end of the study.
 - [x] Ancient and Runic chains' wording is unchanged.
 - [x] Every new line is a translation key, with no hard-coded English.
 
 ## Comments
 
-The first criterion is built and the build and translation check pass, but it stays unticked until the in-game `makersmark-lostchain` run (its Void guard case now asserts the Void wording).
+Verified in game on verify-batch-4 (seed 1): the Void guard case in `makersmark-lostchain` passes the wording steps, after the `p=2` to `priority=2` fix described in Archotech 09.

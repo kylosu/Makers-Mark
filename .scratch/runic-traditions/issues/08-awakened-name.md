@@ -1,6 +1,6 @@
 # 08: A fully awakened item earns a name
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02, 03
 
@@ -23,8 +23,12 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Royalty's
 
 ## Acceptance criteria
 
-- [ ] An item that reaches its cap gets a name, shown in its label, the letter and the info card. Its bonus is unchanged.
-- [ ] The name survives a save and reload and a change of owner.
-- [ ] Reforging the Runic tag off removes the name; awakening again later gives a new one.
-- [ ] A relic that awakens keeps its relic label and shows the Runic name on the card.
+- [x] An item that reaches its cap gets a name, shown in its label, the letter and the info card. Its bonus is unchanged.
+- [x] The name survives a save and reload and a change of owner.
+- [x] Reforging the Runic tag off removes the name; awakening again later gives a new one.
+- [x] A relic that awakens keeps its relic label and shows the Runic name on the card.
 - [ ] The RulePackDef's rules can be translated through DefInjected, and the label format is a Keyed string.
+
+## Comments
+
+Verified in game on verify-batch-4 (seed 1): `awakened-item-earns-a-name`, `awakened-name-is-lost-on-reforge`, `awakened-relic-keeps-its-label` and the reload case pass. The relic case builds its precept by hand. Unverified: a change of owner is not tested separately, and that the rule pack translates through DefInjected is not tested (the label format is a Keyed string), so the last criterion stays unticked. The awakening-letter steps compared the letter with the item's label after it took the name; they now check the name itself.

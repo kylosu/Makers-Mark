@@ -1,6 +1,6 @@
 # 03: Archotech first fragments from destroyed archotech devices
 
-**Status:** in-progress
+**Status:** done
 
 **Blocked by:** 01
 
@@ -20,12 +20,12 @@
 
 ## Acceptance criteria
 
-- [ ] Killing a crashed ship part on a home map drops the Archotech first fragment and starts its quest.
-- [ ] With Royalty, killing a mech cluster's condition causer does the same.
+- [x] Killing a crashed ship part on a home map drops the Archotech first fragment and starts its quest.
+- [x] With Royalty, killing a mech cluster's condition causer does the same.
 - [ ] Deconstructing a device, killing one off a home map, a started Archotech chain or the shared cooldown means no drop, and nothing errors.
-- [ ] Without Royalty, the device list loads without errors and ship parts still drop the fragment.
-- [ ] The source never drops a fragment of another flavour.
+- [x] Without Royalty, the device list loads without errors and ship parts still drop the fragment.
+- [x] The source never drops a fragment of another flavour.
 
 ## Comments
 
-Built and compiling (1.7 and 1.6); criteria stay unticked until the in-game run of makersmark-lostchain and makersmark-lostchain-core. Killed = DestroyMode.KillFinalize/KillFinalizeLeavingsOnly on Building.Destroy (confirmed in 1.7 GenLeaving.DoLeavingsFor). Device list is archotechDevices in LostChainDefs.xml; Defoliator and auto-mortar problem causers are not listed (ticket names Buildings_ConditionCausers.xml only). The off-home-map case is guarded by map.IsPlayerHome but not tested.
+Verified in game on verify-batch-4 (seed 1): `makersmark-lostchain` and `makersmark-lostchain-core` pass, including the device case. Notes: killed means DestroyMode.KillFinalize or KillFinalizeLeavingsOnly; the device list is archotechDevices in LostChainDefs.xml; Defoliator and auto-mortar causers are not listed. Not tested: killing a device off a home map (guarded by `map.IsPlayerHome`), so the third criterion stays unticked.

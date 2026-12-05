@@ -1,6 +1,6 @@
 # 02: Reforging an Archotech tradition uses up a persona core
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, void-traditions 02 (one supply per flavour)
 
@@ -16,10 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] Reforging with the Archotech tradition uses up one persona core and no relic part or seal.
-- [ ] With no persona core in reach, the reforge can't start, and the window says a persona core is missing.
-- [ ] Ancient, Runic, Void and faction traditions still spend what they did before.
+- [x] Reforging with the Archotech tradition uses up one persona core and no relic part or seal.
+- [x] With no persona core in reach, the reforge can't start, and the window says a persona core is missing.
+- [x] Ancient, Runic, Void and faction traditions still spend what they did before.
 
 ## Comments
 
-Built and compiling (Source and DevTests). Criteria stay unticked until `makersmark-losttraditions` (new case `archotech-reforge-spends-a-persona-core`) has run in game.
+Verified in game on verify-batch-4 (seed 1): `makersmark-losttraditions` case `archotech-reforge-spends-a-persona-core` and `makersmark-reforging` pass. The case's hint check was case-sensitive and failed on "Persona cores"; fixed in the test.

@@ -1,6 +1,6 @@
 # 09: Archotech wording
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01, runic-traditions 05 (picking wording by flavour)
 
@@ -12,11 +12,10 @@
 
 ## Acceptance criteria
 
-- [ ] An Archotech chain's letter, quest, sites, holder, fragments and study messages use the Archotech wording.
-- [ ] Ancient, Runic and Void wording is unchanged.
-- [ ] Every new line is a translation key, with no hard-coded English.
+- [x] An Archotech chain's letter, quest, sites, holder, fragments and study messages use the Archotech wording.
+- [x] Ancient, Runic and Void wording is unchanged.
+- [x] Every new line is a translation key, with no hard-coded English.
 
 ## Comments
 
-- Built, not yet run in game: the new case `an-archotech-chain-speaks-of-signals-and-machine-minds` in the lost chain batch checks the first letter, quest, fragment item, next letter and study lines. The Source build and its translation check pass.
-- The site part's own name and text ("ancient archive") stay Ancient: the Archotech chain has no site part of its own yet. The guard ticket (04) adds `MakersMark_LostFragmentStash_Archotech`, and `LostWording.StashPart` picks it up; its label should speak of where the machine fell.
+Verified in game on verify-batch-4 (seed 1): `makersmark-lostchain` passes the Archotech wording case, which now also expects the "fallen machine" site part from 04. Quest rules used `p=2`, a random weight in RimWorld grammar, so flavour wording won only some of the time; they now use `priority=2`.
