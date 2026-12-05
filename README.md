@@ -16,6 +16,10 @@ Learned specialities, traits and item records stay when a faction is destroyed o
 
 Copy the mod folder into `RimWorld/Mods`. Requires Harmony and [Maker Record](https://github.com/kylosu/Maker-Record). Supports RimWorld 1.6 and 1.7.
 
+### Auto Mod Config
+
+A modlist curator can ship Maker's Mark settings through [Auto Mod Config (Continued)](https://steamcommunity.com/sharedfiles/filedetails/?id=3586136174). This is optional, and the mod works without it. An example preset is in `Extras/Makers-Mark-AutoConfig`. Copy that folder into `RimWorld/Mods` as a separate mod and edit its settings files. There are two with the same content: `Mod_Makers Mark_MakersMarkSettingsMod.xml` for a local install and `Mod_3850289148_MakersMarkSettingsMod.xml` for a Workshop subscription. The comment in each file lists every key, its unit and its range. A value outside its range loads at the nearest end of the range. The first import of a preset replaces the player's saved settings. When you raise the preset's version, Auto Mod Config merges the changed settings into the player's and keeps the player's own edits.
+
 ## For modders
 
 ### Move an item to another category

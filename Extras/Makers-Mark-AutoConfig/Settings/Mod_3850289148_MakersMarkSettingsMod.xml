@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SettingsBlock>
+  <ModSettings Class="MakersMark.MakersMarkSettings">
+    <!-- How this file works.
+         Auto Mod Config copies this file into the game's Config folder, replacing the player's saved Maker's Mark
+         settings. The file name is Mod_<install folder>_MakersMarkSettingsMod.xml: one file is for a copy in a folder
+         named "Makers Mark", the other for the Workshop item 3850289148. Keep the two the same.
+         A key left out takes its default, so a file may hold only the keys you change. Every key is listed here at its default.
+         A value outside its range is clamped to the nearest end when the settings load, with no error.
+         Booleans are true or false. Percents are whole numbers, so 60% is written 60 (the settings page shows the same).
+
+         Specialities
+           specialistChancePercent: percent, 0 to 100. The chance a faction takes a speciality. New worlds only.
+           traitStrengthPercent: percent, 0 to 300. How strong every trait on gear is, as a share of its rolled size.
+         Masters
+           fewestMasters: masters, 0 to 5. The fewest masters a new specialist faction keeps. New worlds only.
+           mostMasters: masters, 0 to 5. The most masters a new specialist keeps. Raised to fewestMasters if lower.
+           replacementDays: days, 1 to 600. Days a faction takes to train a replacement master.
+           wanderingMasterPercent: percent, 0 to 1000. Scales the wandering master quest's chance. 0 turns it off.
+         Seals and licenses
+           sealFrequencyPercent: percent, 0 to 1000. Scales every seal chance. 0 turns seals off.
+           licenseFrequencyPercent: percent, 0 to 1000. Scales trader and quest reward license chances. 0 turns licenses off.
+           reforgeUsesSeal: true, false. Whether a faction tradition reforge spends a seal.
+         Reforging
+           reforgeMaterialPercent: percent, 0 to 200. Share of the gear's market value a reforge spends on materials.
+           reforgeWorkPercent: percent, 10 to 1000. A reforge's work time as a share of the standard time.
+         Lost traditions
+           lostTraditionsEnabled: true, false. Whether new lost tradition chains may start.
+           fragmentStudyHours: hours, 1 to 600. Work to study a tradition's fragments at a bench with no time of its own.
+           voidTollsEnabled: true, false. Whether Void effects carry their tolls (Anomaly only).
+         Colony speciality
+           colonyItemsNeeded: items, 1 to 100. Excellent-or-better items a candidate must craft.
+           selfMadeItemsNeeded: items, 1 to 100. The same count for a candidate whose ideoligion holds the Self-made meme.
+           craftingNeeded: skill level, 0 to 20. The Crafting level a candidate needs.
+    -->
+    <specialistChancePercent>60</specialistChancePercent>
+    <traitStrengthPercent>100</traitStrengthPercent>
+    <fewestMasters>1</fewestMasters>
+    <mostMasters>3</mostMasters>
+    <replacementDays>60</replacementDays>
+    <wanderingMasterPercent>100</wanderingMasterPercent>
+    <sealFrequencyPercent>100</sealFrequencyPercent>
+    <licenseFrequencyPercent>100</licenseFrequencyPercent>
+    <reforgeUsesSeal>true</reforgeUsesSeal>
+    <reforgeMaterialPercent>25</reforgeMaterialPercent>
+    <reforgeWorkPercent>100</reforgeWorkPercent>
+    <lostTraditionsEnabled>true</lostTraditionsEnabled>
+    <fragmentStudyHours>60</fragmentStudyHours>
+    <voidTollsEnabled>true</voidTollsEnabled>
+    <colonyItemsNeeded>12</colonyItemsNeeded>
+    <selfMadeItemsNeeded>8</selfMadeItemsNeeded>
+    <craftingNeeded>14</craftingNeeded>
+  </ModSettings>
+</SettingsBlock>

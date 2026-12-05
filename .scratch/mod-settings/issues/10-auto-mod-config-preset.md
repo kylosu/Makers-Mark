@@ -21,5 +21,9 @@
 
 - [ ] With the preset enabled in a test profile, Auto Mod Config imports it and the settings page shows the preset's values on first launch.
 - [ ] A preset value out of range loads clamped, with no error.
-- [ ] Both settings files list every saved key and match `ExposeData`.
-- [ ] The README describes the preset; AGENTS.md has the maintenance note.
+- [x] Both settings files list every saved key and match `ExposeData`.
+- [x] The README describes the preset; AGENTS.md has the maintenance note.
+
+## Comments
+
+Built the preset and docs. Checked: all 17 `Scribe_Values.Look` keys appear in both settings files (identical bytes) at their defaults, with units and ranges matching the clamps; the XML parses. The preset `<version>` is 0.4.0, the next minor after About.xml's 0.3.0, to match the release the settings ship in. The two in-game criteria (Auto Mod Config import, out-of-range clamp) are not ticked: they need a test profile in the game. `deploy.ps1` does not copy `Extras`, so a deployed copy lacks the preset.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Maker's Mark - AutoConfig preset</name>
+  <author>kylosu</author>
+  <packageId>kylemhb.makersmark.autoconfig</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>kylemhb.makersmark</packageId>
+      <displayName>Maker's Mark</displayName>
+    </li>
+    <li>
+      <packageId>Garethp.ModlistConfigurator</packageId>
+      <displayName>Auto Mod Config (Continued)</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>kylemhb.makersmark</li>
+    <li>Garethp.ModlistConfigurator</li>
+  </loadAfter>
+  <description>Optional example preset for Maker's Mark. It writes every setting at the mod's defaults. The first import replaces the saved Maker's Mark settings, and a later version merges only the changed settings. Copy it, edit the settings files and raise the version in its Defs file to ship your own. The settings files list every key and its values.</description>
+</ModMetaData>
