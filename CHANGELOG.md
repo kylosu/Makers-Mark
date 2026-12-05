@@ -14,6 +14,7 @@
 
 ### Changed
 
+- Redrew the faction seal as a red wax seal stamped with an anvil, with two ribbon tails, and made it slightly larger on the map.
 - A colony master's craft now carries only the colony's own specialities, the current one and any former ones. Traits your colony learned from other factions are no longer added to new gear. You now add them by reforging, which uses up one of that faction's seals as before. Gear a faction makes still carries its own trait, and tags already on your gear stay.
 - A trait no longer goes on gear it cannot change. A ring takes no insulation trait and a top hat takes no armour trait, from a faction's craft, a colony master's craft or a reforge. Tags already on gear stay. If you placed a reforge order before this version for a trait that would do nothing, masters skip it until you cancel it.
 - New factions are less likely to specialise in a category with few items at their tech level, and a faction's trait is always one that changes some of that gear. Specialities already rolled in a save stay as they are.
