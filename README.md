@@ -6,11 +6,15 @@ Weapons and apparel sort into categories from their stats: Blade, Blunt, Bow, Pi
 
 Gear a specialist makes carries its speciality's trait, and every weapon and piece of apparel shows who made it. Quality sets how many traits an item holds, from one at Normal and below to four at Legendary. The info card lists them on one line; click it to see which faction each came from. Traits on different stats apply in full, and repeats on one stat shrink to half and then a quarter.
 
-Each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year after losing one. A colony learns a faction's speciality by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
+By default each specialist keeps one to three named master craftsmen as real pawns. They appear in its raids and caravans, and a faction trains a replacement about a year (60 days) after losing one. A colony learns a faction's speciality by capturing a master and talking with them over a few days, by using a license from the faction's trader, or by a rare quest reward. A master who joins the colony teaches theirs at once. Masters turn up through a rare wandering master quest and as caravan hires.
 
-Only colony masters reforge gear with the specialities the colony knows. They do it at a bench or spot that can craft the gear, adding the trait of a known speciality to a free slot or overwriting a filled one. A reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
+Only colony masters reforge gear with the specialities the colony knows. They do it at a bench or spot that can craft the gear, adding the trait of a known speciality to a free slot or overwriting a filled one. By default a reforge costs materials, work time and one seal of that faction. Seals come from friendly traders, quest rewards, gifts from allies, and hostile masters, raid leaders and attacked settlements.
 
 Learned specialities, traits and item records stay when a faction is destroyed or a master dies. Removing the mod from a save is not supported, but the save still loads and plays: traits and seals stop working and the missing comps log errors.
+
+## Settings
+
+The mod's settings page covers how many factions specialise, trait strength, masters per faction, seal and license rates, reforge cost, lost traditions, Void tolls and the colony speciality quests. The defaults play like earlier versions.
 
 ## Installation
 

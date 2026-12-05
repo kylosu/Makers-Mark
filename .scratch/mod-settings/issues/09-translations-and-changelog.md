@@ -16,6 +16,6 @@
 
 ## Acceptance criteria
 
-- [ ] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
-- [ ] The changelog lists every setting and the new-worlds note.
-- [ ] The README mentions the settings page.
+- [x] `rwtranslate.py status` and `check` report no untranslated, outdated or hard-coded strings.
+- [x] The changelog lists every setting and the new-worlds note.
+- [x] The README mentions the settings page.

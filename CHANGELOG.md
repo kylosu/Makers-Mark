@@ -6,6 +6,15 @@
 
 ### Added
 
+- A mod settings page, in the game's Mod Settings under Maker's Mark. Every default plays like the previous version. A Reset to defaults button restores them, and the page says which settings apply at once and which wait for a new world or new order.
+  - Specialities: the chance a faction specialises (60%), which applies to new worlds only, and trait strength (100%), which scales every trait on gear, applies at once and leaves lost tradition effects alone.
+  - Masters: the fewest and most masters per faction (1 and 3), which apply to new worlds only, days to train a replacement (60), and how often wandering masters turn up (100%).
+  - Seals and licenses: how often seals and licenses appear (100% each), and whether reforging needs a seal.
+  - Reforging: material cost as a share of item value (25%) and work time (100%). Orders already placed keep their cost.
+  - Lost traditions: an on/off switch and the hours to study a fragment (60). Turning them off stops new fragments and chains and leaves what you have working.
+  - Void tolls: an on/off switch for Unease, Pull and Otherworldly hunger.
+  - Colony speciality: items a candidate must craft (12), items for a Self-made candidate (8) and the Crafting level needed (14). Quests in progress follow the new numbers.
+- Auto Mod Config support, so a modlist curator can ship settings. An example preset is in `Extras/Makers-Mark-AutoConfig`.
 - Lost traditions are crafts no faction teaches any more. Each is split into two to four fragments. The first lies in an ancient danger or comes from a hacked ancient terminal. Picking it up sends a letter and starts a quest. Each fragment between the first and the last lies in its own ancient site with a guarding threat, and each one you bring home points to the next. The fragment before the last shows which settlement holds the last. Its trader sells it for 1,500 silver, or you can raid the settlement. If the holder is lost, the fragment moves to another settlement of its faction or to a new site, and the quest follows it.
 - With all of a tradition's fragments on your map, any colonist can study them at a research bench. The better the bench, the shorter the study, and progress is kept if the work stops. Finishing teaches the tradition to your colony.
 - Reforging a lost tradition onto gear costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
