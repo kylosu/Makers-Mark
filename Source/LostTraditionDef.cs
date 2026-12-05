@@ -49,6 +49,9 @@ public class LostTraditionDef : Def
     /// <summary>For the long-range kills deed: the share of the weapon's own range a kill must be made from.</summary>
     public float rangeShare = 0.75f;
 
+    /// <summary>For the hits absorbed deed: the least damage that must reach the piece for a hit to count, so scratches don't.</summary>
+    public float minHitDamage = 5f;
+
     /// <summary>The deed a growing tag counts, with the default resolved by category.</summary>
     public GrowthDeed Deed => deed != GrowthDeed.Default ? deed : category.IsApparel() ? GrowthDeed.DaysWorn : GrowthDeed.Kills;
 

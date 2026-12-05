@@ -25,6 +25,9 @@ public sealed class LostTraditionsBatch : Batch
         GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth",
         WornDays = P + "runic-apparel-grows-with-days-worn", WornCap = P + "runic-apparel-awakens-at-its-cap", WornReload = P + "runic-apparel-growth-survives-reload",
         LongRange = P + "runic-bow-grows-only-with-long-range-kills",
+        HitsReduced = P + "runic-war-coat-counts-hits-it-turns-aside", HitsNotCounted = P + "runic-war-coat-ignores-animals-friends-fire-and-scratches",
+        HitsOuter = P + "runic-war-coat-ignores-hits-an-outer-layer-turned", HitsNoDays = P + "runic-war-coat-does-not-grow-with-days-worn",
+        HitsCard = P + "runic-war-coat-card-wearers-and-cap", HitsReload = P + "runic-war-coat-growth-survives-reload",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
         VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard",
@@ -64,6 +67,12 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened"),
         new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus"),
         new PlannedCase(LongRange, Levels.Mechanical, "a Runic Bow counts a kill from at least three quarters of its range and not a closer one, an animal, prisoner or execution at range doesn't, the card shows long-range kill progress and the 30th awakens it"),
+        new PlannedCase(HitsReduced, Levels.Mechanical, "a hostile raider's hit that the war-coat deflects or halves counts one hit (once per hit, through the real damage path too), a hit that passes through counts none"),
+        new PlannedCase(HitsNotCounted, Levels.Mechanical, "hits from a hostile animal, a colonist, fire with no attacker and a hit under 5 damage never count"),
+        new PlannedCase(HitsOuter, Levels.Mechanical, "a hit that armour worn over the war-coat deflects, so never reaches it, does not count for it"),
+        new PlannedCase(HitsNoDays, Levels.Mechanical, "worn days add nothing to the war-coat, while the Runic helmet still grows with days worn"),
+        new PlannedCase(HitsCard, Levels.Mechanical, "the card shows \"18% of 30% (40 / 100 hits absorbed)\", a second wearer keeps the hits and adds more, and the 100th hit awakens it with one letter"),
+        new PlannedCase(HitsReload, Levels.Mechanical, "after save and load the war-coat keeps its hits and bonus"),
         new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
@@ -127,6 +136,16 @@ public sealed class LostTraditionsBatch : Batch
                 g.Observe("worn", wornTag == null ? "none" : wornTag.deeds + " days, " + wornTag.wornTicks + " ticks, " + wornTag.CurrentPercent + "%");
                 g.Step(wornTag != null && wornTag.deeds == 22 && wornTag.wornTicks == 12345 && !wornTag.awakened && wornTag.CurrentPercent == 17, "the helmet still has 22 days, its part-day and a 17% bonus");
                 g.Step(worn != null && Fixtures.Line(Fixtures.Card(worn), HelmLabel) == "17% of 30% (22 / 60 days worn)", "its info card still shows the progress");
+                g.Conclude();
+            }
+
+            {
+                var g = ctx.Begin(HitsReload);
+                var coat = ById(ctx.Recall("coatItem"));
+                var coatTag = coat == null ? null : CompMakerTags.Of(coat)?.Tags.FirstOrDefault(t => t.Grows);
+                g.Observe("coat", coatTag == null ? "none" : coatTag.deeds + " hits, " + coatTag.CurrentPercent + "%");
+                g.Step(coatTag != null && coatTag.deeds == 40 && !coatTag.awakened && coatTag.CurrentPercent == 18, "the war-coat still has 40 hits and an 18% bonus");
+                g.Step(coat != null && Fixtures.Line(Fixtures.Card(coat), CoatLabel) == "18% of 30% (40 / 100 hits absorbed)", "its info card still shows the progress");
                 g.Conclude();
             }
 
@@ -436,6 +455,7 @@ public sealed class LostTraditionsBatch : Batch
         RunicGrowthCases(ctx, area, defs);
         WornGrowthCases(ctx, area);
         LongRangeCases(ctx);
+        WarCoatCases(ctx, area);
 
         {
             var c = ctx.Begin(VoidDefs);
@@ -762,6 +782,10 @@ public sealed class LostTraditionsBatch : Batch
             wornTag.wornTicks = 12345;
             GenSpawn.Spawn(worn, area.CenterCell + new IntVec3(3, 0, -2), map);
             ctx.Remember("wornItem", worn.thingIDNumber.ToString());
+            var coatForReload = RunicCoat(out var coatTag);
+            coatTag.deeds = 40;
+            GenSpawn.Spawn(coatForReload, area.CenterCell + new IntVec3(4, 0, -2), map);
+            ctx.Remember("coatItem", coatForReload.thingIDNumber.ToString());
             ctx.Remember("grownItem", grown.thingIDNumber.ToString());
             ctx.Remember("wielder", wielder.thingIDNumber.ToString());
             c.Conclude();
@@ -1018,6 +1042,177 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "30%, fully awakened", "the card says fully awakened");
             c.Conclude();
         }
+    }
+
+    private static LostTraditionDef CoatDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_ShieldwallCoat");
+
+    private static string CoatLabel => CoatDef.label + " growth";
+
+    private static float Sharp(ThingDef d) => d.GetStatValueAbstract(StatDefOf.ArmorRating_Sharp, d.MadeFromStuff ? GenStuff.DefaultStuffFor(d) : null);
+
+    // The weakest torso armour that takes the Shield-Wall tag, so a hit is sometimes deflected, sometimes halved and sometimes not stopped.
+    private static ThingDef CoatBase()
+    {
+        var torso = BodyDefOf.Human.corePart;
+        return Gear(GearCategory.Armour).Where(d => d.apparel != null && d.apparel.CoversBodyPart(torso) && Sharp(d) > 0.05f && CoatDef.Roll().AppliesTo(d))
+            .OrderBy(Sharp).First();
+    }
+
+    // A Legendary coat carrying a fresh Shield-Wall War-Coat tag, which counts hits absorbed.
+    private static Apparel RunicCoat(out Tradition tag)
+    {
+        var coat = (Apparel)Make(CoatBase());
+        coat.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(coat);
+        comp.Add(CoatDef.Roll());
+        tag = comp.Tags.First(t => t.Grows);
+        return coat;
+    }
+
+    // One hit of the given size through the armour walk, as the game does it. Returns the damage left after armour.
+    private static float Strike(Pawn wearer, Thing attacker, DamageDef def, float amount)
+    {
+        var part = wearer.RaceProps.body.corePart;
+        RunicHit.Begin(new DamageInfo(def, amount, 0f, -1f, attacker, part), wearer);
+        try
+        {
+            var damageDef = def;
+            return ArmorUtility.GetPostArmorDamage(wearer, amount, 0f, part, ref damageDef, out _, out _);
+        }
+        finally { RunicHit.End(); }
+    }
+
+    // 300 hits on a war-coat wearer, each from a clean count: how many counted, were reduced, passed, and how many broke a rule
+    // (counted twice, counted without reaching the coat, counted when it should not, or with nothing over the coat, differed from "reduced").
+    private static (int counted, int reduced, int passed, int wrong) Trials(Pawn wearer, Apparel coat, Tradition tag, Thing attacker, DamageDef def, float amount,
+        bool expectCounts, Apparel outer = null)
+    {
+        int counted = 0, reduced = 0, passed = 0, wrong = 0;
+        for (int i = 0; i < 300; i++)
+        {
+            tag.deeds = 0;
+            tag.awakened = false;
+            coat.HitPoints = coat.MaxHitPoints;
+            if (outer != null) outer.HitPoints = outer.MaxHitPoints;
+            float left = Strike(wearer, attacker, def, amount);
+            bool reached = coat.HitPoints < coat.MaxHitPoints;
+            if (tag.deeds > 0) counted++;
+            if (left < amount) reduced++; else passed++;
+            if (tag.deeds > 1) wrong++;
+            if (!reached && tag.deeds > 0) wrong++;
+            if (outer == null && expectCounts && (tag.deeds > 0) != (left < amount)) wrong++;
+            if (!expectCounts && tag.deeds > 0) wrong++;
+        }
+        tag.deeds = 0;
+        return (counted, reduced, passed, wrong);
+    }
+
+    // Runic war-coat growth with hits absorbed (runic-traditions/06).
+    private static void WarCoatCases(BatchContext ctx, CellRect area)
+    {
+        var wearer = Kit.Worker(ctx, area.CenterCell + new IntVec3(-5, 0, 3), WorkTypeDefOf.Crafting);
+        wearer.apparel.DestroyAll();
+        var coat = RunicCoat(out var tag);
+        wearer.apparel.Wear(coat, false);
+        var raider = SpawnHostile(wearer.Position + new IntVec3(2, 0, 0));
+        {
+            var c = ctx.Begin(HitsReduced);
+            if (!Kit.Require(ctx, HitsReduced, (wearer.apparel.WornApparel.Contains(coat), "the colonist wears the war-coat"))) return;
+            c.Step(tag.deeds == 0 && tag.CurrentPercent == 10 && CoatDef.Deed == GrowthDeed.HitsAbsorbed && CoatDef.DeedCount == 100 && CoatDef.minHitDamage == 5f,
+                "the def counts 100 hits absorbed with a 5 damage minimum, and a new tag starts at 10%");
+            var r = Trials(wearer, coat, tag, raider, DamageDefOf.Cut, 20f, true);
+            c.Observe("counted", r.counted).Observe("reduced", r.reduced).Observe("passed", r.passed).Observe("wrong", r.wrong);
+            c.Step(r.reduced > 0 && r.passed > 0, "over 300 hits the coat sometimes turned a hit aside and sometimes let it pass");
+            c.Step(r.counted == r.reduced && r.wrong == 0, "every deflected or halved hit counted exactly one hit and no passing hit did");
+            // The real damage path: the hit goes through DamageWorker_AddInjury.Apply, which holds the attacker for the armour.
+            tag.deeds = 0;
+            int realHits = 0;
+            for (; realHits < 300 && tag.deeds == 0; realHits++)
+            {
+                wearer.TakeDamage(new DamageInfo(DamageDefOf.Cut, 12f, 0f, -1f, raider, wearer.RaceProps.body.corePart));
+                foreach (var h in wearer.health.hediffSet.hediffs.ToList()) wearer.health.RemoveHediff(h);
+                coat.HitPoints = coat.MaxHitPoints;
+            }
+            c.Observe("realHits", realHits);
+            c.Step(tag.deeds == 1, "a raider's real hit through the damage worker counts one hit (" + realHits + " hits)");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(HitsNotCounted);
+            var animal = PawnGenerator.GeneratePawn(PawnKindDefOf.Thrumbo, HostileFaction());
+            GenSpawn.Spawn(animal, wearer.Position + new IntVec3(2, 0, 1), ctx.Map);
+            var friend = Kit.Worker(ctx, wearer.Position + new IntVec3(0, 0, 2), WorkTypeDefOf.Crafting);
+            var byAnimal = Trials(wearer, coat, tag, animal, DamageDefOf.Cut, 20f, false);
+            c.Step(byAnimal.reduced > 0 && byAnimal.counted == 0, "a hostile animal's hits count none (" + byAnimal.reduced + " were turned aside)");
+            var byFriend = Trials(wearer, coat, tag, friend, DamageDefOf.Cut, 20f, false);
+            c.Step(byFriend.reduced > 0 && byFriend.counted == 0, "a colonist's hits count none (" + byFriend.reduced + " were turned aside)");
+            var byFire = Trials(wearer, coat, tag, null, DamageDefOf.Flame, 20f, false);
+            c.Step(byFire.counted == 0, "fire with no attacker counts none");
+            var scratch = Trials(wearer, coat, tag, raider, DamageDefOf.Cut, 4f, false);
+            c.Step(scratch.reduced > 0 && scratch.counted == 0, "a hit of 4 damage counts none (" + scratch.reduced + " were turned aside)");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(HitsOuter);
+            var torso = wearer.RaceProps.body.corePart;
+            var outerDef = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.IsApparel && d.apparel.CoversBodyPart(torso) && d != coat.def
+                && ApparelUtility.CanWearTogether(coat.def, d, wearer.RaceProps.body) && d.apparel.LastLayer.drawOrder > coat.def.apparel.LastLayer.drawOrder
+                && Sharp(d) > 0.3f).OrderByDescending(Sharp).FirstOrDefault();
+            if (!Kit.Require(ctx, HitsOuter, (outerDef != null, "an armour piece goes over the war-coat"))) return;
+            var outer = (Apparel)Make(outerDef);
+            wearer.apparel.Wear(outer, false);
+            if (!Kit.Require(ctx, HitsOuter, (wearer.apparel.WornApparel.Contains(coat) && wearer.apparel.WornApparel.IndexOf(outer) > wearer.apparel.WornApparel.IndexOf(coat), "the outer piece is worn over the coat"))) return;
+            var r = Trials(wearer, coat, tag, raider, DamageDefOf.Cut, 20f, true, outer);
+            c.Observe("outer", outerDef.defName).Observe("counted", r.counted).Observe("wrong", r.wrong);
+            c.Step(r.counted > 0 && r.counted < 300 && r.wrong == 0, "hits the outer " + outerDef.defName + " stopped never counted for the coat, and some that reached it did (" + r.counted + " of 300)");
+            wearer.apparel.Remove(outer);
+            outer.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(HitsNoDays);
+            tag.deeds = 0;
+            LostEffectsSweep.Wear(2 * GenDate.TicksPerDay);
+            c.Step(tag.deeds == 0 && tag.wornTicks == 0, "two days worn add nothing to the war-coat");
+            var helm = RunicHelm(out var helmTag);
+            var other = Kit.Worker(ctx, area.CenterCell + new IntVec3(-6, 0, 3), WorkTypeDefOf.Crafting);
+            other.apparel.DestroyAll();
+            other.apparel.Wear(helm, false);
+            LostEffectsSweep.Wear(2 * GenDate.TicksPerDay);
+            c.Step(helmTag.deeds == 2 && tag.deeds == 0, "the Runic helmet gained two days in the same sweep");
+            other.apparel.DestroyAll();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(HitsCard);
+            tag.deeds = 40;
+            var card = Fixtures.Card(coat);
+            c.Observe("growth", Fixtures.Line(card, CoatLabel));
+            c.Step(Fixtures.Line(card, CoatLabel) == "18% of 30% (40 / 100 hits absorbed)", "at 40 hits the growth line shows 18% of 30% (40 / 100 hits absorbed)");
+            var second = Kit.Worker(ctx, area.CenterCell + new IntVec3(-6, 0, 4), WorkTypeDefOf.Crafting);
+            second.apparel.DestroyAll();
+            wearer.apparel.Remove(coat);
+            second.apparel.Wear(coat, false);
+            c.Step(second.apparel.WornApparel.Contains(coat) && tag.deeds == 40, "a second wearer takes the coat with its 40 hits");
+            for (int i = 0; i < 400 && tag.deeds == 40; i++) { Strike(second, raider, DamageDefOf.Cut, 20f); coat.HitPoints = coat.MaxHitPoints; }
+            c.Step(tag.deeds == 41, "the second wearer's absorbed hit takes it to 41");
+            tag.deeds = 99;
+            int letters = AwakeningLetters();
+            for (int i = 0; i < 400 && tag.deeds == 99; i++) { Strike(second, raider, DamageDefOf.Cut, 20f); coat.HitPoints = coat.MaxHitPoints; }
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
+            c.Step(tag.deeds == 100 && tag.awakened && tag.CurrentPercent == 30, "the 100th hit takes it to its 30% cap, fully awakened");
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(coat.LabelCap) == true, "one awakening letter names the coat");
+            for (int i = 0; i < 100; i++) { Strike(second, raider, DamageDefOf.Cut, 20f); coat.HitPoints = coat.MaxHitPoints; }
+            c.Step(tag.deeds == 100 && AwakeningLetters() == letters + 1, "further hits change nothing and send no second letter");
+            c.Step(Fixtures.Line(Fixtures.Card(coat), CoatLabel) == "30%, fully awakened", "the card says fully awakened");
+            second.apparel.DestroyAll();
+            c.Conclude();
+        }
+        raider.Destroy();
     }
 
     private static Faction HostileFaction() =>
