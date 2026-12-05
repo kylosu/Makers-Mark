@@ -169,7 +169,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Ironclad Protocol | Armour | Sharp armour | Slower wear | Strong |
 | Sunplate Ceramic | Armour | Blunt armour | Slower wear | Strong |
 | Crown of the Watch | Headgear | Blunt armour | Self-repair | Strong |
-| Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome |
+| Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome, so its range is 25–35%; self-repair is steady but only matters on worn gear |
 | Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
 | Stretcher-Bearer's Rig | Utility | Carrying capacity | Field medic | Middling: carrying capacity is situational (so 25-35%), and the effect helps only a doctor tending away from a bed |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
@@ -255,13 +255,7 @@ world draws each active flavour separately and once, so a save that gains the DL
 ## Planned traditions
 
 Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are ticketed in
-`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders. The changes to current traditions are ticketed in `.scratch/ancient-rebalance/issues/`.
-
-### Changes to current traditions
-
-| Tradition | Change | Why |
-|---|---|---|
-| Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
+`.scratch/ancient-traditions/issues/`; the Void and Archotech additions in those flavours' own ticket folders.
 
 ### New Ancient traditions
 
