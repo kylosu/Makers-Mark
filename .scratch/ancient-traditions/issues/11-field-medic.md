@@ -33,3 +33,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 - [ ] A doctor wearing the rig tends a patient on the ground at a higher quality than without it, by the stated amount and never above the medicine's maximum.
 - [ ] Tending a patient in a bed is unchanged.
 - [ ] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Built and compiling (1.7 and 1.6 Source, DevTests). The three criteria are unticked until `makersmark-losttraditioneffects` has run in game (case `makersmark.losteffects.field-medic`).
