@@ -113,7 +113,7 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 | Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
 | Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep (`LostEffects.Unblink`), `BecomeVisible` on hostile pawns within 12 cells of the wearer that are `IsPsychologicallyInvisible`; a hidden colonist is left alone | Built |
-| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
+| Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff (`MakersMark_LostMarked`) whose stage sets `IncomingDamageFactor` 1.15, added in `PostApplyDamage`; a second hit restarts its `HediffComp_Disappears` timer and never stacks it; a hungry weapon marks nothing | Built |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
 
 ### Archotech
@@ -195,6 +195,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Unlidded Cowl | Headgear | Sharp armour | Unblinking | Middling: sharp armour on a hat is always useful, and the effect decides a sightstealer or revenant fight but does nothing against anything else; its Unease toll is paid always |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 | Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
+| Augur's Scattergun (Void) | Shotgun | Accuracy | Marked, toll Otherworldly hunger | Strong: 15% more damage from the whole team on every target hit, with accuracy on top; the hunger toll needs a kill every 10 days |
 
 ### Runic (Ideology only)
 
@@ -226,6 +227,7 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 | Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
 | Whispering Sidearm | Pistol | Damage | Agony |
 | Weeping Sight | Rifle | Range | Agony |
+| Augur's Scattergun | Shotgun | Accuracy | Marked |
 | Veinwork Plate | Armour | Heat armour | Regrowth |
 | Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
 | Unlidded Cowl | Headgear | Sharp armour | Unblinking |
@@ -287,5 +289,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Flavour | Category | Effect |
 |---|---|---|
 | Void | Shotgun | Marked |
+| Void | Headgear | Unblinking |
 | Void | Utility | Shroud |
 | Archotech | Rifle | Mindsight |

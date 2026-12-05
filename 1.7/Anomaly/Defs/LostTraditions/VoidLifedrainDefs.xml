@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Lifedrain and its toll, Otherworldly hunger (Anomaly). The numbers are starting values. -->
+
+  <!-- lifedrainShare: the share of the damage a hit heals the wielder for. hungerDays: how long a kill with the weapon keeps it fed. -->
+  <MakersMark.LostVoidSettingsDef>
+    <defName>MakersMark_LostVoidSettings</defName>
+    <lifedrainShare>0.2</lifedrainShare>
+    <hungerDays>10</hungerDays>
+  </MakersMark.LostVoidSettingsDef>
+
+  <!-- Otherworldly hunger, Lifedrain's toll: a flat mood penalty while the weapon is unfed. {ITEM} is the item's name. -->
+  <ThoughtDef>
+    <defName>MakersMark_LostHunger</defName>
+    <workerClass>MakersMark.ThoughtWorker_LostHunger</workerClass>
+    <stages>
+      <li>
+        <label>{ITEM} is hungry</label>
+        <description>{ITEM} has gone too long without a kill, and I feel it wanting.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

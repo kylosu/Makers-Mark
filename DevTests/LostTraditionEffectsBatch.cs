@@ -19,7 +19,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
         Heal = P + "faster-healing", Trade = P + "better-trade",
         Fire = P + "fireproof", Gas = P + "gas-immunity",
-        Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking",
+        Agony = P + "agony", Unease = P + "unease-toll", Unblink = P + "unblinking", Lifedrain = P + "lifedrain", Hunger = P + "hunger-toll", Marked = P + "marked",
         Pain = P + "wounds-hurt-more", Panic = P + "psychic-panic",
         Deflect = P + "deflects-shots",
         Medic = P + "field-medic", Daze = P + "psychic-daze",
@@ -72,6 +72,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Unblink, Levels.Mechanical, "on the gear sweep a wearer of Unblinking makes an invisible hostile within 12 cells visible, leaves one beyond it and an invisible colonist beside the wearer hidden, and has one -3 Unease thought naming the headgear even while wielding an Agony weapon"),
         new PlannedCase(Unease, Levels.Mechanical, "a colonist wielding an Agony weapon has one -3 Unease thought naming the weapon and no letter is sent; wearing a second item with the toll adds no second thought; unequipping everything ends it; the item's inspect line shows the toll's state"),
         new PlannedCase(Panic, Levels.Mechanical, "the Dread Monoedge's chance is set in XML; with it forced to 1, a wounding hit from a wielded weapon with Psychic panic sends a hostile humanlike fleeing, who then leaves the map or recovers, and sends no mechanoid, psychically deaf pawn or pawn already in a mental state fleeing (that pawn keeps its own state); an untagged weapon sends none"),
+        new PlannedCase(Lifedrain, Levels.Mechanical, "a wounding hit from a wielded fed Lifedrain weapon heals the wielder's wounds by about 20% of the damage dealt, a hungry one heals nothing, and an untagged weapon heals nothing"),
+        new PlannedCase(Hunger, Levels.Mechanical, "a new Lifedrain weapon starts fed with 10 days and says so on its inspect line; once its timer runs out it is Hungry and the wielder has one -3 thought naming it; a kill with it, of an animal, resets the timer to 10 days and ends the thought; the timer stays on the weapon when it changes wielder, is written with the tag, and no letter is sent"),
+        new PlannedCase(Marked, Levels.Mechanical, "a wounding hit from a wielded fed Marked weapon marks a person, and a hit on them from another attacker then does 15% more while an unmarked twin takes the usual; a second hit restarts the 300-tick timer and leaves one mark with the same factor; a hungry weapon marks nothing and a kill with it feeds it so it marks again; an untagged weapon marks nothing, a mechanoid is marked, and the mark is written with its timer"),
         new PlannedCase(Medic, Levels.Mechanical, "a doctor wearing the effect tends a patient on the ground (and tends themselves out of bed) 0.10 better, never above the medicine's maximum, while a patient in a hospital bed, a null patient and an untagged doctor are unchanged"),
         new PlannedCase(Soothe, Levels.Mechanical, "a colonist near a Soothe aura wearer, and the wearer, has one +4 mood thought (scaled by psychic sensitivity) however many wearers are near; it ends when they move out of range or the item comes off, and a colonist far away never has it"),
         new PlannedCase(CalmMind, Levels.Mechanical, "a colonist wearing headgear with Calm mind has a MentalBreakThreshold 0.10 lower, the explanation names the tradition, an untagged helmet changes nothing, and taking it off restores the value"),
@@ -1524,6 +1527,44 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Lifedrain);
+            var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
+            if (!Kit.Require(ctx, Lifedrain, (hungerThought != null, "the hunger thought loads with Anomaly"))) yield break;
+            var torso = colonist.RaceProps.body.corePart;
+            float Wounds() => colonist.health.hediffSet.hediffs.OfType<Hediff_Injury>().Sum(h => h.Severity);
+            void Reset()
+            {
+                foreach (var old in colonist.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) colonist.health.RemoveHediff(old);
+                colonist.TakeDamage(new DamageInfo(DamageDefOf.Cut, 20f, 999f, -1f, null, torso));
+            }
+            (float healed, float dealt) Strike(Thing weapon)
+            {
+                Reset();
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)weapon);
+                var victim = Target(ctx, area.CenterCell + new IntVec3(2, 0, -2));
+                float before = Wounds();
+                var result = victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, 10f, 999f, -1f, colonist, victim.RaceProps.body.corePart, weapon.def));
+                float healed = before - Wounds();
+                victim.Destroy();
+                return (healed, result.totalDamageDealt);
+            }
+            var edge = Make(sword, "MakersMark_Void_HungeringEdge");
+            var tag = CompMakerTags.Of(edge).Tags[0];
+            var fedHit = Strike(edge);
+            c.Observe("healed / dealt when fed", fedHit.healed + " / " + fedHit.dealt);
+            c.Step(fedHit.dealt > 1f && System.Math.Abs(fedHit.healed - fedHit.dealt * 0.2f) < 0.02f, "a fed weapon heals about 20% of the damage dealt");
+            tag.fedUntil = 1;
+            var hungryHit = Strike(edge);
+            c.Step(hungryHit.dealt > 1f && hungryHit.healed < 0.001f, "a hungry weapon heals nothing: " + hungryHit.healed);
+            var plainHit = Strike(Make(sword));
+            c.Step(plainHit.dealt > 1f && plainHit.healed < 0.001f, "an untagged weapon heals nothing: " + plainHit.healed);
+            colonist.equipment.DestroyAllEquipment();
+            foreach (var old in colonist.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) colonist.health.RemoveHediff(old);
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Soothe);
             var thought = DefDatabase<ThoughtDef>.GetNamedSilentFail("MakersMark_SootheAura");
             if (!Kit.Require(ctx, Soothe, (thought != null, "the soothe aura thought exists"))) yield break;
@@ -1592,6 +1633,131 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Hunger);
+            var hungerThought = LostVoidDefOf.MakersMark_LostHunger;
+            if (!Kit.Require(ctx, Hunger, (hungerThought != null, "the hunger thought loads with Anomaly"))) yield break;
+            int now() => Find.TickManager.TicksGame;
+            (int count, float mood, string label) Thoughts()
+            {
+                LostTolls.Refresh(colonist);
+                var list = new List<Thought>();
+                colonist.needs.mood.thoughts.GetAllMoodThoughts(list);
+                var mine = list.Where(t => t.def == hungerThought).ToList();
+                return (mine.Count, mine.Sum(t => t.MoodOffset()), mine.Select(t => t.LabelCap.ToString()).FirstOrDefault());
+            }
+            colonist.apparel.DestroyAll();
+            var edge = Make(sword, "MakersMark_Void_HungeringEdge");
+            var tag = CompMakerTags.Of(edge).Tags[0];
+            c.Step(tag.fedUntil - now() == 10 * 60000, "a new tag starts with 10 days: " + (tag.fedUntil - now()));
+            c.Step(edge.GetInspectString().Contains("Fed: 10 days left"), "the inspect line shows the time left: " + edge.GetInspectString());
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)edge);
+            int letters = Find.LetterStack.LettersListForReading.Count;
+            c.Step(Thoughts().count == 0, "a fed weapon gives no thought");
+            tag.fedUntil = 1;
+            var hungry = Thoughts();
+            c.Observe("hunger", hungry.count + " thought, " + hungry.mood + ", " + hungry.label);
+            c.Step(hungry.count == 1 && System.Math.Abs(hungry.mood + 3f) < 0.001f, "a hungry weapon gives one -3 thought");
+            c.Step(hungry.label != null && hungry.label.Contains(edge.LabelShort), "the thought names the weapon");
+            c.Step(edge.GetInspectString().Contains("Hungry"), "the inspect line says Hungry: " + edge.GetInspectString());
+            // Changing wielder keeps the timer: it belongs to the tag.
+            var other = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, 2), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            other.equipment.DestroyAllEquipment();
+            colonist.equipment.TryDropEquipment((ThingWithComps)edge, out _, colonist.Position);
+            other.equipment.AddEquipment((ThingWithComps)edge);
+            c.Step(tag.fedUntil == 1 && edge.GetInspectString().Contains("Hungry"), "the weapon is still hungry in the next wielder's hands");
+            colonist.equipment.DestroyAllEquipment();
+            // Any kill feeds it, an animal included.
+            var animal = PawnGenerator.GeneratePawn(PawnKindDef.Named("Rat"), null);
+            GenSpawn.Spawn(animal, area.CenterCell + new IntVec3(2, 0, 2), ctx.Map);
+            animal.Kill(new DamageInfo(DamageDefOf.Cut, 999f, 999f, -1f, other, null, edge.def));
+            c.Step(animal.Dead, "the animal died");
+            c.Step(tag.fedUntil - now() == 10 * 60000, "a kill of an animal resets the timer to 10 days: " + (tag.fedUntil - now()));
+            other.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)edge);
+            c.Step(Thoughts().count == 0, "the thought ends once the weapon is fed");
+            c.Step(edge.GetInspectString().Contains("Fed: 10 days left"), "the inspect line is fed again: " + edge.GetInspectString());
+            string xml = Scribe.saver.DebugOutputFor(tag);
+            c.Step(xml.Contains("makersMarkFedUntil") && xml.Contains(">" + tag.fedUntil + "<"), "the timer is written with the tag");
+            c.Step(Find.LetterStack.LettersListForReading.Count == letters, "no letter is sent for the toll");
+            c.Step(LostTolls.MaxMoodCost >= System.Math.Abs(hungerThought.stages[0].baseMoodEffect), "the toll costs no more than the toll maximum");
+            colonist.equipment.DestroyAllEquipment();
+            other.Destroy();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Marked);
+            var markDef = LostVoidDefOf.MakersMark_LostMarked;
+            if (!Kit.Require(ctx, Marked, (markDef != null, "the mark hediff loads with Anomaly"))) yield break;
+            var shotgun = DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun");
+            var incoming = DefDatabase<StatDef>.GetNamed("IncomingDamageFactor");
+            Hediff Mark(Pawn p) => p.health.hediffSet.GetFirstHediffOfDef(markDef);
+            HediffComp_Disappears Timer(Pawn p) => Mark(p)?.TryGetComp<HediffComp_Disappears>();
+            void Shoot(Pawn target, Thing weapon)
+            {
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)weapon);
+                target.TakeDamage(new DamageInfo(DamageDefOf.Bullet, 3f, 999f, -1f, colonist, target.RaceProps.body.corePart, shotgun));
+            }
+            // What a hit from some other attacker, with no weapon, deals to the pawn.
+            float OtherHit(Pawn target) => target.TakeDamage(new DamageInfo(DamageDefOf.Cut, 10f, 999f, -1f, null, target.RaceProps.body.corePart)).totalDamageDealt;
+            var gun = Make(shotgun, "MakersMark_Void_AugurScattergun");
+            var tag = CompMakerTags.Of(gun).Tags[0];
+
+            var plainTarget = Target(ctx, area.CenterCell + new IntVec3(2, 0, 2));
+            Shoot(plainTarget, Make(shotgun));
+            c.Step(Mark(plainTarget) == null, "an untagged weapon marks nothing");
+
+            var target = Target(ctx, area.CenterCell + new IntVec3(-2, 0, 2));
+            var twin = Target(ctx, area.CenterCell + new IntVec3(-2, 0, -2));
+            Shoot(target, gun);
+            c.Step(Mark(target) != null, "a hit from a fed Marked weapon marks the target");
+            c.Step(System.Math.Abs(target.GetStatValue(incoming) / twin.GetStatValue(incoming) - 1.15f) < 0.001f, "the mark raises the incoming damage factor by 15%");
+            // The first hit's wounds do not change the comparison: both take a clean 10-point cut to the torso from no weapon.
+            foreach (var old in target.health.hediffSet.hediffs.OfType<Hediff_Injury>().ToList()) target.health.RemoveHediff(old);
+            float marked = OtherHit(target), plain = OtherHit(twin);
+            c.Observe("damage marked / unmarked", marked + " / " + plain);
+            c.Step(plain > 5f && System.Math.Abs(marked / plain - 1.15f) < 0.02f, "another attacker's hit does 15% more to the marked target");
+
+            var timer = Timer(target);
+            c.Step(timer != null && timer.ticksToDisappear > 295 && timer.ticksToDisappear <= 300, "the mark lasts 300 ticks, 5 seconds: " + timer?.ticksToDisappear);
+            timer.ticksToDisappear = 40;
+            Shoot(target, gun);
+            c.Step(target.health.hediffSet.hediffs.Count(h => h.def == markDef) == 1, "a second hit leaves one mark");
+            c.Step(Timer(target).ticksToDisappear > 295, "a second hit restarts the timer: " + Timer(target).ticksToDisappear);
+            c.Step(System.Math.Abs(target.GetStatValue(incoming) / twin.GetStatValue(incoming) - 1.15f) < 0.001f, "the second hit does not stack the factor");
+            Timer(target).ticksToDisappear = 0;
+            c.Step(Timer(target).CompShouldRemove, "the mark ends when the timer runs out");
+            Timer(target).ticksToDisappear = 123;
+            string xml = Scribe.saver.DebugOutputFor(Mark(target));
+            c.Step(xml.Contains("ticksToDisappear") && xml.Contains(">123<"), "the mark is written with its timer");
+
+            // A hungry weapon marks nothing; a kill with it feeds it, and it marks again.
+            var cold = Target(ctx, area.CenterCell + new IntVec3(0, 0, 3));
+            tag.fedUntil = 1;
+            Shoot(cold, gun);
+            c.Step(Mark(cold) == null, "a hungry weapon marks nothing");
+            var animal = PawnGenerator.GeneratePawn(PawnKindDef.Named("Rat"), null);
+            GenSpawn.Spawn(animal, area.CenterCell + new IntVec3(1, 0, 3), ctx.Map);
+            animal.Kill(new DamageInfo(DamageDefOf.Bullet, 999f, 999f, -1f, colonist, null, shotgun));
+            c.Step(animal.Dead && tag.fedUntil - Find.TickManager.TicksGame == 10 * 60000, "a kill with it feeds it for 10 days");
+            Shoot(cold, gun);
+            c.Step(Mark(cold) != null, "a fed weapon marks again");
+
+            var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid && k.defName == "Mech_Lancer")
+                ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.IsMechanoid);
+            if (!Kit.Require(ctx, Marked, (kind != null, "the game has a mechanoid kind"), (Faction.OfMechanoids != null, "the mechanoid faction exists"))) yield break;
+            var mech = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfMechanoids));
+            GenSpawn.Spawn(mech, area.CenterCell + new IntVec3(3, 0, 0), map);
+            Shoot(mech, gun);
+            c.Step(Mark(mech) != null, "a mechanoid is marked like anyone else");
+            foreach (var p in new[] { plainTarget, target, twin, cold, mech }) p.Destroy();
+            colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Card);
             var expected = new (string tradition, ThingDef def, string label, string value)[]
             {
@@ -1620,6 +1786,10 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Unblinking", "unmasks hostile unseen within 12 cells"),
                 ("MakersMark_Void_UnlidCowl", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Toll: Unease", "-3 mood while equipped"),
                 ("MakersMark_Archotech_DreadMonoedge", sword, "Psychic panic", "8% chance to panic on hit"),
+                ("MakersMark_Void_HungeringEdge", sword, "Lifedrain", "heals 20% of damage dealt"),
+                ("MakersMark_Void_HungeringEdge", sword, "Toll: Otherworldly hunger", "must be fed a kill; -3 mood while hungry"),
+                ("MakersMark_Void_AugurScattergun", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Marked", "target takes +15% damage for 5 s"),
+                ("MakersMark_Void_AugurScattergun", DefDatabase<ThingDef>.GetNamed("Gun_PumpShotgun"), "Toll: Otherworldly hunger", "must be fed a kill; -3 mood while hungry"),
                 ("MakersMark_Lost_StormwatchVisor", DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "Clear sight", "Weather and smoke don't spoil the aim"),
                 ("MakersMark_Archotech_StillwaterCrown", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Calm mind", "takes more to break"),
                 ("MakersMark_Archotech_LullwalkerHarness", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Soothe aura", "calms colonists nearby"),

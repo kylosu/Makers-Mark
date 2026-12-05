@@ -131,7 +131,18 @@
 
   <MakersMark_LostEffect_Agony_Mote>Agony</MakersMark_LostEffect_Agony_Mote>
 
+  <MakersMark_LostEffect_Marked_Label>Marked</MakersMark_LostEffect_Marked_Label>
+  <!-- {0} is the whole percent of extra damage taken, such as 15; {1} is how many seconds the mark lasts, such as 5. -->
+  <MakersMark_LostEffect_Marked_Value>target takes +{0}% damage for {1} s</MakersMark_LostEffect_Marked_Value>
+  <MakersMark_LostEffect_Marked_Desc>A target this weapon hits is marked, and takes extra damage from every attacker, not only the wielder, until the mark fades. A second hit renews the mark and does not stack it. It does not change fire or bleeding. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Marked_Desc>
+  <MakersMark_LostEffect_Marked_Mote>Marked</MakersMark_LostEffect_Marked_Mote>
+
   <!-- Tolls: the drawback that comes with a Void effect. {0} is the whole mood cost, such as 3. -->
+  <MakersMark_LostToll_OtherworldlyHunger_Label>Toll: Otherworldly hunger</MakersMark_LostToll_OtherworldlyHunger_Label>
+  <MakersMark_LostToll_OtherworldlyHunger_Value>must be fed a kill; -{0} mood while hungry</MakersMark_LostToll_OtherworldlyHunger_Value>
+  <MakersMark_LostToll_OtherworldlyHunger_Desc>This item must be fed a kill every few days, with any victim, an animal included. Unfed, its effect stops (its bonus stays) and whoever wields or wears it feels the lack until a kill with it feeds it again. It never gets worse and sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_OtherworldlyHunger_Desc>
+  <MakersMark_LostToll_OtherworldlyHunger_StateFed>Fed: {0} days left</MakersMark_LostToll_OtherworldlyHunger_StateFed>
+  <MakersMark_LostToll_OtherworldlyHunger_StateHungry>Hungry</MakersMark_LostToll_OtherworldlyHunger_StateHungry>
   <MakersMark_LostToll_Unease_Label>Toll: Unease</MakersMark_LostToll_Unease_Label>
   <MakersMark_LostToll_Unease_Value>-{0} mood while equipped</MakersMark_LostToll_Unease_Value>
   <MakersMark_LostToll_Unease_Desc>Whoever wields or wears this item feels uneasy for as long as it is equipped, however many such items they carry. It never gets worse and sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Unease_Desc>

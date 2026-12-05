@@ -30,3 +30,7 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 - [ ] A hungry weapon marks nothing, and a kill with it restores the effect.
 - [ ] The mark survives a save and reload, and the info card shows the bonus, Marked and Otherworldly hunger.
 - [ ] The def loads only with Anomaly and without config errors.
+
+## Comments
+
+- Built and compiled (1.7 and 1.6 Source, DevTests). Not yet run in game: the `makersmark-losttraditioneffects` Marked case and `makersmark-losttraditions` Void defs case are waiting for the game lease, so no criterion is ticked and the status is unchanged.
