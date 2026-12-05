@@ -51,7 +51,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Effect | Size | Fits | Hook | State |
 |---|---|---|---|---|
 | Mechanoid damage | +25% | any weapon | | Built |
-| Animal damage | +25% | any weapon | | Built |
+| Animal damage | +25% | any weapon | | Built, used by no tradition |
 | Stagger | 180 ticks | any weapon | `StaggerHandler.StaggerFor` | Built |
 | Bleed | +50% bleed rate | any weapon | | Built |
 | Big game damage | +35% against big animals | Rifle | as Animal damage, for an animal whose `BodySize` is at least the def's `minTargetBodySize` (2 in XML) | Built |
@@ -59,14 +59,14 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
 | Wounds hurt more | +50% pain per wound | Pistol, Bow | a postfix on `Hediff_Injury.PainOffset`, read from a mark on the wound's comp set in the `AddHediff` prefix; the mark survives a merge into an existing wound | Built |
-| Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
+| Hunted animals don't turn on you | no revenge on a hit | Bow | `StatPart_LostStealth` sets the wielder's `HuntingStealth` to 1, so the game's manhunter-on-damage chance is zero | Built |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
 | Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
-| Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
 | Opening shot | +30% against an unhurt target | Bow, Rifle | as Mechanoid damage, for a target with no `Hediff_Injury`; a permanent injury such as an old scar doesn't count, so only the first hit of a burst gets it | Built |
+| Merciful | enemies the weapon downs never die from the downing roll | Blunt | `overrideDeathOnDownedChance` set to 0 around `Pawn_HealthTracker.CheckForStateChange`; does not cover a hit that kills outright, bleeding out, or a kind with `forceDeathOnDowned` | Built |
 
 Big game damage stacks with Animal damage: they are different effects, so a big animal hit by a weapon with both takes both.
 
@@ -87,8 +87,8 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Gas immunity | no toxic buildup or lung rot | Headgear | the wearer's `ToxicEnvironmentResistance` set to 1, a Core stat that also covers toxic fallout and rot stink, plus a patch on `GasUtility.IsAffectedByExposure` for Biotech's tox gas hediff. The def needs no DLC: the stat and method are in the base game, and only the gas itself comes from Biotech. | Built |
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability` set to 0; a flame weapon's own hit still damages | Built |
 | Deflects shots | a small chance to stop a projectile | Armour | 15% of ranged hits (not melee, blasts or armour-ignoring damage) do nothing; absorbed in the `Pawn.PreApplyDamage` prefix like a shield belt, one roll per hit | Built |
-| Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
 | Field medic | better tend quality away from a bed | Utility | a postfix on `TendUtility.CalculateBaseTendQuality` (four arguments) adding 0.10, the hospital bed's offset, when the patient has no bed; a stat part cannot see the patient | Built |
+| Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | postfix on `ShotReport.HitReportFor` that sets the weather and gas factors to 1 and raises a negative darkness offset to 0, leaving a positive one | Built |
 | Sure-footed | terrain doesn't slow the wearer | Utility | the terrain path cost in the pawn's move cost (check) | Agreed; no tradition uses it yet |
 
 ### Runic
@@ -174,11 +174,11 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Stretcher-Bearer's Rig | Utility | Carrying capacity | Field medic | Middling: carrying capacity is situational (so 25-35%), and the effect helps only a doctor tending away from a bed |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
 | Hullbreaker Cadence | Blunt | Damage | EMP on hit | Strong: one opening per machine per fight |
-| Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
+| Windwright's Draw | Bow | Range | Hunted animals don't turn on you | Strong: range on every shot, and a safe hunt in any colony |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
 | Duellist's Measure | Blade | Attack speed | Melee dodge | Strong: dodging matters in every melee, most to a mid-skill fighter |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
-| Breacher's Spread | Shotgun | Damage | Stagger | Strong |
+| Breacher's Spread | Shotgun | Damage | Shots never hit allies | Strong: a breaching team fires past its own point man, with a damage trait on top |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Slagwalker Plate | Armour | Heat armour | Fireproof | Middling: heat armour is situational, so the range is 25–35%; fire is still a common colony killer |
 | Fallout Warden's Hood | Headgear | Blunt armour | Gas immunity | Strong: toxic fallout and rot stink need no DLC; Biotech's tox gas adds more |
@@ -191,6 +191,9 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Desert Hospital Linen | Clothing | Heat insulation | Faster healing | Middling: the trait is situational, so its range is 25–35%; wounds heal half again as fast and immunity builds 10% faster |
 | Envoy's Mantle | Clothing | Cold insulation | Better trade and recruiting | Middling: the trait is situational, so its range is 25–35%; helps with every trader, recruit and talk, least to a top negotiator |
 | Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
+| Stormwatch Visor | Headgear | Sharp armour | Clear sight | Middling: rain and smoke are only some fights, and darkness rarely matters |
+| Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Gaoler's Mercy | Blunt | Armour penetration | Merciful | Strong: downed raiders can always be captured, and penetration helps every melee fight |
 
 ### Runic (Ideology only)
 
@@ -236,8 +239,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Tradition | Change | Why |
 |---|---|---|
-| Breacher's Spread | Stagger becomes Shots never hit allies | Shotguns already stagger a human in vanilla |
-| Windwright's Draw | Animal damage becomes Hunted animals don't turn on you | Useful on every hunt, not only in animal fights |
 | Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
 
 ### New Ancient traditions

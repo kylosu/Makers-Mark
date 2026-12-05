@@ -68,6 +68,13 @@
   <MakersMark_LostEffect_IgnoresCover_Label>Ignores cover</MakersMark_LostEffect_IgnoresCover_Label>
   <MakersMark_LostEffect_IgnoresCover_Value>Cover doesn't spoil the aim</MakersMark_LostEffect_IgnoresCover_Value>
   <MakersMark_LostEffect_IgnoresCover_Desc>Shots from this weapon are never thrown off by the target's cover, so a target behind sandbags or a low wall is as easy to hit as one in the open. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft.</MakersMark_LostEffect_IgnoresCover_Desc>
+  <MakersMark_LostEffect_NoRevenge_Label>Hunted animals stay calm</MakersMark_LostEffect_NoRevenge_Label>
+  <MakersMark_LostEffect_NoRevenge_Value>no revenge on a hit</MakersMark_LostEffect_NoRevenge_Value>
+  <MakersMark_LostEffect_NoRevenge_Desc>While the wielder holds this weapon, no wild animal they hurt turns on them in revenge, whatever they hurt it with. It does not stop a herd fleeing, a predator already hunting them or a manhunter pack. A lost tradition's craft.</MakersMark_LostEffect_NoRevenge_Desc>
+
+  <MakersMark_LostEffect_ClearSight_Label>Clear sight</MakersMark_LostEffect_ClearSight_Label>
+  <MakersMark_LostEffect_ClearSight_Value>Weather and smoke don't spoil the aim</MakersMark_LostEffect_ClearSight_Value>
+  <MakersMark_LostEffect_ClearSight_Desc>Whoever wears this shoots with no accuracy penalty from weather or smoke, and none from darkness, which only some ideoligions and genes make a penalty. A bonus for shooting in the dark is kept. A lost tradition's craft.</MakersMark_LostEffect_ClearSight_Desc>
 
   <MakersMark_LostEffect_NoFriendlyFire_Label>Shots spare allies</MakersMark_LostEffect_NoFriendlyFire_Label>
   <MakersMark_LostEffect_NoFriendlyFire_Value>never hits allies</MakersMark_LostEffect_NoFriendlyFire_Value>
@@ -102,6 +109,10 @@
   <!-- {0} is the stun's length in seconds, such as 2. -->
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
   <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
+  <MakersMark_LostEffect_Merciful_Label>Merciful</MakersMark_LostEffect_Merciful_Label>
+  <MakersMark_LostEffect_Merciful_Value>never kills when it downs</MakersMark_LostEffect_Merciful_Value>
+  <MakersMark_LostEffect_Merciful_Desc>An enemy this weapon brings down never dies from the chance a downed enemy has of dying, so it can be captured. It does not save a pawn the hit kills outright, one that bleeds out afterwards, or a kind that always dies when downed. A lost tradition's craft.</MakersMark_LostEffect_Merciful_Desc>
+  <MakersMark_LostEffect_Merciful_Mote>Spared</MakersMark_LostEffect_Merciful_Mote>
 
   <MakersMark_LostEffect_FasterHealing_Label>Faster healing</MakersMark_LostEffect_FasterHealing_Label>
   <!-- {0} is the whole percent faster wounds heal, such as 50; {1} is the whole percent faster the body gains immunity, such as 10. -->
@@ -135,6 +146,8 @@
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
+  <!-- A line in the Hunting stealth stat's breakdown. -->
+  <MakersMark_LostEffect_StealthPart>Lost tradition: hunted animals never turn on them</MakersMark_LostEffect_StealthPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->
   <MakersMark_LostEffect_DeteriorationPart>Lost tradition: x{0}</MakersMark_LostEffect_DeteriorationPart>
 </LanguageData>

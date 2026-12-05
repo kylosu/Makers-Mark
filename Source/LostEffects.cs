@@ -62,6 +62,12 @@ public enum LostEffect
     DeflectsShots,
     /// <summary>A doctor wearing the item tends a patient who is not in a bed as if they were in a good one.</summary>
     FieldMedic,
+    /// <summary>An enemy the weapon downs never dies from the game's death-on-downed roll, so it can be captured.</summary>
+    Merciful,
+    /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
+    NoRevenge,
+    /// <summary>The wearer shoots with no accuracy penalty from weather or smoke, and none from darkness.</summary>
+    ClearSight,
 }
 
 /// <summary>
@@ -288,8 +294,14 @@ public static class LostEffects
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
             case LostEffect.WoundPain:
                 return category == GearCategory.Pistol || category == GearCategory.Bow;
+            case LostEffect.ClearSight:
+                return category == GearCategory.Headgear;
+            case LostEffect.NoRevenge:
+                return category == GearCategory.Bow;
             case LostEffect.EmpOnHit:
                 return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
+            case LostEffect.Merciful:
+                return category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
             case LostEffect.Lifedrain:
@@ -340,11 +352,14 @@ public static class LostEffects
             case LostEffect.NoFriendlyFire:
             case LostEffect.Fireproof:
             case LostEffect.GasImmunity:
+            case LostEffect.Merciful:
+            case LostEffect.NoRevenge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.ClearSight:
             case LostEffect.IgnoresCover:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
@@ -575,6 +590,9 @@ public static class LostEffectComps
         var toxic = StatDefOf.ToxicEnvironmentResistance;
         toxic.parts ??= new List<StatPart>();
         if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
+        var stealth = StatDefOf.HuntingStealth;
+        stealth.parts ??= new List<StatPart>();
+        if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -702,6 +720,23 @@ public class StatPart_LostMeleeDodge : StatPart
 }
 
 /// <summary>
+/// Total hunting stealth for a pawn with <see cref="LostEffect.NoRevenge"/>. The game multiplies a hurt wild animal's chance of
+/// turning manhunter by one minus its attacker's HuntingStealth, so at 1 the chance is zero. Added to the stat at startup by
+/// <see cref="LostEffectComps"/>.
+/// </summary>
+public class StatPart_LostStealth : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)) val = 1f;
+    }
+
+    public override string ExplanationPart(StatRequest req) =>
+        req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)
+            ? "MakersMark_LostEffect_StealthPart".Translate().Resolve() : null;
+}
+
+/// <summary>
 /// More inventory and caravan capacity for a pawn wearing gear with <see cref="LostEffect.MoreCarry"/>. The game works that
 /// capacity out from body size alone, not from the CarryingCapacity stat, so it needs its own patch.
 /// </summary>
@@ -730,6 +765,19 @@ public class StatPart_LostDeterioration : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.Has(req.Thing, LostEffect.SlowerWear)
             ? "MakersMark_LostEffect_DeteriorationPart".Translate(LostEffects.WearFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Hunted animals stay calm: the hunting stealth stat tops out at 90% (its post-process curve maps 100% to 90%), so the stat alone
+/// leaves a revenge chance. This zeroes the chance for an instigator with the effect.
+/// </summary>
+[HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.GetManhunterOnDamageChance), new[] { typeof(Pawn), typeof(Thing), typeof(float) })]
+public static class Patch_PawnUtility_GetManhunterOnDamageChance_NoRevenge
+{
+    public static void Postfix(Thing instigator, ref float __result)
+    {
+        if (instigator is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.NoRevenge)) __result = 0f;
+    }
 }
 
 /// <summary>Slower wear: the item takes less damage to its hit points, whether a weapon or apparel.</summary>
@@ -789,17 +837,38 @@ public static class Patch_ShotReport_HitReportFor
     private static readonly AccessTools.StructFieldRef<ShotReport, List<CoverInfo>> covers =
         AccessTools.StructFieldRefAccess<ShotReport, List<CoverInfo>>("covers");
 
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> weatherFactor =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromWeather");
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> gasFactor =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("factorFromCoveringGas");
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> darknessOffset =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("offsetFromDarkness");
+
     public static void Postfix(Verb verb, ref ShotReport __result)
     {
-        var weapon = verb?.EquipmentSource;
-        if (weapon == null) return;
-        Adjust(weapon, ref __result);
+        if (verb == null) return;
+        Adjust(verb.EquipmentSource, ref __result, verb.CasterPawn);
     }
 
-    /// <summary>Applies each report-changing effect the weapon carries.</summary>
-    public static void Adjust(Thing weapon, ref ShotReport report)
+    /// <summary>
+    /// Applies each report-changing effect the weapon carries, and each the shooter has on their person. The weapon or the shooter
+    /// may be null: a shooter without a weapon item still wears gear, and a turret has no pawn.
+    /// </summary>
+    public static void Adjust(Thing weapon, ref ShotReport report, Pawn shooter = null)
     {
-        if (LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+        if (weapon != null && LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+        if (shooter != null && LostEffects.Worn(shooter, LostEffect.ClearSight)) ClearSight(ref report);
+    }
+
+    /// <summary>
+    /// Clears the weather and smoke penalties, and a darkness penalty. A positive darkness offset stays so an ideoligion that
+    /// loves the dark keeps its bonus.
+    /// </summary>
+    private static void ClearSight(ref ShotReport report)
+    {
+        weatherFactor(ref report) = 1f;
+        gasFactor(ref report) = 1f;
+        if (darknessOffset(ref report) < 0f) darknessOffset(ref report) = 0f;
     }
 
     /// <summary>
@@ -993,5 +1062,41 @@ public static class Patch_TendUtility_CalculateBaseTendQuality_FieldMedic
     {
         if (patient == null || patient.CurrentBed() != null || !LostEffects.OnPawn(doctor, LostEffect.FieldMedic)) return;
         __result = Math.Min(__result + LostEffects.FieldMedicBonus, medicineQualityMax);
+    }
+}
+
+/// <summary>
+/// Merciful: the game rolls death-on-downed inline in <c>Pawn_HealthTracker.CheckForStateChange</c>, taking the chance from the
+/// public field <c>overrideDeathOnDownedChance</c> first (-1 when unset). While a hit from the wielder's own weapon with the
+/// effect is handled the field is 0, and the finalizer always puts it back, because the field is saved with the pawn.
+/// </summary>
+[HarmonyPatch(typeof(Pawn_HealthTracker), nameof(Pawn_HealthTracker.CheckForStateChange))]
+public static class Patch_Pawn_HealthTracker_CheckForStateChange_Merciful
+{
+    private static readonly AccessTools.FieldRef<Pawn_HealthTracker, Pawn> pawnOf = AccessTools.FieldRefAccess<Pawn_HealthTracker, Pawn>("pawn");
+
+    public struct State
+    {
+        public bool applied, wasDowned;
+        public float old;
+    }
+
+    public static void Prefix(Pawn_HealthTracker __instance, DamageInfo? dinfo, out State __state)
+    {
+        __state = default;
+        if (!dinfo.HasValue || LostEffects.WeaponWith(dinfo.Value, LostEffect.Merciful) == null) return;
+        __state.applied = true;
+        __state.wasDowned = __instance.Downed;
+        __state.old = __instance.overrideDeathOnDownedChance;
+        __instance.overrideDeathOnDownedChance = 0f;
+    }
+
+    public static void Finalizer(Pawn_HealthTracker __instance, State __state)
+    {
+        if (!__state.applied) return;
+        __instance.overrideDeathOnDownedChance = __state.old;
+        // The pawn went down on this hit and is still alive: the roll it was spared.
+        var pawn = pawnOf(__instance);
+        if (!__state.wasDowned && __instance.Downed && !pawn.Dead) LostEffects.ShowLanded(pawn, LostEffect.Merciful);
     }
 }
