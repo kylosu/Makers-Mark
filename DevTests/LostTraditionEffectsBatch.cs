@@ -17,7 +17,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
         Cover = P + "ignores-cover", Insect = P + "insectoid-damage", BigGame = P + "big-game-damage", Opening = P + "opening-shot",
-        Heal = P + "faster-healing", Trade = P + "better-trade";
+        Heal = P + "faster-healing", Trade = P + "better-trade",
+        Fire = P + "fireproof", Gas = P + "gas-immunity";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -52,6 +53,8 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
         new PlannedCase(Heal, Levels.Mechanical, "a colonist wearing clothing with faster healing has 1.5 times the InjuryHealingFactor and 1.1 times the ImmunityGainSpeed, each explanation names the tradition, an untagged shirt changes neither, and taking it off removes both"),
         new PlannedCase(Trade, Levels.Mechanical, "a colonist wearing clothing with better trade and recruiting has 1.25 times the NegotiationAbility, and TradePriceImprovement 1.25 times higher or at the game's cap, each explanation names the tradition, and taking it off removes both"),
+        new PlannedCase(Fire, Levels.Mechanical, "a colonist wearing armour with fireproof has Flammability 0 and cannot have a fire attached, a fire already on them goes out, taking the armour off ends it, a flame hit from a weapon still wounds them, and the explanation names the tradition"),
+        new PlannedCase(Gas, Levels.Mechanical, "a colonist wearing headgear with gas immunity has toxic environment resistance 1 and is not affected by gas exposure, rot stink gas does not raise their exposure while it does an unprotected colonist's, and taking the helmet off ends it"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -70,7 +73,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot, LostEffect.MeleeDodge, LostEffect.FasterHealing, LostEffect.BetterTrade }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.InsectoidDamage, LostEffect.BigGameDamage, LostEffect.OpeningShot, LostEffect.MeleeDodge, LostEffect.FasterHealing, LostEffect.BetterTrade, LostEffect.Fireproof, LostEffect.GasImmunity }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -496,6 +499,73 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Fire);
+            var stat = StatDefOf.Flammability;
+            colonist.apparel.DestroyAll();
+            float bare = colonist.GetStatValue(stat);
+            var plate = (Apparel)Make(vest, "MakersMark_Lost_SlagwalkerPlate");
+            colonist.apparel.Wear(plate, false);
+            float worn = colonist.GetStatValue(stat);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, worn);
+            colonist.TryAttachFire(0.5f, null);
+            bool attached = colonist.HasAttachment(ThingDefOf.Fire);
+            colonist.apparel.Remove(plate);
+            float removed = colonist.GetStatValue(stat);
+            colonist.TryAttachFire(0.5f, null);
+            var fire = (Fire)colonist.GetAttachment(ThingDefOf.Fire);
+            bool burnsWithout = fire != null;
+            colonist.apparel.Wear(plate, false);
+            yield return Wait.Ticks(200);
+            bool fireOut = fire == null || fire.Destroyed;
+            int before = colonist.health.hediffSet.hediffs.Count;
+            colonist.TakeDamage(new DamageInfo(DamageDefOf.Flame, 5f, 0f, -1f, null, null, null));
+            int after = colonist.health.hediffSet.hediffs.Count;
+            colonist.apparel.Remove(plate);
+            c.Observe("flammability bare / worn / removed", $"{bare} / {worn} / {removed}");
+            c.Step(bare > 0.01f && worn == 0f && System.Math.Abs(removed - bare) < 0.0001f, "the plate sets Flammability to 0 and taking it off restores " + bare);
+            c.Step(!attached, "no fire attaches to a colonist wearing the plate");
+            c.Step(burnsWithout, "a fire attaches to the same colonist without it");
+            c.Step(fireOut, "a fire already on the colonist goes out once they put the plate on");
+            c.Step(after > before, "a direct flame hit still wounds a colonist wearing the plate");
+            c.Step(explanation.Contains("Slagwalker Plate"), "the explanation names the tradition");
+            colonist.health.RemoveAllHediffs();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Gas);
+            var stat = StatDefOf.ToxicEnvironmentResistance;
+            colonist.apparel.DestroyAll();
+            var helmetDef = DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet");
+            var hood = (Apparel)Make(helmetDef, "MakersMark_Lost_FalloutWardensHood");
+            var plain = GenerateOther(map, area.CenterCell + new IntVec3(3, 0, 0));
+            float bare = colonist.GetStatValue(stat);
+            bool bareAffected = GasUtility.IsAffectedByExposure(colonist);
+            colonist.apparel.Wear(hood, false);
+            float worn = colonist.GetStatValue(stat);
+            bool wornAffected = GasUtility.IsAffectedByExposure(colonist);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, worn);
+            GasUtility.AddGas(area.CenterCell, map, GasType.RotStink, 255);
+            GasUtility.AddGas(plain.Position, map, GasType.RotStink, 255);
+            colonist.health.AddHediff(HediffDefOf.LungRotExposure);
+            plain.health.AddHediff(HediffDefOf.LungRotExposure);
+            yield return Wait.Ticks(600);
+            float protectedSeverity = colonist.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.LungRotExposure)?.Severity ?? 0f;
+            float plainSeverity = plain.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.LungRotExposure)?.Severity ?? 0f;
+            colonist.apparel.Remove(hood);
+            float removed = colonist.GetStatValue(stat);
+            c.Observe("resistance bare / worn / removed", $"{bare} / {worn} / {removed}");
+            c.Observe("rot stink severity protected / unprotected", $"{protectedSeverity} / {plainSeverity}");
+            c.Step(worn == 1f && removed == bare, "the hood sets toxic environment resistance to 1 and taking it off restores " + bare);
+            c.Step(bareAffected && !wornAffected, "the colonist is affected by gas exposure bare and not with the hood");
+            c.Step(plainSeverity > 0.001f && protectedSeverity <= 0.001f, "rot stink raises an unprotected colonist's exposure and leaves the protected one's at its start");
+            c.Step(explanation.Contains("Fallout Warden's Hood"), "the explanation names the tradition");
+            plain.Destroy();
+            colonist.health.RemoveAllHediffs();
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Repair);
             float rate = LostEffects.RepairPerHour;
             var worn = (Apparel)Make(vest, "MakersMark_Lost_CrownOfTheWatch");
@@ -625,6 +695,8 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_MarksmansFirstDraw", DefDatabase<ThingDef>.GetNamed("Bow_Short"), "Opening shot", "+30% damage to an unhurt target"),
                 ("MakersMark_Lost_DesertHospitalLinen", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Faster healing", "wounds heal +50% faster, immunity +10%"),
                 ("MakersMark_Lost_EnvoysMantle", DefDatabase<ThingDef>.GetNamed("Apparel_BasicShirt"), "Better trade and recruiting", "+25% negotiation and trade prices"),
+                ("MakersMark_Lost_SlagwalkerPlate", vest, "Fireproof", "Can't be set alight"),
+                ("MakersMark_Lost_FalloutWardensHood", DefDatabase<ThingDef>.GetNamed("Apparel_SimpleHelmet"), "Gas immunity", "Immune to toxic gas and fallout"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {
@@ -706,6 +778,15 @@ public sealed class LostTraditionEffectsBatch : Batch
     }
 
     // A Legendary item (four slots) carrying the lost traditions, at full hit points.
+    // An unprotected colonist standing on the cell, to compare against.
+    private static Pawn GenerateOther(Map map, IntVec3 cell)
+    {
+        var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        pawn.apparel.DestroyAll();
+        GenSpawn.Spawn(pawn, cell, map);
+        return pawn;
+    }
+
     private static Thing Make(ThingDef def, params string[] traditions)
     {
         var item = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);

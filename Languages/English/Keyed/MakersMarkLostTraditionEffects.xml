@@ -97,6 +97,17 @@
 
   <!-- A line in a pawn stat's breakdown: {0} is the factor, such as 1.5; {1} is the lost tradition or traditions. -->
   <MakersMark_LostEffect_FactorPart>{1}: x{0}</MakersMark_LostEffect_FactorPart>
+  <MakersMark_LostEffect_Fireproof_Label>Fireproof</MakersMark_LostEffect_Fireproof_Label>
+  <MakersMark_LostEffect_Fireproof_Value>Can't be set alight</MakersMark_LostEffect_Fireproof_Value>
+  <MakersMark_LostEffect_Fireproof_Desc>Whoever wears this item can't catch fire and takes no harm from standing in flames, and a fire already on them goes out. A flame weapon's own hit still does its damage. A lost tradition's craft.</MakersMark_LostEffect_Fireproof_Desc>
+  <!-- A line in the Flammability stat's breakdown: {0} is the lost tradition or traditions that give it. -->
+  <MakersMark_LostEffect_FireproofPart>{0}: can't burn</MakersMark_LostEffect_FireproofPart>
+
+  <MakersMark_LostEffect_GasImmunity_Label>Gas immunity</MakersMark_LostEffect_GasImmunity_Label>
+  <MakersMark_LostEffect_GasImmunity_Value>Immune to toxic gas and fallout</MakersMark_LostEffect_GasImmunity_Value>
+  <MakersMark_LostEffect_GasImmunity_Desc>Whoever wears this item takes no toxic buildup from toxic fallout or tox gas and never gets lung rot from rot stink. Blind smoke still spoils the aim. A lost tradition's craft.</MakersMark_LostEffect_GasImmunity_Desc>
+  <!-- A line in the Toxic environment resistance stat's breakdown: {0} is the lost tradition or traditions that give it. -->
+  <MakersMark_LostEffect_GasImmunityPart>{0}: immune to toxic gas</MakersMark_LostEffect_GasImmunityPart>
 
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
