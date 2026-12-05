@@ -23,6 +23,7 @@ public sealed class LostTraditionsBatch : Batch
         Transfer = P + "runic-growth-follows-the-item-and-resets-on-reforge", GrowthCard = P + "runic-card-shows-bonus-cap-and-progress",
         Cap = P + "runic-weapon-stops-at-cap-and-awakens-once", Others = P + "faction-colony-and-ancient-tags-keep-their-bonus",
         GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth",
+        WornDays = P + "runic-apparel-grows-with-days-worn", WornCap = P + "runic-apparel-awakens-at-its-cap", WornReload = P + "runic-apparel-growth-survives-reload",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
         VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard",
@@ -58,7 +59,10 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened"),
         new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow"),
         new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter"),
-        new PlannedCase(VoidDefs, Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
+        new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\""),
+        new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened"),
+        new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus"),
+        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
         new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
@@ -111,6 +115,16 @@ public sealed class LostTraditionsBatch : Batch
                 int letters = AwakeningLetters();
                 if (wielder != null && held != null) Slay(SpawnHostile(wielder.Position + new IntVec3(1, 0, 0)), wielder);
                 g.Step(heldTag != null && heldTag.deeds == 50 && AwakeningLetters() == letters, "a kill after the reload sends no second letter");
+                g.Conclude();
+            }
+
+            {
+                var g = ctx.Begin(WornReload);
+                var worn = ById(ctx.Recall("wornItem"));
+                var wornTag = worn == null ? null : CompMakerTags.Of(worn)?.Tags.FirstOrDefault(t => t.Grows);
+                g.Observe("worn", wornTag == null ? "none" : wornTag.deeds + " days, " + wornTag.wornTicks + " ticks, " + wornTag.CurrentPercent + "%");
+                g.Step(wornTag != null && wornTag.deeds == 22 && wornTag.wornTicks == 12345 && !wornTag.awakened && wornTag.CurrentPercent == 17, "the helmet still has 22 days, its part-day and a 17% bonus");
+                g.Step(worn != null && Fixtures.Line(Fixtures.Card(worn), HelmLabel) == "17% of 30% (22 / 60 days worn)", "its info card still shows the progress");
                 g.Conclude();
             }
 
@@ -418,6 +432,7 @@ public sealed class LostTraditionsBatch : Batch
         }
 
         RunicGrowthCases(ctx, area, defs);
+        WornGrowthCases(ctx, area);
 
         {
             var c = ctx.Begin(VoidDefs);
@@ -739,6 +754,11 @@ public sealed class LostTraditionsBatch : Batch
             wielder.equipment.AddEquipment(awake);
             Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
             c.Step(awakeTag.awakened && awakeTag.deeds == 50, "a wielded Runic weapon is fully awakened before the save");
+            var worn = RunicHelm(out var wornTag);
+            wornTag.deeds = 22;
+            wornTag.wornTicks = 12345;
+            GenSpawn.Spawn(worn, area.CenterCell + new IntVec3(3, 0, -2), map);
+            ctx.Remember("wornItem", worn.thingIDNumber.ToString());
             ctx.Remember("grownItem", grown.thingIDNumber.ToString());
             ctx.Remember("wielder", wielder.thingIDNumber.ToString());
             c.Conclude();
@@ -894,6 +914,69 @@ public sealed class LostTraditionsBatch : Batch
         comp.Add(RunicDef.Roll());
         tag = comp.Tags.First(t => t.Grows);
         return weapon;
+    }
+
+    private static LostTraditionDef HelmDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_CarvedBrow");
+
+    // A Legendary helmet carrying a fresh Helm of the Carved Brow tag, which counts days worn.
+    private static Apparel RunicHelm(out Tradition tag)
+    {
+        var def = Gear(GearCategory.Headgear).First(d => d.apparel != null && HelmDef.Roll().AppliesTo(d));
+        var helm = (Apparel)Make(def);
+        helm.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(helm);
+        comp.Add(HelmDef.Roll());
+        tag = comp.Tags.First(t => t.Grows);
+        return helm;
+    }
+
+    private static string HelmLabel => HelmDef.label + " growth";
+
+    // Runic growth with days worn (runic-traditions/03). Worn apparel ticks no comps, so the sweep credits wear time directly.
+    private static void WornGrowthCases(BatchContext ctx, CellRect area)
+    {
+        var wearer = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, 3), WorkTypeDefOf.Crafting);
+        wearer.apparel.DestroyAll();
+        var helm = RunicHelm(out var tag);
+        var lying = RunicHelm(out var lyingTag);
+        GenSpawn.Spawn(lying, area.CenterCell + new IntVec3(-3, 0, 1), ctx.Map);
+        wearer.apparel.Wear(helm, false);
+        {
+            var c = ctx.Begin(WornDays);
+            c.Step(wearer.apparel.WornApparel.Contains(helm) && tag.deeds == 0 && tag.CurrentPercent == 10, "worn Runic apparel starts at 10% with no days");
+            LostEffectsSweep.Wear(30000);
+            c.Step(tag.deeds == 0 && tag.wornTicks == 30000 && tag.CurrentPercent == 10, "half a day worn does not count a day yet");
+            LostEffectsSweep.Wear(30000);
+            c.Step(tag.deeds == 1 && tag.wornTicks == 0, "the other half makes one day");
+            c.Step(lyingTag.deeds == 0 && lyingTag.wornTicks == 0, "apparel lying on the map gains nothing");
+            LostEffectsSweep.Wear(2 * GenDate.TicksPerDay);
+            c.Step(tag.deeds == 3 && tag.CurrentPercent == 11, "three days worn takes it to 11%");
+            c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "11% of 30% (3 / 60 days worn)", "the card shows 11% of 30% (3 / 60 days worn)");
+            c.Step(wearer.apparel.TryDrop(helm) && helm.Spawned, "the helmet is taken off and dropped");
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 3, "lying on the ground it gains nothing");
+            var other = Kit.Worker(ctx, area.CenterCell + new IntVec3(-4, 0, 3), WorkTypeDefOf.Crafting);
+            other.apparel.DestroyAll();
+            helm.DeSpawn();
+            other.apparel.Wear(helm, false);
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 4, "a second wearer keeps the days and adds one");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(WornCap);
+            tag.deeds = 59;
+            int letters = AwakeningLetters();
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 60 && tag.CurrentPercent == 30 && tag.awakened, "the 60th day takes it to its 30% cap, fully awakened");
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(helm.LabelCap) == true, "one awakening letter names the helmet");
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 60 && AwakeningLetters() == letters + 1, "a further day changes nothing and sends no second letter");
+            c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "30%, fully awakened", "the card says fully awakened");
+            c.Conclude();
+        }
     }
 
     private static Faction HostileFaction() =>
