@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover", Merciful = P + "merciful";
+        Cover = P + "ignores-cover", Merciful = P + "merciful", Calm = P + "hunted-animals-stay-calm";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -32,10 +32,11 @@ public sealed class LostTraditionEffectsBatch : Batch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "at least 8 lost tradition defs load without config errors, each names an effect, and every effect is used by at least one"),
+        new PlannedCase(Canary, Levels.Mechanical, "at least 8 lost tradition defs load without config errors, and each names an effect"),
         new PlannedCase(Wear, Levels.Mechanical, "a weapon and a piece of apparel with slower wear lose about 30% less hit points to the same hit than an untagged twin"),
         new PlannedCase(Mech, Levels.Mechanical, "a wielded weapon with mechanoid damage does 25% more to a mechanoid, and no more to a person"),
         new PlannedCase(Animal, Levels.Mechanical, "a wielded weapon with animal damage does 25% more to an animal, and no more to a person"),
+        new PlannedCase(Calm, Levels.Mechanical, "a colonist holding a weapon with hunted-animals-stay-calm has 100% hunting stealth and the stat's explanation names the tradition; with a wild animal's revenge chance forced to 1, a hit from that colonist does not turn it manhunter and a hit from an untagged pawn does"),
         new PlannedCase(Friendly, Levels.Mechanical, "a shot from a weapon with shots-never-hit-allies cannot hit a colonist or a tamed animal and a blast does them no damage, while a pirate and a wild animal are still hit; a weapon without the effect hits all of them, and a blast still damages a wall"),
         new PlannedCase(Stagger, Levels.Mechanical, "a wounding hit from a wielded weapon with stagger staggers a person for 3 seconds and a thrumbo for a quarter of that, and the same hit from an untagged one does not"),
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
@@ -66,8 +67,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.Merciful }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
-            c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
+            c.Step(defs.All(d => d.lostEffect != LostEffect.None), "every def names an effect");
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
         }
@@ -113,17 +113,69 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Calm);
+            var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Muffalo") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.Animal);
+            var race = kind.RaceProps;
+            float chance = race.manhunterOnDamageChance;
+            var bow = Make(sword, "MakersMark_Lost_WindwrightDraw");
+            var stranger = Target(ctx, area.CenterCell + new IntVec3(-3, 0, 0));
+            try
+            {
+                race.manhunterOnDamageChance = 1f;
+                colonist.equipment.AddEquipment((ThingWithComps)bow);
+                float stealth = colonist.GetStatValue(StatDefOf.HuntingStealth);
+                string explanation = StatDefOf.HuntingStealth.Worker.GetExplanationUnfinalized(StatRequest.For(colonist), StatDefOf.HuntingStealth.toStringNumberSense);
+                float strangerStealth = stranger.GetStatValue(StatDefOf.HuntingStealth);
+                c.Observe("hunting stealth with / without", $"{stealth} / {strangerStealth}");
+                c.Step(stealth >= 0.9999f, "a colonist holding the weapon has 100% hunting stealth");
+                c.Step(explanation.Contains("Lost tradition"), "the stat's explanation names the tradition");
+                c.Step(strangerStealth < 0.9999f, "a pawn without the weapon is not made fully stealthy");
+                var calm = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
+                GenSpawn.Spawn(calm, area.CenterCell + new IntVec3(3, 0, 0), map);
+                float calmChance = PawnUtility.GetManhunterOnDamageChance(calm, colonist);
+                calm.TakeDamage(new DamageInfo(DamageDefOf.Cut, 1f, 0f, -1f, colonist, null, bow.def));
+                c.Observe("revenge chance from the wielder", calmChance);
+                c.Step(calmChance <= 0.0001f && !calm.InMentalState, "a hit from the wielder leaves the animal calm");
+                calm.Destroy();
+                colonist.equipment.DestroyAllEquipment();
+                var angry = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
+                GenSpawn.Spawn(angry, area.CenterCell + new IntVec3(3, 0, 0), map);
+                float angryChance = PawnUtility.GetManhunterOnDamageChance(angry, stranger);
+                angry.TakeDamage(new DamageInfo(DamageDefOf.Cut, 1f, 0f, -1f, stranger));
+                c.Observe("revenge chance from another pawn", angryChance);
+                c.Step(angryChance >= 0.9999f && angry.InMentalState, "a hit from another pawn turns the animal manhunter");
+                angry.Destroy();
+            }
+            finally
+            {
+                race.manhunterOnDamageChance = chance;
+                colonist.equipment.DestroyAllEquipment();
+                stranger.Destroy();
+            }
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Animal);
             var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Muffalo") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.RaceProps.Animal);
             var animal = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null));
             GenSpawn.Spawn(animal, area.CenterCell + new IntVec3(3, 0, 0), map);
-            var hunter = Make(sword, "MakersMark_Lost_WindwrightDraw");
-            var plain = Make(sword);
-            colonist.equipment.AddEquipment((ThingWithComps)hunter);
-            float withEffect = HitAmount(animal, colonist, hunter), onPerson = HitAmount(colonist, colonist, hunter);
-            colonist.equipment.DestroyAllEquipment();
-            colonist.equipment.AddEquipment((ThingWithComps)plain);
-            float without = HitAmount(animal, colonist, plain);
+            // No tradition gives animal damage now, so lend it to one def for this case and put the def back.
+            var lender = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Lost_WindwrightDraw");
+            var lent = lender.lostEffect;
+            float withEffect, onPerson, without;
+            try
+            {
+                lender.lostEffect = LostEffect.AnimalDamage;
+                var hunter = Make(sword, "MakersMark_Lost_WindwrightDraw");
+                var plain = Make(sword);
+                colonist.equipment.AddEquipment((ThingWithComps)hunter);
+                withEffect = HitAmount(animal, colonist, hunter); onPerson = HitAmount(colonist, colonist, hunter);
+                colonist.equipment.DestroyAllEquipment();
+                colonist.equipment.AddEquipment((ThingWithComps)plain);
+                without = HitAmount(animal, colonist, plain);
+            }
+            finally { lender.lostEffect = lent; }
             c.Observe("animal", kind.defName).Observe("amount with effect", withEffect).Observe("amount without", without).Observe("amount on a person", onPerson);
             c.Step(without > 0f && System.Math.Abs(withEffect / without - 1.25f) < 0.01f, "a hit from the weapon with animal damage does 1.25 times the damage of the untagged one");
             c.Step(System.Math.Abs(onPerson - without) < 0.01f, "a hit on a person is not boosted");
@@ -505,7 +557,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_QuietSidearmPattern", sword, "Stagger", "3 s stagger on hit"),
                 ("MakersMark_Lost_BreachersSpread", sword, "Shots spare allies", "never hits allies"),
                 ("MakersMark_Lost_LastFoundryEdge", sword, "Bleeding wounds", "+50% bleeding"),
-                ("MakersMark_Lost_WindwrightDraw", sword, "Animal damage", "+25% damage to animals"),
+                ("MakersMark_Lost_WindwrightDraw", sword, "Hunted animals stay calm", "no revenge on a hit"),
                 ("MakersMark_Lost_HullBreakerCadence", sword, "EMP on hit", "2 s stun on hit"),
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),

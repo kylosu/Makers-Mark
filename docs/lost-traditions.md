@@ -51,7 +51,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Effect | Size | Fits | Hook | State |
 |---|---|---|---|---|
 | Mechanoid damage | +25% | any weapon | | Built |
-| Animal damage | +25% | any weapon | | Built |
+| Animal damage | +25% | any weapon | | Built, used by no tradition |
 | Stagger | 180 ticks | any weapon | `StaggerHandler.StaggerFor` | Built |
 | Bleed | +50% bleed rate | any weapon | | Built |
 | Big game damage | +35% against big animals | Rifle | as Animal damage, limited by body size, with the threshold in XML (check) | Agreed |
@@ -59,7 +59,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
 | EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
-| Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
+| Hunted animals don't turn on you | no revenge on a hit | Bow | `StatPart_LostStealth` sets the wielder's `HuntingStealth` to 1, so the game's manhunter-on-damage chance is zero | Built |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
 | Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
@@ -170,7 +170,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
 | Hullbreaker Cadence | Blunt | Damage | EMP on hit | Strong: one opening per machine per fight |
-| Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
+| Windwright's Draw | Bow | Range | Hunted animals don't turn on you | Strong: range on every shot, and a safe hunt in any colony |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
 | Duellist's Measure | Blade | Attack speed | Melee dodge | Strong: dodging matters in every melee, most to a mid-skill fighter |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |

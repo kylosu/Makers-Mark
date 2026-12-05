@@ -44,6 +44,8 @@ public enum LostEffect
     EmpOnHit,
     /// <summary>An enemy the weapon downs never dies from the game's death-on-downed roll, so it can be captured.</summary>
     Merciful,
+    /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
+    NoRevenge,
 }
 
 /// <summary>
@@ -212,6 +214,8 @@ public static class LostEffects
                 return category == GearCategory.Blade || category == GearCategory.Blunt;
             case LostEffect.IgnoresCover:
                 return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.NoRevenge:
+                return category == GearCategory.Bow;
             case LostEffect.EmpOnHit:
                 return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.Merciful:
@@ -250,6 +254,7 @@ public static class LostEffects
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
             case LostEffect.Merciful:
+            case LostEffect.NoRevenge:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
@@ -397,6 +402,9 @@ public static class LostEffectComps
         var dodge = StatDefOf.MeleeDodgeChance;
         dodge.parts ??= new List<StatPart>();
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
+        var stealth = StatDefOf.HuntingStealth;
+        stealth.parts ??= new List<StatPart>();
+        if (!stealth.parts.Any(p => p is StatPart_LostStealth)) stealth.parts.Add(new StatPart_LostStealth { parentStat = stealth });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -450,6 +458,23 @@ public class StatPart_LostMeleeDodge : StatPart
         if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) return null;
         return "MakersMark_LostEffect_MeleeDodgePart".Translate(LostEffects.MeleeDodgeBonus.ToString("0"), LostEffects.SourcesOnPawn(pawn, LostEffect.MeleeDodge)).Resolve();
     }
+}
+
+/// <summary>
+/// Total hunting stealth for a pawn with <see cref="LostEffect.NoRevenge"/>. The game multiplies a hurt wild animal's chance of
+/// turning manhunter by one minus its attacker's HuntingStealth, so at 1 the chance is zero. Added to the stat at startup by
+/// <see cref="LostEffectComps"/>.
+/// </summary>
+public class StatPart_LostStealth : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)) val = 1f;
+    }
+
+    public override string ExplanationPart(StatRequest req) =>
+        req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.NoRevenge)
+            ? "MakersMark_LostEffect_StealthPart".Translate().Resolve() : null;
 }
 
 /// <summary>
