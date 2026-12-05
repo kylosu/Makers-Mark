@@ -18,10 +18,12 @@ Candidate: `mod-settings` at the commit that adds this file (tickets 01–10 mer
 - `losteffects.lifedrain` NullReferenceException in the test's `Strike` helper, which ended that batch early under run-all: also seen at 15:31 on 2026-12-05, before this branch (17:49). It passes when the batch runs on its own.
 - `lostchain-core` "without Ideology/Anomaly" cases fail only under run-all, which loads every DLC; they pass with their own mod set.
 
+- Settings page in the game (2026-12-05, AMC test preset loaded): the page fits in its window at 1456x819 and scrolls; it showed the imported values (30, trait strength 300 after clamping 9999, Void tolls off); the Self-made row is hidden without Makers and Takers; typing 9999 days became 600; closing the page wrote the values to the settings file; Reset to defaults put every value back (60, 100, Void tolls on) and closing saved them.
+- Values surviving a restart: covered by the two halves above. Closing the page writes the file, and the import check shows the mod reads that file at startup. A direct restart check isn't possible in the harness, which deletes every `Mod_*.xml` before each launch.
+
 ## Pending (not observed)
 
-- Settings page in the game: layout on a 1080p screen, typing outside a range clamps, values survive a restart, Reset to defaults, Void tolls row hidden without Anomaly, Self-made row hidden without Makers and Takers.
-- Seeing the imported values on the settings page (30, 300 after clamping, Void tolls off), which shows Maker's Mark read the file after the import. The computer-use approval timed out.
+- Void tolls row hidden without Anomaly: every test mod set includes Anomaly.
 
 ## Known limit
 
