@@ -42,6 +42,10 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>The wearer's Flammability is 0: no fire attaches to them and standing in a fire does nothing. A weapon's own flame hit still damages.</summary>
+    Fireproof,
+    /// <summary>The wearer's ToxicEnvironmentResistance is 1: no buildup from toxic fallout or tox gas, no lung rot from rot stink.</summary>
+    GasImmunity,
 }
 
 /// <summary>
@@ -220,6 +224,10 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.Fireproof:
+                return category == GearCategory.Armour;
+            case LostEffect.GasImmunity:
+                return category == GearCategory.Headgear;
             default:
                 return false;
         }
@@ -245,6 +253,8 @@ public static class LostEffects
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
+            case LostEffect.Fireproof:
+            case LostEffect.GasImmunity:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
@@ -361,6 +371,12 @@ public static class LostEffectComps
         var dodge = StatDefOf.MeleeDodgeChance;
         dodge.parts ??= new List<StatPart>();
         if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
+        var flammability = StatDefOf.Flammability;
+        flammability.parts ??= new List<StatPart>();
+        if (!flammability.parts.Any(p => p is StatPart_LostFireproof)) flammability.parts.Add(new StatPart_LostFireproof { parentStat = flammability });
+        var toxic = StatDefOf.ToxicEnvironmentResistance;
+        toxic.parts ??= new List<StatPart>();
+        if (!toxic.parts.Any(p => p is StatPart_LostGasImmunity)) toxic.parts.Add(new StatPart_LostGasImmunity { parentStat = toxic });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -395,6 +411,56 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Flammability 0 for a pawn with <see cref="LostEffect.Fireproof"/>. The game then refuses to attach fire (it needs 0.01), skips the
+/// pawn when a burning cell picks what to damage, and puts out a fire already on them. A weapon's own flame damage is a plain hit and
+/// still lands.
+/// </summary>
+public class StatPart_LostFireproof : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.Fireproof)) val = 0f;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.Fireproof)) return null;
+        return "MakersMark_LostEffect_FireproofPart".Translate(LostEffects.SourcesOnPawn(pawn, LostEffect.Fireproof)).Resolve();
+    }
+}
+
+/// <summary>
+/// Toxic environment resistance 1 for a pawn with <see cref="LostEffect.GasImmunity"/>: toxic fallout, tox gas damage and the
+/// rot stink exposure hediff, which scales its growth by one minus this stat, all stop. See also <see cref="Patch_GasUtility_IsAffectedByExposure"/>.
+/// </summary>
+public class StatPart_LostGasImmunity : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.GasImmunity)) val = 1f;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.GasImmunity)) return null;
+        return "MakersMark_LostEffect_GasImmunityPart".Translate(LostEffects.SourcesOnPawn(pawn, LostEffect.GasImmunity)).Resolve();
+    }
+}
+
+/// <summary>
+/// Biotech's tox gas also gives a ToxGasExposure hediff to anyone this method says is affected, whatever their resistance, so a
+/// pawn with <see cref="LostEffect.GasImmunity"/> is not. The method is in the base assembly and only Biotech's gas calls it.
+/// </summary>
+[HarmonyPatch(typeof(GasUtility), nameof(GasUtility.IsAffectedByExposure))]
+public static class Patch_GasUtility_IsAffectedByExposure
+{
+    public static void Postfix(Pawn pawn, ref bool __result)
+    {
+        if (__result && LostEffects.OnPawn(pawn, LostEffect.GasImmunity)) __result = false;
+    }
 }
 
 /// <summary>

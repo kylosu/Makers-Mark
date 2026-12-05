@@ -185,4 +185,28 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_SlagwalkerPlate</defName>
+    <label>Slagwalker Plate</label>
+    <description>The plate of the slag crews, who walked the channels of the foundry floor between the pouring ladles. It was glazed with a skin that would not take a flame, so a crewman could cross burning ground without a scorch. The foundries that needed it are cold now.</description>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Heat</bonus>
+    <lostEffect>Fireproof</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>35</maxPercent>
+  </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_FalloutWardensHood</defName>
+    <label>Fallout Warden's Hood</label>
+    <description>The hood of the fallout wardens, who walked out into the poisoned rain to count what was left. Its lining drank the bad air and gave back clean breath, so a warden could stand in a cloud that killed his guard. The wardens stopped coming back from the hills, and the lining went unmade.</description>
+    <category>Headgear</category>
+    <bonus>MakersMark_Armour_Blunt</bonus>
+    <lostEffect>GasImmunity</lostEffect>
+    <fragments>2</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>
