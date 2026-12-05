@@ -22,7 +22,8 @@ public sealed class LostChainBatch : Batch
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
         RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
         LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment",
-        Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
+        Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment",
+        Device = P + "destroying-an-archotech-device-drops-an-archotech-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
         VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", ArchotechGuard = P + "an-archotech-chains-site-is-guarded-by-mechanoids-and-the-last-but-one-holds-a-persona-core",
         NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
 
@@ -54,6 +55,7 @@ public sealed class LostChainBatch : Batch
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
             if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
             if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
+            plan.Add(new PlannedCase(Device, Levels.PlayerWorkflow, "killing a crashed ship part (and with Royalty a condition causer) on the home map drops one Archotech first fragment with its leavings, placed then found by the colony with its quest; deconstructing it, a started chain or the cooldown drops nothing; the device list loads without Royalty; it is never another flavour's"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
             else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(ArchotechGuard, Levels.PlayerWorkflow, "an Archotech chain's quest site holds fragment 2 and a persona core (three fragments), is guarded by sleeping mechanoids (a mech cluster only with Royalty and its chance) and has no other stash threat; the guard tag is on the mechanoid parts, a site of fragment 1 or another flavour holds no persona core"));
@@ -505,6 +507,53 @@ public sealed class LostChainBatch : Batch
                 studied?.Destroy();
                 chains.Clear();
             }
+        }
+
+        {
+            var c = ctx.Begin(Device);
+            if (!Kit.Require(ctx, Device, (lost.HasDrawnFlavour(LostFlavour.Archotech), "the world drew its Archotech tradition"))) yield break;
+            var devices = LostChains.Settings.archotechDevices;
+            c.Step(devices.Any(d => d.defName == "PsychicDronerShipPart") && devices.Any(d => d.defName == "DefoliatorShipPart"), "the device list in XML names both crashed ship parts");
+            c.Step(devices.Any(d => d.defName == "PsychicDroner") == ModsConfig.RoyaltyActive, "the condition causers are listed exactly when Royalty is active");
+            var cell = near + new IntVec3(0, 0, 3);
+            var shipPart = DefDatabase<ThingDef>.GetNamed("PsychicDronerShipPart");
+            chains.Clear();
+            // Deconstructing is not a kill.
+            var part = GenSpawn.Spawn(ThingMaker.MakeThing(shipPart), cell, map);
+            part.Destroy(DestroyMode.Deconstruct);
+            c.Step(chains.Chains.Count == 0 && LostFragments.All().All(f => f.TraditionDef?.flavour != LostFlavour.Archotech), "deconstructing a ship part drops nothing");
+            // Inside the cooldown.
+            chains.LastDropTick = Find.TickManager.TicksGame;
+            part = GenSpawn.Spawn(ThingMaker.MakeThing(shipPart), cell, map);
+            part.Destroy(DestroyMode.KillFinalize);
+            c.Step(chains.Chains.Count == 0, "a kill inside the shared cooldown drops nothing");
+            // A kill.
+            chains.Clear();
+            int quests = Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain);
+            part = GenSpawn.Spawn(ThingMaker.MakeThing(shipPart), cell, map);
+            part.Destroy(DestroyMode.KillFinalize);
+            var chain = chains.Chains.SingleOrDefault();
+            c.Step(chain != null && chain.TraditionDef?.flavour == LostFlavour.Archotech && chain.step == ChainStep.Placed, "killing a ship part started one Archotech chain, placed");
+            var lying = LostFragments.All().FirstOrDefault(f => f.TraditionDefName == chain?.traditionDefName && f.Number == 1);
+            c.Step(lying != null && lying.Spawned && lying.Position.DistanceTo(cell) < 8f, "the fragment lies by the ship part's leavings");
+            chains.Poll();
+            c.Step(chains.Of(chain?.TraditionDef)?.step == ChainStep.Found && Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain) == quests + 1, "the colony having it sends the letter and starts its quest");
+            // A started chain.
+            chains.LastDropTick = -1;
+            part = GenSpawn.Spawn(ThingMaker.MakeThing(shipPart), cell, map);
+            int count = chains.Chains.Count;
+            part.Destroy(DestroyMode.KillFinalize);
+            c.Step(chains.Chains.Count == count && !chains.CanDropFromDevice, "with the Archotech chain started a kill drops nothing");
+            chains.Clear();
+            if (ModsConfig.RoyaltyActive)
+            {
+                var causer = GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("PsychicDroner")), cell, map);
+                causer.Destroy(DestroyMode.KillFinalize);
+                c.Step(chains.Chains.Count == 1 && chains.Chains[0].TraditionDef?.flavour == LostFlavour.Archotech, "killing a condition causer drops it too");
+            }
+            foreach (var f in LostFragments.All().ToList()) if (f.Spawned) f.Destroy();
+            chains.Clear();
+            c.Conclude();
         }
 
         // The sites' guards. The Ancient chain's site (the quest of the Found case) is guarded by a vanilla item stash threat; a Void

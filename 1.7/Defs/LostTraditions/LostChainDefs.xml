@@ -20,6 +20,20 @@
     <lastFragmentPrice>1500</lastFragmentPrice>
     <holderMaxDistance>40</holderMaxDistance>
     <holderHostileWeight>3</holderHostileWeight>
+    <!-- Archotech devices: killing one (not deconstructing it) on a player home map drops an Archotech first fragment. Add other
+         mods' devices here; the Royalty ones are the mech cluster's condition causers. -->
+    <archotechDevices>
+      <li>PsychicDronerShipPart</li>
+      <li>DefoliatorShipPart</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">SunBlocker</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">SmokeSpewer</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">ToxicSpewer</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">WeatherController</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">ClimateAdjuster</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">PsychicDroner</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">PsychicSuppressor</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">EMIDynamo</li>
+    </archotechDevices>
   </MakersMark.LostChainDef>
 
   <!-- A chain site: an ancient cache on the world map holding a fragment between the first and the last. Its stash is placed by the worker (Source/LostChainQuest.cs),
