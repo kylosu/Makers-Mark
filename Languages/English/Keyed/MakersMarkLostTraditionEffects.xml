@@ -107,6 +107,10 @@
   <MakersMark_LostEffect_SootheAura_Value>calms colonists nearby</MakersMark_LostEffect_SootheAura_Value>
   <MakersMark_LostEffect_SootheAura_Desc>Colonists near whoever wears this item feel calmer, as near a psychic soother. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_SootheAura_Desc>
 
+  <MakersMark_LostEffect_Mindsight_Label>Mindsight</MakersMark_LostEffect_Mindsight_Label>
+  <MakersMark_LostEffect_Mindsight_Value>cover, weather and smoke don't spoil the aim at a mind</MakersMark_LostEffect_Mindsight_Value>
+  <MakersMark_LostEffect_Mindsight_Desc>This weapon aims at the target's mind. Against anything that has one, cover, weather, smoke and darkness don't spoil the shot, so a person behind sandbags in the rain is as easy to hit as one in the open. A mechanoid, a pawn deaf to the psychic, a turret or a building is shot at as with any rifle. A wall or sandbag standing in the line of fire can still stop the shot. A lost tradition's craft, from archotech design.</MakersMark_LostEffect_Mindsight_Desc>
+
   <!-- Void effects (Anomaly). Their tolls and behaviour come in later tickets. -->
   <MakersMark_LostEffect_Lifedrain_Label>Lifedrain</MakersMark_LostEffect_Lifedrain_Label>
   <!-- {0} is the whole percent of the damage dealt that heals the wielder, such as 20. -->

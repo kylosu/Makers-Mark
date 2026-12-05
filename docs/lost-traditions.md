@@ -126,7 +126,7 @@ Psychic only, with no DLC needed and no stronger copy of an Ancient effect. See 
 | Psychic daze | weapons | a new mild consciousness hediff | Defined and on the card; behaviour ticketed |
 | Psychic attunement | apparel | `PsychicSensitivity` | Defined and on the card; behaviour ticketed |
 | Psychic ward | apparel | drone thoughts, daze and psychic shock | Defined and on the card; behaviour ticketed |
-| Mindsight | Rifle | ignores cover and darkness against a target with psychic sensitivity, and does nothing against mechanoids, in the shot report postfix Ignores cover and Clear sight share | Ticketed |
+| Mindsight | Rifle | ignores cover and clears weather, smoke and a darkness penalty against a pawn with a mind (not a mechanoid, `PsychicSensitivity` above 0; `LostEffects.HasMind`), in the shot report postfix Ignores cover and Clear sight share; a wall in the path still stops the shot | Built |
 | Psychic panic | Rifle, Blade | a small chance, scaled by the target's psychic sensitivity, of Core `PanicFlee` (check) | Defined and on the card; behaviour ticketed |
 | Soothe aura | Headgear, Armour, Utility | a mood lift for colonists near the wearer, like the psychic soother (check) | Defined and on the card; behaviour ticketed |
 | Calm mind | Headgear | a higher mental break tolerance through `MentalBreakThreshold` (check) | Defined and on the card, behaviour ticketed; Archotech only, so no Ancient tradition repeats it |
@@ -232,7 +232,7 @@ sightstealers, noctols or gorehulks is picked per site, scaled by the site's thr
 
 ### Archotech (no DLC)
 
-Six defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
+Seven defs in `1.7/Defs/LostTraditions/ArchotechTraditionDefs.xml`, 4 fragments each and a size rolled in 25-30%. A world draws exactly
 one, on top of its other flavours, and a save draws it on its next load. Their first fragment never comes from loot or a terminal
 (`FromLoot = false`; that source is a later ticket). An Archotech def needs at least 3 fragments (`MinFragments`), so its chain always has a
 guarded site between the first and last fragment to hold a persona core.
@@ -245,6 +245,7 @@ guarded site between the first and last fragment to hold a persona core.
 | Stillwater Crown | Headgear | Blunt armour | Calm mind | Strong: fewer mental breaks in every colony |
 | Warded Carapace | Armour | Sharp armour | Psychic ward | Middling: the ward rarely matters, but sharp armour does |
 | Lullwalker Harness | Utility | Move speed | Soothe aura | Strong: a core stat, and a mood lift for the colonists around it |
+| Mindseeker Rifle | Rifle | Aim time | Mindsight | Strong against raiders and animals, which is most fights, and plain against mechanoids and psychically deaf pawns |
 
 ### Adding a flavour
 

@@ -84,7 +84,7 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part"),
         new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
-        new PlannedCase(ArchDefs, Levels.Mechanical, "the six Archotech defs (Rifle Psychic daze, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
+        new PlannedCase(ArchDefs, Levels.Mechanical, "the seven Archotech defs (two Rifle: Psychic daze and Mindsight, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
         new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
         new PlannedCase(ArchLoot, Levels.Mechanical, "with only the Archotech tradition unstarted nothing drops from loot or a terminal, and a long run of drops never starts an Archotech chain"),
         new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, it spends a persona core, and the info card shows its bonus and effect name"),
@@ -637,11 +637,11 @@ public sealed class LostTraditionsBatch : Batch
             var c = ctx.Begin(ArchDefs);
             var archDefs = defs.Where(d => d.flavour == LostFlavour.Archotech).ToList();
             c.Observe("archotech", string.Join(", ", archDefs.Select(d => d.defName)));
-            c.Step(archDefs.Count == 6, "six Archotech defs loaded");
+            c.Step(archDefs.Count == 7, "seven Archotech defs loaded");
             c.Step(archDefs.All(d => !d.ConfigErrors().Any()), "no Archotech def has a config error");
-            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
+            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Rifle, LostEffect.Mindsight), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
                 (GearCategory.Headgear, LostEffect.CalmMind), (GearCategory.Armour, LostEffect.PsychicWard), (GearCategory.Utility, LostEffect.SootheAura) };
-            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze), Blade (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
+            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze and mindsight), Blade (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
             c.Step(archDefs.All(d => d.fragments == 4 && d.minPercent == 25 && d.maxPercent == 30), "each has 4 fragments and a 25-30% rolled size");
             c.Step(archDefs.All(d => { int p = d.Roll().percent; return p >= 25 && p <= 30; }), "a rolled Archotech tradition lands inside its range");
             c.Step(archDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
@@ -651,6 +651,7 @@ public sealed class LostTraditionsBatch : Batch
                 && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade)
                 && LostEffects.Fits(LostEffect.PsychicAttunement, g) == g.IsApparel() && LostEffects.Fits(LostEffect.PsychicWard, g) == g.IsApparel()
                 && LostEffects.Fits(LostEffect.SootheAura, g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
+                && LostEffects.Fits(LostEffect.Mindsight, g) == (g == GearCategory.Rifle)
                 && LostEffects.Fits(LostEffect.CalmMind, g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
             var first = archDefs[0];
             LostTraditionDef ArchProbe(int fragments) => new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Archotech, category = first.category,

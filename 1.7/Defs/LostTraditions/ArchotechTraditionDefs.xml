@@ -84,4 +84,17 @@
     <minPercent>25</minPercent>
     <maxPercent>30</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Archotech_MindseekerRifle</defName>
+    <label>Mindseeker Rifle</label>
+    <description>A rifle whose sights were never meant for eyes, copied from the targeting lattice of a dead machine mind. It looks for the quiet glow of a thinking thing and lays the shot on it, and smoke and rain and sandbags matter very little. The gunsmiths who built it found that it fired as any rifle fires at a machine, and they did not like how plain that made it feel.</description>
+    <flavour>Archotech</flavour>
+    <category>Rifle</category>
+    <bonus>MakersMark_Ranged_AimTime</bonus>
+    <lostEffect>Mindsight</lostEffect>
+    <fragments>4</fragments>
+    <minPercent>25</minPercent>
+    <maxPercent>30</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>
