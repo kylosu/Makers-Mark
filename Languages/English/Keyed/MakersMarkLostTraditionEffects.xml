@@ -75,6 +75,15 @@
   <MakersMark_LostEffect_Agony_Value>up to +{0}% pain on hit</MakersMark_LostEffect_Agony_Value>
   <MakersMark_LostEffect_Agony_Desc>Hits from this weapon add psychic pain to the target that fades after a while, so it goes down sooner. It deals no extra damage. A lost tradition's craft, learned in the dark.</MakersMark_LostEffect_Agony_Desc>
 
+  <MakersMark_LostEffect_Agony_Mote>Agony</MakersMark_LostEffect_Agony_Mote>
+
+  <!-- Tolls: the drawback that comes with a Void effect. {0} is the whole mood cost, such as 3. -->
+  <MakersMark_LostToll_Unease_Label>Toll: Unease</MakersMark_LostToll_Unease_Label>
+  <MakersMark_LostToll_Unease_Value>-{0} mood while equipped</MakersMark_LostToll_Unease_Value>
+  <MakersMark_LostToll_Unease_Desc>Whoever wields or wears this item feels uneasy for as long as it is equipped, however many such items they carry. It never gets worse and sends no warning. The price of a craft learned in the dark.</MakersMark_LostToll_Unease_Desc>
+  <MakersMark_LostToll_Unease_StateActive>Unease: {0}</MakersMark_LostToll_Unease_StateActive>
+  <MakersMark_LostToll_Unease_StateIdle>Unease: none until equipped (then {0})</MakersMark_LostToll_Unease_StateIdle>
+
   <MakersMark_LostEffect_Regrowth_Label>Regrowth</MakersMark_LostEffect_Regrowth_Label>
   <!-- {0} is the whole percent faster the wearer's wounds heal, such as 200. -->
   <MakersMark_LostEffect_Regrowth_Value>wounds heal {0}% faster</MakersMark_LostEffect_Regrowth_Value>
