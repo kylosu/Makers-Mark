@@ -739,8 +739,10 @@ public class Dialog_Reforge : Window
         var withSeal = chosen.Where(t => t.NeedsSeal).ToList();
         var cost = Reforging.Cost(item);
         int have = Reforging.MaterialsOn(map, cost.thingDef);
-        Requirement(new Rect(x2, row1, w2 - Gap, 24f), cost.thingDef,
-            "MakersMark_ReforgeCostMaterial".Translate(cost.thingDef.LabelCap, cost.count * times, have), have >= cost.count * times);
+        // At a material share of 0 there is no material line.
+        if (cost.count > 0)
+            Requirement(new Rect(x2, row1, w2 - Gap, 24f), cost.thingDef,
+                "MakersMark_ReforgeCostMaterial".Translate(cost.thingDef.LabelCap, cost.count * times, have), have >= cost.count * times);
         if (withSeal.Count == 1)
         {
             int held = withSeal[0].SupplyCount(map);

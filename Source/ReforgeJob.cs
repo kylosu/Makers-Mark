@@ -43,9 +43,11 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         }
         if (!found) return null;
 
-        var cost = Reforging.Cost(t);
+        var cost = Reforging.Cost(t, order);
         var stacks = new List<Thing>();
         int have = 0;
+        // No materials to fetch at a cost of 0.
+        if (cost.count > 0)
         foreach (var stack in map.listerThings.ThingsOfDef(cost.thingDef).OrderBy(s => s.Position.DistanceToSquared(t.Position)))
         {
             if (stack.IsForbidden(pawn) || !pawn.CanReserve(stack) || !pawn.CanReach(stack, PathEndMode.Touch, Danger.Deadly)) continue;
@@ -126,7 +128,7 @@ public class JobDriver_Reforge : JobDriver
         {
             initAction = () =>
             {
-                workTotal = workLeft = Reforging.WorkFor(Item);
+                workTotal = workLeft = Reforging.WorkFor(Item, ReforgeOrders.Current?.OrderFor(Item));
                 pawn.pather.StopDead();
             },
             tickIntervalAction = delta =>

@@ -15,6 +15,12 @@
   <!-- Section: Seals and licenses. -->
 
   <!-- Section: Reforging. -->
+  <MakersMark_Settings_SectionReforging>Reforging</MakersMark_Settings_SectionReforging>
+  <MakersMark_Settings_AppliesToNewOrders>Applies to new orders. Orders already placed keep their cost and work.</MakersMark_Settings_AppliesToNewOrders>
+  <MakersMark_Settings_ReforgeMaterial>Material cost (% of item value)</MakersMark_Settings_ReforgeMaterial>
+  <MakersMark_Settings_ReforgeMaterialTip>The share of the gear's market value a reforge spends on materials, from 0 to 200. At 0 a reforge needs no materials.</MakersMark_Settings_ReforgeMaterialTip>
+  <MakersMark_Settings_ReforgeWork>Work time (%)</MakersMark_Settings_ReforgeWork>
+  <MakersMark_Settings_ReforgeWorkTip>How long a reforge takes compared with the standard time, from 10 to 1000.</MakersMark_Settings_ReforgeWorkTip>
 
   <!-- Section: Lost traditions. -->
 
