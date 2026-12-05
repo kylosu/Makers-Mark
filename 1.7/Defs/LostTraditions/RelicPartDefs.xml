@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- An ancient relic part: a piece of pre-collapse gear fittings. A colony master uses up one to reforge a legendary tradition onto
-       gear, the way a faction tradition uses a seal. It drops in ancient dangers (Patches/RelicPartLoot.xml, where the rate is).
+       gear, the way a faction tradition uses a seal. It drops in ancient dangers (templeRelicPartChance in LostChainDefs.xml).
        Not traded: it is a find, not a ware. 1.7 only, with the legendary traditions. -->
   <ThingDef>
     <defName>MakersMark_RelicPart</defName>

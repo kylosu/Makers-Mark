@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- The numbers of the legendary tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
-       terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
-       an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. studyChancePerKnowledge: with Anomaly, the chance
+       terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop.
+       templeFragmentChance: how often an ancient danger holds one, when one may drop. templeRelicPartChance, templeRelicPartCount:
+       how often an ancient danger holds relic parts, and how many. Set a chance to 0 to turn that drop off. These two are added in
+       code on top of whatever loot table the temple has, so loot mods that replace it keep them. studyChancePerKnowledge: with Anomaly, the chance
        per point of anomaly knowledge a study session gives that it turns up a Void first fragment, when one may drop (a starting
        value to playtest). siteRelicPartChance, siteRelicPartCount: whether
        each chain site also holds relic parts, and how many. mechClusterGuardChance: with Royalty, how often an Archotech chain's guarded
@@ -13,6 +15,9 @@
     <defName>MakersMark_LostChainSettings</defName>
     <cooldownDays>30</cooldownDays>
     <terminalChance>0.5</terminalChance>
+    <templeFragmentChance>0.25</templeFragmentChance>
+    <templeRelicPartChance>0.3</templeRelicPartChance>
+    <templeRelicPartCount>1~2</templeRelicPartCount>
     <studyChancePerKnowledge>0.02</studyChancePerKnowledge>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>

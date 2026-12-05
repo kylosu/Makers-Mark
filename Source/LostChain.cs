@@ -20,11 +20,17 @@ public static class LostChainDefOf
 
 /// <summary>
 /// The numbers of the lost tradition chain, in XML (1.7/Defs/LostTraditions/LostChainDefs.xml): how long after a first fragment
-/// drops the next may, how often a hacked terminal gives one, and what a chain site holds besides its fragment. How often an
-/// ancient danger holds one is the chance on its loot option (1.7/Patches/LostFragmentLoot.xml).
+/// drops the next may, how often a hacked terminal or an ancient danger gives one, and what a chain site holds besides its fragment.
 /// </summary>
 public class LostChainDef : Def
 {
+    /// <summary>The chance an ancient danger holds a first fragment, when one may drop. Added by <see cref="AncientTempleLoot"/>.</summary>
+    public float templeFragmentChance = 0.25f;
+
+    /// <summary>The chance an ancient danger holds relic parts, and how many.</summary>
+    public float templeRelicPartChance = 0.3f;
+    public IntRange templeRelicPartCount = new IntRange(1, 2);
+
     /// <summary>Days after a first fragment drops before another may drop, for any tradition.</summary>
     public float cooldownDays = 30f;
 
@@ -384,7 +390,7 @@ public sealed partial class LostChains : WorldComponent
 
 /// <summary>
 /// The loot option that puts a first fragment in an ancient danger (added to MapGen_AncientTempleContents by
-/// 1.7/Patches/LostFragmentLoot.xml). It makes nothing when the cooldown is running or every drawn tradition has started, so the
+/// <see cref="AncientTempleLoot"/>). It makes nothing when the cooldown is running or every drawn tradition has started, so the
 /// option's chance only counts when a fragment could drop. Two temples made in one map generation cannot both drop one: the first
 /// starts the cooldown.
 /// </summary>

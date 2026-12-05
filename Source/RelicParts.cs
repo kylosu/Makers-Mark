@@ -13,7 +13,7 @@ public static class MakersMarkRelicDefOf
 
 /// <summary>
 /// The ancient relic part a master uses up to reforge a lost tradition, as a seal is used for a faction's. Parts are plain items
-/// found in ancient dangers (1.7/Patches/RelicPartLoot.xml), so the colony's parts are the ones lying on the map, not forbidden.
+/// found in ancient dangers (<see cref="AncientTempleLoot"/>), so the colony's parts are the ones lying on the map, not forbidden.
 /// </summary>
 public static class RelicParts
 {
