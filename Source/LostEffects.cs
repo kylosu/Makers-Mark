@@ -28,8 +28,20 @@ public enum LostEffect
     Bleed,
     /// <summary>The weapon does more damage to animals.</summary>
     AnimalDamage,
+    /// <summary>The pawn dodges melee attacks like a fighter with more Melee levels, from the weapon it wields or apparel it wears.</summary>
+    MeleeDodge,
+    /// <summary>The weapon's shots are never thrown off by the target's cover.</summary>
+    IgnoresCover,
     /// <summary>The weapon's shots and blasts never harm a pawn whose faction is not hostile to the shooter's.</summary>
     NoFriendlyFire,
+    /// <summary>Void. Each hit heals the wielder's wounds for part of the damage it deals. Behaviour comes with its own ticket.</summary>
+    Lifedrain,
+    /// <summary>Void. Each hit adds psychic pain to the target. Behaviour comes with its own ticket.</summary>
+    Agony,
+    /// <summary>Void. The wearer's wounds heal much faster and old scars fade. Behaviour comes with its own ticket.</summary>
+    Regrowth,
+    /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
+    EmpOnHit,
 }
 
 /// <summary>
@@ -63,11 +75,36 @@ public static class LostEffects
     /// </summary>
     public static int StaggerTicksFor(Pawn target) => UnityEngine.Mathf.RoundToInt(StaggerTicks / Math.Max(1f, target.BodySize));
 
+    /// <summary>
+    /// The EMP damage of the extra hit from <see cref="LostEffect.EmpOnHit"/>. The game's StunHandler stuns 30 ticks for each point,
+    /// so 4 is a 2-second stun. Machines then adapt to EMP for about 37 seconds (the def's stunAdaptationTicks), so it cannot stunlock.
+    /// </summary>
+    public const float EmpDamage = 4f;
+
+    /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
+    public const int EmpStunTicks = 120;
+
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
 
     /// <summary>Weapon damage to an animal with <see cref="LostEffect.AnimalDamage"/>: 25% more.</summary>
     public const float AnimalDamageFactor = 1.25f;
+
+    /// <summary>The share of the damage a hit with <see cref="LostEffect.Lifedrain"/> heals the wielder for: 20%. A starting value.</summary>
+    public const float LifedrainShare = 0.2f;
+
+    /// <summary>The most psychic pain a target can carry from hits with <see cref="LostEffect.Agony"/>: +30%. A starting value.</summary>
+    public const float AgonyPainCap = 0.3f;
+
+    /// <summary>How much faster the wearer's wounds heal with <see cref="LostEffect.Regrowth"/>: three times as fast, so +200%. A starting value.</summary>
+    public const float RegrowthHealFactor = 3f;
+
+    /// <summary>
+    /// The raw points <see cref="LostEffect.MeleeDodge"/> adds to the MeleeDodgeChance stat before its curve: 6, about six Melee
+    /// levels (the stat gains 1 raw point a level). The curve makes that about +12 points of dodge for a mid-skill fighter and +3
+    /// for a master near its cap.
+    /// </summary>
+    public const float MeleeDodgeBonus = 6f;
 
     /// <summary>
     /// The share of its hit points a self-repairing item mends each in-game hour. A field so a test can speed it up; it is
@@ -118,6 +155,22 @@ public static class LostEffects
     /// </summary>
     public static bool OnPawn(Pawn pawn, LostEffect effect) => Wielded(pawn, effect) || Worn(pawn, effect);
 
+    /// <summary>The names of the lost traditions, on the weapon the pawn wields and the apparel it wears, that give it the effect.</summary>
+    public static string SourcesOnPawn(Pawn pawn, LostEffect effect)
+    {
+        var names = new List<string>();
+        void Add(Thing thing)
+        {
+            if (thing == null || !Has(thing, effect)) return;
+            foreach (var tag in LostTags(thing))
+                if (tag.Lost.lostEffect == effect && !names.Contains(tag.DisplayName)) names.Add(tag.DisplayName);
+        }
+        Add(pawn?.equipment?.Primary);
+        var worn = pawn?.apparel?.WornApparel;
+        if (worn != null) for (int i = 0; i < worn.Count; i++) Add(worn[i]);
+        return string.Join(", ", names);
+    }
+
     /// <summary>The distinct effects the item carries, in the order its tags hold them.</summary>
     public static List<LostEffect> Of(Thing thing)
     {
@@ -152,8 +205,21 @@ public static class LostEffects
             case LostEffect.Stagger:
             case LostEffect.Bleed:
                 return category.IsWeapon();
+            // One value for the wielder and wearer rows of the pool; the wearer row adds its apparel categories when it is built.
+            case LostEffect.MeleeDodge:
+                return category == GearCategory.Blade || category == GearCategory.Blunt;
+            case LostEffect.IgnoresCover:
+                return category == GearCategory.Rifle || category == GearCategory.Pistol;
+            case LostEffect.EmpOnHit:
+                return category == GearCategory.Rifle || category == GearCategory.Heavy || category == GearCategory.Blunt;
             case LostEffect.NoFriendlyFire:
                 return category == GearCategory.Heavy || category == GearCategory.Shotgun || category == GearCategory.Rifle;
+            case LostEffect.Lifedrain:
+                return category == GearCategory.Blade || category == GearCategory.Blunt;
+            case LostEffect.Agony:
+                return category == GearCategory.Pistol || category == GearCategory.Rifle;
+            case LostEffect.Regrowth:
+                return category == GearCategory.Armour || category == GearCategory.Clothing;
             default:
                 return false;
         }
@@ -173,10 +239,19 @@ public static class LostEffects
             case LostEffect.MoreCarry: share = CarryFactor - 1f; break;
             case LostEffect.Bleed: share = BleedFactor - 1f; break;
             case LostEffect.AnimalDamage: share = AnimalDamageFactor - 1f; break;
+            case LostEffect.MeleeDodge:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(MeleeDodgeBonus.ToString("0")).Resolve();
+            case LostEffect.Lifedrain: share = LifedrainShare; break;
+            case LostEffect.Agony: share = AgonyPainCap; break;
+            case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
+            case LostEffect.EmpOnHit:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate(EmpStunTicks.TicksToSeconds().ToString("0.#")).Resolve();
             case LostEffect.Stagger:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate(StaggerTicks.TicksToSeconds().ToString("0.#")).Resolve();
+            case LostEffect.IgnoresCover:
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             default: return "";
         }
         return ("MakersMark_LostEffect_" + effect + "_Value").Translate(Math.Round(share * 100f).ToString("0")).Resolve();
@@ -292,6 +367,9 @@ public static class LostEffectComps
         var carry = StatDefOf.CarryingCapacity;
         carry.parts ??= new List<StatPart>();
         if (!carry.parts.Any(p => p is StatPart_LostCarry)) carry.parts.Add(new StatPart_LostCarry { parentStat = carry });
+        var dodge = StatDefOf.MeleeDodgeChance;
+        dodge.parts ??= new List<StatPart>();
+        if (!dodge.parts.Any(p => p is StatPart_LostMeleeDodge)) dodge.parts.Add(new StatPart_LostMeleeDodge { parentStat = dodge });
         var deterioration = StatDefOf.DeteriorationRate;
         deterioration.parts ??= new List<StatPart>();
         if (!deterioration.parts.Any(p => p is StatPart_LostDeterioration)) deterioration.parts.Add(new StatPart_LostDeterioration { parentStat = deterioration });
@@ -326,6 +404,25 @@ public class StatPart_LostCarry : StatPart
     public override string ExplanationPart(StatRequest req) =>
         req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MoreCarry)
             ? "MakersMark_LostEffect_CarryPart".Translate(LostEffects.CarryFactor.ToString("0.###")).Resolve() : null;
+}
+
+/// <summary>
+/// Dodges melee like a fighter <see cref="LostEffects.MeleeDodgeBonus"/> Melee levels better, for a pawn with
+/// <see cref="LostEffect.MeleeDodge"/>. The stat's raw value is changed before its curve, so a skilled fighter gains less than a
+/// middling one. Vanilla already denies dodging to a pawn aiming a ranged weapon, downed or surprised; this does not touch that.
+/// </summary>
+public class StatPart_LostMeleeDodge : StatPart
+{
+    public override void TransformValue(StatRequest req, ref float val)
+    {
+        if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, LostEffect.MeleeDodge)) val += LostEffects.MeleeDodgeBonus;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)) return null;
+        return "MakersMark_LostEffect_MeleeDodgePart".Translate(LostEffects.MeleeDodgeBonus.ToString("0"), LostEffects.SourcesOnPawn(pawn, LostEffect.MeleeDodge)).Resolve();
+    }
 }
 
 /// <summary>
@@ -393,6 +490,43 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
 }
 
 /// <summary>
+/// The lost tradition effects that change a shot report, in one postfix on the report's builder: the targeting tooltip, the AI's
+/// target scoring and the real roll in <c>Verb_LaunchProjectile.TryCastShot</c> all read the same report, so they agree. A new
+/// effect that adjusts the report (Clear sight, Mindsight) adds a call to <see cref="Adjust"/> and its own method.
+/// </summary>
+[HarmonyPatch(typeof(ShotReport), nameof(ShotReport.HitReportFor))]
+public static class Patch_ShotReport_HitReportFor
+{
+    private static readonly AccessTools.StructFieldRef<ShotReport, float> coverBlockChance =
+        AccessTools.StructFieldRefAccess<ShotReport, float>("coversOverallBlockChance");
+    private static readonly AccessTools.StructFieldRef<ShotReport, List<CoverInfo>> covers =
+        AccessTools.StructFieldRefAccess<ShotReport, List<CoverInfo>>("covers");
+
+    public static void Postfix(Verb verb, ref ShotReport __result)
+    {
+        var weapon = verb?.EquipmentSource;
+        if (weapon == null) return;
+        Adjust(weapon, ref __result);
+    }
+
+    /// <summary>Applies each report-changing effect the weapon carries.</summary>
+    public static void Adjust(Thing weapon, ref ShotReport report)
+    {
+        if (LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
+    }
+
+    /// <summary>
+    /// Clears the cover the report counted. This removes the miss into cover only: a projectile can still strike a wall or sandbag
+    /// standing in its path.
+    /// </summary>
+    private static void IgnoreCover(ref ShotReport report)
+    {
+        coverBlockChance(ref report) = 0f;
+        covers(ref report)?.Clear();
+    }
+}
+
+/// <summary>
 /// Shots never hit allies, bullets: <c>Projectile.CanHit</c> gates the free intercept, the intended target and the landing cell,
 /// so a shot from a weapon with the effect cannot touch a pawn whose faction is not hostile to the launcher's, stray or aimed.
 /// </summary>
@@ -436,6 +570,21 @@ public static class Patch_Pawn_PostApplyDamage_Stagger
     {
         if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned || __instance.stances?.stagger == null) return;
         if (LostEffects.WeaponWith(dinfo, LostEffect.Stagger) != null) __instance.stances.stagger.StaggerFor(LostEffects.StaggerTicksFor(__instance));
+    }
+}
+
+/// <summary>
+/// EMP on hit: a wounding hit from the wielder's own weapon with the effect adds a separate EMP hit on the same target. It has the
+/// attacker as instigator and no weapon, so WeaponWith never matches it and it cannot trigger this or any other hit effect.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), nameof(Pawn.PostApplyDamage))]
+public static class Patch_Pawn_PostApplyDamage_EmpOnHit
+{
+    public static void Postfix(Pawn __instance, DamageInfo dinfo, float totalDamageDealt)
+    {
+        if (totalDamageDealt <= 0f || __instance.Dead || !__instance.Spawned) return;
+        if (LostEffects.WeaponWith(dinfo, LostEffect.EmpOnHit) == null) return;
+        __instance.TakeDamage(new DamageInfo(DamageDefOf.EMP, LostEffects.EmpDamage, 0f, -1f, dinfo.Instigator));
     }
 }
 

@@ -1,6 +1,6 @@
 # 01: Void traditions exist with Anomaly
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** runic-traditions 01 (the flavour field it adds)
 
@@ -22,10 +22,10 @@ This ticket doesn't change the first-fragment sources (that's 03), so test the c
 
 ## Acceptance criteria
 
-- [ ] With Anomaly, the six Void defs load without config errors. Without it, none load and the other flavours' defs are unchanged.
-- [ ] A new world with Anomaly content enabled draws 1–2 Void traditions alongside the other flavours, no def twice. Under "Anomaly incidents disabled", or without Anomaly, it draws none.
-- [ ] A save with no Void traditions draws them once on its first load with Anomaly content enabled.
-- [ ] An ancient danger's loot roll and a hacked terminal never drop a Void fragment.
-- [ ] Through dev actions, a Void tradition runs from first fragment to a reforged item that shows its bonus and effect name on the info card.
-- [ ] A save with Void tags loads without errors after Anomaly is turned off.
-- [ ] Drawn Void traditions survive a save and reload.
+- [x] With Anomaly, the six Void defs load without config errors. Without it, none load and the other flavours' defs are unchanged.
+- [x] A new world with Anomaly content enabled draws 1–2 Void traditions alongside the other flavours, no def twice. Under "Anomaly incidents disabled", or without Anomaly, it draws none.
+- [x] A save with no Void traditions draws them once on its first load with Anomaly content enabled.
+- [x] An ancient danger's loot roll and a hacked terminal never drop a Void fragment.
+- [x] Through dev actions, a Void tradition runs from first fragment to a reforged item that shows its bonus and effect name on the info card.
+- [x] A save with Void tags loads without errors after Anomaly is turned off.
+- [x] Drawn Void traditions survive a save and reload.

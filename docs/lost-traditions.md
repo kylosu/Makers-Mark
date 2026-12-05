@@ -57,12 +57,12 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | Big game damage | +35% against big animals | Rifle | as Animal damage, limited by body size, with the threshold in XML (check) | Agreed |
 | Insectoid damage | +25% | Blade, Blunt, Shotgun, Heavy | as Mechanoid damage (check) | Agreed |
 | Entity damage | +25% | any weapon | Anomaly pawns; the def needs `MayRequire` on Anomaly (check) | Agreed |
-| EMP on hit | an extra EMP hit | Rifle, Heavy, Blunt | Core EMP damage (check) | Agreed |
+| EMP on hit | an extra EMP hit, 4 damage, a 2 s stun | Rifle, Heavy, Blunt | `Pawn.PostApplyDamage` postfix dealing Core EMP damage with no weapon | Built |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
 | Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
 | Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
-| Ignores cover | | Rifle, Pistol | the cover chance in `ShotReport` (check) | Agreed |
-| Wielder melee dodge | | Blade, Blunt | the wielder's `MeleeDodgeChance` (check) | Agreed |
+| Ignores cover | no cover penalty | Rifle, Pistol | postfix on `ShotReport.HitReportFor` that zeroes the cover chance and clears the covers; removes the miss into cover, not a wall in the path | Built |
+| Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
 | Faster skill learning | more Shooting or Melee XP | any weapon | the skill's learn factor (check) | Agreed |
 | Merciful | enemies the weapon downs never die from the downing roll | Blunt | the death-on-downed chance for non-colonists in `Pawn_HealthTracker` (check) | Agreed |
@@ -109,9 +109,9 @@ Loaded only with Anomaly. Each effect has one fixed toll. See the
 
 | Effect | Toll | Fits | Hook | State |
 |---|---|---|---|---|
-| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Ticketed |
-| Lifedrain | Otherworldly hunger | Blade, Blunt | | Ticketed |
-| Regrowth | Pull | Armour, Clothing | | Ticketed |
+| Agony | Unease | Pistol, Rifle | a psychic pain hediff | Defined and on the card; behaviour ticketed |
+| Lifedrain | Otherworldly hunger | Blade, Blunt | | Defined and on the card; behaviour ticketed |
+| Regrowth | Pull | Armour, Clothing | | Defined and on the card; behaviour ticketed |
 | Unblinking | Unease | Headgear | on the gear sweep, `BecomeVisible` on hostile pawns near the wearer that are `IsPsychologicallyInvisible` | Ticketed |
 | Marked | Otherworldly hunger | Shotgun, Bow | a hit target takes 15% more damage from everyone for 5 seconds, through a hediff that raises `IncomingDamageFactor` | Ticketed |
 | Shroud | Pull | Utility | no dark mood thought (`ThoughtWorker_Dark`), no dark speed penalty (`StatPart_Glow`) and no harm from unnatural darkness; aim is left out, since darkness only changes it through Ideology precepts | Ticketed |
@@ -169,12 +169,14 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Weave of the Long Night | Clothing | Cold insulation | Self-repair | Middling: the trait depends on the biome |
 | Porter's Frame Standard | Utility | Move speed | More carrying | Strong: faster hauling and bigger caravans in any colony |
 | Edge of the Last Foundry | Blade | Damage | Bleeding wounds | Strong |
-| Hullbreaker Cadence | Blunt | Damage | Mechanoid damage | Strong |
+| Hullbreaker Cadence | Blunt | Damage | EMP on hit | Strong: one opening per machine per fight |
 | Windwright's Draw | Bow | Range | Animal damage | Middling: animals are only some fights |
 | Quiet Sidearm Pattern | Pistol | Accuracy | Stagger | Middling: short-range accuracy only helps up close |
+| Duellist's Measure | Blade | Attack speed | Melee dodge | Strong: dodging matters in every melee, most to a mid-skill fighter |
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
+| Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 
 ### Runic (Ideology only)
@@ -190,6 +192,20 @@ No effect: the tag starts at 10% and is meant to grow to 30% (growth is built in
 | Farshot Yew | Bow | Range | Strong once grown |
 | Helm of the Carved Brow | Headgear | Blunt armour | Middling |
 | Shield-Wall War-Coat | Armour | Sharp armour | Strong once grown |
+
+### Void (Anomaly only)
+
+Six defs in `1.7/Anomaly/Defs/LostTraditions/VoidTraditionDefs.xml`, drawn 1-2 per world only when the Anomaly playstyle enables
+Anomaly content. Their first fragment never comes from loot or a terminal (`FromLoot = false`); that source is a later ticket.
+
+| Tradition | Category | Trait | Effect |
+|---|---|---|---|
+| Hungering Edge | Blade | Attack speed | Lifedrain |
+| Maul of the Hollow Choir | Blunt | Armour penetration | Lifedrain |
+| Whispering Sidearm | Pistol | Damage | Agony |
+| Weeping Sight | Rifle | Range | Agony |
+| Veinwork Plate | Armour | Heat armour | Regrowth |
+| Robe of the Closing Hand | Clothing | Heat insulation | Regrowth |
 
 ### Adding a flavour
 
@@ -208,7 +224,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Tradition | Change | Why |
 |---|---|---|
 | Breacher's Spread | Stagger becomes Shots never hit allies | Shotguns already stagger a human in vanilla |
-| Hullbreaker Cadence | Mechanoid damage becomes EMP on hit | Three of eight weapons had Mechanoid damage |
 | Windwright's Draw | Animal damage becomes Hunted animals don't turn on you | Useful on every hunt, not only in animal fights |
 | Weave of the Long Night | Range widens to 25–35%; Self-repair stays | Rule 1: cold insulation is situational |
 
@@ -216,11 +231,9 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 
 | Category | Trait | Effect |
 |---|---|---|
-| Blade | Attack speed | Wielder melee dodge |
 | Blunt | Armour penetration | Merciful |
 | Bow | Aim time | Opening shot |
 | Pistol | Fire rate | Wounds hurt more |
-| Rifle | Range | Ignores cover |
 | Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
 | Armour | Heat armour | Fireproof |

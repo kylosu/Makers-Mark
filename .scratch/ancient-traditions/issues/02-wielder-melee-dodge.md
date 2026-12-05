@@ -1,6 +1,6 @@
 # 02: Wielder melee dodge
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -29,6 +29,6 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A pawn wielding the weapon has a higher `MeleeDodgeChance` than the same pawn without it, and the stat's explanation names the tradition.
-- [ ] Unequipping the weapon removes the bonus at once.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] A pawn wielding the weapon has a higher `MeleeDodgeChance` than the same pawn without it, and the stat's explanation names the tradition.
+- [x] Unequipping the weapon removes the bonus at once.
+- [x] The def loads without config errors and the info card shows the effect.

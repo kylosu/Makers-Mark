@@ -49,6 +49,7 @@ public sealed class StartupBatch : Batch
         n.Step(defs.Count > 0 && defs.All(d => d.flavour == LostFlavour.Ancient && !d.ConfigErrors().Any()), "every lost tradition def is Ancient and has no config error");
         n.Step(lost != null && lost.Drawn.Count >= 2 && lost.Drawn.All(t => t.Lost?.flavour == LostFlavour.Ancient), "the world drew only Ancient traditions");
         n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Runic), "it did not mark Runic as drawn, so a later load with Ideology draws it");
+        n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Void) && !ModsConfig.AnomalyActive, "without Anomaly no Void def loads or is drawn, and the flavour is not marked drawn");
         n.Conclude();
     }
 }
