@@ -15,7 +15,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string P = "makersmark.losteffects.";
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
-        Stagger = P + "stagger", Bleed = P + "bleed";
+        Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -40,6 +40,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
+        new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -199,6 +200,45 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Step(System.Math.Abs(frameStat / plainStat - 1.5f) < 0.01f, "wearing the effect raises the carrying capacity stat by half");
             c.Step(plainCaravan > 0f && System.Math.Abs(frameCaravan / plainCaravan - 1.5f) < 0.01f, "wearing the effect raises the caravan and inventory capacity by half");
             c.Step(breakdown.Contains("Lost tradition: X1.5") && sb.ToString().Contains("Lost tradition: X1.5"), "both explanations list the lost tradition's factor");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(OnePawn);
+            var hat = DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat");
+            float plainStat = CarryOf(colonist), plainCaravan = MassUtility.Capacity(colonist);
+            c.Step(!LostEffects.OnPawn(colonist, LostEffect.MoreCarry), "a bare colonist does not have the effect");
+            var frameA = (Apparel)Make(vest, "MakersMark_Lost_PortersFrame");
+            var frameB = (Apparel)Make(hat, "MakersMark_Lost_PortersFrame");
+            colonist.apparel.Wear(frameA, false);
+            colonist.apparel.Wear(frameB, false);
+            float twoStat = CarryOf(colonist), twoCaravan = MassUtility.Capacity(colonist);
+            var sb = new System.Text.StringBuilder();
+            MassUtility.Capacity(colonist, sb);
+            string breakdown = StatDefOf.CarryingCapacity.Worker.GetExplanationFull(StatRequest.For(colonist), StatDefOf.CarryingCapacity.toStringNumberSense, twoStat);
+            bool onWorn = LostEffects.OnPawn(colonist, LostEffect.MoreCarry);
+            colonist.apparel.Remove(frameB);
+            colonist.apparel.Remove(frameA);
+            c.Observe("carrying capacity bare / two pieces", $"{plainStat} / {twoStat}")
+             .Observe("caravan capacity bare / two pieces", $"{plainCaravan} / {twoCaravan}");
+            c.Step(onWorn, "a colonist wearing the effect has it");
+            c.Step(System.Math.Abs(twoStat / plainStat - 1.5f) < 0.01f && System.Math.Abs(twoCaravan / plainCaravan - 1.5f) < 0.01f, "two worn pieces give x1.5 carrying and caravan capacity, not x2.25");
+            c.Step(CountOf(breakdown, "Lost tradition: X1.5") == 1 && CountOf(sb.ToString(), "Lost tradition: X1.5") == 1, "each explanation shows the lost tradition line once");
+            c.Step(!LostEffects.OnPawn(colonist, LostEffect.MoreCarry), "the colonist does not have it once the apparel is off");
+
+            var spear = (ThingWithComps)Make(sword, "MakersMark_Lost_PortersFrame");
+            colonist.equipment.AddEquipment(spear);
+            bool onWielded = LostEffects.OnPawn(colonist, LostEffect.MoreCarry) && LostEffects.Wielded(colonist, LostEffect.MoreCarry) && !LostEffects.Worn(colonist, LostEffect.MoreCarry);
+            float wieldedStat = CarryOf(colonist);
+            var frameC = (Apparel)Make(vest, "MakersMark_Lost_PortersFrame");
+            colonist.apparel.Wear(frameC, false);
+            float bothStat = CarryOf(colonist), bothCaravan = MassUtility.Capacity(colonist);
+            colonist.apparel.Remove(frameC);
+            colonist.equipment.DestroyAllEquipment();
+            c.Observe("carrying capacity wielded / wielded and worn", $"{wieldedStat} / {bothStat}");
+            c.Step(onWielded, "a colonist wielding the effect has it, from the weapon only");
+            c.Step(System.Math.Abs(bothStat / plainStat - 1.5f) < 0.01f && System.Math.Abs(bothCaravan / plainCaravan - 1.5f) < 0.01f, "wielding and wearing the effect still gives x1.5");
+            c.Step(!LostEffects.OnPawn(colonist, LostEffect.MoreCarry), "the colonist does not have it once the weapon is gone");
             c.Conclude();
         }
 
@@ -404,5 +444,12 @@ public sealed class LostTraditionEffectsBatch : Batch
     }
 
     // Uncached, so a change of apparel shows at once.
+    private static int CountOf(string text, string part)
+    {
+        int n = 0, at = 0;
+        while ((at = text.IndexOf(part, at, System.StringComparison.Ordinal)) >= 0) { n++; at += part.Length; }
+        return n;
+    }
+
     private static float CarryOf(Pawn pawn) => StatDefOf.CarryingCapacity.Worker.GetValue(StatRequest.For(pawn));
 }

@@ -1,6 +1,6 @@
 # 01: A pawn has an effect once
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately). Ancient-traditions 02 (Wielder melee dodge) and ancient-rebalance 03 (Windwright's Draw) use the lookup this ticket builds; if either is built first, it adds the wielded lookup as written here and this ticket switches the rest over to it.
 
@@ -35,8 +35,8 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] `OnPawn` is true for a pawn whose primary weapon has the effect, true for one wearing apparel with it, and false once both are removed.
-- [ ] A colonist wearing two pieces with More carrying has x1.5 carrying capacity and caravan capacity, not x2.25, and each explanation shows the lost tradition line once.
-- [ ] A colonist wielding a weapon tagged with Porter's Frame Standard (a test item; `Fits` doesn't allow it in play) and wearing apparel with it also has x1.5, not x2.25. The effects batch's `Make` adds a tag without checking `Fits`, so this is writable.
-- [ ] No pawn effect has its own loop over a pawn's apparel or equipment; the self-repair sweep, which mends items, is not a pawn effect and stays as it is.
-- [ ] The doc's "Rules for new effects" says how wielder and wearer variants are built, and the effects batch passes.
+- [x] `OnPawn` is true for a pawn whose primary weapon has the effect, true for one wearing apparel with it, and false once both are removed.
+- [x] A colonist wearing two pieces with More carrying has x1.5 carrying capacity and caravan capacity, not x2.25, and each explanation shows the lost tradition line once.
+- [x] A colonist wielding a weapon tagged with Porter's Frame Standard (a test item; `Fits` doesn't allow it in play) and wearing apparel with it also has x1.5, not x2.25. The effects batch's `Make` adds a tag without checking `Fits`, so this is writable.
+- [x] No pawn effect has its own loop over a pawn's apparel or equipment; the self-repair sweep, which mends items, is not a pawn effect and stays as it is.
+- [x] The doc's "Rules for new effects" says how wielder and wearer variants are built, and the effects batch passes.
