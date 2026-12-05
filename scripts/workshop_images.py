@@ -664,13 +664,13 @@ def tradition_card(im, x, y, w, h, colours, art, kicker, name, trait, effect, ba
     assert d.textlength(name, font=font(28, "semibold")) <= width, f"{name}: name too wide"
 
 
-def roster(colours, title_text, subtitle, cards, card_h=184, top=118):
+def roster(colours, title_text, subtitle, cards, card_h=184, top=118, extra=0):
     """Two columns of tradition cards under a title and a one-line subtitle. Each card is (art, kicker, name, trait,
     effect, badge). The first half of the list fills the left column. Returns the image and the y below the cards."""
     cw, gap = 580, 32
     rows = (len(cards) + 1) // 2
     bottom = top + 30 + rows * (card_h + 16)
-    h = bottom + 70
+    h = bottom + 70 + extra
     im = card_map(W, h, [(W // 4, h // 2, colours), (W * 3 // 4, h // 2, colours)])
     d = ImageDraw.Draw(im)
     title(d, W // 2, 30, title_text, 46, anchor="ma")
@@ -758,6 +758,90 @@ def lost_runic():
     save(im.crop((0, 0, W, y + 80)), "lost-traditions-runic.png")
 
 
+def lost_void():
+    """Void traditions: each effect beside its fixed toll. Effect and toll lines are the English Keyed values, with the
+    numbers from the defs and Source/LostEffects.cs."""
+    defs = lost_defs("void")
+    hunger = "must be fed a kill; -3 mood while hungry"
+    pull = "-5 mood for 3 days if lost once attached"
+    rows = [("Lifedrain", "heals 20% of damage dealt", "Otherworldly hunger", hunger,
+             ["MakersMark_Void_HungeringEdge", "MakersMark_Void_HollowChoirMaul"], "Longsword"),
+            ("Agony", "up to +30% pain on hit", "Unease", "-3 mood while equipped",
+             ["MakersMark_Void_WhisperingSidearm", "MakersMark_Void_WeepingSight"], "Revolver"),
+            ("Marked", "target takes +15% damage for 5 s", "Otherworldly hunger", hunger,
+             ["MakersMark_Void_AugurScattergun"], "Shotgun"),
+            ("Regrowth", "wounds heal 200% faster", "Pull", pull,
+             ["MakersMark_Void_VeinworkPlate", "MakersMark_Void_ClosingHandRobe"], "PlateArmor"),
+            ("Unblinking", "unmasks hostile unseen within 12 cells", "Unease", "-3 mood while equipped",
+             ["MakersMark_Void_UnlidCowl"], "AdvancedHelmet"),
+            ("Shroud", "darkness never works against the wearer", "Pull", pull,
+             ["MakersMark_Void_BlindwalkerHarness"], "SmokepopPack")]
+    cw, ch, top = 580, 292, 124
+    h = top + 3 * (ch + 16) + 120
+    im = card_map(W, h, [(W // 4, h // 2, VOID), (W * 3 // 4, h // 2, VOID)])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 30, "VOID TRADITIONS", 46, anchor="ma")
+    centred(d, W // 2, 90, "Every effect comes with a toll. It never grows worse and sends no alert.", font(26), TEXT)
+    for i, (effect, value, toll, cost, keys, art) in enumerate(rows):
+        col, row = i % 2, i // 2
+        x, y = 40 + col * (cw + 32), top + row * (ch + 16)
+        sheet(im, (x, y, x + cw, y + ch), VOID)
+        medallion(im, x + 70, y + 70, 46, VOID[3], sprite(art))
+        d = ImageDraw.Draw(im)
+        tx, width = x + 140, cw - 140 - 20
+        d.text((tx, y + 14), effect.upper(), font=font(20, "semibold"), fill=VOID[2])
+        end = paragraph(d, tx, y + 40, value, font(26, "bold"), GOOD, width, gap=4)
+        d.text((tx, end + 8), "TOLL: " + toll.upper(), font=font(20, "semibold"), fill=TOLL)
+        end = paragraph(d, tx, end + 34, cost, font(24, "bold"), TOLL, width, gap=4)
+        end = max(end, y + 150) + 4
+        for key in keys:
+            t = defs[key]
+            d.text((x + 24, end), t["name"], font=font(24, "semibold"), fill=TEXT)
+            d.text((x + 24, end + 30), f"{t['category']}: {size_range(t)} {t['trait']}", font=font(22), fill=MUTED)
+            end += 62
+        assert end <= y + ch + 8, f"{effect}: text runs past the card ({end} > {y + ch})"
+    y = top + 3 * (ch + 16) + 8
+    d.text((60, y), "NEEDS ANOMALY", font=font(20, "semibold"), fill=VOID[2])
+    paragraph(d, 60, y + 28, "With its content enabled. The first shard turns up while you study an anomaly.", font(24), TEXT, 540)
+    d.text((W // 2 + 20, y), "REFORGING", font=font(20, "semibold"), fill=VOID[2])
+    paragraph(d, W // 2 + 20, y + 28, "Uses up one anomaly shard.", font(24), TEXT, 520)
+    save(im.crop((0, 0, W, y + 100)), "lost-traditions-void.png")
+
+
+def lost_archotech():
+    """Archotech traditions: psychic effects on weapons and apparel. Effect lines are the English Keyed values, with
+    the numbers from the defs."""
+    defs = lost_defs("archotech")
+    weapons = [("MakersMark_Archotech_HaloedMarksman", "BoltActionRifle", "Psychic daze: 15% chance to daze on hit"),
+               ("MakersMark_Archotech_DreadMonoedge", "Longsword", None),
+               ("MakersMark_Archotech_HushedSidearm", "Revolver", None),
+               ("MakersMark_Archotech_MindseekerRifle", "AssaultRifle",
+                "Mindsight: cover, weather and smoke don't spoil the aim at a mind")]
+    apparel = [("MakersMark_Archotech_ResonantCirclet", "AdvancedHelmet", "Psychic attunement: +25% psychic sensitivity"),
+               ("MakersMark_Archotech_StillwaterCrown", "SimpleHelmet", "Calm mind: takes more to break"),
+               ("MakersMark_Archotech_WardedCarapace", "ReconArmor", "Psychic ward: shrugs off drones and dazes"),
+               ("MakersMark_Archotech_LullwalkerHarness", "ShieldBelt", "Soothe aura: calms colonists nearby")]
+    cards = []
+    for key, art, effect in weapons + apparel:
+        t = defs[key]
+        if effect is None:
+            effect = f"Psychic panic: {round(float(t['panic']) * 100)}% chance to panic on hit"
+        cards.append((sprite(art), t["category"], t["name"], f"{size_range(t)} {t['trait']}", effect, None))
+    im, bottom = roster(ARCHOTECH, "ARCHOTECH TRADITIONS",
+                        f"Psychic effects, no DLC. A world draws one of the {len(defs)}: weapons left, apparel right.", cards,
+                        extra=190)
+    d = ImageDraw.Draw(im)
+    centred(d, W // 2, bottom + 8, "Mechanoids and pawns deaf to the psychic are immune to the daze and the panic.",
+            font(24), MUTED)
+    y = bottom + 66
+    for x, yy, head, text in [(60, y, "FIRST RECORD", "Destroy an archotech device on your home map."),
+                              (W // 2 + 20, y, "GUARDS", "Mechanoids guard the later sites. The one before the last holds a persona core."),
+                              (60, y + 96, "REFORGING", "Uses up one persona core.")]:
+        d.text((x, yy), head, font=font(20, "semibold"), fill=ARCHOTECH[2])
+        paragraph(d, x, yy + 26, text, font(24), TEXT, 540)
+    save(im, "lost-traditions-archotech.png")
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -781,7 +865,8 @@ def preview():
 
 
 if __name__ == "__main__":
-    PANELS = {"lost-ancient": lost_ancient, "lost-runic": lost_runic}
+    PANELS = {"lost-ancient": lost_ancient, "lost-runic": lost_runic,
+              "lost-void": lost_void, "lost-archotech": lost_archotech}
     if sys.argv[1:] == ["preview"]:
         preview()
     elif sys.argv[1:] and sys.argv[1] in PANELS:

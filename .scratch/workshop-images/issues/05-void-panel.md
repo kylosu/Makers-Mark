@@ -1,6 +1,6 @@
 # 05: A Workshop image of the Void traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** void-traditions 12 (the Void traditions are finished), 03 (the layout it follows)
 
@@ -17,7 +17,7 @@
 
 ## Acceptance criteria
 
-- [ ] The panel is built by the script and matches the shipped defs.
-- [ ] Each effect shown has its toll, and the Anomaly requirement is named.
-- [ ] `steam-description.md` shows it.
-- [ ] Nothing is pushed or published without the user's approval.
+- [x] The panel is built by the script and matches the shipped defs.
+- [x] Each effect shown has its toll, and the Anomaly requirement is named.
+- [x] `steam-description.md` shows it.
+- [x] Nothing is pushed or published without the user's approval.

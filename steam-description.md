@@ -76,6 +76,14 @@ Runic traditions need Ideology. A world draws one or two on top of its Ancient o
 
 A Runic tradition has no effect. Its trait starts at 10% and grows to 30% with what the item goes through. Weapons count kills of hostile people and mechanoids, whoever wields them, but the Farshot Yew counts only kills from at least three quarters of its range. Apparel counts days worn, and the Shield-Wall War-Coat counts hostile hits its armour turns aside or halves. At 30% the item is fully awakened, a letter announces it, and it earns a name such as Oathbreaker. The name changes no numbers. Reforging the tag away removes the growth and the name.
 
+[h2]Void traditions[/h2]
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-void.png[/img]
+
+Void traditions need Anomaly with its content enabled. A world draws one or two of the nine, and a save gains them the first time it loads with Anomaly content. The first shard turns up while you study an anomaly, and the more knowledge a study gives, the likelier it is. Entities such as shamblers, fleshbeasts and sightstealers guard the quest sites. Reforging one uses up an anomaly shard in place of a relic part.
+
+Each Void effect has one fixed toll, which never grows worse and sends no alert. Otherworldly hunger asks you to feed the weapon a kill, animals included, every 10 days. If you don't, the effect stops and the wielder loses 3 mood. Unease costs whoever holds the item 3 mood. Pull costs 5 mood for 3 days when a wearer who has grown attached over 15 days loses the item.
+
 [h2]Requirements and compatibility[/h2]
 
 [list]
