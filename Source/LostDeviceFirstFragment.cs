@@ -17,7 +17,7 @@ public sealed partial class LostChains
     public List<LostTraditionDef> UnstartedFromDevice() => Unstarted().Where(d => d.Rules.FromDevice).ToList();
 
     /// <summary>True when a destroyed device may drop a first fragment now: the shared cooldown is over and a drawn Archotech tradition has not started.</summary>
-    public bool CanDropFromDevice => CooldownElapsed && UnstartedFromDevice().Count > 0;
+    public bool CanDropFromDevice => MayStartChain &&UnstartedFromDevice().Count > 0;
 
     /// <summary>True when the building is one of the archotech devices that may drop a first fragment.</summary>
     public static bool IsDevice(ThingDef def) => def != null && Settings.archotechDevices.Contains(def);

@@ -15,7 +15,7 @@ public sealed class LostFragmentsBatch : Batch
     private const string P = "makersmark.lostfragments.";
     private const string Canary = P + "canary", Protected = P + "cannot-be-damaged-burned-or-sold", Label = P + "names-its-tradition-and-number-and-colony-holds-count",
         Gate = P + "study-needs-all-three-at-a-bench", Rate = P + "hi-tech-bench-studies-faster", Reload = P + "reload-keeps-fragments-and-progress",
-        Finish = P + "finishing-the-study-teaches-the-tradition";
+        Finish = P + "finishing-the-study-teaches-the-tradition", StudyHours = P + "study-time-follows-the-hours-setting";
 
     public override string Id => "makersmark-lostfragments";
     public override int SegmentCount => 2;
@@ -24,6 +24,7 @@ public sealed class LostFragmentsBatch : Batch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Canary, Levels.Mechanical, "the fragment def, the work giver, the job and both research benches' study times are loaded, the hi-tech bench shorter"),
+        new PlannedCase(StudyHours, Levels.Mechanical, "the hours setting is a bench's study time when it has none of its own, scales a bench's own time by setting / 60, and clamps to 1-600"),
         new PlannedCase(Protected, Levels.Mechanical, "a fragment takes no damage from a bomb or fire, has no flammability or deterioration, and cannot be sold by the player but can be sold by a trader"),
         new PlannedCase(Label, Levels.Mechanical, "a fragment's label names its tradition and number, and the colony's held numbers read back as the ones on its map"),
         new PlannedCase(Gate, Levels.Mechanical, "with two fragments neither bench offers the study, with all three both do, and one tradition's fragments do not unlock another's"),
@@ -117,6 +118,28 @@ public sealed class LostFragmentsBatch : Batch
             c.Step(lost != null && lost.Drawn.Count >= 2 && lost.Drawn.All(t => t.Lost != null), "the world drew at least two lost traditions");
             if (lost == null || lost.Drawn.Count < 2) yield break;
             c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(StudyHours);
+            var settings = MakersMarkSettingsMod.Settings;
+            int saved = settings.fragmentStudyHours;
+            try
+            {
+                settings.fragmentStudyHours = MakersMarkSettings.DefaultFragmentStudyHours;
+                c.Step(new LostStudyBench().Hours == 60f && new LostStudyBench { studyHours = 30f }.Hours == 30f, "at the default 60 a bench's study time is unchanged");
+                settings.fragmentStudyHours = 120;
+                c.Step(new LostStudyBench().Hours == 120f, "at 120 a bench with no time of its own takes 120 hours");
+                c.Step(new LostStudyBench { studyHours = 30f }.Hours == 60f, "and a bench set to 30 hours is scaled by 120 / 60 to 60");
+                settings.fragmentStudyHours = 0;
+                settings.Clamp();
+                c.Step(settings.fragmentStudyHours == 1, "a value below 1 clamps to 1");
+                settings.fragmentStudyHours = 5000;
+                settings.Clamp();
+                c.Step(settings.fragmentStudyHours == 600, "a value above 600 clamps to 600");
+                c.Conclude();
+            }
+            finally { settings.fragmentStudyHours = saved; }
         }
 
         var traditionA = lost.Drawn[0];

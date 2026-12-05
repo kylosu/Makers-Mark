@@ -19,8 +19,32 @@ Opus because a wrong gate either strands a chain the player is halfway through o
 
 ## Acceptance criteria
 
-- [ ] With lost traditions off, studying an anomaly, destroying an archotech device and reading an ancient terminal yield no first fragment.
-- [ ] A chain started before turning it off still reaches its site and its tradition.
-- [ ] Held lost traditions keep their stat bonus and effect, and still reforge onto gear.
-- [ ] Turning it back on lets fragments appear again at the usual rate.
-- [ ] Study time follows the setting on a vanilla bench and scales a bench with its own `studyHours`.
+- [x] With lost traditions off, studying an anomaly, destroying an archotech device and reading an ancient terminal yield no first fragment.
+- [x] A chain started before turning it off still reaches its site and its tradition.
+- [x] Held lost traditions keep their stat bonus and effect, and still reforge onto gear.
+- [x] Turning it back on lets fragments appear again at the usual rate.
+- [x] Study time follows the setting on a vanilla bench and scales a bench with its own `studyHours`.
+
+
+## Comments
+
+Built (`Source` and `DevTests`, 1.7) and checked by `rwtranslate check` and code reading only; the ticks above rest on code reading. Scribe keys: `lostTraditionsEnabled` (bool, default true) and `fragmentStudyHours` (int, default 60, clamped 1-600).
+
+One gate, `LostChains.MayStartChain` (setting on and cooldown over), replaces `CooldownElapsed` in every path that starts a chain:
+
+- Ancient danger loot: `CanDropFirst` and `DropFrom` (`ThingSetMaker_LostFragment`, `Source/LostChain.cs`).
+- Hacked ancient terminal: `CanDropAtTerminal` and `DropFrom` (`TryDropAtTerminal`).
+- Runic relic hunt: `CanDropFromRelicHunt` and `DropFrom` (`DropFromRelicHunt`).
+- Destroyed archotech device: `CanDropFromDevice` (`Source/LostDeviceFirstFragment.cs`).
+- Anomaly study: `CanDropFromStudy` (`Source/LostStudyFirstFragment.cs`).
+
+Left ungated on purpose, as chains already begun: `MarkFound` on a placed first fragment (its quest still starts when the colony gets it), `NoteFound`, `MoveToNewSite`, `RevealHolder` and the holder's copy (`LostHolder`), the chain quest's second fragment (`LostChainQuest`) and the guards (`LostGuard`). Turning the setting back on drops at most one first fragment per source event, since the cooldown still spaces drops: no catch-up burst.
+
+Study time: `LostStudyBench.Hours` = bench `studyHours` × setting ÷ 60, read live by `WorkGiver_StudyFragments.GetPriority` and `JobDriver_StudyFragments`. Both vanilla benches set their own time (72 and 36 in `1.7/Patches/LostFragmentBenches.xml`), so they scale.
+
+Needs in-game checking on the integration branch:
+
+- New DevTests cases `makersmark.lostchain.with-lost-traditions-off-no-source-starts-a-chain-and-a-placed-one-carries-on` (both lostchain variants) and `makersmark.lostfragments.study-time-follows-the-hours-setting`, plus the existing lost tradition batches at default settings.
+- The page shows the Lost traditions checkbox with its tooltip and the hours row; both survive a restart; Reset gives on and 60.
+- Mid-save with the setting off: an in-progress chain reaches its site and tradition; held traditions keep their stat bonus and effect and still reforge.
+- A real study at the simple bench takes about 144 hours of work at a setting of 120.

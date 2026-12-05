@@ -20,7 +20,7 @@ public sealed partial class LostChains
     /// True when studying may turn up a Void first fragment now: Void exists in this game (Anomaly with its content enabled, which
     /// can change mid-game), the cooldown shared with the other flavours is over and a drawn Void tradition has not started.
     /// </summary>
-    public bool CanDropFromStudy => LostFlavours.Active(LostFlavour.Void) && CooldownElapsed && UnstartedVoid().Count > 0;
+    public bool CanDropFromStudy => LostFlavours.Active(LostFlavour.Void) && MayStartChain &&UnstartedVoid().Count > 0;
 
     /// <summary>
     /// One study session's roll for a Void first fragment. The chance is the knowledge the session gave times
