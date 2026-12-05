@@ -1,6 +1,6 @@
 # 07: The Bow grows with long-range kills
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -22,7 +22,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` and Core's `R
 
 ## Acceptance criteria
 
-- [ ] A Runic Bow's kill of a hostile humanlike from three quarters of its range or more raises its bonus by one step. A kill from closer doesn't.
-- [ ] Animals, prisoners and executions don't count at any range.
-- [ ] Other Runic weapons still grow with every qualifying kill.
-- [ ] The card shows the long-range kill progress, and at the cap the Bow is fully awakened as in 02.
+- [x] A Runic Bow's kill of a hostile humanlike from three quarters of its range or more raises its bonus by one step. A kill from closer doesn't.
+- [x] Animals, prisoners and executions don't count at any range.
+- [x] Other Runic weapons still grow with every qualifying kill.
+- [x] The card shows the long-range kill progress, and at the cap the Bow is fully awakened as in 02.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).

@@ -74,12 +74,12 @@ public sealed partial class LostChains
         var settlement = ChooseHolder();
         if (settlement == null)
         {
-            MoveToNewSite(chain, chain.Count, "MakersMark_FragmentToSiteNoHolderText".Translate(def.LabelCap));
+            MoveToNewSite(chain, chain.Count, LostWording.Key("MakersMark_FragmentToSiteNoHolderText", def).Translate(def.LabelCap));
             return;
         }
         SetHolder(chain, settlement);
-        Send(chain, "MakersMark_HolderRevealedLabel".Translate(def.LabelCap),
-            "MakersMark_HolderRevealedText".Translate(def.LabelCap, settlement.LabelCap, settlement.Faction.Name, Price), settlement);
+        Send(chain, LostWording.Key("MakersMark_HolderRevealedLabel", def).Translate(def.LabelCap),
+            LostWording.Key("MakersMark_HolderRevealedText", def).Translate(def.LabelCap, settlement.LabelCap, settlement.Faction.Name, Price), settlement);
     }
 
     private static void SetHolder(LostChain chain, Settlement settlement)
@@ -146,7 +146,7 @@ public sealed partial class LostChains
                 // Also when the reference went missing with a discarded map (not saved, so null after a load); a chain whose quest
                 // could not be made never had a fragment to lose.
                 else if (chain.questId >= 0 && !Alive(chain.waiting))
-                    MoveToNewSite(chain, chain.next, "MakersMark_FragmentToSiteLostText".Translate(def.LabelCap, chain.next));
+                    MoveToNewSite(chain, chain.next, LostWording.Key("MakersMark_FragmentToSiteLostText", def).Translate(def.LabelCap, chain.next));
                 break;
             case ChainStep.LastRevealed:
                 if (Alive(chain.waiting) && IsWithColony(chain.waiting)) NoteAllFound(chain);
@@ -155,7 +155,7 @@ public sealed partial class LostChains
                     if (HolderLost(chain.holder)) OnHolderLost(chain);
                 }
                 else if (!Alive(chain.waiting))
-                    MoveToNewSite(chain, chain.Count, "MakersMark_FragmentToSiteLostText".Translate(def.LabelCap, chain.Count));
+                    MoveToNewSite(chain, chain.Count, LostWording.Key("MakersMark_FragmentToSiteLostText", def).Translate(def.LabelCap, chain.Count));
                 break;
         }
     }
@@ -167,7 +167,7 @@ public sealed partial class LostChains
         chain.place = null;
         chain.waiting = null;
         var def = chain.TraditionDef;
-        Send(chain, "MakersMark_AllFragmentsLabel".Translate(def.LabelCap), "MakersMark_AllFragmentsText".Translate(def.LabelCap, chain.Count), GlobalTargetInfo.Invalid);
+        Send(chain, LostWording.Key("MakersMark_AllFragmentsLabel", def).Translate(def.LabelCap), LostWording.Key("MakersMark_AllFragmentsText", def).Translate(def.LabelCap, chain.Count), GlobalTargetInfo.Invalid);
     }
 
     private void OnHolderLost(LostChain chain)
@@ -181,7 +181,7 @@ public sealed partial class LostChains
         if (Alive(fragment) && fragment.MapHeld is Map map)
         {
             chain.place = map.Parent;
-            Send(chain, "MakersMark_FragmentMovedLabel".Translate(def.LabelCap), "MakersMark_FragmentInRuinsText".Translate(def.LabelCap, old.LabelCap), map.Parent);
+            Send(chain, LostWording.Key("MakersMark_FragmentMovedLabel", def).Translate(def.LabelCap), LostWording.Key("MakersMark_FragmentInRuinsText", def).Translate(def.LabelCap, old.LabelCap), map.Parent);
             return;
         }
         if (Alive(fragment)) fragment.Destroy();
@@ -192,11 +192,11 @@ public sealed partial class LostChains
         if (other != null)
         {
             SetHolder(chain, other);
-            Send(chain, "MakersMark_FragmentMovedLabel".Translate(def.LabelCap),
-                "MakersMark_FragmentToOtherBaseText".Translate(def.LabelCap, old.LabelCap, other.LabelCap, faction.Name, Price), other);
+            Send(chain, LostWording.Key("MakersMark_FragmentMovedLabel", def).Translate(def.LabelCap),
+                LostWording.Key("MakersMark_FragmentToOtherBaseText", def).Translate(def.LabelCap, old.LabelCap, other.LabelCap, faction.Name, Price), other);
             return;
         }
-        MoveToNewSite(chain, chain.Count, "MakersMark_FragmentToSiteHolderGoneText".Translate(def.LabelCap, old.LabelCap));
+        MoveToNewSite(chain, chain.Count, LostWording.Key("MakersMark_FragmentToSiteHolderGoneText", def).Translate(def.LabelCap, old.LabelCap));
     }
 
     /// <summary>
@@ -204,12 +204,12 @@ public sealed partial class LostChains
     /// letter's label unless one is given. When no tile is free it tries again on the next poll.
     /// </summary>
     private void MoveToNewSite(LostChain chain, int number, TaggedString text) =>
-        MoveToNewSite(chain, number, "MakersMark_FragmentMovedLabel".Translate(chain.TraditionDef?.LabelCap ?? ""), text);
+        MoveToNewSite(chain, number, LostWording.Key("MakersMark_FragmentMovedLabel", chain.TraditionDef).Translate(chain.TraditionDef?.LabelCap ?? ""), text);
 
     private void MoveToNewSite(LostChain chain, int number, TaggedString label, TaggedString text)
     {
         var def = chain.TraditionDef;
-        var partDef = LostChainDefOf.MakersMark_LostFragmentStash;
+        var partDef = def == null ? null : LostWording.StashPart(def.flavour);
         if (def == null || partDef == null) return;
         if (!TileFinder.TryFindNewSiteTile(out var tile, 2, 15, selectLandmarkChance: 0f) && !TileFinder.TryFindNewSiteTile(out tile, 2, 60, selectLandmarkChance: 0f))
             return;
@@ -267,13 +267,13 @@ public class QuestPart_LostHolder : QuestPart
             {
                 // The second fragment's own site is in the quest's description and the watch's line.
                 case ChainStep.Found when chain.place != null && chain.next > 2:
-                    return "MakersMark_QuestFragmentAt".Translate(chain.next, chain.place.LabelCap).Resolve();
+                    return LostWording.Key("MakersMark_QuestFragmentAt", chain.TraditionDef).Translate(chain.next, chain.place.LabelCap).Resolve();
                 case ChainStep.LastRevealed when chain.holder != null:
-                    return "MakersMark_QuestLastAtHolder".Translate(chain.holder.LabelCap, chain.holder.Faction?.Name ?? "", LostChains.Price, chain.Count).Resolve();
+                    return LostWording.Key("MakersMark_QuestLastAtHolder", chain.TraditionDef).Translate(chain.holder.LabelCap, chain.holder.Faction?.Name ?? "", LostChains.Price, chain.Count).Resolve();
                 case ChainStep.LastRevealed when chain.place != null:
-                    return "MakersMark_QuestFragmentAt".Translate(chain.Count, chain.place.LabelCap).Resolve();
+                    return LostWording.Key("MakersMark_QuestFragmentAt", chain.TraditionDef).Translate(chain.Count, chain.place.LabelCap).Resolve();
                 case ChainStep.AllFound:
-                    return "MakersMark_QuestStudyFragments".Translate().Resolve();
+                    return LostWording.Key("MakersMark_QuestStudyFragments", chain.TraditionDef).Translate().Resolve();
                 default:
                     return null;
             }

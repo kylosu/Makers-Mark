@@ -23,9 +23,14 @@ public sealed class LostTraditionsBatch : Batch
         Transfer = P + "runic-growth-follows-the-item-and-resets-on-reforge", GrowthCard = P + "runic-card-shows-bonus-cap-and-progress",
         Cap = P + "runic-weapon-stops-at-cap-and-awakens-once", Others = P + "faction-colony-and-ancient-tags-keep-their-bonus",
         GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth",
+        WornDays = P + "runic-apparel-grows-with-days-worn", WornCap = P + "runic-apparel-awakens-at-its-cap", WornReload = P + "runic-apparel-growth-survives-reload",
+        LongRange = P + "runic-bow-grows-only-with-long-range-kills",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
         VoidChain = P + "void-chain-reaches-a-reforged-item", VoidLate = P + "save-without-void-draws-it-once-on-first-load-with-anomaly-content",
-        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly";
+        VoidGone = P + "void-tags-and-draws-go-quiet-without-anomaly", VoidShard = P + "void-reforge-spends-a-shard",
+        ArchDefs = P + "archotech-defs-load-without-a-dlc", ArchDraw = P + "world-draws-exactly-one-archotech", ArchLoot = P + "archotech-never-drops-from-loot-or-terminals",
+        ArchChain = P + "archotech-chain-reaches-a-reforged-item", ArchLate = P + "save-without-archotech-draws-one-once-and-keeps-the-rest",
+        ArchReload = P + "archotech-draw-survives-a-reload";
 
     public override string Id => "makersmark-losttraditions";
     public override int SegmentCount => 5;
@@ -55,12 +60,23 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened"),
         new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow"),
         new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter"),
-        new PlannedCase(VoidDefs, Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
+        new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\""),
+        new PlannedCase(WornCap, Levels.Mechanical, "the 60th day worn takes the bonus to its 30% cap, one awakening letter names the item, a further day changes nothing and the card says fully awakened"),
+        new PlannedCase(WornReload, Levels.Mechanical, "after save and load worn apparel keeps its days, its part-day and its bonus"),
+        new PlannedCase(LongRange, Levels.Mechanical, "a Runic Bow counts a kill from at least three quarters of its range and not a closer one, an animal, prisoner or execution at range doesn't, the card shows long-range kill progress and the 30th awakens it"),
+        new PlannedCase(VoidDefs,Levels.Mechanical, "with Anomaly the six Void defs (Blade and Blunt Lifedrain, Pistol and Rifle Agony, Armour and Clothing Regrowth) load without config errors, each with 3 fragments and a 20-25% rolled size, and each effect fits only its categories"),
         new PlannedCase(VoidDraw, Levels.Mechanical, "the world drew 1-2 Void traditions without repeats with Anomaly content enabled; under the disabled playstyle none are drawn and the flavour is not marked drawn, and switching back draws them on the next load, once"),
         new PlannedCase(VoidLoot, Levels.Mechanical, "with only Void traditions unstarted nothing drops from loot or a terminal, and an ancient danger's drops never start a Void chain"),
-        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(VoidChain, Levels.Mechanical, "a Void tradition's fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category, and the info card shows its bonus and effect name"),
+        new PlannedCase(VoidShard, Levels.Mechanical, "a Void reforge is refused with no shard in reach (a relic part and seals do not help) and the reason names the shard; two Void picks share the shard count, an Ancient pick does not; completing it uses up one shard and leaves the relic part"),
         new PlannedCase(VoidLate, Levels.Mechanical, "a save that drew its other flavours but no Void ones draws 1-2 Void on its first load with Anomaly content, and leaves the rest as they were"),
         new PlannedCase(VoidGone, Levels.Mechanical, "a Void tag and a drawn Void tradition whose def is gone survive a reload, and the effects, info card, chain and study code read them without error"),
+        new PlannedCase(ArchDefs, Levels.Mechanical, "the six Archotech defs (Rifle Psychic daze, Blade Psychic panic, two Headgear with Psychic attunement and Calm mind, Armour Psychic ward, Utility Soothe aura) load without a DLC and without config errors, each with 4 fragments and a 25-30% rolled size, a def with 2 fragments is a config error, and each effect fits only its categories"),
+        new PlannedCase(ArchDraw, Levels.Mechanical, "the new world drew exactly one Archotech tradition besides its other flavours, no def twice, with its bonus inside 25-30%, and the draw is marked done"),
+        new PlannedCase(ArchLoot, Levels.Mechanical, "with only the Archotech tradition unstarted nothing drops from loot or a terminal, and a long run of drops never starts an Archotech chain"),
+        new PlannedCase(ArchChain, Levels.Mechanical, "the Archotech tradition's four fragments exist, its study teaches it, a dev-action tag reforges it onto an item of its category with a relic part, and the info card shows its bonus and effect name"),
+        new PlannedCase(ArchLate, Levels.Mechanical, "a save with an Ancient chain in progress and no Archotech tradition draws exactly one on its first load, and its Ancient traditions and chain are as they were"),
+        new PlannedCase(ArchReload, Levels.Mechanical, "after save and load the world still has the same single Archotech tradition, marked drawn"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -101,6 +117,16 @@ public sealed class LostTraditionsBatch : Batch
                 int letters = AwakeningLetters();
                 if (wielder != null && held != null) Slay(SpawnHostile(wielder.Position + new IntVec3(1, 0, 0)), wielder);
                 g.Step(heldTag != null && heldTag.deeds == 50 && AwakeningLetters() == letters, "a kill after the reload sends no second letter");
+                g.Conclude();
+            }
+
+            {
+                var g = ctx.Begin(WornReload);
+                var worn = ById(ctx.Recall("wornItem"));
+                var wornTag = worn == null ? null : CompMakerTags.Of(worn)?.Tags.FirstOrDefault(t => t.Grows);
+                g.Observe("worn", wornTag == null ? "none" : wornTag.deeds + " days, " + wornTag.wornTicks + " ticks, " + wornTag.CurrentPercent + "%");
+                g.Step(wornTag != null && wornTag.deeds == 22 && wornTag.wornTicks == 12345 && !wornTag.awakened && wornTag.CurrentPercent == 17, "the helmet still has 22 days, its part-day and a 17% bonus");
+                g.Step(worn != null && Fixtures.Line(Fixtures.Card(worn), HelmLabel) == "17% of 30% (22 / 60 days worn)", "its info card still shows the progress");
                 g.Conclude();
             }
 
@@ -146,6 +172,14 @@ public sealed class LostTraditionsBatch : Batch
                 g.Conclude();
             }
 
+            {
+                var r = ctx.Begin(ArchReload);
+                var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+                r.Step(arch.Count == 1 && lost.HasDrawnFlavour(LostFlavour.Archotech), "exactly one Archotech tradition is still drawn, and the flavour is marked drawn");
+                r.Step(Fingerprint(lost.Drawn.Where(t => t.Lost != null)) == ctx.Recall("drawnWithDefs"), "the whole draw, Archotech included, is as it was before the save");
+                r.Conclude();
+            }
+
             // A save from before lost traditions has no such component; the next load must add it and draw.
             Find.World.components.Remove(lost);
             yield return Wait.Reload();
@@ -173,6 +207,15 @@ public sealed class LostTraditionsBatch : Batch
             // A save that drew its Ancient traditions before Runic ones existed: forget the Runic draw and reload.
             lost.Forget(LostFlavour.Runic);
             lost.Forget(LostFlavour.Void);
+            lost.Forget(LostFlavour.Archotech);
+            // An Ancient chain in progress: the late draw must leave it alone.
+            var chains = LostChains.Current;
+            chains.Clear();
+            chains.LastDropTick = -1;
+            var started = chains.DropFirst();
+            if (!Kit.Require(ctx, ArchLate, (started != null, "an Ancient first fragment dropped to start a chain"))) yield break;
+            GenPlace.TryPlaceThing(started, Find.CurrentMap.Center, Find.CurrentMap, ThingPlaceMode.Near);
+            ctx.Remember("chainsBefore", ChainFingerprint(chains));
             c.Observe("ancient kept", Fingerprint(lost.Drawn));
             ctx.Remember("ancientOnly", Fingerprint(lost.Drawn));
             yield return Wait.Reload();
@@ -201,6 +244,15 @@ public sealed class LostTraditionsBatch : Batch
             v.Step(voids.All(t => t.percent >= t.Lost.minPercent && t.percent <= t.Lost.maxPercent), "each rolled a size inside its def's range");
             v.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
             v.Conclude();
+
+            var a = ctx.Begin(ArchLate);
+            var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+            a.Step(lost.HasDrawnFlavour(LostFlavour.Archotech), "the world has drawn the Archotech flavour");
+            a.Step(arch.Count == 1, "exactly one Archotech tradition was drawn");
+            a.Step(arch.All(t => t.percent >= 25 && t.percent <= 30), "it rolled a size inside 25-30%");
+            a.Step(Fingerprint(ancient) == ctx.Recall("ancientOnly"), "the Ancient traditions are still the ones drawn before");
+            a.Step(ChainFingerprint(LostChains.Current) == ctx.Recall("chainsBefore") && LostChains.Current.Chains.Count == 1, "the Ancient chain in progress is as it was, and no chain was started");
+            a.Conclude();
             yield return Wait.Reload();
             yield break;
         }
@@ -382,6 +434,8 @@ public sealed class LostTraditionsBatch : Batch
         }
 
         RunicGrowthCases(ctx, area, defs);
+        WornGrowthCases(ctx, area);
+        LongRangeCases(ctx);
 
         {
             var c = ctx.Begin(VoidDefs);
@@ -485,7 +539,7 @@ public sealed class LostTraditionsBatch : Batch
             var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
             c.Step(fragments.Select(f => f.Number).Distinct().Count() == def.fragments && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its " + def.fragments + " numbers");
             c.Step(LostStudies.Current.Advance(voidTradition, 1f) && colony.Knows(voidTradition), "finishing its study teaches the colony the Void tradition");
-            c.Step(voidTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the shard ticket)");
+            c.Step(voidTradition.SupplyDef?.defName == "Shard" && !voidTradition.NeedsRelicPart, "reforging with it spends a shard, not a relic part");
             var gear = Gear(voidTradition.category).FirstOrDefault(d => voidTradition.AppliesForColony(d));
             if (!Kit.Require(ctx, VoidChain, (gear != null, "the category has gear that takes tags"))) yield break;
             var item = Make(gear);
@@ -496,6 +550,162 @@ public sealed class LostTraditionsBatch : Batch
             c.Observe("value", traits?.ValueString ?? "").Observe("effect", effect?.LabelCap.ToString() ?? "");
             c.Step((traits?.ValueString ?? "").Contains("+" + voidTradition.percent + "%"), "the info card shows its rolled bonus");
             c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(VoidShard);
+            var voidTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Void);
+            var ancient = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Ancient);
+            if (!Kit.Require(ctx, VoidShard, (voidTradition != null && ancient != null, "the world drew a Void and an Ancient tradition"))) yield break;
+            colony.Learn(voidTradition);
+            var shardDef = DefDatabase<ThingDef>.GetNamedSilentFail("Shard");
+            var partDef = DefDatabase<ThingDef>.GetNamedSilentFail("MakersMark_RelicPart");
+            var smith = Kit.Worker(ctx, area.CenterCell + new IntVec3(3, 0, 2), WorkTypeDefOf.Crafting, SkillDefOf.Crafting);
+            var gearDef = Gear(voidTradition.category).FirstOrDefault(d => voidTradition.AppliesForColony(d) && typeof(ThingWithComps).IsAssignableFrom(d.thingClass));
+            if (!Kit.Require(ctx, VoidShard, (shardDef != null && partDef != null && gearDef != null, "Anomaly's shard and gear of the tradition's category exist"))) yield break;
+            var item = ThingMaker.MakeThing(gearDef, gearDef.MadeFromStuff ? GenStuff.DefaultStuffFor(gearDef) : null);
+            MakerRecords.Stamp(item, Faction.OfPlayer, smith, Faction.OfPlayer.Name, null, smith.Name.ToStringFull);
+            GenSpawn.Spawn(item, area.CenterCell + new IntVec3(-3, 0, 2), map);
+            var cost = Reforging.Cost(item);
+            var materials = ThingMaker.MakeThing(cost.thingDef);
+            materials.stackCount = System.Math.Min(cost.count * 3, cost.thingDef.stackLimit);
+            GenSpawn.Spawn(materials, area.CenterCell + new IntVec3(-3, 0, 3), map);
+            // A relic part, and a seal of every faction, stand on the map: neither may stand in for the shard.
+            var part = ThingMaker.MakeThing(partDef);
+            GenSpawn.Spawn(part, area.CenterCell + new IntVec3(-2, 0, 3), map);
+            foreach (var f in Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer))
+                GenSpawn.Spawn(FactionSeals.Make(f, 1), area.CenterCell + new IntVec3(-1, 0, 3), map);
+
+            var report = Reforging.CheckSupplies(item, voidTradition, map);
+            c.Observe("report", report.Accepted ? "accepted" : report.Reason);
+            c.Step(!report.Accepted && report.Reason == "MakersMark_ReforgeNoShard".Translate().Resolve(), "with no shard in reach the reforge is refused and the reason says a shard is missing");
+            c.Step(Reforging.CheckAll(item, voidTradition, -1, map).Accepted == false, "the window's check refuses it as well");
+            c.Step(report.Reason != Reforging.NoSupplyReason(ancient).Resolve() && "MakersMark_ShardHint".Translate().Resolve().Contains("Shard"), "the reason and hint name the shard, not the relic part");
+
+            // A second Void tradition shares the shard count; an Ancient one does not.
+            var otherVoid = Tradition.ForLost(defs.First(d => d.flavour == LostFlavour.Void && d.defName != voidTradition.lostDefName), 20);
+            c.Step(voidTradition.SharesSupplyWith(otherVoid) && !voidTradition.SharesSupplyWith(ancient), "two Void traditions share the shard supply and an Ancient one does not");
+
+            var shard = ThingMaker.MakeThing(shardDef);
+            GenSpawn.Spawn(shard, area.CenterCell + new IntVec3(-2, 0, 2), map);
+            c.Step(voidTradition.SupplyCount(map) == shard.stackCount && ancient.SupplyCount(map) == 1, "the Void supply counts shards and the Ancient one still counts relic parts");
+            c.Step(Reforging.HasSupply(map, voidTradition, shard.stackCount) && !Reforging.HasSupply(map, otherVoid, shard.stackCount + 1), "two Void picks need two shards between them");
+            c.Step(Reforging.CheckSupplies(item, voidTradition, map).Accepted, "with a shard in reach the supplies are enough");
+
+            // The hauled supplies in a pawn's pack, as the reforge job leaves them: the shard goes, the relic part stays.
+            var order = ReforgeOrders.Current;
+            order.Place(item, voidTradition, -1);
+            var pack = smith.inventory.innerContainer;
+            pack.TryAdd(shard.SplitOff(1), 1);
+            pack.TryAdd(part.SplitOff(1), 1);
+            pack.TryAdd(materials.SplitOff(cost.count), cost.count);
+            bool done = Reforging.Complete(smith, item, null);
+            c.Step(done && CompMakerTags.Of(item).Has(voidTradition), "completing the reforge writes the Void tag");
+            c.Step(!pack.Any(t => t.def == shardDef) && pack.Any(t => t.def == partDef), "it used up the shard and left the relic part");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchDefs);
+            var archDefs = defs.Where(d => d.flavour == LostFlavour.Archotech).ToList();
+            c.Observe("archotech", string.Join(", ", archDefs.Select(d => d.defName)));
+            c.Step(archDefs.Count == 6, "six Archotech defs loaded");
+            c.Step(archDefs.All(d => !d.ConfigErrors().Any()), "no Archotech def has a config error");
+            var expected = new[] { (GearCategory.Rifle, LostEffect.PsychicDaze), (GearCategory.Blade, LostEffect.PsychicPanic), (GearCategory.Headgear, LostEffect.PsychicAttunement),
+                (GearCategory.Headgear, LostEffect.CalmMind), (GearCategory.Armour, LostEffect.PsychicWard), (GearCategory.Utility, LostEffect.SootheAura) };
+            c.Step(expected.All(e => archDefs.Count(d => d.category == e.Item1 && d.lostEffect == e.Item2) == 1), "one def each for Rifle (daze), Blade (panic), Headgear (attunement and calm mind), Armour (ward) and Utility (soothe aura)");
+            c.Step(archDefs.All(d => d.fragments == 4 && d.minPercent == 25 && d.maxPercent == 30), "each has 4 fragments and a 25-30% rolled size");
+            c.Step(archDefs.All(d => { int p = d.Roll().percent; return p >= 25 && p <= 30; }), "a rolled Archotech tradition lands inside its range");
+            c.Step(archDefs.All(d => !string.IsNullOrWhiteSpace(d.label) && !string.IsNullOrWhiteSpace(d.description)), "each has a name and lore");
+            c.Step(archDefs.Select(d => d.category + "/" + d.bonus.defName + "/" + d.lostEffect).Distinct().Count() == archDefs.Count, "no category repeats a trait and effect pair");
+            var cats = System.Enum.GetValues(typeof(GearCategory)).Cast<GearCategory>().Where(g => g != GearCategory.None).ToList();
+            c.Step(cats.All(g => LostEffects.Fits(LostEffect.PsychicDaze, g) == g.IsWeapon()
+                && LostEffects.Fits(LostEffect.PsychicPanic, g) == (g == GearCategory.Rifle || g == GearCategory.Blade)
+                && LostEffects.Fits(LostEffect.PsychicAttunement, g) == g.IsApparel() && LostEffects.Fits(LostEffect.PsychicWard, g) == g.IsApparel()
+                && LostEffects.Fits(LostEffect.SootheAura, g) == (g == GearCategory.Headgear || g == GearCategory.Armour || g == GearCategory.Utility)
+                && LostEffects.Fits(LostEffect.CalmMind, g) == (g == GearCategory.Headgear)), "each Archotech effect fits only its own categories");
+            var first = archDefs[0];
+            LostTraditionDef ArchProbe(int fragments) => new LostTraditionDef { defName = "Probe", label = "probe", description = "probe", flavour = LostFlavour.Archotech, category = first.category,
+                bonus = first.bonus, lostEffect = first.lostEffect, minPercent = 25, maxPercent = 30, fragments = fragments };
+            c.Step(ArchProbe(2).ConfigErrors().Any(), "an Archotech def with 2 fragments is a config error");
+            c.Step(!ArchProbe(3).ConfigErrors().Any() && !ArchProbe(4).ConfigErrors().Any(), "an Archotech def with 3 or 4 fragments passes");
+            c.Step(!new LostTraditionDef { defName = "Probe2", label = "probe", description = "probe", flavour = LostFlavour.Ancient, category = first.category, bonus = first.bonus, lostEffect = first.lostEffect, fragments = 2 }.ConfigErrors().Any(),
+                "an Ancient def with 2 fragments still passes");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchDraw);
+            var arch = lost.Drawn.Where(t => t.Lost?.flavour == LostFlavour.Archotech).ToList();
+            c.Observe("archotech", string.Join(", ", arch.Select(t => t.lostDefName + " " + t.percent + "%")));
+            c.Step(arch.Count == 1, "the world drew exactly one Archotech tradition");
+            c.Step(lost.HasDrawnFlavour(LostFlavour.Archotech) && LostFlavours.Active(LostFlavour.Archotech), "the flavour is active with no DLC condition and is marked drawn");
+            c.Step(arch.All(t => t.percent >= 25 && t.percent <= 30), "its bonus is inside 25-30%");
+            c.Step(lost.Drawn.Count(t => t.Lost?.flavour == LostFlavour.Ancient) >= 2, "the Ancient traditions are drawn alongside it");
+            c.Step(lost.Drawn.Select(t => t.lostDefName).Distinct().Count() == lost.Drawn.Count, "no def is drawn twice");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchLoot);
+            var chains = LostChains.Current;
+            var fragments = new List<LostFragment>();
+            chains.Clear();
+            // Start every other tradition by hand, so only the Archotech one is left unstarted.
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour != LostFlavour.Archotech))
+            {
+                var f = LostFragments.Make(d, 1);
+                fragments.Add(f);
+                ((List<LostChain>)HarmonyLib.AccessTools.Field(typeof(LostChains), "chains").GetValue(chains)).Add(new LostChain { traditionDefName = d.defName, step = ChainStep.Placed, firstFragment = f });
+            }
+            chains.LastDropTick = -1;
+            c.Observe("unstarted", string.Join(", ", chains.Unstarted().Select(d => d.defName)));
+            c.Step(chains.Unstarted().Count == 1 && chains.Unstarted().All(d => d.flavour == LostFlavour.Archotech), "only the Archotech tradition is left unstarted");
+            c.Step(chains.CooldownElapsed && !chains.CanDropFirst, "loot may not drop a first fragment, though the cooldown is over and a tradition is unstarted");
+            c.Step(chains.DropFirst() == null && chains.Unstarted().Count == 1, "dropping one makes nothing and starts no Archotech chain");
+            c.Step(!chains.TryDropAtTerminal(null, null) && chains.Chains.All(ch => ch.TraditionDef?.flavour != LostFlavour.Archotech), "a hacked terminal starts none either");
+            foreach (var f in fragments) f.Destroy();
+            chains.Clear();
+            // With everything unstarted, a long run of drops never starts the Archotech chain.
+            int archDrops = 0, drops = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                chains.Clear();
+                var f = chains.DropFirst();
+                if (f == null) continue;
+                drops++;
+                if (f.TraditionDef.flavour == LostFlavour.Archotech) archDrops++;
+                f.Destroy();
+            }
+            c.Observe("drops", drops).Observe("archotechDrops", archDrops);
+            c.Step(drops > 0 && archDrops == 0, "forty drops with every tradition unstarted never started an Archotech one");
+            chains.Clear();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(ArchChain);
+            var archTradition = lost.Drawn.FirstOrDefault(t => t.Lost?.flavour == LostFlavour.Archotech);
+            if (!Kit.Require(ctx, ArchChain, (archTradition != null, "the world drew an Archotech tradition"))) yield break;
+            var def = archTradition.Lost;
+            c.Observe("archotech", def.defName + " " + def.category + " " + def.lostEffect);
+            var fragments = Enumerable.Range(1, def.fragments).Select(n => LostFragments.Make(def, n)).ToList();
+            c.Step(def.fragments == 4 && fragments.Select(f => f.Number).Distinct().Count() == 4 && fragments.All(f => f.TraditionDef == def), "a fragment exists for each of its 4 numbers");
+            c.Step(LostStudies.Current.Advance(archTradition, 1f) && colony.Knows(archTradition), "finishing its study teaches the colony the Archotech tradition");
+            c.Step(archTradition.NeedsRelicPart, "reforging with it spends an ancient relic part (until the persona core ticket)");
+            var gear = Gear(archTradition.category).FirstOrDefault(d => archTradition.AppliesForColony(d));
+            if (!Kit.Require(ctx, ArchChain, (gear != null, "the category has gear that takes tags"))) yield break;
+            var item = Make(gear);
+            c.Step(LostTraditionsDebug.Tag(item, archTradition).Accepted && CompMakerTags.Of(item).Tags.Any(t => t.SameAs(archTradition)), "a dev-action reforge puts the Archotech tag on " + gear.defName);
+            var stats = item.SpecialDisplayStats().ToList();
+            var traits = stats.FirstOrDefault(e => e.LabelCap.ToString() == "Traits");
+            var effect = stats.FirstOrDefault(e => e.LabelCap.ToString() == LostEffects.Label(def.lostEffect).CapitalizeFirst());
+            c.Observe("value", traits?.ValueString ?? "").Observe("effect", effect?.LabelCap.ToString() ?? "");
+            c.Step((traits?.ValueString ?? "").Contains("+" + archTradition.percent + "%") && archTradition.percent >= 25 && archTradition.percent <= 30, "the info card shows its bonus, between 25 and 30%");
+            c.Step(effect != null && LostEffects.Of(item).Contains(def.lostEffect), "the info card shows its effect name, " + LostEffects.Label(def.lostEffect));
+            foreach (var entry in stats) { var _ = entry.ValueString + entry.GetExplanationText(StatRequest.ForEmpty()); }
+            c.Step(stats.Count > 0, "the info card reads without error");
             c.Conclude();
         }
 
@@ -547,12 +757,18 @@ public sealed class LostTraditionsBatch : Batch
             wielder.equipment.AddEquipment(awake);
             Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
             c.Step(awakeTag.awakened && awakeTag.deeds == 50, "a wielded Runic weapon is fully awakened before the save");
+            var worn = RunicHelm(out var wornTag);
+            wornTag.deeds = 22;
+            wornTag.wornTicks = 12345;
+            GenSpawn.Spawn(worn, area.CenterCell + new IntVec3(3, 0, -2), map);
+            ctx.Remember("wornItem", worn.thingIDNumber.ToString());
             ctx.Remember("grownItem", grown.thingIDNumber.ToString());
             ctx.Remember("wielder", wielder.thingIDNumber.ToString());
             c.Conclude();
             ctx.Remember("voidGhostItem", voidGhostItem.thingIDNumber.ToString());
             ctx.Remember("ghostItem", ghostItem.thingIDNumber.ToString());
             ctx.Remember("drawn", Fingerprint(lost.Drawn));
+            ctx.Remember("drawnWithDefs", Fingerprint(lost.Drawn.Where(t => t.Lost != null)));
             ctx.Remember("taught", taughtLost.lostDefName);
             ctx.Remember("lostItem", tagged.thingIDNumber.ToString());
             ctx.Remember("faction", faction.loadID.ToString());
@@ -689,7 +905,44 @@ public sealed class LostTraditionsBatch : Batch
         }
     }
 
-    private static LostTraditionDef RunicDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_VowSteel");
+    // Runic Bow (runic-traditions/07): grows only with kills from at least three quarters of the bow's range.
+    private static void LongRangeCases(BatchContext ctx)
+    {
+        var c = ctx.Begin(LongRange);
+        var def = DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_FarshotYew");
+        c.Step(def.Deed == GrowthDeed.LongRangeKills && def.DeedCount == 30 && def.rangeShare == 0.75f, "the Bow def counts 30 long-range kills at 0.75 of range");
+        var bowDef = Gear(GearCategory.Bow).First(d => def.Roll().AppliesTo(d));
+        var bow = (ThingWithComps)Make(bowDef);
+        bow.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(bow);
+        comp.Add(def.Roll());
+        var tag = comp.Tags.First(t => t.Grows);
+        float range = bowDef.Verbs.First().range;
+        int far = (int)System.Math.Ceiling(range * 0.75f) + 1, close = (int)(range * 0.75f) - 3;
+        var killer = Kit.Worker(ctx, new IntVec3(5, 0, 25), WorkTypeDefOf.Crafting);
+        killer.equipment.DestroyAllEquipment();
+        killer.equipment.AddEquipment(bow);
+        c.Observe("range", range);
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(close, 0, 0)), killer) && tag.deeds == 0, "a kill from " + close + " tiles with a " + range + " range bow does not count");
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(far, 0, 0)), killer) && tag.deeds == 1, "a kill from " + far + " tiles counts one");
+        var animal = PawnGenerator.GeneratePawn(PawnKindDefOf.Thrumbo, HostileFaction());
+        GenSpawn.Spawn(animal, killer.Position + new IntVec3(far, 0, 0), ctx.Map);
+        c.Step(Slay(animal, killer) && tag.deeds == 1, "a far animal does not count");
+        var prisoner = SpawnHostile(killer.Position + new IntVec3(far, 0, 0));
+        prisoner.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Prisoner);
+        c.Step(Slay(prisoner, killer) && tag.deeds == 1, "a far prisoner does not count");
+        var executed = SpawnHostile(killer.Position + new IntVec3(far, 0, 0));
+        executed.Kill(new DamageInfo(DamageDefOf.ExecutionCut, 9999f, 999f, -1f, killer, null, bowDef));
+        c.Step(executed.Dead && tag.deeds == 1, "a far execution does not count");
+        var line = Fixtures.Line(Fixtures.Card(bow), "Farshot Yew growth");
+        c.Observe("card", line);
+        c.Step(line != null && line.Contains("1 / 30 long-range kills"), "the card shows long-range kill progress");
+        tag.deeds = 29;
+        c.Step(Slay(SpawnHostile(killer.Position + new IntVec3(far, 0, 0)), killer) && tag.deeds == 30 && tag.awakened && tag.CurrentPercent == 30, "the 30th long-range kill awakens it at its cap");
+        c.Conclude();
+    }
+
+    private static LostTraditionDef RunicDef =>DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_VowSteel");
 
     // A Legendary blade carrying a fresh Vow-Steel tag.
     private static ThingWithComps RunicWeapon(out Tradition tag)
@@ -701,6 +954,70 @@ public sealed class LostTraditionsBatch : Batch
         comp.Add(RunicDef.Roll());
         tag = comp.Tags.First(t => t.Grows);
         return weapon;
+    }
+
+    private static LostTraditionDef HelmDef => DefDatabase<LostTraditionDef>.GetNamed("MakersMark_Runic_CarvedBrow");
+
+    // A Legendary helmet carrying a fresh Helm of the Carved Brow tag, which counts days worn.
+    private static Apparel RunicHelm(out Tradition tag)
+    {
+        var def = Gear(GearCategory.Headgear).First(d => d.apparel != null && HelmDef.Roll().AppliesTo(d));
+        var helm = (Apparel)Make(def);
+        helm.TryGetComp<CompQuality>().SetQuality(QualityCategory.Legendary, ArtGenerationContext.Colony);
+        var comp = CompMakerTags.Of(helm);
+        comp.Add(HelmDef.Roll());
+        tag = comp.Tags.First(t => t.Grows);
+        return helm;
+    }
+
+    private static string HelmLabel => HelmDef.label + " growth";
+
+    // Runic growth with days worn (runic-traditions/03). Worn apparel ticks no comps, so the sweep credits wear time directly.
+    private static void WornGrowthCases(BatchContext ctx, CellRect area)
+    {
+        var wearer = Kit.Worker(ctx, area.CenterCell + new IntVec3(-3, 0, 3), WorkTypeDefOf.Crafting);
+        wearer.apparel.DestroyAll();
+        var helm = RunicHelm(out var tag);
+        var lying = RunicHelm(out var lyingTag);
+        GenSpawn.Spawn(lying, area.CenterCell + new IntVec3(-3, 0, 1), ctx.Map);
+        wearer.apparel.Wear(helm, false);
+        {
+            var c = ctx.Begin(WornDays);
+            c.Step(wearer.apparel.WornApparel.Contains(helm) && tag.deeds == 0 && tag.CurrentPercent == 10, "worn Runic apparel starts at 10% with no days");
+            LostEffectsSweep.Wear(30000);
+            c.Step(tag.deeds == 0 && tag.wornTicks == 30000 && tag.CurrentPercent == 10, "half a day worn does not count a day yet");
+            LostEffectsSweep.Wear(30000);
+            c.Step(tag.deeds == 1 && tag.wornTicks == 0, "the other half makes one day");
+            c.Step(lyingTag.deeds == 0 && lyingTag.wornTicks == 0, "apparel lying on the map gains nothing");
+            LostEffectsSweep.Wear(2 * GenDate.TicksPerDay);
+            c.Step(tag.deeds == 3 && tag.CurrentPercent == 11, "three days worn takes it to 11%");
+            c.Observe("helmCard", string.Join(" | ", Fixtures.Card(helm).Select(kv => kv.Key + "=" + kv.Value)));
+            c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "11% of 30% (3 / 60 days worn)", "the card shows 11% of 30% (3 / 60 days worn)");
+            c.Step(wearer.apparel.TryDrop(helm) && helm.Spawned, "the helmet is taken off and dropped");
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 3, "lying on the ground it gains nothing");
+            var other = Kit.Worker(ctx, area.CenterCell + new IntVec3(-4, 0, 3), WorkTypeDefOf.Crafting);
+            other.apparel.DestroyAll();
+            helm.DeSpawn();
+            other.apparel.Wear(helm, false);
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 4, "a second wearer keeps the days and adds one");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(WornCap);
+            tag.deeds = 59;
+            int letters = AwakeningLetters();
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 60 && tag.CurrentPercent == 30 && tag.awakened, "the 60th day takes it to its 30% cap, fully awakened");
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault();
+            c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(helm.LabelCap) == true, "one awakening letter names the helmet");
+            LostEffectsSweep.Wear(GenDate.TicksPerDay);
+            c.Step(tag.deeds == 60 && AwakeningLetters() == letters + 1, "a further day changes nothing and sends no second letter");
+            c.Step(Fixtures.Line(Fixtures.Card(helm), HelmLabel) == "30%, fully awakened", "the card says fully awakened");
+            c.Conclude();
+        }
     }
 
     private static Faction HostileFaction() =>
@@ -748,6 +1065,9 @@ public sealed class LostTraditionsBatch : Batch
 
     private static Thing Make(ThingDef def) => ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
 
+    private static string ChainFingerprint(LostChains chains) =>
+        string.Join(";", chains.Chains.Select(ch => ch.traditionDefName + "/" + ch.step));
+
     private static string Fingerprint(IEnumerable<Tradition> traditions) =>
-        string.Join(";", traditions.Select(t => t.lostDefName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent));
+        string.Join(";", traditions.OrderBy(t => t.lostDefName).Select(t => t.lostDefName + "/" + t.category + "/" + t.bonusDefName + "/" + t.percent));
 }

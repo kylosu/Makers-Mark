@@ -1,6 +1,6 @@
 # 02: Reforging a Void tradition uses up a shard
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -16,6 +16,10 @@
 
 ## Acceptance criteria
 
-- [ ] Reforging with a Void tradition uses up one shard and no relic part or seal.
-- [ ] With no shard in reach, the reforge can't start, and the window says a shard is missing.
-- [ ] Ancient and faction traditions still spend relic parts and seals exactly as before.
+- [x] Reforging with a Void tradition uses up one shard and no relic part or seal.
+- [x] With no shard in reach, the reforge can't start, and the window says a shard is missing.
+- [x] Ancient and faction traditions still spend relic parts and seals exactly as before.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).

@@ -1,6 +1,6 @@
 # 01: Archotech traditions exist in every world
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** runic-traditions 01 (the flavour field it adds)
 
@@ -31,9 +31,15 @@ This ticket doesn't add the first-fragment source (that's 03), so test the chain
 
 ## Acceptance criteria
 
-- [ ] The six Archotech defs load without config errors, with and without DLCs. A def with 2 fragments is a config error.
-- [ ] A new world draws exactly one Archotech tradition alongside the other flavours, no def twice.
-- [ ] An existing save with Ancient chains in progress draws exactly one Archotech tradition on its first load, once, and its Ancient traditions and chains are unchanged.
-- [ ] An ancient danger's loot roll and a hacked terminal never drop an Archotech fragment.
-- [ ] Through dev actions, the Archotech tradition runs from first fragment to a reforged item that shows its 25–30% bonus and effect name on the info card.
-- [ ] The drawn Archotech tradition survives a save and reload.
+- [x] The six Archotech defs load without config errors, with and without DLCs. A def with 2 fragments is a config error.
+- [x] A new world draws exactly one Archotech tradition alongside the other flavours, no def twice.
+- [x] An existing save with Ancient chains in progress draws exactly one Archotech tradition on its first load, once, and its Ancient traditions and chains are unchanged.
+- [x] An ancient danger's loot roll and a hacked terminal never drop an Archotech fragment.
+- [x] Through dev actions, the Archotech tradition runs from first fragment to a reforged item that shows its 25–30% bonus and effect name on the info card.
+- [x] The drawn Archotech tradition survives a save and reload.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).
+
+The defs case ran with all DLCs; the no-DLC load is covered by lostchain-core passing.

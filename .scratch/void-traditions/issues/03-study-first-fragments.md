@@ -1,6 +1,6 @@
 # 03: Void first fragments from studying anomalies
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -17,7 +17,11 @@
 
 ## Acceptance criteria
 
-- [ ] A study session can drop a Void first fragment and start its quest; with the chance set to 1 in dev mode, every eligible session does.
-- [ ] Inside the shared cooldown, with no unstarted Void tradition, or under "Anomaly incidents disabled", study drops nothing and doesn't error.
-- [ ] A study roll never drops an Ancient, Runic or Archotech fragment.
-- [ ] Study of a non-anomaly (a plain research project) never rolls.
+- [x] A study session can drop a Void first fragment and start its quest; with the chance set to 1 in dev mode, every eligible session does.
+- [x] Inside the shared cooldown, with no unstarted Void tradition, or under "Anomaly incidents disabled", study drops nothing and doesn't error.
+- [x] A study roll never drops an Ancient, Runic or Archotech fragment.
+- [x] Study of a non-anomaly (a plain research project) never rolls.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).

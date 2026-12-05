@@ -1,6 +1,6 @@
 # 04: Runic first fragments
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -18,7 +18,13 @@
 ## Acceptance criteria
 
 - [ ] A successful relic hunt gives one Runic first fragment and starts its quest. A failed or expired hunt gives nothing.
-- [ ] A relic hunt inside the cooldown, or with no unstarted Runic tradition left, gives nothing and doesn't error.
-- [ ] An ancient danger's loot roll can produce an Ancient or a Runic fragment with Ideology, and only Ancient without it.
-- [ ] Neither source ever drops a Void or Archotech fragment.
-- [ ] A terminal never drops a Runic fragment.
+- [x] A relic hunt inside the cooldown, or with no unstarted Runic tradition left, gives nothing and doesn't error.
+- [x] An ancient danger's loot roll can produce an Ancient or a Runic fragment with Ideology, and only Ancient without it.
+- [x] Neither source ever drops a Void or Archotech fragment.
+- [x] A terminal never drops a Runic fragment.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).
+
+Unverified: the failed or expired hunt half of the first criterion. The case checks the success event only.

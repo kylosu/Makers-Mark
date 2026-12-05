@@ -5,6 +5,7 @@ using RimWorld;
 using RimWorld.Planet;
 using RimWorldDevTests;
 using Verse;
+using Verse.AI.Group;
 
 namespace MakersMark.DevTests;
 
@@ -19,7 +20,10 @@ public sealed class LostChainBatch : Batch
         Gate = P + "no-drop-for-a-started-chain-or-within-the-cooldown", Sealed = P + "a-fragment-is-found-when-the-colony-has-it",
         Found = P + "finding-it-sends-the-letter-and-starts-the-quest-with-the-site", Second = P + "the-second-fragment-is-in-the-site-and-its-pickup-signals",
         SiteMap = P + "the-sites-map-holds-the-second-fragment", Terminal = P + "a-hacked-ancient-terminal-can-drop-one", NoIdeology = P + "without-ideology-the-terminal-hook-is-inert",
-        Reload = P + "reload-keeps-the-chain-and-the-cooldown";
+        RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
+        LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment",
+        Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
+        VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
 
     private readonly bool coreOnly;
 
@@ -43,8 +47,14 @@ public sealed class LostChainBatch : Batch
                 new PlannedCase(SiteMap, Levels.PlayerWorkflow, "the site's own map, once generated, has the second fragment lying on it, not yet the colony's"),
                 new PlannedCase(Second, Levels.PlayerWorkflow, "the site holds the second fragment of the same tradition, and a colonist taking it signals the quest and moves the chain on"),
             };
+            plan.Add(new PlannedCase(LootFlavours, Levels.Mechanical, "the loot roll's first fragments are only Ancient or Runic (Runic only with Ideology), never Void or Archotech"));
+            if (!coreOnly) plan.Add(new PlannedCase(RelicHunt, Levels.PlayerWorkflow, "a RelicHuntSuccess event gives one found Runic first fragment and its quest; within the cooldown, with no Runic tradition left, or with only other flavours unstarted it gives nothing; a terminal never drops a Runic one"));
             if (coreOnly) plan.Add(new PlannedCase(NoIdeology, Levels.Mechanical, "with no Ideology there is no terminal def, the hook is applied and a hack drops nothing and logs nothing"));
             else plan.Add(new PlannedCase(Terminal, Levels.PlayerWorkflow, "hacking an ancient complex terminal gives its hacker a first fragment, finds it at once and starts the quest; a second hack within the cooldown gives none"));
+            if (!coreOnly) plan.Add(new PlannedCase(RunicWording, Levels.PlayerWorkflow, "a Runic chain's first letter, quest, site, fragment and holder text speak of carved stones and an old cairn, its fragment item and study lines are worded the same, and an Ancient chain keeps its wording"));
+            if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
+            if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
+            else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -58,8 +68,22 @@ public sealed class LostChainBatch : Batch
 
     private static LostFragment Drop(ThingSetMaker_Sum.Option option) => option.thingSetMaker.Generate().OfType<LostFragment>().SingleOrDefault();
 
+    /// <summary>A drop of an Ancient tradition's first fragment: Runic ones can drop too, and these cases follow the Ancient chain.</summary>
+    private static LostFragment DropAncient(LostChains chains, ThingSetMaker_Sum.Option option)
+    {
+        for (int i = 0; i < 60; i++)
+        {
+            chains.Clear();
+            var f = Drop(option);
+            if (f == null || f.TraditionDef.flavour == LostFlavour.Ancient) return f;
+            f.Destroy();
+        }
+        chains.Clear();
+        return null;
+    }
+
     private static Site LostSite(LostTraditionDef def) =>
-        Find.WorldObjects.Sites.FirstOrDefault(s => s.parts.Any(p => p.def.defName == "MakersMark_LostFragmentStash" && p.things != null
+        Find.WorldObjects.Sites.FirstOrDefault(s => s.parts.Any(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash") && p.things != null
             && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == def.defName)));
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -178,10 +202,11 @@ public sealed class LostChainBatch : Batch
 
         LostTraditionDef foundDef = null;
         Quest quest = null;
+        Site foundSite = null;
         {
             var c = ctx.Begin(Found);
             chains.Clear();
-            var fragment = Drop(option);
+            var fragment = DropAncient(chains, option);
             foundDef = fragment?.TraditionDef;
             if (!Kit.Require(ctx, Found, (fragment != null, "the option made a fragment"))) yield break;
             int letters = Find.LetterStack.LettersListForReading.Count;
@@ -189,7 +214,7 @@ public sealed class LostChainBatch : Batch
             c.Step(chains.Of(foundDef) == null, "a fragment that never reached the world frees its tradition to drop again");
             chains.Clear();
             fragment.Destroy();
-            fragment = Drop(option);
+            fragment = DropAncient(chains, option);
             foundDef = fragment.TraditionDef;
             var holding = (Building_Casket)ThingMaker.MakeThing(ThingDefOf.AncientCryptosleepCasket);
             GenSpawn.Spawn(holding, near + new IntVec3(-4, 0, 0), map);
@@ -209,6 +234,7 @@ public sealed class LostChainBatch : Batch
             c.Step(quest != null && quest.name.Contains(foundDef.LabelCap), "named for the tradition");
             var site = LostSite(foundDef);
             c.Step(site != null && site.Spawned, "a site is on the world map");
+            foundSite = site;
             c.Observe("site", site?.Label);
             c.Step(quest?.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any() == true, "the quest watches for the second fragment");
             int before = Find.LetterStack.LettersListForReading.Count;
@@ -222,7 +248,7 @@ public sealed class LostChainBatch : Batch
             var c = ctx.Begin(Second);
             var site = quest == null ? null : LostSite(foundDef);
             if (!Kit.Require(ctx, Second, (site != null, "the quest's site is on the world map"))) yield break;
-            var part = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
+            var part = site.parts.First(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash"));
             var second = part.things.OfType<LostFragment>().First();
             c.Step(second.Number == 2 && second.TraditionDefName == foundDef.defName, "the site holds fragment 2 of the same tradition");
             c.Observe("site contents", string.Join(", ", part.things.Select(t => t.LabelCap)));
@@ -256,6 +282,63 @@ public sealed class LostChainBatch : Batch
                 Current.Game.DeinitAndRemoveMap(siteMap, false);
             }
             c2.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(RunicWording);
+            var runic = lost.Drawn.Select(t => t.Lost).FirstOrDefault(d => d?.flavour == LostFlavour.Runic)
+                ?? DefDatabase<LostTraditionDef>.AllDefs.FirstOrDefault(d => d.flavour == LostFlavour.Runic);
+            if (!Kit.Require(ctx, RunicWording, (runic != null && foundDef != null, "a Runic def and the Ancient chain of the earlier case exist"))) yield break;
+            // The Ancient chain of the earlier case keeps the base lines, the quest name and the ancient archive.
+            c.Step(foundDef.flavour == LostFlavour.Ancient && LostWording.Key("MakersMark_FragmentFoundText", foundDef) == "MakersMark_FragmentFoundText"
+                && LostWording.Key("MakersMark_QuestStudyFragments", foundDef) == "MakersMark_QuestStudyFragments", "an Ancient def reads the base lines");
+            c.Step(quest != null && quest.name.StartsWith("The lost", System.StringComparison.OrdinalIgnoreCase), "the Ancient quest is still 'The lost ...'");
+            var ancientSecond = LostFragments.Make(foundDef, 2);
+            c.Step(ancientSecond.LabelCap.ToString().Contains("fragment 2") && ancientSecond.DescriptionDetailed == LostFragmentDefOf.MakersMark_LostFragment.description, "an Ancient fragment is still labelled and described by its def");
+            ancientSecond.Destroy();
+            c.Step(LostWording.StashPart(LostFlavour.Ancient)?.defName == "MakersMark_LostFragmentStash", "the Ancient chain's site is the ancient archive");
+
+            chains.Clear();
+            chains.LastDropTick = -1;
+            var firstRunic = LostFragments.Make(runic, 1);
+            AddChain(chains, new LostChain { traditionDefName = runic.defName, step = ChainStep.Placed, firstFragment = firstRunic });
+            int lettersBefore = Find.LetterStack.LettersListForReading.Count;
+            GenSpawn.Spawn(firstRunic, near, map);
+            chains.Poll();
+            var runicChain = chains.Of(runic);
+            c.Step(runicChain?.step == ChainStep.Found, "the Runic chain is found");
+            var letter = Find.LetterStack.LettersListForReading.Skip(lettersBefore).OfType<ChoiceLetter>().FirstOrDefault(l => l.Label.ToString().Contains(runic.LabelCap));
+            c.Observe("letter", letter?.Label.ToString() + " | " + letter?.Text.ToString());
+            c.Step(letter != null && letter.Label.ToString().StartsWith("An old way") && letter.Text.ToString().Contains("carved stone") && !letter.Text.ToString().Contains("ruins"), "the first letter speaks of an old way and a carved stone");
+            var runicQuest = runicChain?.Quest;
+            c.Observe("quest", runicQuest?.name + " | " + runicQuest?.description.ToString());
+            c.Step(runicQuest != null && runicQuest.name.StartsWith("The old way of", System.StringComparison.OrdinalIgnoreCase) && runicQuest.description.ToString().Contains("saga") && !runicQuest.description.ToString().Contains("ancient archive"), "the quest is named and told in the old ways");
+            var runicSite = Find.WorldObjects.Sites.FirstOrDefault(site => site.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == runic.defName)));
+            var runicPart = runicSite?.parts.FirstOrDefault(p => p.things != null);
+            c.Observe("site", runicSite?.Label + " / " + runicPart?.def.defName);
+            c.Step(runicPart != null && runicPart.def.defName == "MakersMark_LostFragmentStash_Runic" && runicPart.def.label == "old cairn", "the site is an old cairn");
+            var stone = runicPart?.things.OfType<LostFragment>().FirstOrDefault();
+            c.Observe("fragment", stone?.LabelCap + " | " + stone?.DescriptionDetailed);
+            c.Step(stone != null && stone.LabelCap.ToString().Contains("stone 2") && stone.DescriptionDetailed.Contains("carved stone"), "the fragment is a numbered stone with its own description");
+            c.Step(runicQuest != null && runicQuest.PartsListForReading.OfType<QuestPart_LostFragmentWatch>().Any(w => w.DescriptionPart != null && w.DescriptionPart.Contains("cairn")), "the quest's line speaks of the cairn");
+            if (stone != null)
+            {
+                runicPart.things.Remove(stone);
+                colonist.inventory.innerContainer.TryAdd(stone);
+                int before = Find.LetterStack.LettersListForReading.Count;
+                chains.Poll();
+                var next = Find.LetterStack.LettersListForReading.Skip(before).OfType<ChoiceLetter>().Select(l => l.Label.ToString() + " | " + l.Text.ToString()).ToList();
+                c.Observe("after the second stone", string.Join(" // ", next));
+                c.Step(next.Count > 0 && next.All(t => t.ToLowerInvariant().Contains("stone")) && !next.Any(t => t.Contains("fragment")), "the holder letter speaks of stones, not fragments");
+                colonist.inventory.innerContainer.Remove(stone);
+                stone.Destroy();
+            }
+            c.Step(LostWording.Key("MakersMark_LostTraditionLearned", runic) == "MakersMark_LostTraditionLearned_Runic"
+                && LostWording.Own("StudyFragmentsReport", runic) == "reading carved stones.", "the study's learned message and job report are the Runic ones");
+            firstRunic.Destroy();
+            chains.Clear();
+            c.Conclude();
         }
 
         if (coreOnly)
@@ -309,6 +392,183 @@ public sealed class LostChainBatch : Batch
             finally
             {
                 settings.terminalChance = chance;
+            }
+        }
+
+        {
+            var c = ctx.Begin(LootFlavours);
+            var seen = new HashSet<LostFlavour>();
+            for (int i = 0; i < 80; i++)
+            {
+                chains.Clear();
+                var f = Drop(option);
+                if (f == null) continue;
+                seen.Add(f.TraditionDef.flavour);
+                f.Destroy();
+            }
+            chains.Clear();
+            c.Observe("seen", string.Join(", ", seen));
+            c.Step(seen.Contains(LostFlavour.Ancient) && seen.All(x => x == LostFlavour.Ancient || x == LostFlavour.Runic), "loot only ever drops Ancient or Runic first fragments");
+            c.Step(seen.Contains(LostFlavour.Runic) == (ModsConfig.IdeologyActive && lost.HasDrawnFlavour(LostFlavour.Runic)), "a Runic one drops exactly when the world drew Runic traditions (Ideology)");
+            c.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(RelicHunt);
+            var hunt = DefDatabase<HistoryEventDef>.GetNamedSilentFail("RelicHuntSuccess");
+            if (!Kit.Require(ctx, RelicHunt, (hunt != null && lost.HasDrawnFlavour(LostFlavour.Runic), "Ideology's relic hunt event exists and the world drew Runic traditions"))) yield break;
+            var runicDefs = lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour == LostFlavour.Runic).ToList();
+            chains.Clear();
+            int quests = Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain);
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            var chain = chains.Chains.SingleOrDefault();
+            c.Step(chain != null && chain.TraditionDef.flavour == LostFlavour.Runic && chain.step == ChainStep.Found, "a successful hunt started one Runic chain, found at once");
+            c.Step(Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain) == quests + 1, "and its quest started");
+            c.Step(LostFragments.Of(chain?.TraditionDef).Any(f => f.Number == 1 && LostChains.IsWithColony(f)), "the fragment is with the colony");
+            int count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.Chains.Count == count, "a second hunt within the cooldown gives nothing");
+            // Every Runic tradition started, the cooldown over: nothing to give, no error.
+            chains.LastDropTick = -1;
+            foreach (var d in runicDefs.Where(d => chains.Of(d) == null)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.CooldownElapsed && chains.Chains.Count == count, "with no unstarted Runic tradition a hunt gives nothing");
+            // Only an Ancient tradition unstarted: a hunt never gives it, and a terminal never gives a Runic one.
+            chains.Clear();
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour != LostFlavour.Ancient)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            count = chains.Chains.Count;
+            Find.HistoryEventsManager.RecordEvent(new HistoryEvent(hunt));
+            c.Step(chains.Chains.Count == count && !chains.CanDropFromRelicHunt, "a hunt never gives an Ancient tradition's fragment");
+            chains.Clear();
+            foreach (var d in lost.Drawn.Select(t => t.Lost).Where(d => d != null && d.flavour == LostFlavour.Ancient)) AddChain(chains, new LostChain { traditionDefName = d.defName, step = ChainStep.Found });
+            c.Step(chains.CooldownElapsed && chains.Unstarted().Any(d => d.flavour == LostFlavour.Runic) && !chains.CanDropAtTerminal && !chains.TryDropAtTerminal(null, null), "with only Runic traditions unstarted a terminal drops nothing");
+            chains.Clear();
+            c.Conclude();
+        }
+
+        if (!coreOnly)
+        {
+            var c = ctx.Begin(Study);
+            var studiableDef = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.defName == "GoldenCube" && d.GetCompProperties<CompProperties_Studiable>() != null)
+                ?? DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.category == ThingCategory.Building && d.GetCompProperties<CompProperties_Studiable>() != null);
+            if (!Kit.Require(ctx, Study, (ModsConfig.AnomalyActive && studiableDef != null && lost.Drawn.Any(t => t.Lost?.flavour == LostFlavour.Void), "Anomaly's studiable thing exists and the world drew a Void tradition"))) yield break;
+            float chance = settings.studyChancePerKnowledge;
+            var difficulty = Find.Storyteller.difficulty;
+            var playstyle = difficulty.AnomalyPlaystyleDef;
+            var off = DefDatabase<AnomalyPlaystyleDef>.AllDefsListForReading.FirstOrDefault(d => !d.enableAnomalyContent);
+            if (!Kit.Require(ctx, Study, (off != null, "a playstyle without Anomaly content exists"))) yield break;
+            Thing studied = null;
+            try
+            {
+                var comp = (studied = GenSpawn.Spawn(ThingMaker.MakeThing(studiableDef), near + new IntVec3(-4, 0, 3), map)).TryGetComp<CompStudiable>();
+                c.Step(chance > 0f && chance <= 1f, "the chance per knowledge point is in XML");
+                chains.Clear();
+                settings.studyChancePerKnowledge = 1f;
+                comp.Study(colonist, 0.87f, 0f);
+                c.Step(chains.Chains.Count == 0, "a session that gives no knowledge never rolls");
+                settings.studyChancePerKnowledge = 0f;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 0, "at a chance of 0 a session drops nothing");
+                settings.studyChancePerKnowledge = 1f;
+                int quests = Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain);
+                comp.Study(colonist, 0.87f, 1f);
+                var chain = chains.Chains.SingleOrDefault();
+                c.Step(chain != null && chain.TraditionDef?.flavour == LostFlavour.Void && chain.step == ChainStep.Found, "with the chance at 1 a session drops a Void first fragment, found at once");
+                c.Step(Find.QuestManager.QuestsListForReading.Count(q => q.root == LostChainDefOf.MakersMark_LostChain) == quests + 1, "its quest started");
+                var lying = LostFragments.All().FirstOrDefault(f => f.TraditionDefName == chain?.traditionDefName && f.Number == 1);
+                c.Step(lying != null && lying.Spawned && lying.Position.DistanceTo(colonist.Position) < 6f, "the fragment lies next to the studier");
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 1, "a second session inside the shared cooldown drops nothing");
+                chains.Clear();
+                chains.LastDropTick = Find.TickManager.TicksGame;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.Chains.Count == 0, "the cooldown a loot drop started holds study back too");
+                chains.LastDropTick = -1;
+                difficulty.AnomalyPlaystyleDef = off;
+                comp.Study(colonist, 0.87f, 1f);
+                difficulty.AnomalyPlaystyleDef = playstyle;
+                c.Step(chains.Chains.Count == 0, "under the playstyle with no Anomaly content study drops nothing");
+                foreach (var v in chains.UnstartedVoid()) AddChain(chains, new LostChain { traditionDefName = v.defName, step = ChainStep.AllFound });
+                int started = chains.Chains.Count;
+                comp.Study(colonist, 0.87f, 1f);
+                c.Step(chains.UnstartedVoid().Count == 0 && chains.Chains.Count == started && chains.Chains.All(x => x.TraditionDef?.flavour == LostFlavour.Void), "with every Void tradition started study drops nothing, and never an Ancient, Runic or Archotech fragment");
+                c.Conclude();
+            }
+            finally
+            {
+                settings.studyChancePerKnowledge = chance;
+                difficulty.AnomalyPlaystyleDef = playstyle;
+                studied?.Destroy();
+                chains.Clear();
+            }
+        }
+
+        // The sites' guards. The Ancient chain's site (the quest of the Found case) is guarded by a vanilla item stash threat; a Void
+        // chain's, started the same way, by Maker's Mark's entity guard in its place.
+        {
+            var ancientSite = foundSite;
+            bool vanillaThreat = ancientSite != null && ancientSite.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat"));
+            bool entityPart = ancientSite != null && ancientSite.parts.Any(p => p.def.defName == "MakersMark_VoidGuard");
+            if (coreOnly)
+            {
+                var c = ctx.Begin(NoAnomaly);
+                c.Step(DefDatabase<SitePartDef>.GetNamedSilentFail("MakersMark_VoidGuard") == null, "the entity guard part is not loaded");
+                c.Step(!LostFlavours.Active(LostFlavour.Void), "the Void flavour is not active");
+                c.Observe("ancient site parts", ancientSite == null ? "none" : string.Join(", ", ancientSite.parts.Select(p => p.def.defName)));
+                c.Step(vanillaThreat && !entityPart, "an Ancient chain's site has a vanilla item stash threat and no entity guard");
+                c.Conclude();
+            }
+            else
+            {
+                var c = ctx.Begin(VoidGuard);
+                var voidDef = DefDatabase<LostTraditionDef>.AllDefsListForReading.FirstOrDefault(d => d.flavour == LostFlavour.Void);
+                if (!Kit.Require(ctx, VoidGuard, (voidDef != null && DefDatabase<SitePartDef>.GetNamedSilentFail("MakersMark_VoidGuard") != null, "with Anomaly a Void def and the entity guard part are loaded"))) yield break;
+                c.Observe("ancient site parts", ancientSite == null ? "none" : string.Join(", ", ancientSite.parts.Select(p => p.def.defName)));
+                c.Step(vanillaThreat && !entityPart, "an Ancient chain's site has a vanilla item stash threat and no entity guard");
+                chains.Clear();
+                var first = LostFragments.Make(voidDef, 1);
+                GenSpawn.Spawn(first, near, map);
+                AddChain(chains, new LostChain { traditionDefName = voidDef.defName, step = ChainStep.Placed, firstFragment = first });
+                chains.Poll();
+                var voidChain = chains.Of(voidDef);
+                c.Step(voidChain?.step == ChainStep.Found && voidChain.Quest != null, "the Void chain's quest started");
+                var site = LostSite(voidDef);
+                if (!Kit.Require(ctx, VoidGuard, (site != null, "the Void quest's site is on the world map"))) yield break;
+                var guardPart = site.parts.FirstOrDefault(p => p.def.defName == "MakersMark_VoidGuard");
+                c.Observe("void site parts", string.Join(", ", site.parts.Select(p => p.def.defName)));
+                c.Step(guardPart != null, "the site is guarded by the entity guard part");
+                c.Step(!site.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat")), "and has no vanilla item stash threat");
+                var stash = site.parts.First(p => p.def.defName == "MakersMark_LostFragmentStash");
+                c.Step(stash.things.OfType<LostFragment>().Any(f => f.Number == 2 && f.TraditionDefName == voidDef.defName), "the stash still holds fragment 2 of the tradition");
+                var kind = guardPart == null ? null : SitePartWorker_VoidGuard.KindFor(guardPart.parms);
+                c.Step(kind != null && SitePartWorker_VoidGuard.KindNames.Contains(kind.defName), "its guard kind is one of the listed groups: " + kind?.defName);
+                c.Step(guardPart != null && kind != null && guardPart.parms.threatPoints >= Faction.OfEntities.def.MinPointsToGeneratePawnGroup(kind), "its threat points can buy the group");
+                var siteMap = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, new IntVec3(50, 1, 50), null);
+                c.Step(siteMap != null, "the site's map generated");
+                if (siteMap != null)
+                {
+                    var allowed = Faction.OfEntities.def.pawnGroupMakers.Where(m => m.kindDef == kind).SelectMany(m => m.options).Select(o => o.kind).ToList();
+                    var entities = siteMap.mapPawns.AllPawnsSpawned.Where(p => p.Faction == Faction.OfEntities).ToList();
+                    c.Observe("entities", string.Join(", ", entities.Select(p => p.kindDef.defName)));
+                    c.Step(entities.Count > 0, "the map has entity guards");
+                    c.Step(entities.All(p => p.HostileTo(Faction.OfPlayer)), "all hostile to the colony");
+                    c.Step(entities.All(p => allowed.Contains(p.kindDef)), "all of the chosen group's kinds");
+                    c.Step(entities.All(p => p.GetLord() != null), "and led, so they act");
+                    c.Step(LostFragments.Of(voidDef).Any(f => f.Number == 2 && f.MapHeld == siteMap), "fragment 2 lies on the map");
+                    foreach (var pawn in entities) pawn.Destroy();
+                    var onMap = LostFragments.Of(voidDef).FirstOrDefault(f => f.MapHeld == siteMap);
+                    onMap?.DeSpawn();
+                    onMap?.Destroy();
+                    Current.Game.DeinitAndRemoveMap(siteMap, false);
+                }
+                // Leave nothing of the Void chain for the reload case's fixed setup.
+                voidChain.Quest?.End(QuestEndOutcome.Unknown, false);
+                Find.WorldObjects.Remove(site);
+                first.Destroy();
+                chains.Clear();
+                c.Conclude();
             }
         }
 

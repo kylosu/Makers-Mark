@@ -59,6 +59,12 @@ public sealed class Tradition : IExposable
     /// <summary>True once a growing tag reached its cap and its awakening letter was sent, so it is never sent again.</summary>
     public bool awakened;
 
+    /// <summary>
+    /// Ticks of the day an apparel tag growing by days worn has not yet finished, below one day. Belongs to this tag only, left out of
+    /// <see cref="Copy"/> and <see cref="SameAs"/> like <see cref="deeds"/>.
+    /// </summary>
+    public int wornTicks;
+
     /// <summary>The <see cref="factionLoadId"/> of a lost tradition, which belongs to no faction: no faction has this load ID.</summary>
     public const int NoFaction = -1;
 
@@ -132,24 +138,27 @@ public sealed class Tradition : IExposable
     /// <summary>True when reforging with the tradition spends one of its faction's seals: a faction's, not the colony's own and not a lost one.</summary>
     public bool NeedsSeal => !IsColony && !IsLost;
 
-    /// <summary>True when reforging with the tradition spends one ancient relic part in place of a seal: a lost tradition.</summary>
-    public bool NeedsRelicPart => IsLost;
+    /// <summary>The supply a lost tradition's flavour names (relic part, shard), or null for any other tradition. A tradition whose def is gone spends relic parts.</summary>
+    public ReforgeSupply LostSupply => IsLost ? Lost?.Rules.Supply ?? ReforgeSupplies.RelicPart : null;
 
-    /// <summary>True when a reforge with the tradition spends a seal or a relic part; the colony's own spends neither.</summary>
-    public bool NeedsSupply => NeedsSeal || NeedsRelicPart;
+    /// <summary>True when reforging with the tradition spends one ancient relic part.</summary>
+    public bool NeedsRelicPart => LostSupply == ReforgeSupplies.RelicPart;
 
-    /// <summary>What one reforge with the tradition spends one of: a lost tradition's relic part, a faction's seal, or null for the colony's own.</summary>
-    public ThingDef SupplyDef => NeedsRelicPart ? MakersMarkRelicDefOf.MakersMark_RelicPart : NeedsSeal ? MakersMarkSealDefOf.MakersMark_Seal : null;
+    /// <summary>True when a reforge with the tradition spends a seal or its flavour's supply; the colony's own spends neither.</summary>
+    public bool NeedsSupply => NeedsSeal || IsLost;
 
-    /// <summary>True when the thing is the supply this tradition spends: a relic part, or a seal of its faction.</summary>
-    public bool IsSupply(Thing thing) => NeedsRelicPart ? RelicParts.IsRelicPart(thing) : NeedsSeal && FactionSeals.IsSealOf(thing, factionLoadId);
+    /// <summary>What one reforge with the tradition spends one of: a lost tradition's supply, a faction's seal, or null for the colony's own.</summary>
+    public ThingDef SupplyDef => IsLost ? LostSupply.Def() : NeedsSeal ? MakersMarkSealDefOf.MakersMark_Seal : null;
+
+    /// <summary>True when the thing is the supply this tradition spends: its flavour's supply, or a seal of its faction.</summary>
+    public bool IsSupply(Thing thing) => IsLost ? LostSupply.IsSupply(thing) : NeedsSeal && FactionSeals.IsSealOf(thing, factionLoadId);
 
     /// <summary>How many of the supply lie in the colony's reach on the map, not forbidden; 0 for a tradition that needs none.</summary>
-    public int SupplyCount(Map map) => NeedsRelicPart ? RelicParts.Count(map) : NeedsSeal ? FactionSeals.Count(map, factionLoadId) : 0;
+    public int SupplyCount(Map map) => IsLost ? LostSupply.Count(map) : NeedsSeal ? FactionSeals.Count(map, factionLoadId) : 0;
 
-    /// <summary>True when both traditions spend the same supply: relic parts, or seals of one faction.</summary>
+    /// <summary>True when both traditions spend the same supply: one lost supply, or seals of one faction.</summary>
     public bool SharesSupplyWith(Tradition other) =>
-        other != null && NeedsSupply && other.NeedsSupply && NeedsRelicPart == other.NeedsRelicPart && (NeedsRelicPart || factionLoadId == other.factionLoadId);
+        other != null && NeedsSupply && other.NeedsSupply && LostSupply == other.LostSupply && (IsLost || factionLoadId == other.factionLoadId);
 
     /// <summary>The trait's def, or null when the def is gone (the mod that added it was removed).</summary>
     public CraftBonusDef Bonus => DefDatabase<CraftBonusDef>.GetNamedSilentFail(bonusDefName);
@@ -236,5 +245,6 @@ public sealed class Tradition : IExposable
         // Defaults for every tag that does not grow, so those save as before and older saves load ungrown.
         Scribe_Values.Look(ref deeds, "makersMarkDeeds", 0);
         Scribe_Values.Look(ref awakened, "makersMarkAwakened", false);
+        Scribe_Values.Look(ref wornTicks, "makersMarkWornTicks", 0);
     }
 }

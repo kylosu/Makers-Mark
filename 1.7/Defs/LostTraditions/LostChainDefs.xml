@@ -2,7 +2,9 @@
 <Defs>
   <!-- The numbers of the lost tradition chain. cooldownDays: after a first fragment drops, no other drops for this long.
        terminalChance: how often a hacked ancient complex terminal (Ideology) gives a first fragment, when one may drop. How often
-       an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. siteRelicPartChance, siteRelicPartCount: whether
+       an ancient danger holds one is the chance in Patches/LostFragmentLoot.xml. studyChancePerKnowledge: with Anomaly, the chance
+       per point of anomaly knowledge a study session gives that it turns up a Void first fragment, when one may drop (a starting
+       value to playtest). siteRelicPartChance, siteRelicPartCount: whether
        each chain site also holds relic parts, and how many. lastFragmentPrice: what the settlement holding the last fragment asks
        for it, in silver. holderMaxDistance: how far from the colony, in world tiles, the holder may be (farther only
        when no settlement is that near). holderHostileWeight: how much likelier a hostile faction's settlement is to be the holder. -->
@@ -10,6 +12,7 @@
     <defName>MakersMark_LostChainSettings</defName>
     <cooldownDays>30</cooldownDays>
     <terminalChance>0.5</terminalChance>
+    <studyChancePerKnowledge>0.02</studyChancePerKnowledge>
     <siteRelicPartChance>0.5</siteRelicPartChance>
     <siteRelicPartCount>1~2</siteRelicPartCount>
     <lastFragmentPrice>1500</lastFragmentPrice>
@@ -18,7 +21,7 @@
   </MakersMark.LostChainDef>
 
   <!-- A chain site: an ancient cache on the world map holding a fragment between the first and the last. Its stash is placed by the worker (Source/LostChainQuest.cs),
-       and it is guarded by the vanilla item stash threat parts. -->
+       and it is guarded by the vanilla item stash threat parts (a Void chain's by entities, see 1.7/Anomaly). -->
   <SitePartDef>
     <defName>MakersMark_LostFragmentStash</defName>
     <label>ancient archive</label>
@@ -55,12 +58,16 @@
     <questNameRules>
       <rulesStrings>
         <li>questName->The lost [traditionLabel]</li>
+        <!-- A flavour's own wording: rules that test lostFlavour, with a higher priority so they win over the Ancient ones. -->
+        <li>questName(lostFlavour==Runic,p=2)->The old way of [traditionLabel]</li>
       </rulesStrings>
     </questNameRules>
     <questDescriptionRules>
       <rulesStrings>
         <li>questDescription(lostNext==site)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt points to an ancient archive on the world map that holds the second piece, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
         <li>questDescription(lostNext==holder)->The piece you found is one of [fragmentCount] that hold the [traditionLabel]. [traditionLore]\n\nIt names the settlement that holds the other piece.</li>
+        <li>questDescription(lostNext==site,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names a cairn of the old peoples on the world map that keeps the second stone, and the way in is not clear: [allSitePartsDescriptionsExceptFirst]</li>
+        <li>questDescription(lostNext==holder,lostFlavour==Runic,p=2)->The stone you found is one of [fragmentCount] that carry the saga of [traditionLabel]. [traditionLore]\n\nIt names the settlement whose keepers hold the other stone.</li>
       </rulesStrings>
     </questDescriptionRules>
     <root Class="QuestNode_Sequence">
@@ -91,18 +98,23 @@
                 </elseNode>
               </li>
 
-              <li Class="QuestNode_GetSitePartDefsByTagsAndFaction">
-                <storeAs>sitePartDefs</storeAs>
-                <storeFactionAs>siteFaction</storeFactionAs>
-                <sitePartsTags>
-                  <li>
-                    <tag>MakersMarkLostStash</tag>
-                  </li>
-                  <li>
-                    <tag>ItemStashQuestThreat</tag>
-                    <chance>$siteThreatChance</chance>
-                  </li>
-                </sitePartsTags>
+              <!-- The archive, and the threat that guards it (the flavour names the guard tag: LostFlavourRules.GuardTag, Core's item stash threat unless it has its own).
+                   Each flavour with a site of its own gets a branch here (its slate flag is set in Source/LostChainQuest.cs, its part def
+                   is in that flavour's load folder). Any other flavour uses the ancient archive. -->
+              <li Class="QuestNode_IsTrue">
+                <value>$lostStashRunic</value>
+                <node Class="MakersMark.QuestNode_GetLostSiteParts">
+                  <storeAs>sitePartDefs</storeAs>
+                  <storeFactionAs>siteFaction</storeFactionAs>
+                  <stashTag>MakersMarkLostStashRunic</stashTag>
+                  <guardChance>$siteThreatChance</guardChance>
+                </node>
+                <elseNode Class="MakersMark.QuestNode_GetLostSiteParts">
+                  <storeAs>sitePartDefs</storeAs>
+                  <storeFactionAs>siteFaction</storeFactionAs>
+                  <stashTag>MakersMarkLostStash</stashTag>
+                  <guardChance>$siteThreatChance</guardChance>
+                </elseNode>
               </li>
 
               <li Class="QuestNode_GetDefaultSitePartsParams">

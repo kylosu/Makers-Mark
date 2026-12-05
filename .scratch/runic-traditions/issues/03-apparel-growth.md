@@ -1,6 +1,6 @@
 # 03: Runic apparel grows with days worn
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 02
 
@@ -14,7 +14,11 @@ Worn apparel doesn't tick its comps in 1.7. Count wear time with a periodic swee
 
 ## Acceptance criteria
 
-- [ ] Worn Runic apparel gains one day's growth per day worn. Apparel lying on the map or in storage doesn't.
-- [ ] The info card shows the current bonus, the cap and the progress in days.
-- [ ] At the cap the item is fully awakened, with the same letter and card line as a weapon.
-- [ ] Growth survives a change of wearer and a save and reload.
+- [x] Worn Runic apparel gains one day's growth per day worn. Apparel lying on the map or in storage doesn't.
+- [x] The info card shows the current bonus, the cap and the progress in days.
+- [x] At the cap the item is fully awakened, with the same letter and card line as a weapon.
+- [x] Growth survives a change of wearer and a save and reload.
+
+## Comments
+
+Verified in game on batch verify-batch-2 (seed 1; makersmark-losttraditions, lostchain, lostchain-core, startup, relicparts, losttraditioneffects all pass).

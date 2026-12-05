@@ -46,8 +46,10 @@ public sealed class StartupBatch : Batch
         var lost = LostTraditions.Current;
         n.Observe("ideology", ModsConfig.IdeologyActive).Observe("defs", defs.Count);
         n.Step(!ModsConfig.IdeologyActive, "Ideology is not active in this mod set");
-        n.Step(defs.Count > 0 && defs.All(d => d.flavour == LostFlavour.Ancient && !d.ConfigErrors().Any()), "every lost tradition def is Ancient and has no config error");
-        n.Step(lost != null && lost.Drawn.Count >= 2 && lost.Drawn.All(t => t.Lost?.flavour == LostFlavour.Ancient), "the world drew only Ancient traditions");
+        n.Step(defs.Count > 0 && defs.All(d => (d.flavour == LostFlavour.Ancient || d.flavour == LostFlavour.Archotech) && !d.ConfigErrors().Any()), "every lost tradition def is Ancient or Archotech and has no config error");
+        n.Step(defs.Count(d => d.flavour == LostFlavour.Archotech) == 6, "the six Archotech defs load without any DLC");
+        n.Step(lost != null && lost.Drawn.Count >= 3 && lost.Drawn.All(t => t.Lost?.flavour == LostFlavour.Ancient || t.Lost?.flavour == LostFlavour.Archotech), "the world drew only Ancient and Archotech traditions");
+        n.Step(lost != null && lost.Drawn.Count(t => t.Lost?.flavour == LostFlavour.Archotech) == 1 && lost.HasDrawnFlavour(LostFlavour.Archotech), "the world drew exactly one Archotech tradition without any DLC");
         n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Runic), "it did not mark Runic as drawn, so a later load with Ideology draws it");
         n.Step(lost != null && !lost.HasDrawnFlavour(LostFlavour.Void) && !ModsConfig.AnomalyActive, "without Anomaly no Void def loads or is drawn, and the flavour is not marked drawn");
         n.Conclude();

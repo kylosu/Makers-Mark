@@ -62,6 +62,18 @@ public enum LostEffect
     DeflectsShots,
     /// <summary>A doctor wearing the item tends a patient who is not in a bed as if they were in a good one.</summary>
     FieldMedic,
+    /// <summary>Archotech. A hit may daze the target for a few seconds. Behaviour comes with its own ticket.</summary>
+    PsychicDaze,
+    /// <summary>Archotech. A hit may send the target fleeing. Behaviour comes with its own ticket.</summary>
+    PsychicPanic,
+    /// <summary>Archotech. The wearer's psychic sensitivity rises. Behaviour comes with its own ticket.</summary>
+    PsychicAttunement,
+    /// <summary>Archotech. The wearer takes more before breaking. Behaviour comes with its own ticket.</summary>
+    CalmMind,
+    /// <summary>Archotech. The wearer shrugs off psychic drones and dazes, and recovers faster from psychic shock. Behaviour comes with its own ticket.</summary>
+    PsychicWard,
+    /// <summary>Archotech. Colonists near the wearer feel calmer. Behaviour comes with its own ticket.</summary>
+    SootheAura,
     /// <summary>An enemy the weapon downs never dies from the game's death-on-downed roll, so it can be captured.</summary>
     Merciful,
     /// <summary>A wild animal the wielder hurts never turns manhunter in revenge: the wielder's hunting stealth is total.</summary>
@@ -316,6 +328,17 @@ public static class LostEffects
                 return category == GearCategory.Headgear;
             case LostEffect.DeflectsShots:
                 return category == GearCategory.Armour;
+            case LostEffect.PsychicDaze:
+                return category.IsWeapon();
+            case LostEffect.PsychicPanic:
+                return category == GearCategory.Rifle || category == GearCategory.Blade;
+            case LostEffect.PsychicAttunement:
+            case LostEffect.PsychicWard:
+                return category.IsApparel();
+            case LostEffect.SootheAura:
+                return category == GearCategory.Headgear || category == GearCategory.Armour || category == GearCategory.Utility;
+            case LostEffect.CalmMind:
+                return category == GearCategory.Headgear;
             default:
                 return false;
         }
@@ -349,6 +372,14 @@ public static class LostEffects
             case LostEffect.BigGameDamage: share = BigGameDamageFactor - 1f; break;
             case LostEffect.OpeningShot: share = OpeningShotFactor - 1f; break;
             case LostEffect.DeflectsShots: share = DeflectChance; break;
+            case LostEffect.PsychicDaze:
+            case LostEffect.PsychicPanic:
+            case LostEffect.PsychicAttunement:
+            case LostEffect.CalmMind:
+            case LostEffect.PsychicWard:
+            case LostEffect.SootheAura:
+                // Archotech effects: no numbers on the card until their behaviour is built, so the value is a fixed line.
+                return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.NoFriendlyFire:
             case LostEffect.Fireproof:
             case LostEffect.GasImmunity:
@@ -495,7 +526,32 @@ public sealed class LostEffectsSweep : GameComponent
 
     public override void GameComponentTick()
     {
-        if (Find.TickManager.TicksGame % Interval == 0) Sweep(Interval);
+        if (Find.TickManager.TicksGame % Interval != 0) return;
+        Sweep(Interval);
+        Wear(Interval);
+    }
+
+    /// <summary>
+    /// Credits each piece of apparel on a pawn with <paramref name="ticks"/> of being worn, for Runic gear that grows by days worn.
+    /// Anyone's wear counts (a colonist, a guest, a raider); apparel lying on the ground or in storage is not on a pawn, so does not.
+    /// </summary>
+    public static void Wear(int ticks)
+    {
+        foreach (var map in Find.Maps)
+        {
+            var pawns = map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++) WearOf(pawns[i], ticks);
+        }
+        // A caravan's colonists are not on a map; those on a map were counted above.
+        foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists)
+            if (!pawn.Spawned) WearOf(pawn, ticks);
+    }
+
+    private static void WearOf(Pawn pawn, int ticks)
+    {
+        var worn = pawn.apparel?.WornApparel;
+        if (worn == null) return;
+        for (int i = 0; i < worn.Count; i++) CompMakerTags.Of(worn[i])?.Wear(ticks);
     }
 
     /// <summary>One sweep, crediting each item with <paramref name="ticks"/> of mending.</summary>

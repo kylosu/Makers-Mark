@@ -126,17 +126,46 @@ public class CompMakerTags : ThingComp
             var tag = tags[i];
             var def = tag.Lost;
             if (def == null || !def.Grows || def.Deed != deed) continue;
-            int cap = def.DeedCount;
-            if (tag.deeds < cap)
-            {
-                tag.deeds = Math.Min(cap, tag.deeds + amount);
-                grew = true;
-            }
-            if (tag.deeds >= cap) RunicGrowth.Awaken(parent, tag);
+            grew |= GrowTag(tag, def, amount);
         }
         // The cached factors read each tag's size.
         if (grew) resolved = null;
         return grew;
+    }
+
+    private bool GrowTag(Tradition tag, LostTraditionDef def, int amount)
+    {
+        bool grew = false;
+        int cap = def.DeedCount;
+        if (tag.deeds < cap)
+        {
+            tag.deeds = Math.Min(cap, tag.deeds + amount);
+            grew = true;
+        }
+        if (tag.deeds >= cap) RunicGrowth.Awaken(parent, tag);
+        return grew;
+    }
+
+    /// <summary>
+    /// Credits <paramref name="ticks"/> of being worn to every tag that grows by days worn. Each tag keeps the part of a day it has
+    /// not finished (<see cref="Tradition.wornTicks"/>), so a day counts once it has been worn for 60000 ticks in all, by anyone.
+    /// </summary>
+    public void Wear(int ticks)
+    {
+        bool grew = false;
+        int count = Math.Min(tags.Count, SlotCapacity);
+        for (int i = 0; i < count; i++)
+        {
+            var tag = tags[i];
+            var def = tag.Lost;
+            if (def == null || !def.Grows || def.Deed != GrowthDeed.DaysWorn || tag.deeds >= def.DeedCount) continue;
+            tag.wornTicks += ticks;
+            int days = tag.wornTicks / GenDate.TicksPerDay;
+            if (days <= 0) continue;
+            tag.wornTicks -= days * GenDate.TicksPerDay;
+            grew |= GrowTag(tag, def, days);
+        }
+        if (grew) resolved = null;
     }
 
     /// <summary>True when a growing tag in the item's slots counts <paramref name="deed"/>.</summary>

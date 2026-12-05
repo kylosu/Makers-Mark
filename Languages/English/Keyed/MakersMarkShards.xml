@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Reforging a Void tradition uses one shard in place of an ancient relic part. -->
+  <MakersMark_ReforgeNoShard>The colony has no shard.</MakersMark_ReforgeNoShard>
+  <MakersMark_ReforgeNotEnoughShards>Not enough shards ({0} needed).</MakersMark_ReforgeNotEnoughShards>
+  <MakersMark_ReforgeShortNoShard>No shard</MakersMark_ReforgeShortNoShard>
+  <!-- {0} how many shards the picks need, {1} how many the colony has. -->
+  <MakersMark_ReforgeCostShard>{0} shard (have {1})</MakersMark_ReforgeCostShard>
+  <MakersMark_ShardHint>Shards come from distress calls and the traders who sell them. Psychic rituals and surgeries use them up as well.</MakersMark_ShardHint>
+</LanguageData>
