@@ -11,6 +11,15 @@
   <MakersMark_Settings_SpecialistChanceTip>The share of factions that take a speciality when a world is generated, from 0 to 100. Worlds that already exist keep theirs.</MakersMark_Settings_SpecialistChanceTip>
 
   <!-- Section: Masters. -->
+  <MakersMark_Settings_SectionMasters>Masters</MakersMark_Settings_SectionMasters>
+  <MakersMark_Settings_FewestMasters>Fewest masters per faction</MakersMark_Settings_FewestMasters>
+  <MakersMark_Settings_FewestMastersTip>The least masters a specialist faction keeps, from 0 to 5. Set both this and the most to 0 for factions with no masters; licenses still teach their speciality. If this is above the most, the most is raised to match.</MakersMark_Settings_FewestMastersTip>
+  <MakersMark_Settings_MostMasters>Most masters per faction</MakersMark_Settings_MostMasters>
+  <MakersMark_Settings_MostMastersTip>The most masters a specialist faction keeps, from 0 to 5. Each faction rolls its own number between the fewest and the most when the world is generated.</MakersMark_Settings_MostMastersTip>
+  <MakersMark_Settings_ReplacementDays>Days to train a replacement</MakersMark_Settings_ReplacementDays>
+  <MakersMark_Settings_ReplacementDaysTip>How many days a faction takes to replace a master who died, was captured or joined another faction, from 1 to 600. A vacancy already counting down keeps its date.</MakersMark_Settings_ReplacementDaysTip>
+  <MakersMark_Settings_WanderingMasterPercent>Wandering master frequency (%)</MakersMark_Settings_WanderingMasterPercent>
+  <MakersMark_Settings_WanderingMasterPercentTip>How often a wandering master offers to join, as a share of the normal rate, from 0 to 1000. 100 is the normal rate and 0 turns them off.</MakersMark_Settings_WanderingMasterPercentTip>
 
   <!-- Section: Seals and licenses. -->
 
