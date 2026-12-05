@@ -58,25 +58,11 @@ Seals come from a friendly faction's traders, its quest rewards, gifts from alli
 
 Some crafts no faction teaches any more. Each lost tradition exists once in a world, split into two to four fragments. The first turns up in an ancient danger or a hacked ancient terminal and starts a quest. The quest leads through guarded ancient sites to a settlement that holds the last fragment. Buy it from its trader for 1,500 silver, or take it in a raid. Once every fragment is home, a colonist studies them at a research bench and your colony learns the tradition.
 
-[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition-reach.png[/img]
-
 Your masters can then reforge it onto any gear in its category, whatever its era. Each reforge costs an ancient relic part in place of a seal. Parts turn up in ancient dangers and the quest's sites.
 
-[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-ancient.png[/img]
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-kinds.png[/img]
 
-A world draws two to four Ancient traditions. Their traits are stronger than any faction's, and each adds an effect that shows on the item's info card.
-
-[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-runic.png[/img]
-
-With Ideology, one or two Runic traditions start weak and grow stronger with use, until the item earns a name.
-
-[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-void.png[/img]
-
-With Anomaly, one or two Void traditions give a strong effect for a fixed toll.
-
-[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-archotech.png[/img]
-
-Every world also has one Archotech tradition with a psychic effect. Its first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
+Ancient traditions have stronger traits than any faction's and add an effect, shown on the item's info card. Runic ones grow with use until the item earns a name. Void ones give a strong effect for a fixed toll. Archotech ones are psychic, and their first fragment drops when you destroy an archotech device on your home map, such as a crashed ship part.
 
 [h2]Requirements and compatibility[/h2]
 

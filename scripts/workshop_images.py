@@ -21,7 +21,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "images" / "workshop"
 ITEM_TEX = ROOT / "Textures" / "Things" / "Item"
 FRAGMENT = ITEM_TEX / "MakersMark_LostFragment.png"
-RELIC_PART = ITEM_TEX / "MakersMark_RelicPart.png"
 # Vanilla sprites, faction icons and world-map textures, extracted from the game (never committed). Names are case
 # sensitive:
 #   python E:/Coding/Templates/tools/rimworld-textures/extract.py Things/Item/Equipment/WeaponMelee/Longsword \
@@ -30,11 +29,13 @@ RELIC_PART = ITEM_TEX / "MakersMark_RelicPart.png"
 #     World/WorldObjects/Expanding/Empire UI/Icons/PassionMajor UI/Icons/Prisoner UI/Commands/Trade \
 #     UI/Letters/LetterUnopened Things/Building/Misc/AncientTerminal/AncientTerminal_south \
 #     World/WorldObjects/Expanding/Sites/AncientComplex World/WorldObjects/Expanding/Sites/AncientRelic \
-#     Things/Pawn/Humanlike/Apparel/FlakJacket/FlakJacket \
-#     Things/Pawn/Humanlike/Apparel/PowerArmor/PowerArmor \
+#     Things/Item/Equipment/WeaponMelee/Gladius Things/Item/Equipment/WeaponRanged/Minigun \
+#     Things/Item/Equipment/WeaponRanged/BoltActionRifle Things/Item/Equipment/WeaponRanged/AssaultRifle \
+#     Things/Pawn/Humanlike/Apparel/ReconArmor/ReconArmor World/WorldObjects/DefaultSettlement \
 #     World/Biomes/TemperateForest World/Biomes/TemperateSwamp World/Biomes/AridShrubland World/Biomes/Desert \
 #     World/Biomes/BorealForest World/Biomes/Tundra World/Biomes/Ocean \
-#     World/Hills/SmallHills World/Hills/LargeHills World/Hills/Mountains --out work/art
+#     World/Hills/SmallHills World/Hills/LargeHills World/Hills/Mountains \
+#     UI/HeroArt/ExpansionIcon_Ideology UI/HeroArt/ExpansionIcon_Anomaly --out work/art
 ART = ROOT / "work" / "art"
 TITLE_FONT = "E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf"
 FONTS = "C:/Windows/Fonts/"
@@ -557,39 +558,8 @@ def lost():
     save(im, "lost-tradition.png")
 
 
-def lost_reach():
-    """A follow-up to lost(): the recovered tradition is knowledge, not one item. Masters reforge it onto any piece in
-    its category, of any era, for one ancient relic part each; crafting never adds it on its own."""
-    h, cy = 640, 250
-    gear = [("Medieval", "Plate armour", "PlateArmor"), ("Industrial", "Flak jacket", "FlakJacket"),
-            ("Spacer", "Marine armour", "PowerArmor")]
-    xs = [600, 850, 1100]
-    im = card_map(W, h, [(190, cy + 40, ANCIENT)] + [(x, cy + 40, ANCIENT) for x in xs])
-    d = ImageDraw.Draw(im)
-    title(d, W // 2, 36, "A TRADITION, NOT A SINGLE ITEM", 46, anchor="ma")
-    medallion(im, 190, cy, 104, ANCIENT[3], sprite(FRAGMENT), badge=("AncientRelic", ANCIENT[2]))
-    for x, (_, _, art) in zip(xs, gear):
-        medallion(im, x, cy, 84, ANCIENT[3], sprite(art), badge=("AncientRelic", ANCIENT[2]))
-    medallion(im, 405, cy + 70, 40, ANCIENT[3], sprite(RELIC_PART))
-    d = ImageDraw.Draw(im)
-    centred(d, 405, cy + 122, "1 RELIC PART", font(20, "semibold"), ANCIENT[2])
-    centred(d, 190, cy + 128, "The Ironclad Protocol", font(26, "semibold"), TEXT)
-    centred(d, 190, cy + 164, "KNOWN BY YOUR COLONY", font(20, "semibold"), ANCIENT[2])
-    d.polygon([(372, cy - 20), (412, cy), (372, cy + 20)], fill=MUTED)
-    for x, (era, name, _) in zip(xs, gear):
-        centred(d, x, cy + 108, era.upper(), font(20, "semibold"), ANCIENT[2])
-        centred(d, x, cy + 138, name, font(26, "semibold"), TEXT)
-        centred(d, x, cy + 174, "+22% sharp armour", font(24, "bold"), GOOD)
-    y = 500
-    for line in ["Your masters reforge it onto armour of any era, for one ancient relic part each.",
-                 "You choose every piece that carries it."]:
-        centred(d, W // 2, y, line, font(28), TEXT)
-        y += 44
-    save(im, "lost-tradition-reach.png")
-
-
 # --------------------------------------------------------------------------------------------------------------------
-# The lost tradition roster panels: Ancient, Runic, Void and Archotech
+# The four kinds of lost tradition
 
 DEFS = ROOT / "1.7" / "Defs" / "LostTraditions"
 LOST_FILES = {
@@ -650,196 +620,83 @@ def sheet(im, box, colours):
     im.alpha_composite(layer)
 
 
-def tradition_card(im, x, y, w, h, colours, art, kicker, name, trait, effect, badge=None):
-    """A tradition as its info card would sum it up: category, name, trait and effect beside the gear."""
-    sheet(im, (x, y, x + w, y + h), colours)
-    medallion(im, x + 76, y + h // 2, 52, colours[3], art, badge=badge)
-    d = ImageDraw.Draw(im)
-    tx, width = x + 150, w - 150 - 22
-    d.text((tx, y + 16), kicker.upper(), font=font(20, "semibold"), fill=colours[2])
-    d.text((tx, y + 44), name, font=font(28, "semibold"), fill=TEXT)
-    d.text((tx, y + 84), trait, font=font(26, "bold"), fill=GOOD)
-    end = paragraph(d, tx, y + 120, effect, font(24), MUTED, width, gap=4)
-    assert end <= y + h + 4, f"{name}: text runs past the card ({end} > {y + h})"
-    assert d.textlength(name, font=font(28, "semibold")) <= width, f"{name}: name too wide"
-
-
-def roster(colours, title_text, subtitle, cards, card_h=184, top=118, extra=0):
-    """Two columns of tradition cards under a title and a one-line subtitle. Each card is (art, kicker, name, trait,
-    effect, badge). The first half of the list fills the left column. Returns the image and the y below the cards."""
-    cw, gap = 580, 32
-    rows = (len(cards) + 1) // 2
-    bottom = top + 30 + rows * (card_h + 16)
-    h = bottom + 70 + extra
-    im = card_map(W, h, [(W // 4, h // 2, colours), (W * 3 // 4, h // 2, colours)])
-    d = ImageDraw.Draw(im)
-    title(d, W // 2, 30, title_text, 46, anchor="ma")
-    centred(d, W // 2, 90, subtitle, font(26), TEXT)
-    for i, card in enumerate(cards):
-        col, row = divmod(i, rows)
-        art, kicker, name, trait, effect, badge = card
-        tradition_card(im, 40 + col * (cw + gap), top + 30 + row * (card_h + 16), cw, card_h, colours, art, kicker, name,
-                       trait, effect, badge)
-    return im, bottom
-
-
-def lost_ancient():
-    """The rewards: eight Ancient traditions, one for each gear category. Effect lines are the English Keyed values."""
-    defs = lost_defs("ancient")
-    pick = [("MakersMark_Lost_IroncladProtocol", "PlateArmor", "Slower wear: -30% damage taken and deterioration"),
-            ("MakersMark_Lost_LastFoundryEdge", "Longsword", "Bleeding wounds: +50% bleeding"),
-            ("MakersMark_Lost_HullBreakerCadence", "Mace", "EMP on hit: 2 s stun on hit"),
-            ("MakersMark_Lost_WindwrightDraw", "BowRecurve", "Hunted animals rarely turn on you: rare revenge on a hit"),
-            ("MakersMark_Lost_InterrogatorsLoad", "Revolver", "Wounds hurt more: +50% pain from wounds"),
-            ("MakersMark_Lost_OverwatchGeometry", "BoltActionRifle", "Ignores cover: cover doesn't spoil the aim"),
-            ("MakersMark_Lost_FalloutWardensHood", "AdvancedHelmet", "Gas immunity: immune to toxic gas and fallout"),
-            ("MakersMark_Lost_PortersFrame", "SmokepopPack", "More carrying: +50% carrying")]
-    cards = []
-    for key, art, effect in pick:
-        t = defs[key]
-        cards.append((sprite(art), t["category"], t["name"], f"{size_range(t)} {t['trait']}", effect,
-                      ("AncientRelic", ANCIENT[2])))
-    im, bottom = roster(ANCIENT, "WHAT THERE IS TO FIND",
-                f"{len(defs)} Ancient traditions, and a world draws two to four. Eight of them:", cards)
-    d = ImageDraw.Draw(im)
-    centred(d, W // 2, bottom + 8, "Each tradition's trait size is rolled once per world, within the range shown.", font(24), MUTED)
-    save(im, "lost-traditions-ancient.png")
-
-
 RUNIC = ((96, 104, 62), (28, 30, 18), (222, 212, 150), (152, 146, 96))
 VOID = ((98, 54, 96), (30, 14, 32), (232, 156, 220), (166, 104, 156))
 ARCHOTECH = ((46, 112, 128), (12, 32, 40), (132, 226, 236), (88, 168, 182))
 TOLL = (238, 150, 130)  # the cost side of a Void effect, against GOOD for the benefit
 
 
-def lost_runic():
-    """Runic traditions: a Vow-Steel longsword grows from fresh to awakened and named, then the six traditions and what
-    each counts. Numbers come from the defs and the English growth lines; "Oathbreaker" is one of the names
-    MakersMark_RunicName can roll (Oath + breaker)."""
-    defs = lost_defs("runic")
-    vow = defs["MakersMark_Runic_VowSteel"]
-    lo, hi, n = int(vow["low"]), int(vow["high"]), vow["deeds"]
-    r, cy, cw, ch, top = 80, 238, 580, 118, 590
-    h = top + 3 * (ch + 14) + 150
-    xs = [W * (2 * i + 1) // 6 for i in range(3)]
-    im = card_map(W, h, [(x, cy + 40, RUNIC) for x in xs] + [(W // 4, h - 300, RUNIC), (W * 3 // 4, h - 300, RUNIC)])
+def more_tile(im, x, y, w, h, colours, count):
+    """The end of a row: a plain card with how many more traditions there are, so the two cards beside it read as a
+    few of many."""
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle((x, y, x + w, y + h), radius=24, fill=(8, 8, 14, 150),
+                                            outline=colours[3] + (150,), width=3)
+    im.alpha_composite(layer)
     d = ImageDraw.Draw(im)
-    title(d, W // 2, 30, "RUNIC TRADITIONS", 46, anchor="ma")
-    centred(d, W // 2, 90, "Needs Ideology. The trait grows with what the item goes through.", font(26), TEXT)
-    stages = [("Fresh", f"+{lo}% damage", f"0 / {n} kills", "Vow-Steel (steel longsword)"),
-              ("Growing", f"+{(lo + hi) // 2}% damage", f"{n // 2} / {n} kills", "Vow-Steel (steel longsword)"),
-              ("Awakened", f"+{hi}% damage", "fully awakened", "Oathbreaker (steel longsword)")]
-    for i, (x, (name, trait, progress, item)) in enumerate(zip(xs, stages)):
-        medallion(im, x, cy, r, RUNIC[3], sprite("Longsword"))
-        d = ImageDraw.Draw(im)
-        title(d, x, cy + r + 24, name.upper(), 36, anchor="ma")
-        centred(d, x, cy + r + 76, trait, font(28, "bold"), GOOD)
-        centred(d, x, cy + r + 114, progress, font(24), MUTED)
-        centred(d, x, cy + r + 148, item, font(24, "semibold"), TEXT)
-    for x in xs[:-1]:
-        ax = x + W // 6 - 14
-        d.polygon([(ax, cy - 14), (ax + 28, cy), (ax, cy + 14)], fill=MUTED)
-    centred(d, W // 2, 520, "A fully awakened item earns a name. The name changes no numbers.", font(26), TEXT)
-    for i, t in enumerate(defs.values()):
-        col, row = divmod(i, 3)
-        x, y = 40 + col * (cw + 32), top + row * (ch + 14)
-        sheet(im, (x, y, x + cw, y + ch), RUNIC)
-        d = ImageDraw.Draw(im)
-        d.text((x + 24, y + 12), t["name"], font=font(28, "semibold"), fill=TEXT)
-        d.text((x + 24, y + 50), f"{t['category']}: +{t['low']}% to +{t['high']}% {t['trait']}", font=font(24, "bold"), fill=GOOD)
-        what = {"Kills": "kills", "LongRangeKills": "long-range kills", "DaysWorn": "days worn",
-                "HitsAbsorbed": "hits absorbed"}[t["deed"]]
-        d.text((x + 24, y + 82), f"Fully grown after {t['deeds']} {what}", font=font(24), fill=MUTED)
-    y = top + 3 * (ch + 14) + 8
-    d.text((60, y), "FIRST STONE", font=font(20, "semibold"), fill=RUNIC[2])
-    paragraph(d, 60, y + 28, "From an ancient danger or a relic hunt.", font(24), TEXT, 520)
-    d.text((W // 2 + 20, y), "REFORGING", font=font(20, "semibold"), fill=RUNIC[2])
-    paragraph(d, W // 2 + 20, y + 28, "Uses one ancient relic part.", font(24), TEXT, 520)
-    save(im.crop((0, 0, W, y + 80)), "lost-traditions-runic.png")
+    centred(d, x + w // 2, y + h // 2 - 46, f"+{count}", font(46), colours[2])
+    centred(d, x + w // 2, y + h // 2 + 10, "more", font(30), colours[2])
 
 
-def lost_void():
-    """Void traditions: each effect beside its fixed toll. Effect and toll lines are the English Keyed values, with the
-    numbers from the defs and Source/LostEffects.cs."""
-    defs = lost_defs("void")
-    hunger = "must be fed a kill; -3 mood while hungry"
-    pull = "-5 mood for 3 days if lost once attached"
-    rows = [("Lifedrain", "heals 20% of damage dealt", "Otherworldly hunger", hunger,
-             ["MakersMark_Void_HungeringEdge", "MakersMark_Void_HollowChoirMaul"], "Longsword"),
-            ("Agony", "up to +30% pain on hit", "Unease", "-3 mood while equipped",
-             ["MakersMark_Void_WhisperingSidearm", "MakersMark_Void_WeepingSight"], "Revolver"),
-            ("Marked", "target takes +15% damage for 5 s", "Otherworldly hunger", hunger,
-             ["MakersMark_Void_AugurScattergun"], "Shotgun"),
-            ("Regrowth", "wounds heal 200% faster", "Pull", pull,
-             ["MakersMark_Void_VeinworkPlate", "MakersMark_Void_ClosingHandRobe"], "PlateArmor"),
-            ("Unblinking", "unmasks hostile unseen within 12 cells", "Unease", "-3 mood while equipped",
-             ["MakersMark_Void_UnlidCowl"], "AdvancedHelmet"),
-            ("Shroud", "darkness never works against the wearer", "Pull", pull,
-             ["MakersMark_Void_BlindwalkerHarness"], "SmokepopPack")]
-    cw, ch, top = 580, 292, 124
-    h = top + 3 * (ch + 16) + 120
-    im = card_map(W, h, [(W // 4, h // 2, VOID), (W * 3 // 4, h // 2, VOID)])
-    d = ImageDraw.Draw(im)
-    title(d, W // 2, 30, "VOID TRADITIONS", 46, anchor="ma")
-    centred(d, W // 2, 90, "Every effect comes with a toll. It never grows worse and sends no alert.", font(26), TEXT)
-    for i, (effect, value, toll, cost, keys, art) in enumerate(rows):
-        col, row = i % 2, i // 2
-        x, y = 40 + col * (cw + 32), top + row * (ch + 16)
-        sheet(im, (x, y, x + cw, y + ch), VOID)
-        medallion(im, x + 70, y + 70, 46, VOID[3], sprite(art))
+def lost_kinds():
+    """The four kinds of lost tradition in one image: how many a world draws, two traditions of each, and a tile for
+    the rest. Effect and toll lines follow the English Keyed values, with the numbers from the defs."""
+    hunger, pull = "Toll: must be fed a kill", "Toll: -5 mood for 3 days if lost"
+    kinds = [("ancient", ANCIENT, "2-4", None,
+              [("MakersMark_Lost_CloseSupportDiscipline", "Minigun", "Never hits allies", None),
+               ("MakersMark_Lost_OverwatchGeometry", "BoltActionRifle", "Cover doesn't spoil the aim", None)]),
+             ("runic", RUNIC, "1-2", "Ideology",
+              [("MakersMark_Runic_VowSteel", "Longsword", None, None),
+               ("MakersMark_Runic_FarshotYew", "BowRecurve", None, None)]),
+             ("void", VOID, "1-2", "Anomaly",
+              [("MakersMark_Void_HungeringEdge", "Gladius", "Heals 20% of damage dealt", hunger),
+               ("MakersMark_Void_VeinworkPlate", "PlateArmor", "Wounds heal 200% faster", pull)]),
+             ("archotech", ARCHOTECH, "1", None,
+              [("MakersMark_Archotech_MindseekerRifle", "AssaultRifle", "Ignores cover and smoke at a mind", None),
+               ("MakersMark_Archotech_WardedCarapace", "ReconArmor", "Shrugs off drones and dazes", None)])]
+    deeds = {"Kills": "kills", "LongRangeKills": "long-range kills", "DaysWorn": "days worn", "HitsAbsorbed": "hits absorbed"}
+    tile_w, gap, ch, head, top = 160, 22, 150, 58, 24
+    cw = (W - 80 - tile_w - 2 * gap) // 2
+    row_h = head + ch + 30
+    h = top + 4 * row_h
+    im = card_map(W, h, [(W // 4, h // 2, ANCIENT), (W * 3 // 4, h // 2, ARCHOTECH)])
+    for i, (kind, colours, per_world, dlc, examples) in enumerate(kinds):
+        defs = lost_defs(kind)
+        y0 = top + i * row_h
         d = ImageDraw.Draw(im)
-        tx, width = x + 140, cw - 140 - 20
-        d.text((tx, y + 14), effect.upper(), font=font(20, "semibold"), fill=VOID[2])
-        end = paragraph(d, tx, y + 40, value, font(26, "bold"), GOOD, width, gap=4)
-        d.text((tx, end + 8), "TOLL: " + toll.upper(), font=font(20, "semibold"), fill=TOLL)
-        end = paragraph(d, tx, end + 34, cost, font(24, "bold"), TOLL, width, gap=4)
-        end = max(end, y + 150) + 4
-        for key in keys:
+        heading = f"{kind.upper()} TRADITIONS"
+        title(d, 44, y0, heading, 34)
+        f = font(24, "semibold")
+        if dlc:  # beside the title, so the right-hand column reads the same on every row
+            x = round(44 + d.textlength(heading.replace("O", "o"), font=ImageFont.truetype(TITLE_FONT, 34))) + 22
+            icon = fit(sprite(f"ExpansionIcon_{dlc}"), 40)
+            im.alpha_composite(icon, (x, y0 + 22 - icon.height // 2))
+            d = ImageDraw.Draw(im)
+            d.text((x + icon.width + 10, y0 + 8), f"needs {dlc}", font=f, fill=MUTED)
+        d.text((W - 44, y0 + 8), f"{per_world} per world", font=f, fill=colours[2], anchor="ra")
+        for j, (key, art, effect, toll) in enumerate(examples):
             t = defs[key]
-            d.text((x + 24, end), t["name"], font=font(24, "semibold"), fill=TEXT)
-            d.text((x + 24, end + 30), f"{t['category']}: {size_range(t)} {t['trait']}", font=font(22), fill=MUTED)
-            end += 62
-        assert end <= y + ch + 8, f"{effect}: text runs past the card ({end} > {y + ch})"
-    y = top + 3 * (ch + 16) + 8
-    d.text((60, y), "NEEDS ANOMALY", font=font(20, "semibold"), fill=VOID[2])
-    paragraph(d, 60, y + 28, "With its content enabled. The first shard turns up while you study an anomaly.", font(24), TEXT, 540)
-    d.text((W // 2 + 20, y), "REFORGING", font=font(20, "semibold"), fill=VOID[2])
-    paragraph(d, W // 2 + 20, y + 28, "Uses up one anomaly shard.", font(24), TEXT, 520)
-    save(im.crop((0, 0, W, y + 100)), "lost-traditions-void.png")
-
-
-def lost_archotech():
-    """Archotech traditions: psychic effects on weapons and apparel. Effect lines are the English Keyed values, with
-    the numbers from the defs."""
-    defs = lost_defs("archotech")
-    weapons = [("MakersMark_Archotech_HaloedMarksman", "BoltActionRifle", "Psychic daze: 15% chance to daze on hit"),
-               ("MakersMark_Archotech_DreadMonoedge", "Longsword", None),
-               ("MakersMark_Archotech_HushedSidearm", "Revolver", None),
-               ("MakersMark_Archotech_MindseekerRifle", "AssaultRifle",
-                "Mindsight: cover, weather and smoke don't spoil the aim at a mind")]
-    apparel = [("MakersMark_Archotech_ResonantCirclet", "AdvancedHelmet", "Psychic attunement: +25% psychic sensitivity"),
-               ("MakersMark_Archotech_StillwaterCrown", "SimpleHelmet", "Calm mind: takes more to break"),
-               ("MakersMark_Archotech_WardedCarapace", "ReconArmor", "Psychic ward: shrugs off drones and dazes"),
-               ("MakersMark_Archotech_LullwalkerHarness", "ShieldBelt", "Soothe aura: calms colonists nearby")]
-    cards = []
-    for key, art, effect in weapons + apparel:
-        t = defs[key]
-        if effect is None:
-            effect = f"Psychic panic: {round(float(t['panic']) * 100)}% chance to panic on hit"
-        cards.append((sprite(art), t["category"], t["name"], f"{size_range(t)} {t['trait']}", effect, None))
-    im, bottom = roster(ARCHOTECH, "ARCHOTECH TRADITIONS",
-                        f"Psychic effects, no DLC. A world draws one of the {len(defs)}: weapons left, apparel right.", cards,
-                        extra=190)
-    d = ImageDraw.Draw(im)
-    centred(d, W // 2, bottom + 8, "Mechanoids and pawns deaf to the psychic are immune to the daze and the panic.",
-            font(24), MUTED)
-    y = bottom + 66
-    for x, yy, head, text in [(60, y, "FIRST RECORD", "Destroy an archotech device on your home map."),
-                              (W // 2 + 20, y, "GUARDS", "Mechanoids guard the later sites. The one before the last holds a persona core."),
-                              (60, y + 96, "REFORGING", "Uses up one persona core.")]:
-        d.text((x, yy), head, font=font(20, "semibold"), fill=ARCHOTECH[2])
-        paragraph(d, x, yy + 26, text, font(24), TEXT, 540)
-    save(im, "lost-traditions-archotech.png")
+            x, y = 40 + j * (cw + gap), y0 + head
+            sheet(im, (x, y, x + cw, y + ch), colours)
+            medallion(im, x + 66, y + ch // 2, 44, colours[3], sprite(art))
+            d = ImageDraw.Draw(im)
+            tx, width = x + 130, cw - 130 - 18
+            d.text((tx, y + 14), t["name"], font=font(26, "semibold"), fill=TEXT)
+            trait = f"{t['category']}: {size_range(t)} {t['trait']}"
+            if effect is None:  # a Runic tradition: its growth is the story
+                trait = f"{t['category']}: +{t['low']}% to +{t['high']}% {t['trait']}"
+                effect = f"Grows over {t['deeds']} {deeds[t['deed']]}"
+                toll = "then earns a name"
+            d.text((tx, y + 50), trait, font=font(22, "bold"), fill=GOOD)
+            end = paragraph(d, tx, y + 82, effect, font(22), MUTED, width, gap=4)
+            if toll:
+                colour, weight = (TOLL, "semibold") if toll.startswith("Toll") else (MUTED, "regular")
+                end = paragraph(d, tx, end + 2, toll, font(22, weight), colour, width, gap=4)
+            assert end <= y + ch + 4, f"{t['name']}: text runs past the card ({end} > {y + ch})"
+            assert d.textlength(t["name"], font=font(26, "semibold")) <= width, f"{t['name']}: name too wide"
+            assert d.textlength(trait, font=font(22, "bold")) <= width, f"{t['name']}: trait too wide"
+        more_tile(im, 40 + 2 * (cw + gap), y0 + head, tile_w, ch, colours, len(defs) - len(examples))
+    save(im, "lost-traditions-kinds.png")
 
 
 def preview():
@@ -865,13 +722,12 @@ def preview():
 
 
 if __name__ == "__main__":
-    PANELS = {"lost-ancient": lost_ancient, "lost-runic": lost_runic,
-              "lost-void": lost_void, "lost-archotech": lost_archotech}
+    PANELS = {"lost-kinds": lost_kinds}
     if sys.argv[1:] == ["preview"]:
         preview()
     elif sys.argv[1:] and sys.argv[1] in PANELS:
         PANELS[sys.argv[1]]()  # one panel, by name, to re-render only it
     else:
-        speciality(); traits(); masters(); license(); reforge(); founding(); lost(); lost_reach()
+        speciality(); traits(); masters(); license(); reforge(); founding(); lost()
         for panel in PANELS.values():
             panel()
