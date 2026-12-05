@@ -2156,6 +2156,9 @@ public sealed class LostTraditionEffectsBatch : Batch
         finally
         {
             foreach (var pawn in pawns) if (pawn.Spawned) pawn.DeSpawn();
+            // The timed hits name the pawn as attacker and victim, so the game records hundreds of Wounded tales about it. Drop them
+            // first, or discarding the pawn logs a warning for each one.
+            foreach (var pawn in pawns) Find.TaleManager.Notify_PawnDiscarded(pawn, true);
             foreach (var pawn in pawns) if (!Find.WorldPawns.Contains(pawn)) Find.WorldPawns.PassToWorld(pawn, PawnDiscardDecideMode.Discard);
         }
         yield break;
