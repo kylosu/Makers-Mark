@@ -437,7 +437,7 @@ public static class LostEffects
         if (target == null || !target.Spawned) return false;
         var map = target.Map;
         if (map != Find.CurrentMap || !target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return false;
-        if (!LostEffectsSweep.ClaimMote(target.thingIDNumber, effect)) return false;
+        if (!LostEffectsSweep.TryStartMote(target.thingIDNumber, effect, Find.TickManager.TicksGame)) return false;
         MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
         return true;
     }
@@ -468,13 +468,12 @@ public sealed class LostEffectsSweep : GameComponent
     private readonly Dictionary<(int pawn, LostEffect effect), int> lastMote = new Dictionary<(int, LostEffect), int>();
 
     /// <summary>True, and starts the cooldown, when the pawn has not shown this effect's mote within the cooldown.</summary>
-    public static bool ClaimMote(int pawnId, LostEffect effect)
+    public static bool TryStartMote(int pawnId, LostEffect effect, int now)
     {
         var self = Current.Game?.GetComponent<LostEffectsSweep>();
         if (self == null) return true;
-        int now = Find.TickManager.TicksGame;
         var key = (pawnId, effect);
-        if (self.lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks) return false;
+        if (self.lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks && now >= last) return false;
         self.lastMote[key] = now;
         return true;
     }
@@ -624,6 +623,16 @@ public class StatPart_LostFactor : StatPart
     public override void TransformValue(StatRequest req, ref float val)
     {
         if (req.HasThing && LostEffects.OnPawn(req.Thing as Pawn, effect)) val *= factor;
+    }
+
+    public override string ExplanationPart(StatRequest req)
+    {
+        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, effect)) return null;
+        return "MakersMark_LostEffect_FactorPart".Translate(factor.ToString("0.###"), LostEffects.SourcesOnPawn(pawn, effect)).Resolve();
+    }
+}
+
+/// <summary>
 /// Flammability 0 for a pawn with <see cref="LostEffect.Fireproof"/>. The game then refuses to attach fire (it needs 0.01), skips the
 /// pawn when a burning cell picks what to damage, and puts out a fire already on them. A weapon's own flame damage is a plain hit and
 /// still lands.
@@ -637,8 +646,6 @@ public class StatPart_LostFireproof : StatPart
 
     public override string ExplanationPart(StatRequest req)
     {
-        if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, effect)) return null;
-        return "MakersMark_LostEffect_FactorPart".Translate(factor.ToString("0.###"), LostEffects.SourcesOnPawn(pawn, effect)).Resolve();
         if (!req.HasThing || !(req.Thing is Pawn pawn) || !LostEffects.OnPawn(pawn, LostEffect.Fireproof)) return null;
         return "MakersMark_LostEffect_FireproofPart".Translate(LostEffects.SourcesOnPawn(pawn, LostEffect.Fireproof)).Resolve();
     }
