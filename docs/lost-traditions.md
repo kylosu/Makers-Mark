@@ -60,7 +60,7 @@ speed. A lost tradition must do something factions can't, not the same thing at 
 | EMP on hit | an extra EMP hit | Rifle, Heavy, Blunt | Core EMP damage (check) | Agreed |
 | Wounds hurt more | more pain per wound | Pistol, Bow | the injury's pain, tied to the weapon that made it (check whether an injury knows more than the weapon def) | Agreed |
 | Hunted animals don't turn on you | no revenge on a hit | Bow | the animal's revenge chance on damage, or the wielder's `HuntingStealth` (check) | Agreed |
-| Shots never hit allies | | Heavy, Shotgun, Rifle | the friendly-fire intercept chance (check) | Agreed |
+| Shots never hit allies | | Heavy, Shotgun, Rifle | `Projectile.CanHit` postfix for bullets; absorbed in the `Pawn.PreApplyDamage` prefix for blasts | Built |
 | Ignores cover | | Rifle, Pistol | the cover chance in `ShotReport` (check) | Agreed |
 | Wielder melee dodge | +6 raw points on `MeleeDodgeChance`, about six Melee levels | Blade, Blunt | a stat part on the wielder's `MeleeDodgeChance`, before the stat's curve | Built |
 | Wielder pain threshold | | any weapon | the wielder's `PainShockThreshold` (check) | Agreed |
@@ -176,6 +176,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Hunter-Killer Doctrine | Rifle | Accuracy | Mechanoid damage | Strong |
 | Breacher's Spread | Shotgun | Damage | Stagger | Strong |
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
+| Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
 
 ## Planned traditions
 
@@ -201,7 +202,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Rifle | Range | Ignores cover |
 | Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
-| Heavy | Damage | Shots never hit allies |
 | Armour | Heat armour | Fireproof |
 | Armour | Sharp armour | Deflects shots |
 | Headgear | Sharp armour | Clear sight |
