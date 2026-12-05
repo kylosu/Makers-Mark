@@ -68,6 +68,14 @@ A lost tradition is knowledge, not one item. Your masters reforge it onto any pi
 
 A world draws two to four Ancient traditions. Each fixes a gear category and a trait, and rolls the trait's size once, 20-25% for most and 25-35% where the stat only matters in some colonies, such as insulation. Each also gives gear an effect no faction trait can roll. The effect is on the item's info card.
 
+[h2]Runic traditions[/h2]
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-runic.png[/img]
+
+Runic traditions need Ideology. A world draws one or two on top of its Ancient ones. The first stone comes from an ancient danger or a relic hunt, and the chain then works like any other lost tradition. Reforging one uses an ancient relic part.
+
+A Runic tradition has no effect. Its trait starts at 10% and grows to 30% with what the item goes through. Weapons count kills of hostile people and mechanoids, whoever wields them, but the Farshot Yew counts only kills from at least three quarters of its range. Apparel counts days worn, and the Shield-Wall War-Coat counts hostile hits its armour turns aside or halves. At 30% the item is fully awakened, a letter announces it, and it earns a name such as Oathbreaker. The name changes no numbers. Reforging the tag away removes the growth and the name.
+
 [h2]Requirements and compatibility[/h2]
 
 [list]

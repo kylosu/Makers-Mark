@@ -706,6 +706,58 @@ def lost_ancient():
     save(im, "lost-traditions-ancient.png")
 
 
+RUNIC = ((96, 104, 62), (28, 30, 18), (222, 212, 150), (152, 146, 96))
+VOID = ((98, 54, 96), (30, 14, 32), (232, 156, 220), (166, 104, 156))
+ARCHOTECH = ((46, 112, 128), (12, 32, 40), (132, 226, 236), (88, 168, 182))
+TOLL = (238, 150, 130)  # the cost side of a Void effect, against GOOD for the benefit
+
+
+def lost_runic():
+    """Runic traditions: a Vow-Steel longsword grows from fresh to awakened and named, then the six traditions and what
+    each counts. Numbers come from the defs and the English growth lines; "Oathbreaker" is one of the names
+    MakersMark_RunicName can roll (Oath + breaker)."""
+    defs = lost_defs("runic")
+    vow = defs["MakersMark_Runic_VowSteel"]
+    lo, hi, n = int(vow["low"]), int(vow["high"]), vow["deeds"]
+    r, cy, cw, ch, top = 80, 238, 580, 118, 590
+    h = top + 3 * (ch + 14) + 150
+    xs = [W * (2 * i + 1) // 6 for i in range(3)]
+    im = card_map(W, h, [(x, cy + 40, RUNIC) for x in xs] + [(W // 4, h - 300, RUNIC), (W * 3 // 4, h - 300, RUNIC)])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 30, "RUNIC TRADITIONS", 46, anchor="ma")
+    centred(d, W // 2, 90, "Needs Ideology. The trait grows with what the item goes through.", font(26), TEXT)
+    stages = [("Fresh", f"+{lo}% damage", f"0 / {n} kills", "Vow-Steel (steel longsword)"),
+              ("Growing", f"+{(lo + hi) // 2}% damage", f"{n // 2} / {n} kills", "Vow-Steel (steel longsword)"),
+              ("Awakened", f"+{hi}% damage", "fully awakened", "Oathbreaker (steel longsword)")]
+    for i, (x, (name, trait, progress, item)) in enumerate(zip(xs, stages)):
+        medallion(im, x, cy, r, RUNIC[3], sprite("Longsword"))
+        d = ImageDraw.Draw(im)
+        title(d, x, cy + r + 24, name.upper(), 36, anchor="ma")
+        centred(d, x, cy + r + 76, trait, font(28, "bold"), GOOD)
+        centred(d, x, cy + r + 114, progress, font(24), MUTED)
+        centred(d, x, cy + r + 148, item, font(24, "semibold"), TEXT)
+    for x in xs[:-1]:
+        ax = x + W // 6 - 14
+        d.polygon([(ax, cy - 14), (ax + 28, cy), (ax, cy + 14)], fill=MUTED)
+    centred(d, W // 2, 520, "A fully awakened item earns a name. The name changes no numbers.", font(26), TEXT)
+    for i, t in enumerate(defs.values()):
+        col, row = divmod(i, 3)
+        x, y = 40 + col * (cw + 32), top + row * (ch + 14)
+        sheet(im, (x, y, x + cw, y + ch), RUNIC)
+        d = ImageDraw.Draw(im)
+        d.text((x + 24, y + 12), t["name"], font=font(28, "semibold"), fill=TEXT)
+        d.text((x + 24, y + 50), f"{t['category']}: +{t['low']}% to +{t['high']}% {t['trait']}", font=font(24, "bold"), fill=GOOD)
+        what = {"Kills": "kills", "LongRangeKills": "long-range kills", "DaysWorn": "days worn",
+                "HitsAbsorbed": "hits absorbed"}[t["deed"]]
+        d.text((x + 24, y + 82), f"Fully grown after {t['deeds']} {what}", font=font(24), fill=MUTED)
+    y = top + 3 * (ch + 14) + 8
+    d.text((60, y), "FIRST STONE", font=font(20, "semibold"), fill=RUNIC[2])
+    paragraph(d, 60, y + 28, "From an ancient danger or a relic hunt.", font(24), TEXT, 520)
+    d.text((W // 2 + 20, y), "REFORGING", font=font(20, "semibold"), fill=RUNIC[2])
+    paragraph(d, W // 2 + 20, y + 28, "Uses one ancient relic part.", font(24), TEXT, 520)
+    save(im.crop((0, 0, W, y + 80)), "lost-traditions-runic.png")
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -729,7 +781,7 @@ def preview():
 
 
 if __name__ == "__main__":
-    PANELS = {"lost-ancient": lost_ancient}
+    PANELS = {"lost-ancient": lost_ancient, "lost-runic": lost_runic}
     if sys.argv[1:] == ["preview"]:
         preview()
     elif sys.argv[1:] and sys.argv[1] in PANELS:
