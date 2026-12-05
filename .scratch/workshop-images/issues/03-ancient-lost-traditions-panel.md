@@ -1,6 +1,6 @@
 # 03: A Workshop image of the Ancient lost traditions
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** ancient-traditions 12 and ancient-rebalance 04 (the roster and effects it shows)
 
@@ -17,7 +17,7 @@
 
 ## Acceptance criteria
 
-- [ ] The panel is built by the script and matches the shipped defs.
-- [ ] It is readable at 636 pixels wide.
-- [ ] `steam-description.md` shows it with the other lost tradition panels.
-- [ ] Nothing is pushed or published without the user's approval.
+- [x] The panel is built by the script and matches the shipped defs.
+- [x] It is readable at 636 pixels wide.
+- [x] `steam-description.md` shows it with the other lost tradition panels.
+- [x] Nothing is pushed or published without the user's approval.

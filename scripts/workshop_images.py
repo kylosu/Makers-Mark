@@ -588,6 +588,124 @@ def lost_reach():
     save(im, "lost-tradition-reach.png")
 
 
+# --------------------------------------------------------------------------------------------------------------------
+# The lost tradition roster panels: Ancient, Runic, Void and Archotech
+
+DEFS = ROOT / "1.7" / "Defs" / "LostTraditions"
+LOST_FILES = {
+    "ancient": DEFS / "LostTraditionDefs.xml",
+    "archotech": DEFS / "ArchotechTraditionDefs.xml",
+    "runic": ROOT / "1.7" / "Ideology" / "Defs" / "LostTraditions" / "RunicTraditionDefs.xml",
+    "void": ROOT / "1.7" / "Anomaly" / "Defs" / "LostTraditions" / "VoidTraditionDefs.xml",
+}
+# How many deeds take a Runic tag from its start to its cap when the def does not say (Source/RunicGrowth.cs).
+DEED_DEFAULT = {"Kills": 50, "LongRangeKills": 30, "DaysWorn": 60, "HitsAbsorbed": 100}
+WEAPONS = {"Blade", "Blunt", "Bow", "Pistol", "Rifle", "Shotgun", "Heavy"}
+
+
+def lost_defs(flavour):
+    """The shipped lost tradition defs of one flavour, by defName: name, category, trait, size range and the rest."""
+    from xml.etree import ElementTree as ET
+    bonuses = {b.findtext("defName"): b.findtext("label") for b in ET.parse(ROOT / "Defs" / "CraftBonusDefs.xml").getroot()}
+    out = {}
+    for e in ET.parse(LOST_FILES[flavour]).getroot():
+        if not e.tag.endswith("LostTraditionDef"):
+            continue
+        g = lambda tag, e=e: e.findtext(tag)
+        deed = g("deed") or ("Kills" if g("category") in WEAPONS else "DaysWorn")
+        out[g("defName")] = dict(
+            name=g("label"), category=g("category"), trait=bonuses[g("bonus")], effect=g("lostEffect"),
+            low=g("minPercent") or g("startPercent"), high=g("maxPercent") or g("capPercent"), deed=deed,
+            deeds=int(g("deedCount") or DEED_DEFAULT[deed]), fragments=g("fragments"), panic=g("panicChance"))
+    return out
+
+
+def size_range(d, sign="+"):
+    return f"{sign}{d['low']}-{d['high']}%" if d["low"] != d["high"] else f"{sign}{d['low']}%"
+
+
+def wrap(d, text, f, width):
+    lines, line = [], ""
+    for word in text.split():
+        if line and d.textlength(line + " " + word, font=f) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    return lines + [line]
+
+
+def paragraph(d, x, y, text, f, fill, width, gap=6):
+    """Wrapped text from (x, y); returns the y below it."""
+    for line in wrap(d, text, f, width):
+        d.text((x, y), line, font=f, fill=fill)
+        y += f.size + gap
+    return y
+
+
+def sheet(im, box, colours):
+    """A dark rounded card behind one tradition, so its text holds against the map."""
+    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle(box, radius=24, fill=(8, 8, 14, 176), outline=colours[3] + (200,), width=3)
+    im.alpha_composite(layer)
+
+
+def tradition_card(im, x, y, w, h, colours, art, kicker, name, trait, effect, badge=None):
+    """A tradition as its info card would sum it up: category, name, trait and effect beside the gear."""
+    sheet(im, (x, y, x + w, y + h), colours)
+    medallion(im, x + 76, y + h // 2, 52, colours[3], art, badge=badge)
+    d = ImageDraw.Draw(im)
+    tx, width = x + 150, w - 150 - 22
+    d.text((tx, y + 16), kicker.upper(), font=font(20, "semibold"), fill=colours[2])
+    d.text((tx, y + 44), name, font=font(28, "semibold"), fill=TEXT)
+    d.text((tx, y + 84), trait, font=font(26, "bold"), fill=GOOD)
+    end = paragraph(d, tx, y + 120, effect, font(24), MUTED, width, gap=4)
+    assert end <= y + h + 4, f"{name}: text runs past the card ({end} > {y + h})"
+    assert d.textlength(name, font=font(28, "semibold")) <= width, f"{name}: name too wide"
+
+
+def roster(colours, title_text, subtitle, cards, card_h=184, top=118):
+    """Two columns of tradition cards under a title and a one-line subtitle. Each card is (art, kicker, name, trait,
+    effect, badge). The first half of the list fills the left column. Returns the image and the y below the cards."""
+    cw, gap = 580, 32
+    rows = (len(cards) + 1) // 2
+    bottom = top + 30 + rows * (card_h + 16)
+    h = bottom + 70
+    im = card_map(W, h, [(W // 4, h // 2, colours), (W * 3 // 4, h // 2, colours)])
+    d = ImageDraw.Draw(im)
+    title(d, W // 2, 30, title_text, 46, anchor="ma")
+    centred(d, W // 2, 90, subtitle, font(26), TEXT)
+    for i, card in enumerate(cards):
+        col, row = divmod(i, rows)
+        art, kicker, name, trait, effect, badge = card
+        tradition_card(im, 40 + col * (cw + gap), top + 30 + row * (card_h + 16), cw, card_h, colours, art, kicker, name,
+                       trait, effect, badge)
+    return im, bottom
+
+
+def lost_ancient():
+    """The rewards: eight Ancient traditions, one for each gear category. Effect lines are the English Keyed values."""
+    defs = lost_defs("ancient")
+    pick = [("MakersMark_Lost_IroncladProtocol", "PlateArmor", "Slower wear: -30% damage taken and deterioration"),
+            ("MakersMark_Lost_LastFoundryEdge", "Longsword", "Bleeding wounds: +50% bleeding"),
+            ("MakersMark_Lost_HullBreakerCadence", "Mace", "EMP on hit: 2 s stun on hit"),
+            ("MakersMark_Lost_WindwrightDraw", "BowRecurve", "Hunted animals stay calm: no revenge on a hit"),
+            ("MakersMark_Lost_InterrogatorsLoad", "Revolver", "Wounds hurt more: +50% pain from wounds"),
+            ("MakersMark_Lost_OverwatchGeometry", "BoltActionRifle", "Ignores cover: cover doesn't spoil the aim"),
+            ("MakersMark_Lost_FalloutWardensHood", "AdvancedHelmet", "Gas immunity: immune to toxic gas and fallout"),
+            ("MakersMark_Lost_PortersFrame", "SmokepopPack", "More carrying: +50% carrying")]
+    cards = []
+    for key, art, effect in pick:
+        t = defs[key]
+        cards.append((sprite(art), t["category"], t["name"], f"{size_range(t)} {t['trait']}", effect,
+                      ("AncientRelic", ANCIENT[2])))
+    im, bottom = roster(ANCIENT, "WHAT THERE IS TO FIND",
+                f"{len(defs)} Ancient traditions, and a world draws two to four. Eight of them:", cards)
+    d = ImageDraw.Draw(im)
+    centred(d, W // 2, bottom + 8, "Each tradition's trait size is rolled once per world, within the range shown.", font(24), MUTED)
+    save(im, "lost-traditions-ancient.png")
+
+
 def preview():
     """About/Preview.png: the title over three factions and their crafts, at RimWorld's 16:9 preview size."""
     pw, ph, cy = 1280, 720, 385
@@ -611,7 +729,12 @@ def preview():
 
 
 if __name__ == "__main__":
+    PANELS = {"lost-ancient": lost_ancient}
     if sys.argv[1:] == ["preview"]:
         preview()
+    elif sys.argv[1:] and sys.argv[1] in PANELS:
+        PANELS[sys.argv[1]]()  # one panel, by name, to re-render only it
     else:
         speciality(); traits(); masters(); license(); reforge(); founding(); lost(); lost_reach()
+        for panel in PANELS.values():
+            panel()

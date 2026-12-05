@@ -52,6 +52,22 @@ Select a weapon or piece of apparel and press Reforge to have a colony master re
 
 Seals come from a friendly faction's traders, its quest rewards, gifts from allies, and from hostile masters, raid leaders and attacked settlements. A faction that is always hostile can only be reached through the last of these.
 
+[h2]Lost traditions[/h2]
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition.png[/img]
+
+Lost traditions are crafts no faction teaches any more, and each exists once in a world. A tradition is split into two to four fragments. The first lies in an ancient danger or comes from a hacked ancient terminal, and finding it starts a quest. Each fragment between the first and the last lies in its own guarded ancient site, and each one you bring home points to the next. The fragment before the last shows which settlement holds the last. Its trader sells it for 1,500 silver, or you can raid the settlement.
+
+With every fragment on your map, any colonist can study them at a research bench. Finishing teaches the tradition to your colony. Lost traditions need RimWorld 1.7.
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-tradition-reach.png[/img]
+
+A lost tradition is knowledge, not one item. Your masters reforge it onto any piece in its category, of any era, and you choose every piece that carries it. Each reforge uses one ancient relic part in place of a seal. Parts turn up in ancient dangers and in the ancient sites the quest sends you to.
+
+[img]https://raw.githubusercontent.com/kylosu/Makers-Mark/refs/heads/main/docs/images/workshop/lost-traditions-ancient.png[/img]
+
+A world draws two to four Ancient traditions. Each fixes a gear category and a trait, and rolls the trait's size once, 20-25% for most and 25-35% where the stat only matters in some colonies, such as insulation. Each also gives gear an effect no faction trait can roll. The effect is on the item's info card.
+
 [h2]Requirements and compatibility[/h2]
 
 [list]
