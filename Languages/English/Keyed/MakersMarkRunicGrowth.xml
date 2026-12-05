@@ -21,5 +21,16 @@
 
   <!-- Letter when a Runic tag reaches its cap. {0} the item, {1} the tradition's name, {2} the cap in whole percent. -->
   <MakersMark_RunicAwakened_Label>Runic gear awakened</MakersMark_RunicAwakened_Label>
+  <!-- {0} is the item by its new name, as its label shows it (see MakersMark_RunicName_Label). -->
   <MakersMark_RunicAwakened_Text>{0} is fully awakened. Its {1} bonus has reached {2}% and grows no further.</MakersMark_RunicAwakened_Text>
+
+  <!-- The label of a fully awakened item. {0} the name the awakening gave it, {1} the item's label otherwise. Reads "Oathbreaker (steel longsword)". -->
+  <MakersMark_RunicName_Label>{0} ({1})</MakersMark_RunicName_Label>
+  <!-- Used only if the name rules give nothing. -->
+  <MakersMark_RunicName_Fallback>Awakened</MakersMark_RunicName_Fallback>
+  <!-- Added to the tag's line in the Traits text. {0} the name. Reads "Vow-Steel (Blade): +30% damage named Oathbreaker". -->
+  <MakersMark_TagNamed>named {0}</MakersMark_TagNamed>
+  <!-- Info card line: the name an awakened item earned, shown here as well as in its label (a relic keeps its own label). -->
+  <MakersMark_RunicName_CardLabel>Awakened name</MakersMark_RunicName_CardLabel>
+  <MakersMark_RunicName_CardDesc>Fully awakened, this item earned the name {0}. The name changes no numbers, and is lost if the tag is reforged off.</MakersMark_RunicName_CardDesc>
 </LanguageData>

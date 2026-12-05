@@ -22,7 +22,8 @@ public sealed class LostTraditionsBatch : Batch
         RunicOnce = P + "runic-draw-happens-once", Deeds = P + "runic-deed-defaults-by-category", Kills = P + "runic-weapon-grows-with-qualifying-kills",
         Transfer = P + "runic-growth-follows-the-item-and-resets-on-reforge", GrowthCard = P + "runic-card-shows-bonus-cap-and-progress",
         Cap = P + "runic-weapon-stops-at-cap-and-awakens-once", Others = P + "faction-colony-and-ancient-tags-keep-their-bonus",
-        GrowthReload = P + "runic-growth-survives-reload", GrowthLabel = "Vow-Steel growth",
+        GrowthReload = P + "runic-growth-survives-reload",
+        Named = P + "awakened-item-earns-a-name", NameReforged = P + "awakened-name-is-lost-on-reforge", NameRelic = P + "awakened-relic-keeps-its-label", GrowthLabel = "Vow-Steel growth",
         WornDays = P + "runic-apparel-grows-with-days-worn", WornCap = P + "runic-apparel-awakens-at-its-cap", WornReload = P + "runic-apparel-growth-survives-reload",
         LongRange = P + "runic-bow-grows-only-with-long-range-kills",
         VoidDefs = P + "void-defs-load-with-anomaly", VoidDraw = P + "void-draws-only-with-anomaly-content", VoidLoot = P + "void-never-drops-from-loot-or-terminals",
@@ -58,6 +59,9 @@ public sealed class LostTraditionsBatch : Batch
         new PlannedCase(Transfer, Levels.Mechanical, "growth stays with the weapon when a raider wields it and keeps counting; a copy starts fresh; reforging the tag off and on again starts it at 10%"),
         new PlannedCase(GrowthCard, Levels.PlayerWorkflow, "the info card shows the current bonus, the cap and the kill progress, \"18% of 30% (22 / 50 kills)\""),
         new PlannedCase(Cap, Levels.Mechanical, "the 50th kill takes the bonus to its 30% cap, one awakening letter names the weapon, a further kill changes nothing and the card says fully awakened"),
+        new PlannedCase(Named, Levels.Mechanical, "an item that reaches its cap earns a name shown in its label, the awakening letter and the info card, with its bonus unchanged, and an awakened tag with no name is named on load"),
+        new PlannedCase(NameReforged, Levels.Mechanical, "reforging the Runic tag off removes the name, and awakening it again gives it one"),
+        new PlannedCase(NameRelic, Levels.Mechanical, "a relic that awakens keeps its relic label and shows the Runic name on its info card and in the letter"),
         new PlannedCase(Others, Levels.Mechanical, "Ancient, faction and colony tags keep their stored bonus and never grow"),
         new PlannedCase(GrowthReload, Levels.Mechanical, "after save and load a grown weapon keeps its kills and bonus, an awakened one stays awakened, and a kill after sends no second letter"),
         new PlannedCase(WornDays, Levels.Mechanical, "worn Runic apparel gains a day per 60000 ticks worn, by anyone and across a change of wearer, none while lying on the map; the card shows \"11% of 30% (3 / 60 days worn)\""),
@@ -114,6 +118,7 @@ public sealed class LostTraditionsBatch : Batch
                 var heldTag = held == null ? null : CompMakerTags.Of(held)?.Tags.FirstOrDefault(t => t.Grows);
                 g.Step(heldTag != null && heldTag.deeds == 50 && heldTag.awakened && heldTag.CurrentPercent == 30, "the wielded weapon is still fully awakened at 30%");
                 g.Step(held != null && Fixtures.Line(Fixtures.Card(held), GrowthLabel) == "30%, fully awakened", "its info card still says fully awakened");
+                g.Step(heldTag != null && heldTag.runicName == ctx.Recall("awakeName") && held.LabelCap.ToString().Contains(heldTag.runicName), "it keeps its name through the save, in its label");
                 int letters = AwakeningLetters();
                 if (wielder != null && held != null) Slay(SpawnHostile(wielder.Position + new IntVec3(1, 0, 0)), wielder);
                 g.Step(heldTag != null && heldTag.deeds == 50 && AwakeningLetters() == letters, "a kill after the reload sends no second letter");
@@ -756,7 +761,8 @@ public sealed class LostTraditionsBatch : Batch
             awakeTag.deeds = RunicDef.DeedCount - 1;
             wielder.equipment.AddEquipment(awake);
             Slay(SpawnHostile(wielder.Position + new IntVec3(0, 0, 1)), wielder);
-            c.Step(awakeTag.awakened && awakeTag.deeds == 50, "a wielded Runic weapon is fully awakened before the save");
+            c.Step(awakeTag.awakened && awakeTag.deeds == 50 && !awakeTag.runicName.NullOrEmpty(), "a wielded Runic weapon is fully awakened and named before the save");
+            ctx.Remember("awakeName", awakeTag.runicName);
             var worn = RunicHelm(out var wornTag);
             wornTag.deeds = 22;
             wornTag.wornTicks = 12345;
@@ -881,6 +887,84 @@ public sealed class LostTraditionsBatch : Batch
             c.Step(AwakeningLetters() == letters + 1 && (letter as ChoiceLetter)?.Text.ToString().Contains(weapon.LabelCap) == true, "one awakening letter names the weapon");
             c.Step(Slay(SpawnHostile(near), killer) && tag.deeds == 50 && tag.CurrentPercent == 30 && AwakeningLetters() == letters + 1, "a further kill keeps it at 30% and sends no second letter");
             c.Step(Fixtures.Line(Fixtures.Card(weapon), GrowthLabel) == "30%, fully awakened", "the info card says fully awakened");
+            c.Conclude();
+        }
+
+        // The name an awakened item earns (runic-traditions/08).
+        string earned;
+        {
+            var c = ctx.Begin(Named);
+            earned = tag.runicName;
+            c.Observe("name", earned ?? "none").Observe("label", weapon.LabelCap.ToString());
+            c.Step(!earned.NullOrEmpty(), "the awakened tag has a name");
+            c.Step(weapon.LabelCap.ToString().Contains(earned + " (") && weapon.LabelCap.ToString().EndsWith(")"), "the item's label shows the name in front of its own label");
+            var letter = Find.LetterStack.LettersListForReading.LastOrDefault(l => l.Label.ToString() == "Runic gear awakened");
+            c.Step((letter as ChoiceLetter)?.Text.ToString().Contains(earned) == true, "the awakening letter names the item by its new name");
+            c.Step(Fixtures.Line(Fixtures.Card(weapon), "Awakened name") == earned, "the info card shows the name");
+            c.Step(Fixtures.Line(Fixtures.Card(weapon), "Traits") != null && CompMakerTags.Of(weapon).Tags.Count > 0, "the Traits line is still there");
+            c.Step(System.Math.Abs(Ratio() - 1.30f) < 0.001f, "the name changes no numbers (damage x" + Ratio().ToString("0.###") + ")");
+            Slay(SpawnHostile(near), killer);
+            c.Step(tag.runicName == earned, "a further kill keeps the name");
+            var copy = tag.Copy();
+            c.Step(copy.runicName == null && !copy.awakened, "a copy of the tag starts with no name");
+            // A save from before names: an awakened tag with no name is named on load, the same each time.
+            string kept = tag.runicName;
+            tag.runicName = null;
+            RunicGrowth.NameOnLoad(weapon, tag);
+            string first = tag.runicName;
+            tag.runicName = null;
+            RunicGrowth.NameOnLoad(weapon, tag);
+            c.Step(!first.NullOrEmpty() && tag.runicName == first, "an awakened tag with no name is named on load, the same each time");
+            tag.runicName = kept;
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(NameReforged);
+            var comp = CompMakerTags.Of(weapon);
+            int slot = comp.Tags.ToList().IndexOf(tag);
+            var other = defs.First(d => d.flavour == LostFlavour.Ancient).Roll();
+            c.Step(comp.Overwrite(slot, other) && weapon.LabelCap.ToString().IndexOf(earned, System.StringComparison.Ordinal) < 0, "reforging the Runic tag off removes the name from the label");
+            c.Step(comp.Overwrite(slot, RunicDef.Roll()) && comp.Tags[slot].runicName == null && comp.RunicName == null, "reforging it back on starts with no name");
+            tag = comp.Tags[slot];
+            tag.deeds = 49;
+            Slay(SpawnHostile(near), killer);
+            c.Step(tag.awakened && !tag.runicName.NullOrEmpty() && weapon.LabelCap.ToString().Contains(tag.runicName), "awakening again gives it a name (" + tag.runicName + ")");
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(NameRelic);
+            var ideo = Faction.OfPlayer.ideos?.PrimaryIdeo;
+            var relicWeapon = RunicWeapon(out var relicTag);
+            var styleable = relicWeapon.TryGetComp<CompStyleable>();
+            var relic = ideo?.PreceptsListForReading.OfType<Precept_Relic>().FirstOrDefault();
+            if (relic == null && ideo != null)
+            {
+                relic = (Precept_Relic)PreceptMaker.MakePrecept(PreceptDefOf.IdeoRelic);
+                ideo.AddPrecept(relic, init: true);
+            }
+            c.Step(styleable != null && relic != null, "a Runic weapon can be given a relic precept");
+            if (styleable != null && relic != null)
+            {
+                styleable.SourcePrecept = relic;
+                string plain = relicWeapon.LabelCap;
+                relicTag.deeds = RunicDef.DeedCount - 1;
+                killer.equipment.Remove(weapon);
+                killer.equipment.AddEquipment(relicWeapon);
+                Slay(SpawnHostile(near), killer);
+                string name = relicTag.runicName;
+                c.Observe("name", name ?? "none").Observe("label", relicWeapon.LabelCap.ToString());
+                c.Step(relicTag.awakened && !name.NullOrEmpty(), "the relic weapon awakened and has a name");
+                c.Step(relicWeapon.StyleSourcePrecept is Precept_Relic && relicWeapon.LabelCap.ToString().IndexOf(name, System.StringComparison.Ordinal) < 0, "its label is still the relic's, without the Runic name");
+                c.Step(Fixtures.Line(Fixtures.Card(relicWeapon), "Awakened name") == name, "its info card shows the Runic name");
+                var letter = Find.LetterStack.LettersListForReading.LastOrDefault(l => l.Label.ToString() == "Runic gear awakened");
+                c.Step((letter as ChoiceLetter)?.Text.ToString().Contains(name) == true, "the awakening letter names it by the Runic name");
+                styleable.SourcePrecept = null;
+                c.Step(relicWeapon.LabelCap.ToString().Contains(name), "with no relic precept the name shows in the label");
+                killer.equipment.Remove(relicWeapon);
+                killer.equipment.AddEquipment(weapon);
+            }
             c.Conclude();
         }
 
