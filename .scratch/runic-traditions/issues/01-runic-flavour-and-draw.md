@@ -27,3 +27,7 @@ This ticket doesn't change the first-fragment sources (that's 04), so test the c
 - [x] Through dev actions, a Runic tradition runs from first fragment to a reforged item, which shows its start bonus on the info card.
 - [x] A save with Runic tags loads without errors after Ideology is turned off.
 - [x] Drawn Runic traditions survive a save and reload.
+
+## Comments
+
+Saga-Whetting and Helm of the Carved Brow went from 2 fragments to 3, so every Runic chain has three with the second at a guarded site.

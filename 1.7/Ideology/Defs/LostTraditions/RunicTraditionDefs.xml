@@ -24,7 +24,7 @@
     <flavour>Runic</flavour>
     <category>Blade</category>
     <bonus>MakersMark_Blade_Penetration</bonus>
-    <fragments>2</fragments>
+    <fragments>3</fragments>
     <startPercent>10</startPercent>
     <capPercent>30</capPercent>
   </MakersMark.LostTraditionDef>
@@ -64,7 +64,7 @@
     <flavour>Runic</flavour>
     <category>Headgear</category>
     <bonus>MakersMark_Armour_Blunt</bonus>
-    <fragments>2</fragments>
+    <fragments>3</fragments>
     <startPercent>10</startPercent>
     <capPercent>30</capPercent>
   </MakersMark.LostTraditionDef>
