@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw "Another checkout holds the RimWorld install; s
 
 # Runtime folders copied to the Mods folder. Keep this list equal to DevTests/devtests.json runtimeFolders and ModHarness.RuntimeFolders.
 # The folder is named without the apostrophe, which keeps it out of paths.
-$folders = @("About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures") |
+$folders = @("About", "1.6", "1.7", "Languages", "Defs", "Patches", "Textures", "Extras") |
     Where-Object { Test-Path -LiteralPath (Join-Path $PSScriptRoot $_) }
 
 Invoke-RimWorldModDeploy `
