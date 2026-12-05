@@ -15,7 +15,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string P = "makersmark.losteffects.";
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
-        Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
+        Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
         Cover = P + "ignores-cover";
     public const string Perf = "perf.lost-effects";
 
@@ -45,6 +45,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
         new PlannedCase(OnePawn, Levels.Mechanical, "a pawn has an effect from its primary weapon or its worn apparel and not once both are gone; two worn pieces, or a weapon and a piece, with more carrying give x1.5, and each explanation shows the line once"),
+        new PlannedCase(Dodge, Levels.Mechanical, "a colonist wielding a weapon with melee dodge has a higher MeleeDodgeChance than without, it adds six raw points before the stat's curve (about 12 points of dodge for a mid-skill fighter), the explanation names the tradition, and the bonus is gone the moment the weapon is unequipped"),
         new PlannedCase(Card, Levels.PlayerWorkflow, "the info card has one line per effect, naming it with its size, on a weapon and on apparel"),
         new PlannedCase(Perf, Levels.Diagnostic, $"the self-repair sweep over {ItemsAtScale} damaged items and a colony's gear takes under {SweepBudgetMs} ms, and the wear and mechanoid hit patches add under {HitBudgetMs} ms to {HitsAtScale} hits"),
     };
@@ -63,7 +64,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.PsychicDaze, LostEffect.PsychicPanic, LostEffect.PsychicAttunement, LostEffect.CalmMind, LostEffect.PsychicWard, LostEffect.SootheAura }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.PsychicDaze, LostEffect.PsychicPanic, LostEffect.PsychicAttunement, LostEffect.CalmMind, LostEffect.PsychicWard, LostEffect.SootheAura }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -376,6 +377,28 @@ public sealed class LostTraditionEffectsBatch : Batch
         }
 
         {
+            var c = ctx.Begin(Dodge);
+            var stat = StatDefOf.MeleeDodgeChance;
+            float bare = colonist.GetStatValue(stat);
+            colonist.equipment.AddEquipment((ThingWithComps)Make(sword));
+            float plainBlade = colonist.GetStatValue(stat);
+            colonist.equipment.DestroyAllEquipment();
+            colonist.equipment.AddEquipment((ThingWithComps)Make(sword, "MakersMark_Lost_DuellistsMeasure"));
+            float withEffect = colonist.GetStatValue(stat);
+            string explanation = stat.Worker.GetExplanationFull(StatRequest.For(colonist), stat.toStringNumberSense, withEffect);
+            colonist.equipment.DestroyAllEquipment();
+            float removed = colonist.GetStatValue(stat);
+            c.Observe("dodge bare / plain sword / with the effect / removed", $"{bare} / {plainBlade} / {withEffect} / {removed}");
+            c.Step(System.Math.Abs(plainBlade - bare) < 0.0001f, "an untagged sword changes nothing");
+            c.Step(withEffect > bare, "wielding the effect raises the melee dodge chance");
+            // The stat's curve runs (5, 0) to (20, 0.30): a raw 11 gives 0.12 and 6 more raw points give 0.24, so about +12 points for this mid-skill fighter.
+            c.Step(System.Math.Abs(withEffect - bare - 0.12f) < 0.01f, "the effect adds about 12 points of dodge to a mid-skill fighter (six raw points, before the curve)");
+            c.Step(explanation.Contains("Duellist's Measure"), "the explanation names the tradition");
+            c.Step(System.Math.Abs(removed - bare) < 0.0001f && !LostEffects.OnPawn(colonist, LostEffect.MeleeDodge), "unequipping the weapon removes the bonus at once");
+            c.Conclude();
+        }
+
+        {
             var c = ctx.Begin(Repair);
             float rate = LostEffects.RepairPerHour;
             var worn = (Apparel)Make(vest, "MakersMark_Lost_CrownOfTheWatch");
@@ -443,6 +466,7 @@ public sealed class LostTraditionEffectsBatch : Batch
                 ("MakersMark_Lost_HunterKillerDoctrine", sword, "Mechanoid damage", "+25% damage to mechanoids"),
                 ("MakersMark_Lost_OverwatchGeometry", DefDatabase<ThingDef>.GetNamed("Gun_BoltActionRifle"), "Ignores cover", "Cover doesn't spoil the aim"),
                 ("MakersMark_Lost_PortersFrame", vest, "More carrying", "+50% carrying"),
+                ("MakersMark_Lost_DuellistsMeasure", sword, "Melee dodge", "Dodges like 6 Melee levels better"),
             };
             foreach (var (tradition, def, label, value) in expected)
             {

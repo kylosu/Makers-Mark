@@ -164,6 +164,17 @@
   </MakersMark.LostTraditionDef>
 
   <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_DuellistsMeasure</defName>
+    <label>Duellist's Measure</label>
+    <description>A drill for the blade-schools of the old arenas, which taught a fighter to keep the distance of a single step and no more. Those who learned it moved a little before the cut came and were somewhere else when it landed. The schools closed with the arenas, and only the counting of the steps is left.</description>
+    <category>Blade</category>
+    <bonus>MakersMark_Blade_AttackSpeed</bonus>
+    <lostEffect>MeleeDodge</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
+  <MakersMark.LostTraditionDef>
     <defName>MakersMark_Lost_CloseSupportDiscipline</defName>
     <label>Close Support Discipline</label>
     <description>The drill of the fortress gunners who fired over the shoulders of their own line. Every round and every shell was laid by rule to pass those who stood beside them. The line was broken long ago, and the drill was left unwritten.</description>
