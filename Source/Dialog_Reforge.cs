@@ -423,7 +423,7 @@ public class Dialog_Reforge : Window
                 if (report.Accepted && noSupply) report = Reforging.NoSupplyReason(tradition);
                 else if (report.Accepted && materialsShort) report = "MakersMark_ReforgeNoMaterials".Translate(cost.thingDef.label, need);
                 if (!report.Accepted)
-                    shortReason = noSupply ? (tradition.NeedsRelicPart ? "MakersMark_ReforgeShortNoRelicPart" : "MakersMark_ReforgeShortNoSeal").Translate()
+                    shortReason = noSupply ? (tradition.IsLost ? tradition.LostSupply.ShortKey : "MakersMark_ReforgeShortNoSeal").Translate()
                         : materialsShort ? "MakersMark_ReforgeShortNoMaterials".Translate(cost.thingDef.label)
                         : "MakersMark_ReforgeShortUnavailable".Translate();
             }
@@ -589,7 +589,7 @@ public class Dialog_Reforge : Window
         GUI.color = Color.white;
         // Most rows wait on a seal, so the tooltip says where this faction's seals (or the relic parts) come from.
         if (!ready) TooltipHandler.TipRegion(row, c.tradition.NeedsSupply && c.supply < 1
-            ? c.report.Reason + "\n\n" + (c.tradition.NeedsRelicPart ? "MakersMark_RelicPartHint".Translate().Resolve() : SealSources.HowToGet(c.tradition))
+            ? c.report.Reason + "\n\n" + (c.tradition.IsLost ? c.tradition.LostSupply.HintKey.Translate().Resolve() : SealSources.HowToGet(c.tradition))
             : c.report.Reason);
         // Clicking the selected slot's pick again clears it; a row that cannot go in this slot now is not picked.
         if (Widgets.ButtonInvisible(row))
@@ -756,12 +756,13 @@ public class Dialog_Reforge : Window
         }
 
         // A lost tradition costs a relic part in place of a seal; with both kinds picked it sits under the work line.
-        var withPart = chosen.Where(t => t.NeedsRelicPart).ToList();
-        if (withPart.Count > 0)
+        // One entry per supply (relic parts, shards): picks of one flavour share a count. Several supplies share the one line.
+        var lostGroups = chosen.Where(t => t.IsLost).GroupBy(t => t.LostSupply).ToList();
+        if (lostGroups.Count > 0)
         {
-            int held = withPart[0].SupplyCount(map);
-            Requirement(new Rect(withSeal.Count == 0 ? x2 : x3, row2, withSeal.Count == 0 ? w2 - Gap : w3, 24f), withPart[0].SupplyDef,
-                "MakersMark_ReforgeCostRelicPart".Translate(withPart.Count, held), held >= withPart.Count);
+            var parts = lostGroups.Select(g => (g.Key, n: g.Count(), held: g.First().SupplyCount(map))).ToList();
+            Requirement(new Rect(withSeal.Count == 0 ? x2 : x3, row2, withSeal.Count == 0 ? w2 - Gap : w3, 24f), lostGroups[0].First().SupplyDef,
+                string.Join(", ", parts.Select(p => p.Key.CostKey.Translate(p.n, p.held).Resolve())), parts.All(p => p.held >= p.n));
         }
 
         // Work is time, not something the colony can lack, so it has no tick.

@@ -17,16 +17,8 @@ public static class MakersMarkRelicDefOf
 /// </summary>
 public static class RelicParts
 {
-    public static bool IsRelicPart(Thing thing) => thing != null && thing.def == MakersMarkRelicDefOf.MakersMark_RelicPart;
+    public static bool IsRelicPart(Thing thing) => ReforgeSupplies.RelicPart.IsSupply(thing);
 
     /// <summary>How many relic parts lie in the colony's reach on the map, not forbidden.</summary>
-    public static int Count(Map map)
-    {
-        var def = MakersMarkRelicDefOf.MakersMark_RelicPart;
-        if (map == null || def == null) return 0;
-        int total = 0;
-        foreach (var t in map.listerThings.ThingsOfDef(def))
-            if (!t.IsForbidden(Faction.OfPlayer)) total += t.stackCount;
-        return total;
-    }
+    public static int Count(Map map) => ReforgeSupplies.RelicPart.Count(map);
 }
