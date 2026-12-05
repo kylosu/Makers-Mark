@@ -1,6 +1,6 @@
 # 04: Wounds hurt more, and marks that survive a merge
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -27,7 +27,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A wound made by the weapon has 50% more `PainOffset` than the same wound from another weapon.
-- [ ] A second hit on the same body part that merges into an unmarked wound leaves the merged wound marked, for pain and for bleed.
-- [ ] The marks survive a save and reload.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] A wound made by the weapon has 50% more `PainOffset` than the same wound from another weapon.
+- [x] A second hit on the same body part that merges into an unmarked wound leaves the merged wound marked, for pain and for bleed.
+- [x] The marks survive a save and reload.
+- [x] The def loads without config errors and the info card shows the effect.
+
+## Comments
+
+Verified in game by case makersmark.losteffects.wounds-hurt-more, including the merge for pain and bleed and the save and reload. The merge case uses Burn damage: a Cut wound has canMerge false in Core and never merges.

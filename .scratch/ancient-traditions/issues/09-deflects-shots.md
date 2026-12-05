@@ -1,6 +1,6 @@
 # 09: Deflects shots
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -30,11 +30,11 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] With the chance forced to 1 in a test, a bullet does no damage to the wearer and a melee hit and an explosion do theirs.
-- [ ] At the shipped chance, about 15% of bullet hits on the wearer over many shots do nothing.
-- [ ] A deflected shot shows a mote.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] With the chance forced to 1 in a test, a bullet does no damage to the wearer and a melee hit and an explosion do theirs.
+- [x] At the shipped chance, about 15% of bullet hits on the wearer over many shots do nothing.
+- [x] A deflected shot shows a mote.
+- [x] The def loads without config errors and the info card shows the effect.
 
 ## Comments
 
-Built and compiled (1.6 and 1.7); not yet run in game. Criteria stay unticked until `makersmark-losttraditioneffects` passes (case `makersmark.losteffects.deflects-shots`). `LostEffects.ShowLanded` was not on the branch, so this ticket added it as lost-effect-rules/02 describes (with `TryStartMote` in `LostEffectsSweep`); Stagger is not yet wired to it.
+Verified in game by case deflects-shots. The mote case moves the game clock past the cooldown first, because the absorbed bullets earlier in the case already throw the mote. One ShowLanded helper and one cooldown (LostEffectsSweep.TryStartMote) serve all effects.

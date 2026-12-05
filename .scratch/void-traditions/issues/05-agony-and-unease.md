@@ -1,6 +1,6 @@
 # 05: Agony, and tolls with Unease
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** 01
 
@@ -20,8 +20,12 @@
 
 ## Acceptance criteria
 
-- [ ] A hit with an Agony weapon adds pain to a pawn that feels it, fading over time and never above the cap; a mechanoid or a pawn without pain gets nothing.
-- [ ] Wielding an Agony weapon gives a flat −3 mood thought that ends when it's unequipped.
-- [ ] A pawn with two items that carry Unease has one −3 thought.
-- [ ] The info card shows the bonus, Agony and Unease.
-- [ ] No letter or alert is sent for the toll.
+- [x] A hit with an Agony weapon adds pain to a pawn that feels it, fading over time and never above the cap; a mechanoid or a pawn without pain gets nothing.
+- [x] Wielding an Agony weapon gives a flat −3 mood thought that ends when it's unequipped.
+- [x] A pawn with two items that carry Unease has one −3 thought.
+- [x] The info card shows the bonus, Agony and Unease.
+- [x] No letter or alert is sent for the toll.
+
+## Comments
+
+Verified in game by cases agony and unease-toll. The first run found the Agony hediff stages one stack too high (one hit gave +0.10); the stages in VoidAgonyDefs.xml now give +0.05 a hit and +0.30 at six hits.

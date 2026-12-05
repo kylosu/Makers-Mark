@@ -1,6 +1,6 @@
 # 11: Field medic
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Blocked by:** None (can start immediately)
 
@@ -30,10 +30,10 @@ Game facts were read from the decompiled 1.7 `Assembly-CSharp.dll` on 2026-12-05
 
 ## Acceptance criteria
 
-- [ ] A doctor wearing the rig tends a patient on the ground at a higher quality than without it, by the stated amount and never above the medicine's maximum.
-- [ ] Tending a patient in a bed is unchanged.
-- [ ] The def loads without config errors and the info card shows the effect.
+- [x] A doctor wearing the rig tends a patient on the ground at a higher quality than without it, by the stated amount and never above the medicine's maximum.
+- [x] Tending a patient in a bed is unchanged.
+- [x] The def loads without config errors and the info card shows the effect.
 
 ## Comments
 
-Built and compiling (1.7 and 1.6 Source, DevTests). The three criteria are unticked until `makersmark-losttraditioneffects` has run in game (case `makersmark.losteffects.field-medic`).
+Verified in game by case field-medic. The bed case marks the patient with the lying-in-bed posture, because a real lay-down job ends at once in the test map.
