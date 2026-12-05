@@ -23,7 +23,8 @@ public sealed class LostChainBatch : Batch
         RunicWording = P + "a-runic-chain-speaks-of-stones-and-an-ancient-one-is-unchanged",
         LootFlavours = P + "loot-drops-ancient-or-runic-never-void-or-archotech", RelicHunt = P + "a-successful-relic-hunt-gives-a-runic-first-fragment",
         Study = P + "studying-an-anomaly-can-drop-a-void-first-fragment", Reload = P + "reload-keeps-the-chain-and-the-cooldown",
-        VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
+        VoidGuard = P + "a-void-chains-site-is-guarded-by-entities-not-a-stash-threat", ArchotechGuard = P + "an-archotech-chains-site-is-guarded-by-mechanoids-and-the-last-but-one-holds-a-persona-core",
+        NoAnomaly = P + "without-anomaly-there-is-no-entity-guard-and-the-ancient-site-keeps-its-threat";
 
     private readonly bool coreOnly;
 
@@ -55,6 +56,7 @@ public sealed class LostChainBatch : Batch
             if (!coreOnly) plan.Add(new PlannedCase(Study, Levels.PlayerWorkflow, "with the chance at 1 a study session that gives knowledge drops a Void first fragment next to the studier, found at once; none inside the cooldown, with no unstarted Void tradition, under the disabled playstyle, or for a session without knowledge; it is never another flavour's"));
             if (coreOnly) plan.Add(new PlannedCase(NoAnomaly, Levels.Mechanical, "with no Anomaly the entity guard part is not loaded, an Ancient chain's site is guarded by a vanilla item stash threat and no entity part"));
             else plan.Add(new PlannedCase(VoidGuard, Levels.PlayerWorkflow, "a Void chain's quest site holds fragment 2 and is guarded by the entity guard part and no vanilla stash threat; its map spawns hostile Entities of one listed kind and keeps the fragment; an Ancient chain's site has a vanilla threat and no entity guard"));
+            plan.Add(new PlannedCase(ArchotechGuard, Levels.PlayerWorkflow, "an Archotech chain's quest site holds fragment 2 and a persona core (three fragments), is guarded by sleeping mechanoids (a mech cluster only with Royalty and its chance) and has no other stash threat; the guard tag is on the mechanoid parts, a site of fragment 1 or another flavour holds no persona core"));
             plan.Add(new PlannedCase(Reload, Levels.Mechanical, "after save and load the chain's step, its quest, a placed fragment in its casket and the cooldown are as before"));
             return plan;
         }
@@ -570,6 +572,79 @@ public sealed class LostChainBatch : Batch
                 chains.Clear();
                 c.Conclude();
             }
+        }
+
+        // An Archotech chain: mechanoids guard its site and the last-but-one fragment's site holds a persona core.
+        {
+            var c = ctx.Begin(ArchotechGuard);
+            var archDef = DefDatabase<LostTraditionDef>.AllDefsListForReading.FirstOrDefault(d => d.flavour == LostFlavour.Archotech);
+            if (!Kit.Require(ctx, ArchotechGuard, (archDef != null && archDef.fragments == 3, "an Archotech def exists, set to three fragments"))) yield break;
+            var chainSettings = LostChains.Settings;
+            float mechChance = chainSettings.mechClusterGuardChance;
+            chainSettings.mechClusterGuardChance = 0f;
+            Site site = null, later = null;
+            LostFragment first = null;
+            try
+            {
+                c.Step(archDef.Rules.GuardTag == LostFlavourRules.ArchotechGuardTag, "the flavour names its own guard tag");
+                var tagged = SiteMakerHelper.SitePartDefsWithTag(LostFlavourRules.ArchotechGuardTag).Select(p => p.defName).ToList();
+                c.Observe("tagged parts", string.Join(", ", tagged));
+                c.Step(tagged.Contains("SleepingMechanoids"), "sleeping mechanoids carry the guard tag");
+                c.Step(tagged.Contains("MechCluster") == ModsConfig.RoyaltyActive, "the mech cluster carries it with Royalty and only then");
+                c.Step(LostChains.SiteSupply(archDef, 2) is { } core && core.def.defName == "AIPersonaCore" && core.stackCount == 1, "fragment 2 of three holds one persona core");
+                c.Step(LostChains.SiteSupply(archDef, 1) == null && LostChains.SiteSupply(archDef, 3) == null, "no other fragment's site does");
+                c.Step(LostChains.SiteSupply(lost.Drawn.Select(t => t.Lost).First(d => d.flavour == LostFlavour.Ancient), 2) == null, "an Ancient chain's site holds none");
+                chains.Clear();
+                first = LostFragments.Make(archDef, 1);
+                GenSpawn.Spawn(first, near, map);
+                AddChain(chains, new LostChain { traditionDefName = archDef.defName, step = ChainStep.Placed, firstFragment = first });
+                chains.Poll();
+                site = LostSite(archDef);
+                if (!Kit.Require(ctx, ArchotechGuard, (site != null, "the Archotech quest's site is on the world map"))) yield break;
+                c.Observe("site parts", string.Join(", ", site.parts.Select(p => p.def.defName)));
+                var stash = site.parts.FirstOrDefault(p => p.def.defName == "MakersMark_LostFragmentStash_Archotech");
+                c.Step(stash != null && stash.def.label == "fallen machine" && LostWording.StashPart(LostFlavour.Archotech) == stash.def, "the site is the fallen machine part, not the ancient archive");
+                if (stash == null) yield break;
+                c.Observe("stash", string.Join(", ", stash.things.Select(t => t.LabelCap + " x" + t.stackCount)));
+                c.Step(stash.things.OfType<LostFragment>().Any(f => f.Number == 2), "the stash holds fragment 2");
+                c.Step(stash.things.Count(t => t.def.defName == "AIPersonaCore") == 1, "and exactly one persona core");
+                var threats = site.parts.Where(p => p.def.tags.Contains("ItemStashQuestThreat")).Select(p => p.def.defName).ToList();
+                c.Step(threats.Count == 1 && threats[0] == "SleepingMechanoids", "with the chance at 0 the only guard is sleeping mechanoids, and no other stash threat: " + string.Join(", ", threats));
+                // The later sites are guarded too, and the last-but-one's holds the core: a four-fragment chain, fragment 2 found.
+                archDef.fragments = 4;
+                var chain = chains.Of(archDef);
+                chain.waiting = null;
+                chain.place = null;
+                chains.NoteFound(archDef, 2);
+                later = Find.WorldObjects.Sites.FirstOrDefault(x => x != site && x.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.Number == 3 && f.TraditionDefName == archDef.defName)));
+                c.Step(later != null, "fragment 3 lies in a new site");
+                if (later != null)
+                {
+                    c.Observe("later site parts", string.Join(", ", later.parts.Select(p => p.def.defName)));
+                    var laterStash = later.parts.First(p => p.def.defName.StartsWith("MakersMark_LostFragmentStash"));
+                    c.Step(laterStash.def.defName == "MakersMark_LostFragmentStash_Archotech", "it is a fallen machine site");
+                    c.Step(laterStash.things.Count(t => t.def.defName == "AIPersonaCore") == 1, "holding one persona core next to fragment 3");
+                    var laterGuards = later.parts.Where(p => p.def.tags.Contains(LostFlavourRules.ArchotechGuardTag)).Select(p => p.def.defName).ToList();
+                    c.Step(laterGuards.Count == 1 && laterGuards[0] == "SleepingMechanoids", "guarded by sleeping mechanoids (cluster chance at 0): " + string.Join(", ", laterGuards));
+                    c.Step(!later.parts.Any(p => p.def.tags.Contains("ItemStashQuestThreat") && !p.def.tags.Contains(LostFlavourRules.ArchotechGuardTag)), "and by no other stash threat");
+                }
+                var ancientDef = lost.Drawn.Select(t => t.Lost).First(d => d.flavour == LostFlavour.Ancient);
+                c.Step(LostLaterGuards.For(ancientDef, 2, later?.Tile ?? site.Tile) == null && LostLaterGuards.For(archDef, 4, site.Tile) == null, "an Ancient later site and an Archotech last fragment get no guard from it");
+            }
+            finally
+            {
+                archDef.fragments = 3;
+                if (later != null) { later.parts.SelectMany(p => p.things ?? new ThingOwner<Thing>()).OfType<LostFragment>().ToList().ForEach(f => f.Destroy()); Find.WorldObjects.Remove(later); }
+                chainSettings.mechClusterGuardChance = mechChance;
+                if (site != null)
+                {
+                    chains.Of(archDef)?.Quest?.End(QuestEndOutcome.Unknown, false);
+                    Find.WorldObjects.Remove(site);
+                }
+                first?.Destroy();
+                chains.Clear();
+            }
+            c.Conclude();
         }
 
         // The reload case: one chain found (its quest and site already exist), one placed in a sealed casket, and a running cooldown.

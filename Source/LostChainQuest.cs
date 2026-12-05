@@ -44,6 +44,7 @@ public class QuestNode_LostChainSetup : QuestNode
         QuestGen.AddQuestDescriptionConstants(new Dictionary<string, string> { { "lostNext", site ? "site" : "holder" }, { "lostFlavour", def.flavour.ToString() } });
         // The quest def picks the flavour's site part by this (one branch for each flavour that has its own site).
         slate.Set("lostStashRunic", def.flavour == LostFlavour.Runic);
+        slate.Set("lostStashArchotech", def.flavour == LostFlavour.Archotech);
     }
 }
 
@@ -98,6 +99,8 @@ public class SitePartWorker_LostFragmentStash : SitePartWorker
         if (def != null) things.Add(LostFragments.Make(def, 2));
         var parts = LostChains.RollSiteRelicParts();
         if (parts != null) things.Add(parts);
+        var supply = LostChains.SiteSupply(def, 2);
+        if (supply != null) things.Add(supply);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false);
         part.things.dontTickContents = true;
         part.things.TryAddRangeOrTransfer(things, canMergeWithExistingStacks: false);

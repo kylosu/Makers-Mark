@@ -46,9 +46,12 @@ public class QuestNode_GetLostSiteParts : QuestNode
         {
             var tags = new List<string> { stashTag.GetValue(slate) };
             if (guard != null && attempt == 0 && Rand.Chance(guardChance.GetValue(slate))) tags.Add(guard);
+            // A mech cluster guards an Archotech site only by the XML chance; sleeping mechanoids carry the same tag.
+            bool mechCluster = Rand.Chance(LostChains.Settings.mechClusterGuardChance);
             var candidates = tags.Select(tag =>
             {
                 var all = SiteMakerHelper.SitePartDefsWithTag(tag);
+                if (tag == LostFlavourRules.ArchotechGuardTag && !mechCluster) all = all.Where(part => part.defName != "MechCluster");
                 var enough = all.Where(part => points >= part.minThreatPoints);
                 return enough.Any() ? enough : all;
             });
@@ -62,6 +65,28 @@ public class QuestNode_GetLostSiteParts : QuestNode
             return true;
         }
         return false;
+    }
+}
+
+/// <summary>
+/// The guard of an Archotech chain's later sites (the ones made when the colony has found the fragment before, not by the quest). The
+/// quest picks the first site's guard by the flavour's tag; these are made in code, so this does the same pick: a part with the
+/// flavour's guard tag, the mech cluster only by the XML chance. Always guarded, whatever the quest's threat condition said: every
+/// site between the first and last fragment of an Archotech chain is, and the last of them holds the persona core.
+/// </summary>
+public static class LostLaterGuards
+{
+    /// <summary>The site part and its parameters to guard fragment <paramref name="number"/>'s site, or null when it is not guarded (another flavour, the last fragment, or no part can be made).</summary>
+    public static SitePartDefWithParams For(LostTraditionDef def, int number, PlanetTile tile)
+    {
+        if (def == null || def.flavour != LostFlavour.Archotech || number < 2 || number >= def.fragments) return null;
+        float points = StorytellerUtility.DefaultThreatPointsNow(Find.World);
+        bool mechCluster = Rand.Chance(LostChains.Settings.mechClusterGuardChance);
+        var all = SiteMakerHelper.SitePartDefsWithTag(def.Rules.GuardTag).Where(part => mechCluster || part.defName != "MechCluster").ToList();
+        var enough = all.Where(part => points >= part.minThreatPoints).ToList();
+        var part = (enough.Count > 0 ? enough : all).Where(p => p.Worker.IsAvailable()).RandomElementWithFallback();
+        if (part == null) return null;
+        return new SitePartDefWithParams(part, part.Worker.GenerateDefaultParams(points, tile, null));
     }
 }
 

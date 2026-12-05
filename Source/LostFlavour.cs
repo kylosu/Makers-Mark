@@ -76,6 +76,9 @@ public sealed class LostFlavourRules
     /// </summary>
     public string GuardTag = "ItemStashQuestThreat";
 
+    /// <summary>The guard tag of Archotech chains: Core's sleeping mechanoids and, with Royalty, the mech cluster carry it (1.7/Patches/ArchotechGuard.xml).</summary>
+    public const string ArchotechGuardTag = "MakersMarkArchotechGuard";
+
     public string Key => Flavour.ToString();
 }
 
@@ -194,6 +197,7 @@ public static class LostFlavours
             // Exactly one per world, and no DLC gates it, so every save draws one on its next load.
             Flavour = LostFlavour.Archotech, Active = () => true, Count = () => (LostTraditions.ArchotechDrawn, LostTraditions.ArchotechDrawn),
             BespokeEffect = true, RolledSize = true, MinFragments = 3, Supply = ReforgeSupplies.PersonaCore,
+            GuardTag = LostFlavourRules.ArchotechGuardTag,
         },
     };
 

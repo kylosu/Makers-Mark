@@ -215,12 +215,16 @@ public sealed partial class LostChains
             return;
         if (Alive(chain.waiting) && !IsWithColony(chain.waiting)) chain.waiting.Destroy();
         var fragment = LostFragments.Make(def, number);
-        var site = SiteMaker.MakeSite(partDef, tile, null);
+        var guard = LostLaterGuards.For(def, number, tile);
+        var site = guard == null ? SiteMaker.MakeSite(partDef, tile, null)
+            : SiteMaker.MakeSite(new[] { new SitePartDefWithParams(partDef, new SitePartParams()), guard }, tile, null);
         var part = site.parts.First(p => p.def == partDef);
         part.things = new ThingOwner<Thing>(part, oneStackOnly: false) { dontTickContents = true };
         part.things.TryAdd(fragment);
         var relicParts = RollSiteRelicParts();
         if (relicParts != null) part.things.TryAdd(relicParts);
+        var supply = SiteSupply(def, number);
+        if (supply != null) part.things.TryAdd(supply);
         Find.WorldObjects.Add(site);
         chain.holder = null;
         chain.waiting = fragment;
@@ -240,6 +244,18 @@ public sealed partial class LostChains
         var parts = ThingMaker.MakeThing(relic);
         parts.stackCount = System.Math.Max(1, settings.siteRelicPartCount.RandomInRange);
         return parts;
+    }
+
+    /// <summary>
+    /// What the site holding fragment <paramref name="number"/> of the tradition holds so the chain pays for the first reforge: for
+    /// an Archotech chain, one persona core in the site of the last-but-one fragment (the last guarded site; the last fragment is
+    /// the holder's). Null for any other site. Uses the flavour's reforge supply, the persona core.
+    /// </summary>
+    public static Thing SiteSupply(LostTraditionDef def, int number)
+    {
+        if (def == null || def.flavour != LostFlavour.Archotech || number != def.fragments - 1) return null;
+        var core = def.Rules.Supply.Def();
+        return core == null ? null : ThingMaker.MakeThing(core);
     }
 
     private static void Send(LostChain chain, TaggedString label, TaggedString text, GlobalTargetInfo target) =>
