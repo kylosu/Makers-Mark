@@ -72,6 +72,13 @@
   <MakersMark_LostEffect_EmpOnHit_Value>{0} s stun on hit</MakersMark_LostEffect_EmpOnHit_Value>
   <MakersMark_LostEffect_EmpOnHit_Desc>A hit from this weapon that wounds the target adds a small EMP burst, which stuns mechanoids and turrets for a short time. A machine that has just been stunned shrugs off EMP for a while, so it works once per fight. It does no damage to flesh, but it breaks a shield belt. A lost tradition's craft.</MakersMark_LostEffect_EmpOnHit_Desc>
 
+  <MakersMark_LostEffect_DeflectsShots_Label>Deflects shots</MakersMark_LostEffect_DeflectsShots_Label>
+  <!-- {0} is the whole percent of shots stopped, such as 15. -->
+  <MakersMark_LostEffect_DeflectsShots_Value>{0}% of shots do nothing</MakersMark_LostEffect_DeflectsShots_Value>
+  <MakersMark_LostEffect_DeflectsShots_Desc>A shot that hits the wearer has a small chance to glance off and do nothing. It stops bullets, arrows and beams; blades, blunt weapons and explosions land as usual, and so does damage that ignores armour. Two pieces with it still give one chance. A lost tradition's craft.</MakersMark_LostEffect_DeflectsShots_Desc>
+  <!-- A short text over a pawn when this effect lands. -->
+  <MakersMark_LostEffect_DeflectsShots_Mote>Deflected</MakersMark_LostEffect_DeflectsShots_Mote>
+
   <!-- A line in the Carrying capacity stat's breakdown and the caravan capacity explanation: {0} is the factor, such as 1.5. -->
   <MakersMark_LostEffect_CarryPart>Lost tradition: x{0}</MakersMark_LostEffect_CarryPart>
   <!-- A line in the Deterioration rate stat's breakdown: {0} is the factor, such as 0.7. -->

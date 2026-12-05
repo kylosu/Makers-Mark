@@ -42,6 +42,8 @@ public enum LostEffect
     Regrowth,
     /// <summary>A hit from the weapon deals a second, separate hit of EMP damage, which stuns machines.</summary>
     EmpOnHit,
+    /// <summary>A shot that hits the wearer has a small chance to do nothing.</summary>
+    DeflectsShots,
 }
 
 /// <summary>
@@ -83,6 +85,15 @@ public static class LostEffects
 
     /// <summary>The stun <see cref="EmpDamage"/> gives, for the info card.</summary>
     public const int EmpStunTicks = 120;
+
+    /// <summary>
+    /// The chance a shot that hits a pawn with <see cref="LostEffect.DeflectsShots"/> does nothing: 15%. A field so a test can force
+    /// it; it is never changed in play. Lower it first if the effect proves too strong.
+    /// </summary>
+    public static float DeflectChance = 0.15f;
+
+    /// <summary>Ticks before the same effect shows another mote over the same pawn: 3 seconds at normal speed.</summary>
+    public const int MoteCooldownTicks = 180;
 
     /// <summary>The bleed rate of a wound made by a weapon with <see cref="LostEffect.Bleed"/>: 50% more.</summary>
     public const float BleedFactor = 1.5f;
@@ -220,6 +231,8 @@ public static class LostEffects
                 return category == GearCategory.Pistol || category == GearCategory.Rifle;
             case LostEffect.Regrowth:
                 return category == GearCategory.Armour || category == GearCategory.Clothing;
+            case LostEffect.DeflectsShots:
+                return category == GearCategory.Armour;
             default:
                 return false;
         }
@@ -244,6 +257,7 @@ public static class LostEffects
             case LostEffect.Lifedrain: share = LifedrainShare; break;
             case LostEffect.Agony: share = AgonyPainCap; break;
             case LostEffect.Regrowth: share = RegrowthHealFactor - 1f; break;
+            case LostEffect.DeflectsShots: share = DeflectChance; break;
             case LostEffect.NoFriendlyFire:
                 return ("MakersMark_LostEffect_" + effect + "_Value").Translate().Resolve();
             case LostEffect.EmpOnHit:
@@ -286,6 +300,22 @@ public static class LostEffects
         return weapon != null && weapon.def == dinfo.Weapon ? weapon : null;
     }
 
+    /// <summary>
+    /// Shows the effect's short text over the pawn it landed on, at most once per pawn and effect every
+    /// <see cref="MoteCooldownTicks"/>. Does nothing, and starts no cooldown, for a pawn that is not spawned, not on the map the
+    /// player is viewing or in a fogged cell. Returns true when a mote was thrown. Call it only after the effect did something.
+    /// </summary>
+    public static bool ShowLanded(Pawn target, LostEffect effect)
+    {
+        if (target == null || !target.Spawned) return false;
+        var map = target.Map;
+        if (map != Find.CurrentMap || !target.Position.ShouldSpawnMotesAt(map) || target.Position.Fogged(map)) return false;
+        int now = Find.TickManager.TicksGame;
+        if (!LostEffectsSweep.TryStartMote(target.thingIDNumber, effect, now)) return false;
+        MoteMaker.ThrowText(target.DrawPos, map, ("MakersMark_LostEffect_" + effect + "_Mote").Translate().Resolve(), UnityEngine.Color.white);
+        return true;
+    }
+
     public static void Repair(Thing thing, int ticks)
     {
         if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
@@ -307,6 +337,18 @@ public sealed class LostEffectsSweep : GameComponent
     public const int Interval = 250;
 
     public LostEffectsSweep(Game game) { }
+
+    // Tick each pawn last showed each effect's mote. Unsaved, so a loaded game starts empty.
+    private static readonly Dictionary<(int pawn, LostEffect effect), int> lastMote = new Dictionary<(int, LostEffect), int>();
+
+    /// <summary>True, and records it, when the pawn's effect may show a mote now: none in the last cooldown.</summary>
+    public static bool TryStartMote(int pawnId, LostEffect effect, int now)
+    {
+        var key = (pawnId, effect);
+        if (lastMote.TryGetValue(key, out int last) && now - last < LostEffects.MoteCooldownTicks && now >= last) return false;
+        lastMote[key] = now;
+        return true;
+    }
 
     public override void GameComponentTick()
     {
@@ -558,6 +600,25 @@ public static class Patch_Pawn_PreApplyDamage_NoFriendlyFire
         if (LostEffects.WeaponWith(dinfo, LostEffect.NoFriendlyFire) == null) return true;
         if (!LostEffects.Spares(((Pawn)dinfo.Instigator).Faction, __instance)) return true;
         absorbed = true;
+        return false;
+    }
+}
+
+/// <summary>
+/// Deflects shots: a ranged hit on a wearer with the effect has a chance to do nothing, absorbed like a shield belt's. One roll per
+/// hit and no state, so several deflecting pieces on one pawn give one chance. Melee, explosions and damage that ignores armour
+/// are left alone.
+/// </summary>
+[HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
+public static class Patch_Pawn_PreApplyDamage_DeflectsShots
+{
+    public static bool Prefix(Pawn __instance, DamageInfo dinfo, ref bool absorbed)
+    {
+        var def = dinfo.Def;
+        if (def == null || !def.isRanged || def.armorCategory == null) return true;
+        if (!LostEffects.Worn(__instance, LostEffect.DeflectsShots) || Rand.Value >= LostEffects.DeflectChance) return true;
+        absorbed = true;
+        LostEffects.ShowLanded(__instance, LostEffect.DeflectsShots);
         return false;
     }
 }

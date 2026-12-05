@@ -16,7 +16,7 @@ public sealed class LostTraditionEffectsBatch : Batch
     private const string Canary = P + "canary", Wear = P + "slower-wear", Mech = P + "mechanoid-damage", Carry = P + "more-carry",
         Repair = P + "self-repair", Once = P + "shared-effect-counts-once", Card = P + "info-card-lines", Animal = P + "animal-damage",
         Stagger = P + "stagger", Bleed = P + "bleed", OnePawn = P + "effect-counts-once-per-pawn", Dodge = P + "melee-dodge", Friendly = P + "shots-never-hit-allies", Emp = P + "emp-on-hit",
-        Cover = P + "ignores-cover";
+        Cover = P + "ignores-cover", Deflect = P + "deflects-shots";
     public const string Perf = "perf.lost-effects";
 
     // Budget for perf.lost-effects. One sweep runs every 250 ticks: it visits every weapon and apparel on the maps and the colonists'
@@ -41,6 +41,7 @@ public sealed class LostTraditionEffectsBatch : Batch
         new PlannedCase(Emp, Levels.Mechanical, "a wounding hit from a wielded weapon with EMP on hit stuns a mechanoid for about 2 seconds, a second hit during its adaptation does not stun it again, a person takes only the weapon's own damage and is not stunned, and the EMP hit triggers no other lost effect; an untagged weapon stuns nothing"),
         new PlannedCase(Bleed, Levels.Mechanical, "a wound from a wielded weapon with bleeding is marked and bleeds 1.5 times as fast as unmarked; a wound from an untagged one is not marked"),
         new PlannedCase(Cover, Levels.Mechanical, "against a target behind sandbags, a rifle with ignores cover has a shot report with no cover penalty and the hit chance of an open-ground shot, while the same rifle untagged keeps the penalty"),
+        new PlannedCase(Deflect, Levels.Mechanical, "with the chance forced to 1, a bullet on a wearer with deflects shots is absorbed and a cut, a blast and a burn are not, and an unworn or untagged wearer is hit; at the shipped chance about 15% of bullets are absorbed, two pieces still give one chance, a deflected shot throws a mote once per 3 seconds, and the info card shows the effect"),
         new PlannedCase(Carry, Levels.Mechanical, "a colonist wearing apparel with more carrying has half again the carrying capacity stat and caravan capacity, an untagged twin changes neither, and both explanations say so"),
         new PlannedCase(Repair, Levels.Mechanical, "self-repairing gear mends while worn, while wielded and while it lies on the map, and the same gear without the effect does not"),
         new PlannedCase(Once, Levels.Mechanical, "two lost traditions with the same effect on one item give the effect once: one effect, one info card line, and the factor applied once"),
@@ -64,7 +65,7 @@ public sealed class LostTraditionEffectsBatch : Batch
             c.Observe("defs", defs.Count);
             c.Step(defs.Count >= 8, "there are at least 8 lost tradition defs");
             c.Step(defs.All(d => !d.ConfigErrors().Any()), "no lost tradition def has a config error");
-            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
+            var unused = new[] { LostEffect.SlowerWear, LostEffect.SelfRepair, LostEffect.MechanoidDamage, LostEffect.MoreCarry, LostEffect.Stagger, LostEffect.Bleed, LostEffect.AnimalDamage, LostEffect.NoFriendlyFire, LostEffect.EmpOnHit, LostEffect.IgnoresCover, LostEffect.MeleeDodge, LostEffect.DeflectsShots }.Where(e => defs.All(d => d.lostEffect != e)).ToList();
             c.Step(unused.Count == 0, "every effect is used by at least one def" + (unused.Count == 0 ? "" : ": none uses " + string.Join(", ", unused)));
             c.Step(defs.Select(d => d.category).Distinct().Count() >= 6, "the defs spread across at least six categories");
             c.Conclude();
@@ -311,6 +312,63 @@ public sealed class LostTraditionEffectsBatch : Batch
             wall.Destroy();
             target.Destroy();
             colonist.equipment.DestroyAllEquipment();
+            c.Conclude();
+        }
+
+        {
+            var c = ctx.Begin(Deflect);
+            var facet = (Apparel)Make(vest, "MakersMark_Lost_GlancingFacetStandard");
+            var facet2 = (Apparel)Make(DefDatabase<ThingDef>.GetNamed("Apparel_CowboyHat"), "MakersMark_Lost_GlancingFacetStandard");
+            c.Step(LostEffects.Has(facet, LostEffect.DeflectsShots), "the tradition's apparel has the effect");
+            bool Absorbs(DamageDef def, float pen = 0f)
+            {
+                var d = new DamageInfo(def, 10f, pen, -1f, null);
+                colonist.PreApplyDamage(ref d, out bool absorbed);
+                return absorbed;
+            }
+            float chance = LostEffects.DeflectChance;
+            try
+            {
+                LostEffects.DeflectChance = 1f;
+                c.Step(!Absorbs(DamageDefOf.Bullet), "a bare colonist is hit by a bullet");
+                colonist.apparel.Wear(Make(vest) as Apparel, false);
+                c.Step(!Absorbs(DamageDefOf.Bullet), "a colonist in untagged armour is hit by a bullet");
+                colonist.apparel.DestroyAll();
+                colonist.apparel.Wear(facet, false);
+                c.Step(Absorbs(DamageDefOf.Bullet), "with the chance at 1, a bullet is absorbed");
+                c.Step(!Absorbs(DamageDefOf.Cut), "a melee cut is not absorbed");
+                c.Step(!Absorbs(DamageDefOf.Bomb), "a blast is not absorbed");
+                c.Step(!Absorbs(DamageDefOf.Flame), "fire damage is not absorbed");
+                // One roll per hit: with the chance at 0.5, two pieces absorb as often as one.
+                LostEffects.DeflectChance = 0.5f;
+                int one = 0, two = 0;
+                for (int i = 0; i < 2000; i++) if (Absorbs(DamageDefOf.Bullet)) one++;
+                colonist.apparel.Wear(facet2, false);
+                for (int i = 0; i < 2000; i++) if (Absorbs(DamageDefOf.Bullet)) two++;
+                c.Observe("absorbed of 2000 at 50%, one piece / two pieces", one + " / " + two);
+                c.Step(one > 900 && one < 1100 && two > 900 && two < 1100, "two deflecting pieces still give one 50% chance, not 75%");
+                colonist.apparel.Remove(facet2);
+            }
+            finally
+            {
+                LostEffects.DeflectChance = chance;
+            }
+            int hits = 0;
+            for (int i = 0; i < 4000; i++) if (Absorbs(DamageDefOf.Bullet)) hits++;
+            c.Observe("shipped chance", chance).Observe("absorbed of 4000 bullets", hits);
+            c.Step(chance == 0.15f && hits > 4000 * 0.12f && hits < 4000 * 0.18f, "at the shipped chance about 15% of bullets do nothing");
+
+            // The mote: thrown once, then held back for 3 seconds, and not for a pawn that is not spawned.
+            int tick = Find.TickManager.TicksGame;
+            bool first = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
+            bool again = LostEffects.ShowLanded(colonist, LostEffect.DeflectsShots);
+            c.Observe("mote first / immediately again", first + " / " + again);
+            c.Step(first && !again, "a deflected shot throws one mote and the next within the cooldown none");
+            c.Step(LostEffectsSweep.TryStartMote(colonist.thingIDNumber, LostEffect.DeflectsShots, tick + LostEffects.MoteCooldownTicks), "after the cooldown another mote is allowed");
+            var stranger = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            c.Step(!LostEffects.ShowLanded(stranger, LostEffect.DeflectsShots), "a pawn that is not spawned shows no mote");
+            c.Step(Fixtures.Line(Fixtures.Card(facet), "Deflects shots") == "15% of shots do nothing", "the info card shows \"Deflects shots: 15% of shots do nothing\"");
+            colonist.apparel.DestroyAll();
             c.Conclude();
         }
 

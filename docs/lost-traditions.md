@@ -84,7 +84,7 @@ Big game damage stacks with Animal damage: they are different effects, so a big 
 | Work speed | | Clothing, Utility | `GeneralLaborSpeed` (check) | Agreed |
 | Better trade and recruiting | | Headgear, Clothing | `NegotiationAbility`, which recruiting reads, and `TradePriceImprovement`, capped at 0.395 | Agreed |
 | Rest or hunger | slower hunger or faster rest | Clothing | `RestRateMultiplier`, `HungerRateMultiplier` (check) | Agreed |
-| Deflects shots | a small chance to stop a projectile | Armour | new code, like a weaker shield belt (check) | Agreed |
+| Deflects shots | a small chance to stop a projectile | Armour | 15% of ranged hits (not melee, blasts or armour-ignoring damage) do nothing; absorbed in the `Pawn.PreApplyDamage` prefix like a shield belt, one roll per hit | Built |
 | Gas immunity | | Headgear | the wearer's `ToxicEnvironmentResistance`, a Core stat that also covers toxic fallout and rot stink, plus `GasUtility.IsAffectedByExposure` for Biotech tox gas; no DLC needed | Agreed |
 | Fireproof | the wearer can't be set alight | Armour | the wearer's `Flammability`, or the fire attach check (check) | Agreed |
 | Clear sight | no accuracy penalty from darkness, weather or smoke | Headgear | the lighting, weather and gas factors in `ShotReport` (check) | Agreed |
@@ -178,6 +178,7 @@ Agreed as directions on 2026-12-05, with no effect or tradition written yet:
 | Siege-Gun Lattice | Heavy | Armour penetration | Mechanoid damage | Strong |
 | Overwatch Geometry | Rifle | Range | Ignores cover | Strong: a ranged fight is often against targets behind cover |
 | Close Support Discipline | Heavy | Damage | Shots never hit allies | Strong: safe to fire into a melee, with a damage trait on top |
+| Glancing Facet Standard | Armour | Sharp armour | Deflects shots | Strong: 15% fewer bullet hits on top of the sharp armour bonus; lower the chance first if it plays too well |
 
 ### Runic (Ideology only)
 
@@ -237,7 +238,6 @@ Agreed with the user on 2026-12-05 and not built. The new Ancient traditions are
 | Rifle | Aim time | Big game damage |
 | Shotgun | Fire rate | Insectoid damage |
 | Armour | Heat armour | Fireproof |
-| Armour | Sharp armour | Deflects shots |
 | Headgear | Sharp armour | Clear sight |
 | Headgear | Blunt armour | Gas immunity |
 | Clothing | Heat insulation | Faster healing |

@@ -185,4 +185,16 @@
     <minPercent>20</minPercent>
     <maxPercent>25</maxPercent>
   </MakersMark.LostTraditionDef>
+
+  <MakersMark.LostTraditionDef>
+    <defName>MakersMark_Lost_GlancingFacetStandard</defName>
+    <label>Glancing Facet Standard</label>
+    <description>A standard for cutting plate in shallow facets, drawn up by armourers who studied how a round skips off a slanted face. A coat cut to it turned an unlucky share of shots away without a mark. The armourers' tables were lost with their yards.</description>
+    <category>Armour</category>
+    <bonus>MakersMark_Armour_Sharp</bonus>
+    <lostEffect>DeflectsShots</lostEffect>
+    <fragments>3</fragments>
+    <minPercent>20</minPercent>
+    <maxPercent>25</maxPercent>
+  </MakersMark.LostTraditionDef>
 </Defs>
