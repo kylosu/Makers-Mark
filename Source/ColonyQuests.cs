@@ -413,7 +413,7 @@ public class ChoiceLetter_FoundingOffer : ChoiceLetter
     {
         ColonyQuestOffer.Current?.StartFounding(pawn, category);
         Find.LetterStack.RemoveLetter(this);
-    }));
+    }, noteKey: "MakersMark_FoundingNotLockedIn", showTraits: true));
 }
 
 /// <summary>Shows the pending founding's button under the quest, in the Quests tab.</summary>
