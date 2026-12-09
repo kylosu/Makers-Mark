@@ -207,13 +207,20 @@ public sealed class StackingBatch : Batch
                 c.Observe("pawns", pawns.Count).Observe("items", tagged.Count).Observe("tagsHeld", held).Observe("statsTimed", stats.Count + pawnStats.Length);
                 c.Step(held >= 30 * 4 * 3, "the colony's gear carries 4 tags per item");
 
-                // Worker.GetValueUnfinalized runs the stat parts every time, where GetStatValue would answer from the stat cache.
+                // The worker is called directly, where GetStatValue would answer from the stat cache. Stat parts run in FinalizeValue,
+                // not in GetValueUnfinalized.
+                void Value(StatDef stat, Thing thing)
+                {
+                    var req = StatRequest.For(thing);
+                    float val = stat.Worker.GetValueUnfinalized(req, true);
+                    stat.Worker.FinalizeValue(req, ref val, true);
+                }
                 void Pass(List<Thing> items)
                 {
                     foreach (var item in items)
-                        foreach (var stat in stats) stat.Worker.GetValueUnfinalized(StatRequest.For(item), false);
+                        foreach (var stat in stats) Value(stat, item);
                     foreach (var pawn in pawns)
-                        foreach (var stat in pawnStats) stat.Worker.GetValueUnfinalized(StatRequest.For(pawn), false);
+                        foreach (var stat in pawnStats) Value(stat, pawn);
                 }
                 double withTags = PerfTiming.MsPerCall(() => Pass(tagged), 5);
                 double without = PerfTiming.MsPerCall(() => Pass(untagged), 5);

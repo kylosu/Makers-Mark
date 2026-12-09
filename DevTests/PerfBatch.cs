@@ -30,10 +30,25 @@ public sealed class PerfBatch : Batch
         new PlannedCase(StudySearch, Levels.Mechanical, $"{SearchersAtScale} pawns searching for work in one tick, each asking the lost tradition study work giver, with six fragments on the map, costs under {SearchBudgetMs} ms"),
         new PlannedCase(ChainPoll, Levels.Mechanical, $"the lost chain's poll, with three chains and a running quest watching for the second fragment, costs under {ChainPollBudgetMs} ms"),
         new PlannedCase(HolderPoll, Levels.Mechanical, $"the lost chain's poll, with every drawn tradition's third fragment held by a settlement whose stock has it, costs under {ChainPollBudgetMs} ms"),
+        new PlannedCase(EffectStats, Levels.Mechanical, $"one pass of every stat a legendary effect changes, for {GearedPawns} pawns each wielding and wearing legendary tradition gear, adds under {EffectStatsBudgetMs} ms"),
+        new PlannedCase(GearSweep, Levels.Mechanical, $"the 250-tick gear sweep (self-repair, days worn, Unblinking and Pull), with {LooseGear} weapons and pieces of apparel on the map and {GearedPawns} geared colonists, costs under {GearSweepBudgetMs} ms"),
         new PlannedCase(VisitorsLeave, Levels.Mechanical, $"{VisitorsAtScale} visitors walking off the map while a founding quest is running: Maker's Mark's patches on Pawn.ExitMap (the judge walking off and a freed master going home) add under {ExitBudgetMs} ms"),
     };
 
     public const string VisitorsLeave = "perf.visitors-leave";
+    public const string EffectStats = "perf.effect-stats";
+    public const string GearSweep = "perf.gear-sweep";
+
+    // A large late colony: 30 colonists, and 1000 weapons and pieces of apparel lying in its stockpiles.
+    private const int GearedPawns = 30;
+    private const int LooseGear = 1000;
+
+    // Measured on the dev machine before these were set (2026-12-09, seed 1, three runs): the mod's stat parts add 0.03 to 0.06 ms to
+    // a pass, and one sweep costs 0.13 to 0.22 ms. Before each item cached its effects the same runs gave 0.14 to 0.35 ms and 0.16
+    // to 0.35 ms. The budgets are about five times the worst, for timing noise and slower machines. A tick recalculates a small
+    // part of a stat pass, and the sweep runs once every 250 ticks.
+    private const double EffectStatsBudgetMs = 0.3;
+    private const double GearSweepBudgetMs = 1;
     public const string StudySearch = "perf.fragment-study-job-search";
     public const string ChainPoll = "perf.lost-chain-poll";
     public const string HolderPoll = "perf.lost-holder-poll";
@@ -133,6 +148,138 @@ public sealed class PerfBatch : Batch
         foreach (var wait in TimeStudySearch(ctx)) yield return wait;
         foreach (var wait in TimeChainPoll(ctx)) yield return wait;
         foreach (var wait in TimeHolderPoll(ctx)) yield return wait;
+        foreach (var wait in TimeEffectPaths(ctx)) yield return wait;
+    }
+
+    private static Thing MakeAt(ThingDef def, QualityCategory quality)
+    {
+        var thing = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
+        thing.TryGetComp<CompQuality>()?.SetQuality(quality, ArtGenerationContext.Colony);
+        return thing;
+    }
+
+    private static List<ThingDef> Defs(params string[] names) =>
+        names.Select(n => DefDatabase<ThingDef>.GetNamedSilentFail(n)).Where(d => d != null && GearClassifier.TakesTags(d)).ToList();
+
+    // The lost tradition effects are asked for by stat parts on pawn stats and by the sweep that runs every 250 ticks. Both ask
+    // "does this item carry effect X" of every piece of gear they meet, so both are timed at a large colony's scale.
+    private static IEnumerable<Wait> TimeEffectPaths(BatchContext ctx)
+    {
+        yield return Wait.Ticks(1);
+        var map = ctx.Map;
+        var stats = ctx.Begin(EffectStats);
+        var effectDefs = DefDatabase<LostTraditionDef>.AllDefsListForReading.Where(d => d.lostEffect != LostEffect.None).ToList();
+        var apparelDefs = Defs("Apparel_ShieldBelt", "Apparel_Parka", "Apparel_FlakVest", "Apparel_AdvancedHelmet", "Apparel_Pants");
+        var weaponDefs = Defs("MeleeWeapon_LongSword", "Gun_BoltActionRifle", "Gun_Revolver");
+        if (!Kit.Require(ctx, EffectStats, (effectDefs.Count > 0 && apparelDefs.Count > 0 && weaponDefs.Count > 0, "lost traditions with effects and gear to carry them are loaded")))
+            yield break;
+
+        var pawns = new List<Pawn>();
+        var loose = new List<Thing>();
+        // The mod's own parts, taken off each stat for the baseline pass and put back after.
+        var removed = new List<(StatDef stat, int index, StatPart part)>();
+        try
+        {
+            int tags = 0;
+            for (int i = 0; i < GearedPawns; i++)
+            {
+                var pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+                pawns.Add(pawn);
+                pawn.apparel.DestroyAll();
+                pawn.equipment.DestroyAllEquipment();
+                var items = new List<ThingWithComps> { (ThingWithComps)MakeAt(weaponDefs[i % weaponDefs.Count], QualityCategory.Legendary) };
+                pawn.equipment.AddEquipment(items[0]);
+                foreach (var def in apparelDefs)
+                {
+                    if (!pawn.apparel.WornApparel.All(w => ApparelUtility.CanWearTogether(w.def, def, pawn.RaceProps.body))) continue;
+                    var apparel = (Apparel)MakeAt(def, QualityCategory.Legendary);
+                    pawn.apparel.Wear(apparel, false);
+                    items.Add(apparel);
+                }
+                // One lost tradition of its own category on each piece, a different one from pawn to pawn.
+                foreach (var item in items)
+                {
+                    var fitting = effectDefs.Where(d => d.category == GearClassifier.Classify(item.def)).ToList();
+                    if (fitting.Count > 0 && CompMakerTags.Of(item).Add(fitting[i % fitting.Count].Roll())) tags++;
+                }
+            }
+            var effectStats = new[]
+            {
+                StatDefOf.CarryingCapacity, StatDefOf.MeleeDodgeChance, StatDefOf.InjuryHealingFactor, StatDefOf.ImmunityGainSpeed,
+                StatDefOf.TradePriceImprovement, StatDefOf.NegotiationAbility, StatDefOf.Flammability, StatDefOf.ToxicEnvironmentResistance,
+                StatDefOf.PsychicSensitivity, StatDefOf.HuntingStealth, StatDefOf.MentalBreakThreshold,
+            };
+            stats.Observe("pawns", pawns.Count).Observe("lostTags", tags).Observe("statsTimed", effectStats.Length);
+            stats.Step(tags >= GearedPawns * 3, "each pawn's gear carries lost tradition tags");
+
+            // The worker is called directly, where GetStatValue would answer from the stat cache. Stat parts run in FinalizeValue,
+            // not in GetValueUnfinalized.
+            void Pass()
+            {
+                foreach (var pawn in pawns)
+                    foreach (var stat in effectStats)
+                    {
+                        var req = StatRequest.For(pawn);
+                        float val = stat.Worker.GetValueUnfinalized(req, true);
+                        stat.Worker.FinalizeValue(req, ref val, true);
+                    }
+            }
+            double with = PerfTiming.MsPerCall(Pass, 20);
+            var assembly = typeof(CompMakerTags).Assembly;
+            foreach (var stat in effectStats)
+                for (int i = stat.parts.Count - 1; i >= 0; i--)
+                    if (stat.parts[i].GetType().Assembly == assembly)
+                    {
+                        removed.Add((stat, i, stat.parts[i]));
+                        stat.parts.RemoveAt(i);
+                    }
+            double without = PerfTiming.MsPerCall(Pass, 20);
+            // Removed from the highest index down, so putting them back in reverse restores each stat's order.
+            for (int i = removed.Count - 1; i >= 0; i--) removed[i].stat.parts.Insert(removed[i].index, removed[i].part);
+            removed.Clear();
+            double added = with - without;
+            stats.Observe("passWithPartsMs", with).Observe("passWithoutPartsMs", without).Observe("addedMs", added)
+                .Observe("situation", $"one pass of {effectStats.Length} effect stats for {pawns.Count} pawns in legendary tradition gear");
+            stats.Expect("addedMs", $"< {EffectStatsBudgetMs}");
+            stats.Check(added < EffectStatsBudgetMs, $"the effect stat parts add {added:F3} ms to a pass, over the {EffectStatsBudgetMs} ms budget");
+
+            var sweep = ctx.Begin(GearSweep);
+            var cells = map.AllCells.Where(cell => cell.Standable(map) && cell.GetFirstItem(map) == null && cell.GetFirstPawn(map) == null).Take(LooseGear + pawns.Count).ToList();
+            if (!Kit.Require(ctx, GearSweep, (cells.Count == LooseGear + pawns.Count, "the map has room for the gear and the colonists")))
+                yield break;
+            for (int i = 0; i < pawns.Count; i++) GenSpawn.Spawn(pawns[i], cells[i], map);
+            var looseDefs = apparelDefs.Concat(weaponDefs).ToList();
+            for (int i = 0; i < LooseGear; i++)
+            {
+                var thing = MakeAt(looseDefs[i % looseDefs.Count], QualityCategory.Normal);
+                GenSpawn.Spawn(thing, cells[pawns.Count + i], map);
+                loose.Add(thing);
+            }
+            // What LostEffectsSweep.GameComponentTick does on its 250th tick.
+            void OneSweep()
+            {
+                LostEffectsSweep.Sweep(LostEffectsSweep.Interval);
+                LostEffectsSweep.Wear(LostEffectsSweep.Interval);
+                LostEffectsSweep.Unblink();
+                LostTolls.Sweep();
+                if (LostTolls.Enabled) LostPull.Sweep(LostEffectsSweep.Interval);
+            }
+            double ms = PerfTiming.MsPerCall(OneSweep, 20);
+            sweep.Observe("msPerSweep", ms).Observe("looseGear", loose.Count(t => t.Spawned)).Observe("pawns", pawns.Count(p => p.Spawned))
+                .Observe("situation", $"{LooseGear} weapons and pieces of apparel on the map, {pawns.Count} colonists in legendary tradition gear");
+            sweep.Expect("msPerSweep", $"< {GearSweepBudgetMs}");
+            sweep.Check(ms < GearSweepBudgetMs, $"one gear sweep costs {ms:F3} ms, over the {GearSweepBudgetMs} ms budget");
+        }
+        finally
+        {
+            for (int i = removed.Count - 1; i >= 0; i--) removed[i].stat.parts.Insert(removed[i].index, removed[i].part);
+            foreach (var thing in loose) if (!thing.Destroyed) thing.Destroy();
+            foreach (var pawn in pawns)
+            {
+                if (pawn.Spawned) pawn.DeSpawn();
+                if (!Find.WorldPawns.Contains(pawn)) Find.WorldPawns.PassToWorld(pawn, PawnDiscardDecideMode.Discard);
+            }
+        }
     }
 
     // At the third fragment's step the poll checks each chain's holder is still standing and whether the colony has the fragment.
