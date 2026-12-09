@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- Reduced the work the mod does during play, with no change to how anything plays. Each item now remembers which legendary effects it carries, so stat checks, weapon hits and the periodic self-repair pass no longer re-read its tags each time.
+
 ## 0.4.0 - 2026-12-05
 
 ### Added
