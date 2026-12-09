@@ -36,6 +36,44 @@ public class CompMakerTags : ThingComp
     // The trait strength setting the cached factors were worked out at.
     private int resolvedStrength;
 
+    // What the tags in the item's slots add up to, worked out once like the factors above and dropped with them: effects are
+    // asked for on every stat request and every hit, far more often than tags or quality change.
+    private bool summed;
+    private ulong effectMask;
+    private int deedMask;
+
+    /// <summary>Drops everything cached from the tags. Call after any change to the tags, their growth or the item's slots.</summary>
+    private void Invalidate()
+    {
+        resolved = null;
+        summed = false;
+    }
+
+    private void Summarise()
+    {
+        effectMask = 0UL;
+        deedMask = 0;
+        int count = Math.Min(tags.Count, SlotCapacity);
+        for (int i = 0; i < count; i++)
+        {
+            var def = tags[i].Lost;
+            if (def == null) continue;
+            effectMask |= LostEffects.Bit(def.lostEffect);
+            if (def.Grows) deedMask |= 1 << (int)def.Deed;
+        }
+        summed = true;
+    }
+
+    /// <summary>The lost effects of the tags in the item's slots, one bit each (<see cref="LostEffects.Bit"/>).</summary>
+    public ulong EffectMask
+    {
+        get
+        {
+            if (!summed) Summarise();
+            return effectMask;
+        }
+    }
+
     public IReadOnlyList<Tradition> Tags => tags;
 
     /// <summary>How many tags an item of this quality can hold. The colony's own origin mark is separate and takes no slot.</summary>
@@ -75,7 +113,7 @@ public class CompMakerTags : ThingComp
     {
         if (tradition == null || !HasFreeSlot || Has(tradition)) return false;
         tags.Add(Fresh(tradition));
-        resolved = null;
+        Invalidate();
         return true;
     }
 
@@ -90,7 +128,7 @@ public class CompMakerTags : ThingComp
         for (int i = 0; i < tags.Count; i++)
             if (i != slot && tags[i].SameAs(tradition)) return false;
         tags[slot] = Fresh(tradition);
-        resolved = null;
+        Invalidate();
         return true;
     }
 
@@ -103,7 +141,7 @@ public class CompMakerTags : ThingComp
     {
         if (tradition == null || Has(tradition)) return false;
         tags.Add(Fresh(tradition));
-        resolved = null;
+        Invalidate();
         return true;
     }
 
@@ -120,7 +158,7 @@ public class CompMakerTags : ThingComp
     {
         int capacity = SlotCapacity;
         if (tags.Count > capacity) tags.RemoveRange(capacity, tags.Count - capacity);
-        resolved = null;
+        Invalidate();
     }
 
     /// <summary>
@@ -139,7 +177,7 @@ public class CompMakerTags : ThingComp
             grew |= GrowTag(tag, def, amount);
         }
         // The cached factors read each tag's size.
-        if (grew) resolved = null;
+        if (grew) Invalidate();
         return grew;
     }
 
@@ -162,6 +200,8 @@ public class CompMakerTags : ThingComp
     /// </summary>
     public void Wear(int ticks)
     {
+        // The sweep calls this for every piece of apparel anyone wears; nearly none has such a tag.
+        if (!GrowsBy(GrowthDeed.DaysWorn)) return;
         bool grew = false;
         int count = Math.Min(tags.Count, SlotCapacity);
         for (int i = 0; i < count; i++)
@@ -175,16 +215,14 @@ public class CompMakerTags : ThingComp
             tag.wornTicks -= days * GenDate.TicksPerDay;
             grew |= GrowTag(tag, def, days);
         }
-        if (grew) resolved = null;
+        if (grew) Invalidate();
     }
 
     /// <summary>True when a growing tag in the item's slots counts <paramref name="deed"/>.</summary>
     public bool GrowsBy(GrowthDeed deed)
     {
-        int count = Math.Min(tags.Count, SlotCapacity);
-        for (int i = 0; i < count; i++)
-            if (tags[i].Lost is { } def && def.Grows && def.Deed == deed) return true;
-        return false;
+        if (!summed) Summarise();
+        return (deedMask & (1 << (int)deed)) != 0;
     }
 
     /// <summary>The share of the tag in <paramref name="slot"/> that counts (1, 0.5, 0.25): below 1 when the item has a stronger tag on the same stat.</summary>
@@ -290,7 +328,7 @@ public class CompMakerTags : ThingComp
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             tags ??= new List<Tradition>();
-            resolved = null;
+            Invalidate();
             foreach (var tag in tags) RunicGrowth.NameOnLoad(parent, tag);
         }
     }

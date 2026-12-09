@@ -16,7 +16,7 @@ public class WorkGiver_Reforge : WorkGiver_Scanner
         pawn.Map.designationManager.SpawnedDesignationsOfDef(MakersMarkSealDefOf.MakersMark_Reforge).Select(d => d.target.Thing);
 
     public override bool ShouldSkip(Pawn pawn, bool forced = false) =>
-        !ColonyTraditions.IsColonyMaster(pawn) || !pawn.Map.designationManager.AnySpawnedDesignationOfDef(MakersMarkSealDefOf.MakersMark_Reforge);
+        !pawn.Map.designationManager.AnySpawnedDesignationOfDef(MakersMarkSealDefOf.MakersMark_Reforge) || !ColonyTraditions.IsColonyMaster(pawn);
 
     public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false) => JobOnThing(pawn, t, forced) != null;
 

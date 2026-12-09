@@ -221,6 +221,7 @@ public static class LostEffectsTable
         foreach (LostEffect effect in Enum.GetValues(typeof(LostEffect)))
         {
             if (effect == LostEffect.None) continue;
+            if ((int)effect >= 64) problems.Add($"effect {effect} is value {(int)effect}: an item's effect mask holds 64"); // not translated
             int rows = All.Count(r => r.Effect == effect);
             if (rows != 1)
             {

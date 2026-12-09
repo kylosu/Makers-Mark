@@ -53,9 +53,22 @@ public static class LostTolls
     public static bool Has(Thing item, LostToll toll)
     {
         if (!Enabled || item == null || toll == LostToll.None) return false;
-        foreach (var effect in LostEffects.Of(item))
-            if (LostEffectsTable.Of(effect).Toll == toll) return true;
-        return false;
+        return (LostEffects.Mask(item) & Mask(toll)) != 0UL;
+    }
+
+    private static ulong[] masks;
+
+    /// <summary>The effects that carry the toll, as bits of an item's effect mask (<see cref="LostEffects.Bit"/>). Whatever the setting.</summary>
+    public static ulong Mask(LostToll toll)
+    {
+        if (masks == null)
+        {
+            var built = new ulong[Enum.GetValues(typeof(LostToll)).Length];
+            foreach (var rules in LostEffectsTable.All)
+                if (rules.Toll != LostToll.None) built[(int)rules.Toll] |= LostEffects.Bit(rules.Effect);
+            masks = built;
+        }
+        return masks[(int)toll];
     }
 
     /// <summary>The distinct tolls the item carries, in the order of its effects.</summary>
@@ -80,7 +93,9 @@ public static class LostTolls
         return LostEffects.FirstOnPawn(pawn, thing => Has(thing, toll));
     }
 
-    public static bool OnPawn(Pawn pawn, LostToll toll) => SourceOnPawn(pawn, toll) != null;
+    // Asked by the toll thoughts for every pawn with a mood, so it walks the gear itself with nothing allocated.
+    public static bool OnPawn(Pawn pawn, LostToll toll) =>
+        Enabled && toll != LostToll.None && LostEffects.OnPawn(pawn, Mask(toll));
 
     /// <summary>The pawn who has the item equipped, or null when it is lying or carried elsewhere.</summary>
     public static Pawn Holder(Thing item) =>

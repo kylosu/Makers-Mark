@@ -19,15 +19,15 @@ public static class LostHits
         if (damage <= 0f || dinfo.Weapon == null) return;
         var weapon = LostEffects.WieldedWeapon(dinfo);
         if (weapon == null) return;
-        var effects = LostEffects.Of(weapon);
-        if (effects.Count == 0) return;
+        ulong effects = LostEffects.Mask(weapon);
+        if ((effects & LostEffects.AnyEffect) == 0UL) return;
 
         var hit = new LandedHit(target, weapon, dinfo, damage);
         var rows = LostEffectsTable.HitEffects;
         for (int i = 0; i < rows.Length; i++)
         {
             var rules = rows[i];
-            if (!effects.Contains(rules.Effect)) continue;
+            if ((effects & LostEffects.Bit(rules.Effect)) == 0UL) continue;
             if (turret && !rules.AlsoTurrets) continue;
             // An effect's own extra hit (EMP's) re-enters here with no weapon, so it returns above and never chains.
             bool dead = target is Pawn pawn ? pawn.Dead : target.Destroyed;

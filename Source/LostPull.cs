@@ -60,6 +60,8 @@ public static class LostPull
     /// <summary>The item's first tag whose effect has the Pull toll (Regrowth, Shroud), or null: only such an item has state.</summary>
     private static Tradition TagOf(Thing item)
     {
+        // The sweep asks this of every piece of apparel on every map and pawn; nearly none has such a tag.
+        if ((LostEffects.Mask(item) & LostTolls.Mask(LostToll.Pull)) == 0UL) return null;
         foreach (var effect in LostEffects.Of(item))
             if (LostEffectsTable.Of(effect).Toll == LostToll.Pull) return LostEffects.TagWith(item, effect);
         return null;

@@ -215,10 +215,27 @@ public static class LostEffects
             if (tags[i].lostDefName != null && tags[i].Lost != null) yield return tags[i];
     }
 
-    public static bool Has(Thing thing, LostEffect effect)
+    /// <summary>The effect's bit in an item's effect mask. The enum must stay under 64 values; the table's load check says so if it does not.</summary>
+    public static ulong Bit(LostEffect effect) => 1UL << (int)effect;
+
+    /// <summary>Every bit but <see cref="LostEffect.None"/>'s, which a tag of a flavour with no effect sets.</summary>
+    public const ulong AnyEffect = ~1UL;
+
+    /// <summary>The effects of the item's lost tags that fit its slots, one bit each; 0 for a thing that takes no tags. Cached on the item.</summary>
+    public static ulong Mask(Thing thing) => CompMakerTags.Of(thing)?.EffectMask ?? 0UL;
+
+    public static bool Has(Thing thing, LostEffect effect) => (Mask(thing) & Bit(effect)) != 0UL;
+
+    /// <summary>True when the weapon the pawn wields or a piece of apparel it wears has any effect in <paramref name="mask"/>.</summary>
+    public static bool OnPawn(Pawn pawn, ulong mask)
     {
-        foreach (var tag in LostTags(thing))
-            if (tag.Lost.lostEffect == effect) return true;
+        if (pawn == null) return false;
+        var weapon = pawn.equipment?.Primary;
+        if (weapon != null && (Mask(weapon) & mask) != 0UL) return true;
+        var worn = pawn.apparel?.WornApparel;
+        if (worn == null) return false;
+        for (int i = 0; i < worn.Count; i++)
+            if ((Mask(worn[i]) & mask) != 0UL) return true;
         return false;
     }
 
@@ -476,8 +493,9 @@ public static class LostEffects
 
     public static void Repair(Thing thing, int ticks)
     {
-        if (thing == null || !thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
-        if (!Has(thing, LostEffect.SelfRepair)) return;
+        // The effect first: the sweep asks this of every weapon and piece of apparel on every map, and MaxHitPoints is a stat lookup.
+        if (thing == null || !Has(thing, LostEffect.SelfRepair)) return;
+        if (!thing.def.useHitPoints || thing.HitPoints >= thing.MaxHitPoints || thing.HitPoints <= 0) return;
         float mend = thing.MaxHitPoints * RepairPerHour * ticks / GenDate.TicksPerHour;
         int whole = (int)mend;
         if (Rand.Value < mend - whole) whole++;
@@ -603,6 +621,8 @@ public class CompLostEffects : ThingComp
     /// <summary>The state of each toll the item carries, one line each. Tolls send no letters or alerts: this line is where they show.</summary>
     public override string CompInspectStringExtra()
     {
+        // Drawn every frame for a selected item; an item with no effect has no toll.
+        if ((LostEffects.Mask(parent) & LostEffects.AnyEffect) == 0UL) return null;
         var lines = new List<string>();
         foreach (var toll in LostTolls.Of(parent))
         {
@@ -868,20 +888,24 @@ public static class Patch_Pawn_PreApplyDamage_MechanoidDamage
     {
         // Every effect here needs the wielder's own weapon; skip the rest of the work for any other hit.
         if (dinfo.Weapon == null || !(dinfo.Instigator is Pawn)) return;
+        // The weapon and its effects are read once; scaling the amount below changes neither.
+        var weapon = LostEffects.WieldedWeapon(dinfo);
+        if (weapon == null) return;
+        ulong effects = LostEffects.Mask(weapon);
+        if ((effects & LostEffects.AnyEffect) == 0UL) return;
         var race = __instance.RaceProps;
         if (race.IsMechanoid)
         {
-            if (LostEffects.WeaponWith(dinfo, LostEffect.MechanoidDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.MechanoidDamageFactor);
+            if ((effects & LostEffects.Bit(LostEffect.MechanoidDamage)) != 0UL) dinfo.SetAmount(dinfo.Amount * LostEffects.MechanoidDamageFactor);
         }
         else if (race.Animal)
         {
-            if (LostEffects.WeaponWith(dinfo, LostEffect.AnimalDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
-            if (race.Insect && LostEffects.WeaponWith(dinfo, LostEffect.InsectoidDamage) != null) dinfo.SetAmount(dinfo.Amount * LostEffects.InsectoidDamageFactor);
-            var bigGame = LostEffects.WeaponWith(dinfo, LostEffect.BigGameDamage);
-            if (bigGame != null && __instance.BodySize >= LostEffects.BigGameSize(bigGame)) dinfo.SetAmount(dinfo.Amount * LostEffects.BigGameDamageFactor);
+            if ((effects & LostEffects.Bit(LostEffect.AnimalDamage)) != 0UL) dinfo.SetAmount(dinfo.Amount * LostEffects.AnimalDamageFactor);
+            if (race.Insect && (effects & LostEffects.Bit(LostEffect.InsectoidDamage)) != 0UL) dinfo.SetAmount(dinfo.Amount * LostEffects.InsectoidDamageFactor);
+            if ((effects & LostEffects.Bit(LostEffect.BigGameDamage)) != 0UL && __instance.BodySize >= LostEffects.BigGameSize(weapon)) dinfo.SetAmount(dinfo.Amount * LostEffects.BigGameDamageFactor);
         }
         // Read before the hit lands, so only the first hit of a burst finds the target unhurt.
-        if (LostEffects.WeaponWith(dinfo, LostEffect.OpeningShot) != null && LostEffects.Unhurt(__instance))
+        if ((effects & LostEffects.Bit(LostEffect.OpeningShot)) != 0UL && LostEffects.Unhurt(__instance))
         {
             dinfo.SetAmount(dinfo.Amount * LostEffects.OpeningShotFactor);
             LostEffects.ShowLanded(__instance, LostEffect.OpeningShot);
@@ -924,7 +948,8 @@ public static class Patch_ShotReport_HitReportFor
     {
         if (weapon != null && LostEffects.Has(weapon, LostEffect.IgnoresCover)) IgnoreCover(ref report);
         if (shooter != null && LostEffects.Worn(shooter, LostEffect.ClearSight)) ClearSight(ref report);
-        if (weapon != null && LostEffects.HasMind(target) && LostEffects.Has(weapon, LostEffect.Mindsight))
+        // The weapon first: HasMind works out the target's psychic sensitivity, and this runs for every shot report.
+        if (weapon != null && LostEffects.Has(weapon, LostEffect.Mindsight) && LostEffects.HasMind(target))
         {
             IgnoreCover(ref report);
             ClearSight(ref report);

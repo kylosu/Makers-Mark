@@ -63,7 +63,7 @@ public static class LostHunger
     /// <summary>True when the item has a hungry tag.</summary>
     public static bool Hungry(Thing item)
     {
-        if (!LostTolls.Enabled) return false;
+        if (!LostTolls.Enabled || (LostEffects.Mask(item) & LostTolls.Mask(LostToll.OtherworldlyHunger)) == 0UL) return false;
         foreach (var tag in Tags(item))
             if (IsHungry(tag)) return true;
         return false;
@@ -92,6 +92,8 @@ public static class LostHunger
     /// <summary>The first item the pawn wields or wears that is hungry, or null.</summary>
     public static Thing HungryOnPawn(Pawn pawn)
     {
+        // The hunger thought asks this for every pawn with a mood; nearly none carries a hunger tag.
+        if (!LostTolls.Enabled || !LostEffects.OnPawn(pawn, LostTolls.Mask(LostToll.OtherworldlyHunger))) return null;
         return LostEffects.FirstOnPawn(pawn, Hungry);
     }
 

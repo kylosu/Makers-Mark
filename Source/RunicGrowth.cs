@@ -149,7 +149,7 @@ public static class Patch_Pawn_Kill_RunicGrowth
         if (comp == null) return;
         __state.weapon = weapon;
         // Otherworldly hunger: any victim feeds the weapon, animals and prisoners included.
-        __state.feeds = LostHunger.Tags(weapon).Count > 0;
+        __state.feeds = (comp.EffectMask & LostTolls.Mask(LostToll.OtherworldlyHunger)) != 0UL;
         if (!Counts(__instance, dinfo.Value)) return;
         __state.kill = comp.GrowsBy(GrowthDeed.Kills);
         // Measured now, while the victim is still where the player sees it fall.
