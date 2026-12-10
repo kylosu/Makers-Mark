@@ -7,6 +7,8 @@
 ### Changed
 
 - Reduced the work the mod does during play, with no change to how anything plays. Each item now remembers which legendary effects it carries, so stat checks, weapon hits and the periodic self-repair pass no longer re-read its tags each time.
+- The game again caches Flammability and toxic resistance. The mod had turned that cache off to read fireproof and gas-immune gear, which made every fire check on every item do the full calculation. A pawn's value is now refreshed when its gear changes.
+- The Melee dodge bonus runs only when melee dodge chance is worked out. It used to check every stat the game calculated.
 
 ## 0.4.0 - 2026-12-05
 

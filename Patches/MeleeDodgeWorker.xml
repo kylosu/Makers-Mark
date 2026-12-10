@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Gives MeleeDodgeChance the worker that adds the Melee dodge lost effect's flat bonus after the stat's curve, so the bonus
+       touches no other stat's calculation. A mod that set its own worker for the stat keeps it: the mod patches that worker
+       at startup instead (MeleeDodgeWorkerFallback). -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/StatDef[defName="MeleeDodgeChance"]/workerClass</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>/Defs/StatDef[defName="MeleeDodgeChance"]</xpath>
+      <value><workerClass>MakersMark.StatWorker_LostMeleeDodge</workerClass></value>
+    </nomatch>
+  </Operation>
+</Patch>

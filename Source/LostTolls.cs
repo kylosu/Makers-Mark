@@ -137,6 +137,13 @@ public static class LostTolls
     /// <summary>Asks the pawn's situational thoughts to look again, so a toll starts or ends when the gear changes.</summary>
     public static void Refresh(Pawn pawn) => pawn?.needs?.mood?.thoughts?.situational?.Notify_SituationalThoughtsDirty();
 
+    /// <summary>The pawn's weapon or apparel changed: its tolls and the stats its gear's lost effects change are looked at again.</summary>
+    public static void GearChanged(Pawn pawn)
+    {
+        Refresh(pawn);
+        LostEffectComps.ClearGearStats(pawn);
+    }
+
     // Whether tolls applied at the last sweep. Not saved: a loaded game with tolls off clears once on its first sweep.
     private static bool wasEnabled = true;
 
@@ -214,21 +221,24 @@ public sealed class ThoughtWorker_LostUnease : ThoughtWorker_LostToll
     protected override LostToll Toll => LostToll.Unease;
 }
 
-/// <summary>Equipping or unequipping gear updates the toll thoughts at once, not at the next 100-tick recheck.</summary>
+/// <summary>
+/// Equipping or unequipping gear updates the toll thoughts at once, not at the next 100-tick recheck, and drops the pawn's
+/// cached value of the stats a lost effect changes.
+/// </summary>
 [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_EquipmentAdded))]
 public static class Patch_EquipmentAdded_Tolls
 {
-    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.Refresh(__instance.pawn);
+    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.GearChanged(__instance.pawn);
 }
 
 [HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.Notify_EquipmentRemoved))]
 public static class Patch_EquipmentRemoved_Tolls
 {
-    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.Refresh(__instance.pawn);
+    public static void Postfix(Pawn_EquipmentTracker __instance) => LostTolls.GearChanged(__instance.pawn);
 }
 
 [HarmonyPatch(typeof(Pawn_ApparelTracker), nameof(Pawn_ApparelTracker.Notify_ApparelChanged))]
 public static class Patch_ApparelChanged_Tolls
 {
-    public static void Postfix(Pawn_ApparelTracker __instance) => LostTolls.Refresh(__instance.pawn);
+    public static void Postfix(Pawn_ApparelTracker __instance) => LostTolls.GearChanged(__instance.pawn);
 }

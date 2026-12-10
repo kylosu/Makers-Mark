@@ -47,6 +47,9 @@ public class CompMakerTags : ThingComp
     {
         resolved = null;
         summed = false;
+        // A worn or wielded item's effects feed its holder's stats, some of which the game caches for good.
+        if (parent.ParentHolder is Pawn_ApparelTracker apparel) LostEffectComps.ClearGearStats(apparel.pawn);
+        else if (parent.ParentHolder is Pawn_EquipmentTracker equipment) LostEffectComps.ClearGearStats(equipment.pawn);
     }
 
     private void Summarise()

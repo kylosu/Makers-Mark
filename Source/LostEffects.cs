@@ -656,15 +656,25 @@ public static class LostEffectComps
         Uncache(stat);
     }
 
+    // The stats the game caches for good per thing that one of these parts now reads. See Uncache.
+    private static readonly List<StatDef> gearStats = new List<StatDef>();
+
     /// <summary>
-    /// The game caches a stat with no parts per thing for good. Without a DLC that gives such a stat a modifier (Biotech's genes
-    /// do for InjuryHealingFactor), a part added here would never be read for a pawn that already had its value looked up.
+    /// The game caches a stat with no parts per thing for good, so a part added here would never be read again for a pawn that
+    /// already had its value looked up. The stat stays cached: switching the cache off would put every thing's lookup through
+    /// the whole calculation (Flammability is asked of everything near a fire). Instead <see cref="ClearGearStats"/> drops the
+    /// pawn's cached value when its gear or a worn item's tags change, the only things these parts read.
     /// </summary>
     private static void Uncache(StatDef stat)
     {
-        if (!stat.immutable) return;
-        stat.immutable = false;
-        stat.Worker.SetCacheability(false);
+        if (stat.immutable && !gearStats.Contains(stat)) gearStats.Add(stat);
+    }
+
+    /// <summary>Drops the pawn's cached value of each stat a lost effect part reads, so the next lookup sees its current gear.</summary>
+    public static void ClearGearStats(Pawn pawn)
+    {
+        if (pawn == null) return;
+        for (int i = 0; i < gearStats.Count; i++) gearStats[i].Worker.ClearCacheForThing(pawn);
     }
 
     static LostEffectComps()
@@ -802,16 +812,46 @@ public class StatPart_LostMeleeDodge : StatPart
 }
 
 /// <summary>
-/// Adds <see cref="LostEffects.MeleeDodgeBonus"/> to the finished MeleeDodgeChance, after the game's post-process curve, so every
-/// fighter gains the same. Once per pawn, however many items carry the effect.
+/// The MeleeDodgeChance stat's worker, set by <c>Patches/MeleeDodgeWorker.xml</c>. It adds <see cref="LostEffects.MeleeDodgeBonus"/>
+/// to the finished value, after the game's post-process curve, so every fighter gains the same. Once per pawn, however many items
+/// carry the effect. A worker of its own keeps this off every other stat's calculation; see <see cref="MeleeDodgeWorkerFallback"/>
+/// for a stat another mod gave its own worker.
 /// </summary>
-[HarmonyPatch(typeof(StatWorker), nameof(StatWorker.FinalizeValue))]
-public static class Patch_StatWorker_FinalizeValue_MeleeDodge
+public class StatWorker_LostMeleeDodge : StatWorker
 {
-    public static void Postfix(StatDef ___stat, StatRequest req, ref float val, bool applyPostProcess)
+    public override void FinalizeValue(StatRequest req, ref float val, bool applyPostProcess)
+    {
+        base.FinalizeValue(req, ref val, applyPostProcess);
+        MeleeDodgeWorkerFallback.AddBonus(req, ref val, applyPostProcess);
+    }
+}
+
+/// <summary>
+/// When another mod set MeleeDodgeChance's worker first, the XML patch leaves it alone and this patches that worker's
+/// FinalizeValue instead, for that stat only.
+/// </summary>
+[StaticConstructorOnStartup]
+public static class MeleeDodgeWorkerFallback
+{
+    private static readonly AccessTools.FieldRef<StatWorker, StatDef> statOf = AccessTools.FieldRefAccess<StatWorker, StatDef>("stat");
+
+    static MeleeDodgeWorkerFallback()
+    {
+        var workerClass = StatDefOf.MeleeDodgeChance.workerClass;
+        if (typeof(StatWorker_LostMeleeDodge).IsAssignableFrom(workerClass)) return;
+        var method = AccessTools.Method(workerClass, nameof(StatWorker.FinalizeValue));
+        MakersMarkMod.Harmony.Patch(method, postfix: new HarmonyMethod(typeof(MeleeDodgeWorkerFallback), nameof(Postfix)));
+    }
+
+    private static void Postfix(StatWorker __instance, StatRequest req, ref float val, bool applyPostProcess)
+    {
+        if (statOf(__instance) == StatDefOf.MeleeDodgeChance) AddBonus(req, ref val, applyPostProcess);
+    }
+
+    public static void AddBonus(StatRequest req, ref float val, bool applyPostProcess)
     {
         // A pawn that cannot move cannot dodge: the stat's capacity factor already makes it 0, so the flat bonus must not lift it.
-        if (!applyPostProcess || ___stat != StatDefOf.MeleeDodgeChance) return;
+        if (!applyPostProcess) return;
         if (req.HasThing && req.Thing is Pawn pawn && LostEffects.OnPawn(pawn, LostEffect.MeleeDodge)
             && pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving) > 0f) val += LostEffects.MeleeDodgeBonus;
     }
