@@ -23,7 +23,7 @@
     <HarmonyPath Condition="'$(HarmonyPath)' == ''">E:\Steam\steamapps\workshop\content\294100\2009463077\$(RimWorldVersion)\Assemblies\0Harmony.dll</HarmonyPath>
     <!-- Maker Record's DLL. An absolute default, so a git worktree of this repo builds too. It is referenced, never copied:
          the game loads it from the Maker Record mod. -->
-    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\MakerRecord</MakerRecordRoot>
+    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\Rimworld\MakerRecord</MakerRecordRoot>
     <!-- The shared Templates checkout holds the translation checker. An absolute default, not a path relative to this
          file, so the build also finds it from a git worktree. Override with -p:TemplatesRoot=... or TEMPLATES_ROOT. -->
     <TemplatesRoot Condition="'$(TemplatesRoot)' == '' And '$(TEMPLATES_ROOT)' != ''">$(TEMPLATES_ROOT)</TemplatesRoot>

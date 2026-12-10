@@ -6,7 +6,7 @@
     <OutputPath>..\work\devtests\</OutputPath>
     <DevTestsProductionDll>..\1.7\Assemblies\MakersMark.dll</DevTestsProductionDll>
     <!-- Maker Record's DLL, for cases that read records. An absolute default, so a git worktree finds it too. -->
-    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\MakerRecord</MakerRecordRoot>
+    <MakerRecordRoot Condition="'$(MakerRecordRoot)' == ''">E:\Coding\Rimworld\MakerRecord</MakerRecordRoot>
     <!-- The harness ships in the Templates checkout. An absolute default, so a git worktree finds it too; override with
          -p:RimWorldDevTestsProps=..., RIMWORLD_DEV_TESTS_ROOT or TEMPLATES_ROOT. -->
     <RimWorldDevTestsProps Condition="'$(RimWorldDevTestsProps)' == '' And '$(RIMWORLD_DEV_TESTS_ROOT)' != ''">$(RIMWORLD_DEV_TESTS_ROOT)\RimWorldDevTests.props</RimWorldDevTestsProps>

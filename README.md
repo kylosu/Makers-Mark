@@ -67,7 +67,7 @@ dotnet build Source/MakersMark.csproj -c Release
 dotnet build Source/MakersMark.csproj -c Release -p:RimWorldVersion=1.6
 ```
 
-The build references Maker Record's DLL from `E:\Coding\MakerRecord` by default; set `-p:MakerRecordRoot=...` if it lives elsewhere. `deploy.ps1` builds for 1.6 and 1.7 and copies the mod into the game's `Mods` folder. Run `git config core.hooksPath .githooks` once per clone.
+The build references Maker Record's DLL from `E:\Coding\Rimworld\MakerRecord` by default; set `-p:MakerRecordRoot=...` if it lives elsewhere. `deploy.ps1` builds for 1.6 and 1.7 and copies the mod into the game's `Mods` folder. Run `git config core.hooksPath .githooks` once per clone.
 
 ## License
 
