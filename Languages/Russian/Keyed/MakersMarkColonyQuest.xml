@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_FoundingLetterLabel>Прославьте своё ремесло</MakersMark_FoundingLetterLabel>
-	<MakersMark_FoundingLetterText>Любая колония может прославиться одним видом снаряжения. Выберите категорию и назначьте ремесленника. Если он создаст собрание работ и изготовит шедевр, то станет мастером-ремесленником, а колония обретёт собственную специализацию.</MakersMark_FoundingLetterText>
+	<MakersMark_FoundingLetterText>Любая колония может прославиться одним видом снаряжения. Выберите категорию и назначьте ремесленника. Если он создаст собрание работ и изготовит шедевр, то станет мастером-ремесленником, а колония обретёт собственную специализацию.\n\nЭтот выбор не навсегда. Через год после основания мастер сможет сменить специализацию на другую категорию, а прежняя останется доступной в размере двух третей.</MakersMark_FoundingLetterText>
 	<MakersMark_FoundingChoose>Выберите категорию и ремесленника</MakersMark_FoundingChoose>
 	<MakersMark_FoundingDialogTitle>Основать специализацию</MakersMark_FoundingDialogTitle>
 	<MakersMark_FoundingPickCategory>Категория снаряжения</MakersMark_FoundingPickCategory>
@@ -30,4 +30,10 @@
 	<MakersMark_ChoosePick>Выбрать</MakersMark_ChoosePick>
 	<MakersMark_ChooseDecline>Отказаться от категории</MakersMark_ChooseDecline>
 	<MakersMark_ChooseDeclineConfirm>Отказаться от категории «{0}»? Задание будет провалено, черта мастера-ремесленника отнята, и начнётся новое задание на основание: все цели сбрасываются, категорию нужно выбрать заново.</MakersMark_ChooseDeclineConfirm>
+	<MakersMark_FoundingNotLockedIn>Выбор не окончательный. Пока черта не выбрана, вы можете отказаться от категории и начать заново, но прогресс задания будет потерян. После основания специализации мастер сможет сменить её через год, а прежняя останется доступной в размере двух третей.</MakersMark_FoundingNotLockedIn>
+	<MakersMark_FoundingPickBoth>Сначала выберите категорию снаряжения и кандидата.</MakersMark_FoundingPickBoth>
+	<MakersMark_FoundingSummary>{0} берётся за задание в категории «{1}».</MakersMark_FoundingSummary>
+	<MakersMark_FoundingTraitsHeader>Черты, доступные для категории «{0}»:</MakersMark_FoundingTraitsHeader>
+	<MakersMark_FoundingTraitsNone>Выберите категорию, чтобы увидеть её черты.</MakersMark_FoundingTraitsNone>
+	<MakersMark_ChooseCanChangeLater>Специализацию можно будет сменить позже. Через год после основания мастер может взять задание на смену, а эта специализация останется доступной в размере двух третей.</MakersMark_ChooseCanChangeLater>
 </LanguageData>

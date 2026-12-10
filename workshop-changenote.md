@@ -1,9 +1,5 @@
-0.4.0, which also brings the colony speciality from 0.3.0.
+0.4.1, a smaller update on top of 0.4.0, for RimWorld 1.7.
 
-Your colony can earn a speciality of its own. A founding quest has you pick a gear category and a crafter, meet three crafting goals and host a visiting judge. The crafter becomes a master and you choose the colony's trait. Journeyman quests train up to three masters, and after a year a change quest can switch the speciality. With Makers and Takers, a Self-made candidate needs fewer items and can hold a proving ritual in place of the judge's visit.
+The mod does less work during play, with no change to how anything plays. Each item remembers which legendary effects it carries, the game caches Flammability and toxic resistance again, and the Melee dodge bonus is only worked out for melee dodge.
 
-Legendary traditions are crafts no faction teaches any more, split into fragments. A quest leads through guarded ancient sites to a settlement that holds the last piece, which you buy or raid. Study the set at a research bench to learn it. Each tradition gives gear an effect besides its trait, such as ignoring cover, never hitting allies or healing faster. There are 27 Ancient traditions, eight Archotech ones, six Runic ones with Ideology that grow stronger and earn a name, and nine Void ones with Anomaly that carry a small toll. Reforging one uses a relic part, persona core or anomaly shard in place of a seal.
-
-A settings page under Options > Mod settings > Maker's Mark covers specialities, masters, seals and licenses, reforging, legendary traditions, Void tolls and the colony speciality. The defaults play as before. Auto Mod Config presets are supported.
-
-Other changes: new seal art. A trait no longer goes on gear it can't change, so a ring takes no insulation trait. A colony master's craft carries only the colony's own specialities, and traits learned from other factions go on by reforging, up to your colony's tech level. Factions avoid categories with few items, modded factions lean towards the gear their pawns carry, and modded ranged weapons sort into better categories. Chinese (Simplified) and Russian translations cover the new text.
+The colony speciality's founding window lists the traits the chosen category offers and says a master can change the speciality a year later. It picks your best crafter by default, and Start waits until you've picked both a category and a crafter.

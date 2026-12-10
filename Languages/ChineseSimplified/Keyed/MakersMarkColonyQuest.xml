@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<MakersMark_FoundingLetterLabel>为你的手艺扬名</MakersMark_FoundingLetterLabel>
-	<MakersMark_FoundingLetterText>每个殖民地都可以因某一类装备而闻名。选择一个类别并指定一名工匠。若此人建立起作品集并制作出杰作，便会成为工艺大师，殖民地也将创立属于自己的专长。</MakersMark_FoundingLetterText>
+	<MakersMark_FoundingLetterText>每个殖民地都可以因某一类装备而闻名。选择一个类别并指定一名工匠。若此人建立起作品集并制作出杰作，便会成为工艺大师，殖民地也将创立属于自己的专长。\n\n这一选择并非永久。创立一年后，大师可以将专长改为另一个类别，旧专长仍可使用，规模为原来的三分之二。</MakersMark_FoundingLetterText>
 	<MakersMark_FoundingChoose>选择类别和工匠</MakersMark_FoundingChoose>
 	<MakersMark_FoundingDialogTitle>创立专长</MakersMark_FoundingDialogTitle>
 	<MakersMark_FoundingPickCategory>装备类别</MakersMark_FoundingPickCategory>
@@ -30,4 +30,10 @@
 	<MakersMark_ChoosePick>选择</MakersMark_ChoosePick>
 	<MakersMark_ChooseDecline>放弃此类别</MakersMark_ChooseDecline>
 	<MakersMark_ChooseDeclineConfirm>放弃{0}？任务将失败，收回工艺大师特质，并开始新的创立任务：所有目标重置，需要重新选择类别。</MakersMark_ChooseDeclineConfirm>
+	<MakersMark_FoundingNotLockedIn>这并非不可更改。在选定特质之前，你可以放弃这个类别重新开始，但任务进度会丢失。专长创立后，一年后大师可以更改它，旧专长仍可使用，规模为原来的三分之二。</MakersMark_FoundingNotLockedIn>
+	<MakersMark_FoundingPickBoth>请先选择一个装备类别和一名候选人。</MakersMark_FoundingPickBoth>
+	<MakersMark_FoundingSummary>{0}接下{1}的任务。</MakersMark_FoundingSummary>
+	<MakersMark_FoundingTraitsHeader>{0}可选的特质：</MakersMark_FoundingTraitsHeader>
+	<MakersMark_FoundingTraitsNone>选择一个类别以查看它提供的特质。</MakersMark_FoundingTraitsNone>
+	<MakersMark_ChooseCanChangeLater>你以后可以更改专长。创立一年后，大师可以接下更改任务，此专长仍可使用，规模为原来的三分之二。</MakersMark_ChooseCanChangeLater>
 </LanguageData>
