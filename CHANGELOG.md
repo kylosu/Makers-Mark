@@ -6,6 +6,7 @@
 
 ### Changed
 
+- Seals stack to 1,000, so each faction's seals fit in one stack.
 - Faction seals can be sold to any trader, so seals of a speciality your colony doesn't know no longer pile up.
 
 ## 0.4.1 - 2026-12-10
