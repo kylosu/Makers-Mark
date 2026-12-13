@@ -21,7 +21,8 @@
     <alwaysHaulable>true</alwaysHaulable>
     <drawGUIOverlay>true</drawGUIOverlay>
     <stackLimit>10</stackLimit>
-    <tradeability>Buyable</tradeability>
+    <!-- Sellable as well, so seals the colony has no use for (a faction it never learned from) don't pile up. -->
+    <tradeability>All</tradeability>
     <thingCategories>
       <li>Items</li>
     </thingCategories>

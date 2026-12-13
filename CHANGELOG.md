@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- Faction seals can be sold to any trader, so seals of a speciality your colony doesn't know no longer pile up.
+
 ## 0.4.1 - 2026-12-10
 
 ### Changed
