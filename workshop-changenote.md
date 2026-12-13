@@ -1,5 +1,5 @@
-0.4.1, a smaller update on top of 0.4.0, for RimWorld 1.7.
+0.4.2, a small update for RimWorld 1.7.
 
-The mod does less work during play, with no change to how anything plays. Each item remembers which legendary effects it carries, the game caches Flammability and toxic resistance again, and the Melee dodge bonus is only worked out for melee dodge.
+Faction seals now stack to 1,000, so each faction's seals sit in one stack instead of several stacks of 10.
 
-The colony speciality's founding window lists the traits the chosen category offers and says a master can change the speciality a year later. It picks your best crafter by default, and Start waits until you've picked both a category and a crafter.
+You can sell seals to any trader, so seals of a speciality your colony doesn't know have somewhere to go.

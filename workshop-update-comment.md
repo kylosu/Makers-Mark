@@ -1,1 +1,1 @@
-Update 0.4.1 is out for RimWorld 1.7. The mod does less work during play, with no change to how anything plays, and the colony speciality's founding window now shows the traits each category offers and that a master can change the speciality a year later.
+Update 0.4.2 is out for RimWorld 1.7. Faction seals stack to 1,000 and can be sold to any trader, so they take up less room and spare ones no longer pile up.
