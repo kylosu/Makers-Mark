@@ -150,6 +150,9 @@ public sealed class LostHolderBatch : Batch
             c.Step(moved != null && moved != second && !moved.Destroyed && moved.Number == 2, "a new second fragment is tracked");
             c.Step(chain.place is Site site && site != oldSite && site.Spawned && site.parts.Any(p => p.things != null && p.things.Contains(moved)), "it lies in a new ancient archive site");
             c.Step(LettersSince(letters, movedLabel) == 1, "a letter says it moved");
+            var stack = Find.LetterStack.LettersListForReading;
+            c.Observe("expected label", movedLabel).Observe("letters before and now", letters + " -> " + stack.Count)
+                .Observe("last letters", string.Join(" | ", stack.Skip(System.Math.Max(0, stack.Count - 4)).Select(l => l.Label.ToString())));
             c.Step(Copies(def, 2).Count == 1, "only one second fragment exists");
             c.Step(quest.State == QuestState.Ongoing && chain.step == ChainStep.Found, "the quest goes on, still after the second fragment");
             c.Step(quest.PartsListForReading.SelectMany(p => p.QuestLookTargets).Any(t => t.WorldObject == chain.place), "the quest points to the new site");
