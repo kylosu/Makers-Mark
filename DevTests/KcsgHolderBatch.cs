@@ -11,7 +11,7 @@ namespace MakersMark.DevTests;
 // A base built by Vanilla Expanded Framework's custom structure generator (KCSG) holding the last fragment. KCSG gives such a
 // faction's settlements its own map generator, whose base step overrides GenStep_Settlement.ScatterAt without calling it, so the
 // vanilla-step postfix never runs there; the map-made fallback must place the fragment and, for a hostile specialist, its seals.
-// Needs VEF and a faction mod with KCSG bases (the "vef" mod set), so it runs outside run-all.
+// Needs VEF and a faction mod with KCSG bases: run it with --mods vef. The set is mapped to no batch, so run-all leaves it out.
 public sealed class KcsgHolderBatch : Batch
 {
     private const string P = "makersmark.kcsgholder.";
@@ -115,7 +115,7 @@ public sealed class KcsgHolderBatch : Batch
             LostTraditionDef def;
             {
                 var c = ctx.Begin(Canary);
-                c.Step(ModsConfig.IsActive("OskarPotocki.VanillaFactionsExpanded.Core"), "Vanilla Expanded Framework is active");
+                c.Step(ModsConfig.IsActive("OskarPotocki.VanillaFactionsExpanded.Core"), "Vanilla Expanded Framework is active (run with --mods vef)");
                 c.Step(DefDatabase<MapGeneratorDef>.GetNamedSilentFail(KcsgGenerator) != null, "KCSG's base map generator is loaded");
                 var kcsgDefs = DefDatabase<FactionDef>.AllDefs.Where(d => IsKcsg(d) && d.humanlikeFaction && !d.hidden && !d.isPlayer).ToList();
                 c.Observe("kcsg factions", string.Join(", ", kcsgDefs.Select(d => d.defName)));
