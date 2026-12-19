@@ -75,7 +75,7 @@ public sealed class LostChainLengthBatch : Batch
                 LostFragmentCounts.SetAll(2);
                 var first = chains.DropFirst();
                 var def = first?.TraditionDef;
-                c.Step(first != null && first.LabelNoCount.Contains("fragment 1 of 2"), "the fragment's label says it is one of two");
+                c.Step(first != null && first.LabelNoCount.Contains(LostWording.Key("MakersMark_FragmentLabel", def).Translate(def.LabelCap.Resolve(), 1, 2).Resolve()), "the fragment's label says it is one of two");
                 c.Observe("label", first?.LabelNoCount);
                 if (first == null) yield break;
                 int letters = Find.LetterStack.LettersListForReading.Count, sites = Find.WorldObjects.Sites.Count;
@@ -86,7 +86,7 @@ public sealed class LostChainLengthBatch : Batch
                 c.Step(quest != null && quest.State == QuestState.Ongoing, "taking it home starts the quest");
                 c.Step(Find.WorldObjects.Sites.Count == sites, "with no ancient archive site");
                 c.Step(chain?.step == ChainStep.LastRevealed && chain.holder != null, "the chain is at the last fragment, held by a settlement");
-                c.Step(LettersSince(letters, "MakersMark_HolderRevealedLabel".Translate(def.LabelCap).ToString()) == 1, "a letter names the holder");
+                c.Step(LettersSince(letters, LostWording.Key("MakersMark_HolderRevealedLabel", def).Translate(def.LabelCap).ToString()) == 1, "a letter names the holder");
                 var stocked = chain?.holder?.trader.StockListForReading.OfType<LostFragment>().Where(f => f.TraditionDefName == def.defName).ToList();
                 c.Step(stocked != null && stocked.Count == 1 && stocked[0].Number == 2, "the holder's trader sells fragment 2");
                 var text = quest == null ? "" : QuestText(quest);
@@ -122,23 +122,23 @@ public sealed class LostChainLengthBatch : Batch
                 c.Step(secondSite != null && secondSite != firstSite && secondSite.Spawned
                     && secondSite.parts.Any(p => p.things != null && p.things.OfType<LostFragment>().Any(f => f.TraditionDefName == def.defName && f.Number == 3)),
                     "fragment 3 lies in a new ancient archive site");
-                c.Step(LettersSince(letters, "MakersMark_NextFragmentLabel".Translate(def.LabelCap).ToString()) == 1, "a letter says where");
+                c.Step(LettersSince(letters, LostWording.Key("MakersMark_NextFragmentLabel", def).Translate(def.LabelCap).ToString()) == 1, "a letter says where");
                 var text = QuestText(quest);
                 c.Observe("quest", text);
-                c.Step(secondSite != null && text.Contains("MakersMark_QuestFragmentAt".Translate(3, secondSite.LabelCap).ToString()) && PointsTo(quest, secondSite), "the quest says so and points there");
+                c.Step(secondSite != null && text.Contains(LostWording.Key("MakersMark_QuestFragmentAt", def).Translate(3, secondSite.LabelCap).ToString()) && PointsTo(quest, secondSite), "the quest says so and points there");
                 c.Step(chain.holder == null, "no settlement holds anything yet");
 
                 letters = Find.LetterStack.LettersListForReading.Count;
                 if (chain.waiting != null) TakeFromSite(chain.waiting, colonist);
                 chains.Poll();
                 c.Step(chain.step == ChainStep.LastRevealed && chain.holder != null, "taking fragment 3 reveals the holder");
-                c.Step(LettersSince(letters, "MakersMark_HolderRevealedLabel".Translate(def.LabelCap).ToString()) == 1, "a letter names it");
+                c.Step(LettersSince(letters, LostWording.Key("MakersMark_HolderRevealedLabel", def).Translate(def.LabelCap).ToString()) == 1, "a letter names it");
                 var stocked = chain.holder?.trader.StockListForReading.OfType<LostFragment>().Where(f => f.TraditionDefName == def.defName).ToList();
                 c.Observe("holder stock", stocked == null ? "none" : string.Join(", ", stocked.Select(f => f.LabelNoCount)));
                 c.Step(stocked != null && stocked.Count == 1 && stocked[0].Number == 4, "the holder's trader sells fragment 4");
                 text = QuestText(quest);
                 c.Observe("quest after", text);
-                c.Step(chain.holder != null && text.Contains("fragment 4"), "the quest names fragment 4");
+                c.Step(chain.holder != null && text.Contains(LostWording.Key("MakersMark_QuestLastAtHolder", def).Translate(chain.holder.LabelCap, chain.holder.Faction?.Name ?? "", LostChains.Price, 4).Resolve()), "the quest names fragment 4");
                 foreach (var t in colonist.inventory.innerContainer.OfType<LostFragment>().ToList()) t.Destroy();
                 if (!first.Destroyed) first.Destroy();
                 c.Conclude();
