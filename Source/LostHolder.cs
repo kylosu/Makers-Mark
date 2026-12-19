@@ -350,6 +350,7 @@ public static class Patch_GenStep_Settlement_LostFragment
     {
         if (!(map?.Parent is Settlement settlement) || LostChains.Current == null) return;
         if (!MapGenerator.TryGetVar<CellRect>(GenStep_Settlement.RectVarName, out var rect)) return;
+        SettlementMapFallback.ScatteredIn = map;
         LostChains.Current.PlaceAtHolder(settlement, map, rect);
     }
 }

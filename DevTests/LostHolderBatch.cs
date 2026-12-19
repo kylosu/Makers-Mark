@@ -134,7 +134,7 @@ public sealed class LostHolderBatch : Batch
         var chain = chains.Of(def);
         var quest = chain?.Quest;
         if (!Kit.Require(ctx, SecondLost, (quest != null && chain.waiting is LostFragment && chain.place is Site, "the quest started and its site's second fragment is tracked"))) yield break;
-        var movedLabel = "MakersMark_FragmentMovedLabel".Translate(def.LabelCap).ToString();
+        var movedLabel = LostWording.Key("MakersMark_FragmentMovedLabel", def).Translate(def.LabelCap).ToString();
 
         {
             var c = ctx.Begin(SecondLost);
@@ -150,6 +150,9 @@ public sealed class LostHolderBatch : Batch
             c.Step(moved != null && moved != second && !moved.Destroyed && moved.Number == 2, "a new second fragment is tracked");
             c.Step(chain.place is Site site && site != oldSite && site.Spawned && site.parts.Any(p => p.things != null && p.things.Contains(moved)), "it lies in a new ancient archive site");
             c.Step(LettersSince(letters, movedLabel) == 1, "a letter says it moved");
+            var stack = Find.LetterStack.LettersListForReading;
+            c.Observe("expected label", movedLabel).Observe("letters before and now", letters + " -> " + stack.Count)
+                .Observe("last letters", string.Join(" | ", stack.Skip(System.Math.Max(0, stack.Count - 4)).Select(l => l.Label.ToString())));
             c.Step(Copies(def, 2).Count == 1, "only one second fragment exists");
             c.Step(quest.State == QuestState.Ongoing && chain.step == ChainStep.Found, "the quest goes on, still after the second fragment");
             c.Step(quest.PartsListForReading.SelectMany(p => p.QuestLookTargets).Any(t => t.WorldObject == chain.place), "the quest points to the new site");
@@ -169,7 +172,7 @@ public sealed class LostHolderBatch : Batch
             c.Step(chain.step == ChainStep.LastRevealed, "the chain is at the third fragment");
             c.Step(holder != null && LostChains.FitHolder(holder) && holder.Faction != Faction.OfPlayer, "a non-player settlement holds it");
             c.Observe("holder", holder?.LabelCap + " of " + holder?.Faction?.Name + (holder?.Faction?.HostileTo(Faction.OfPlayer) == true ? " (hostile)" : ""));
-            var label = "MakersMark_HolderRevealedLabel".Translate(def.LabelCap).ToString();
+            var label = LostWording.Key("MakersMark_HolderRevealedLabel", def).Translate(def.LabelCap).ToString();
             var letter = Find.LetterStack.LettersListForReading.Skip(letters).FirstOrDefault(l => l.Label.ToString() == label);
             c.Step(letter is ChoiceLetter cl && holder != null && cl.Text.ToString().Contains(holder.LabelCap), "a letter names the settlement");
             var text = string.Join("\n", quest.PartsListForReading.Select(p => p.DescriptionPart).Where(t => !t.NullOrEmpty()));
@@ -220,7 +223,7 @@ public sealed class LostHolderBatch : Batch
             }
             chains.Poll();
             c.Step(chain.step == ChainStep.AllFound && chain.holder == null, "a colonist looting it ends the step");
-            c.Step(LettersSince(letters, "MakersMark_AllFragmentsLabel".Translate(def.LabelCap).ToString()) == 1, "a letter says all three are found");
+            c.Step(LettersSince(letters, LostWording.Key("MakersMark_AllFragmentsLabel", def).Translate(def.LabelCap).ToString()) == 1, "a letter says all three are found");
             if (holderMap != null) Current.Game.DeinitAndRemoveMap(holderMap, false);
             holderMap = SettlementMap(holder);
             c.Step(holderMap != null && !LostFragments.Of(def).Any(f => f.Number == 3 && f.MapHeld == holderMap), "the holder's map made again has none");
@@ -228,7 +231,7 @@ public sealed class LostHolderBatch : Batch
             holder.trader.TryDestroyStock();
             c.Step(!holder.trader.StockListForReading.OfType<LostFragment>().Any(), "and a restock makes none");
             var text = string.Join("\n", quest.PartsListForReading.Select(p => p.DescriptionPart).Where(t => !t.NullOrEmpty()));
-            c.Step(text.Contains("MakersMark_QuestStudyFragments".Translate()), "the quest now asks for the study");
+            c.Step(text.Contains(LostWording.Key("MakersMark_QuestStudyFragments", def).Translate()), "the quest now asks for the study");
             colonist.inventory.innerContainer.Remove(inside);
             inside?.Destroy();
             c.Conclude();

@@ -134,9 +134,10 @@ public static class Patch_GenStep_Settlement_Seal
 {
     public static void Postfix(Map map, GenStep_Settlement __instance)
     {
+        if (!MapGenerator.TryGetVar<CellRect>(GenStep_Settlement.RectVarName, out var rect)) return;
+        SettlementMapFallback.ScatteredIn = map;
         var faction = __instance.overrideFaction ?? map.ParentFaction;
         if (faction == null || faction.IsPlayer) return;
-        if (!MapGenerator.TryGetVar<CellRect>(GenStep_Settlement.RectVarName, out var rect)) return;
         SealSources.DropInSettlement(map, faction, rect);
     }
 }
