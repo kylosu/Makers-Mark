@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Fixed
+
+- Fixed the last fragment of a legendary tradition moving from base to base when you raid its holder. Settlements built by another mod's base generator, such as those of Vanilla Expanded factions, never had the fragment inside, so taking one sent it on to the faction's next base. The fragment now lies inside those bases, and so do the seals a specialist faction keeps there.
+
 ## 0.4.2 - 2026-12-13
 
 ### Changed
